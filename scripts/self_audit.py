@@ -132,7 +132,9 @@ def audit_repo(root: Path) -> dict:
     _FREEZE_SHA256 = "cfbccf584abe9ff7a5760618bb60e73e83ef8849ea8211fd3ecbb72c97fa080e"
     if freeze.is_file():
         import hashlib as _hl
-        if _hl.sha256(freeze.read_bytes()).hexdigest() != _FREEZE_SHA256:
+        # Normalize line endings: CI checkouts may be CRLF, local LF.
+        _norm = freeze.read_bytes().replace(b"\r\n", b"\n")
+        if _hl.sha256(_norm).hexdigest() != _FREEZE_SHA256:
             failures.append("corpus freeze inventory content hash mismatch "
                             "(inventory substituted or edited without "
                             "updating the pinned hash in self_audit.py)")
