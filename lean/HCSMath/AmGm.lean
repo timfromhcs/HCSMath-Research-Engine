@@ -70,7 +70,6 @@ theorem ratio_add_ratio_ge_two {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     nlinarith [sq_nonneg (a - b)]
   have heq : a / b + b / a = (a * a + b * b) / (a * b) := by
     field_simp
-    ring
   rw [heq, le_div_iff₀ hab]
   exact hsq
 
