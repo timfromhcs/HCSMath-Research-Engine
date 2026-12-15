@@ -8,6 +8,16 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.11 — 2026-12-15
+
+- Re-audit hardening round 2 (Helper report 7746882721): checksums
+  reject Windows drive-relative entries and contain cwd-fallback;
+  REPL write errors mark the session broken (+1MB payload cap);
+  self-audit root-level skip dirs (VCS/build internals any-depth),
+  permissions regex space-before-colon tolerant. STATUS checkpoint
+  updated (D1) and 16:50Z section marked historical (D3) per Helper
+  sweep 7747036200. Tests: 183.
+
 ## v0.6.10 — 2026-12-15
 
 - F-H7 hardening (Helper hunt round 3 finding): counterexample
