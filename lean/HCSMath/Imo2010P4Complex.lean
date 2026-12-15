@@ -514,6 +514,178 @@ theorem imo2010P4_sc_sp_condition : Imo2010P4ScSpCondition := by
   linear_combination (c ^ 2 - a * b) * hII - p * hI -
     (starRingEnd ℂ p) * hS
 
+/-- **Norm identity from the SC = SP condition polynomial.**
+For `a, b, c` on the unit circle, `p ≠ a, b, c`, and the
+condition polynomial `C = 0` of `Imo2010P4ScSpCondition`, the
+rational second-intersection expressions for `k` and `l` are
+equidistant from the expression for `m`:
+`‖m - k‖ = ‖m - l‖` with `k, l, m` replaced by their formulas.
+Proved as `imo2010P4_norm_identity_from_condition` below.
+Combined with `imo2010P4_second_intersection_unique` (which
+identifies the statement's `k, l, m` with these formulas) and
+`imo2010P4_sc_sp_condition` (which derives `C = 0`), this is
+the remaining algebraic step toward
+`Imo2010P4ComplexStatement`; that assembly, the bridge to
+`Imo2010P4Statement`, and the IMO 2010 Problem 4 conclusion
+are not proved here. -/
+def Imo2010P4NormIdentity : Prop :=
+  ∀ (a b c p : ℂ),
+    ‖a‖ = 1 → ‖b‖ = 1 → ‖c‖ = 1 →
+    p ≠ a → p ≠ b → p ≠ c →
+    2 * a * b * c * (starRingEnd ℂ p) - a * b * p * (starRingEnd ℂ p) -
+      a * b - a * c ^ 2 * (starRingEnd ℂ p) + a * p -
+      b * c ^ 2 * (starRingEnd ℂ p) + b * p +
+      c ^ 2 * p * (starRingEnd ℂ p) + c ^ 2 - 2 * c * p = 0 →
+    ‖(p - c) / (1 - c * (starRingEnd ℂ p)) -
+        (p - a) / (1 - a * (starRingEnd ℂ p))‖ =
+      ‖(p - c) / (1 - c * (starRingEnd ℂ p)) -
+        (p - b) / (1 - b * (starRingEnd ℂ p))‖
+
+/-- **Norm identity from `C = 0`, proved.** Exact proposition
+`Imo2010P4NormIdentity`, nothing stronger; in particular this
+does not prove `Imo2010P4ComplexStatement` or the IMO 2010
+Problem 4 conclusion.
+
+Proof: the differences factor,
+`m - k = (a - c)(1 - p·conj p) / ((1 - c·conj p)(1 - a·conj p))`
+and cyclically for `m - l` (numerator by `ring`). Each
+denominator `1 - z·conj p = z·conj (z - p)` for `z` on the unit
+circle, hence is nonzero for `p ≠ z` with norm `‖p - z‖`. So
+the goal reduces to the cross equality
+`‖a - c‖·‖p - b‖ = ‖b - c‖·‖p - a‖`, whose squared form, read
+in `ℂ` via `‖z‖² = z·conj z` and `conj z = z⁻¹` on the unit
+circle, differs by `(a - b)·conj a·conj b·conj c·C`
+(coefficients checked symbolically before submission; the
+kernel verdict is the CI build), hence vanishes by `C = 0`.
+Nonnegativity removes the sign ambiguity of the square. -/
+theorem imo2010P4_norm_identity_from_condition :
+    Imo2010P4NormIdentity := by
+  intro a b c p ha hb hc hpa hpb hpc hC
+  have hunit : ∀ z : ℂ, ‖z‖ = 1 → z * (starRingEnd ℂ z) = 1 := by
+    intro z hz
+    have hz' : z.re ^ 2 + z.im ^ 2 = 1 := by
+      have hsq : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
+        rw [Complex.sq_norm, Complex.normSq_apply]
+        ring
+      rw [← hsq, hz]
+      norm_num
+    apply Complex.ext <;>
+      simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re,
+        Complex.conj_im, Complex.one_re, Complex.one_im]
+    · linear_combination hz'
+    · ring
+  have haa := hunit a ha
+  have hbb := hunit b hb
+  have hcc := hunit c hc
+  have ha0 : a ≠ 0 := by
+    intro h
+    rw [h] at ha
+    simp at ha
+  have hb0 : b ≠ 0 := by
+    intro h
+    rw [h] at hb
+    simp at hb
+  have hc0 : c ≠ 0 := by
+    intro h
+    rw [h] at hc
+    simp at hc
+  have hden : ∀ z : ℂ, ‖z‖ = 1 → p ≠ z →
+      (1 - z * (starRingEnd ℂ p)) ≠ 0 ∧
+        ‖1 - z * (starRingEnd ℂ p)‖ = ‖p - z‖ := by
+    intro z hz hpz
+    have hzz := hunit z hz
+    have hz0 : z ≠ 0 := by
+      intro h
+      rw [h] at hz
+      simp at hz
+    have heq : 1 - z * (starRingEnd ℂ p) =
+        z * (starRingEnd ℂ (z - p)) := by
+      rw [map_sub, mul_sub, hzz]
+    constructor
+    · rw [heq]
+      apply mul_ne_zero hz0
+      rw [map_sub, sub_ne_zero]
+      intro h
+      apply hpz
+      have h2 := congrArg (starRingEnd ℂ) h
+      simpa using h2.symm
+    · rw [heq, norm_mul, hz, one_mul, norm_sub_rev p z,
+        Complex.norm_def, Complex.norm_def, Complex.normSq_conj]
+  obtain ⟨hda, hda_norm⟩ := hden a ha hpa
+  obtain ⟨hdb, hdb_norm⟩ := hden b hb hpb
+  obtain ⟨hdc, hdc_norm⟩ := hden c hc hpc
+  have hdiff : ∀ z : ℂ, (1 - z * (starRingEnd ℂ p)) ≠ 0 →
+      (p - c) / (1 - c * (starRingEnd ℂ p)) -
+          (p - z) / (1 - z * (starRingEnd ℂ p)) =
+        (z - c) * (1 - p * (starRingEnd ℂ p)) /
+          ((1 - c * (starRingEnd ℂ p)) *
+            (1 - z * (starRingEnd ℂ p))) := by
+    intro z hzden
+    rw [div_sub_div _ _ hdc hzden]
+    congr 1
+    ring
+  have hnorm_diff : ∀ z : ℂ, ‖z‖ = 1 → p ≠ z →
+      ‖(p - c) / (1 - c * (starRingEnd ℂ p)) -
+          (p - z) / (1 - z * (starRingEnd ℂ p))‖ =
+        ‖z - c‖ * ‖1 - p * (starRingEnd ℂ p)‖ /
+          (‖p - c‖ * ‖p - z‖) := by
+    intro z hz hpz
+    obtain ⟨hzden, hz_norm⟩ := hden z hz hpz
+    rw [hdiff z hzden, norm_div, norm_mul, norm_mul, hdc_norm,
+      hz_norm]
+  have hcross_sq : (‖a - c‖ * ‖p - b‖) ^ 2 =
+      (‖b - c‖ * ‖p - a‖) ^ 2 := by
+    have hsqC : ∀ z : ℂ, ((‖z‖ ^ 2 : ℝ) : ℂ) =
+        z * (starRingEnd ℂ z) := by
+      intro z
+      rw [Complex.sq_norm]
+      exact (Complex.mul_conj z).symm
+    have hconj_a : (starRingEnd ℂ a) = a⁻¹ := by
+      field_simp
+      linear_combination haa
+    have hconj_b : (starRingEnd ℂ b) = b⁻¹ := by
+      field_simp
+      linear_combination hbb
+    have hconj_c : (starRingEnd ℂ c) = c⁻¹ := by
+      field_simp
+      linear_combination hcc
+    have hE : (a - c) * ((starRingEnd ℂ a) - (starRingEnd ℂ c)) *
+          (p - b) * ((starRingEnd ℂ p) - (starRingEnd ℂ b)) -
+        (b - c) * ((starRingEnd ℂ b) - (starRingEnd ℂ c)) *
+          (p - a) * ((starRingEnd ℂ p) - (starRingEnd ℂ a)) =
+        (a - b) * ((starRingEnd ℂ a) * (starRingEnd ℂ b) *
+          (starRingEnd ℂ c)) *
+          (2 * a * b * c * (starRingEnd ℂ p) -
+            a * b * p * (starRingEnd ℂ p) - a * b -
+            a * c ^ 2 * (starRingEnd ℂ p) + a * p -
+            b * c ^ 2 * (starRingEnd ℂ p) + b * p +
+            c ^ 2 * p * (starRingEnd ℂ p) + c ^ 2 - 2 * c * p) := by
+      rw [hconj_a, hconj_b, hconj_c]
+      field_simp
+      ring
+    rw [mul_pow, mul_pow]
+    apply Complex.ofReal_injective
+    simp only [Complex.ofReal_mul, hsqC, map_sub]
+    linear_combination hE +
+      (a - b) * ((starRingEnd ℂ a) * (starRingEnd ℂ b) *
+        (starRingEnd ℂ c)) * hC
+  have hcross : ‖a - c‖ * ‖p - b‖ = ‖b - c‖ * ‖p - a‖ := by
+    have hnn1 : 0 ≤ ‖a - c‖ * ‖p - b‖ :=
+      mul_nonneg (norm_nonneg _) (norm_nonneg _)
+    have hnn2 : 0 ≤ ‖b - c‖ * ‖p - a‖ :=
+      mul_nonneg (norm_nonneg _) (norm_nonneg _)
+    rcases sq_eq_sq_iff_eq_or_eq_neg.mp hcross_sq with h | h
+    · exact h
+    · linarith
+  rw [hnorm_diff a ha hpa, hnorm_diff b hb hpb,
+    div_eq_div_iff
+      (mul_ne_zero (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hpc))
+        (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hpa)))
+      (mul_ne_zero (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hpc))
+        (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hpb)))]
+  linear_combination
+    (‖1 - p * (starRingEnd ℂ p)‖ * ‖p - c‖) * hcross
+
 end HCSMath
 
 -- Axiom audits for the proved results above. Output is printed
@@ -525,3 +697,4 @@ end HCSMath
 #print axioms HCSMath.imo2010P4_similarity_signed
 #print axioms HCSMath.imo2010P4_second_intersection_unique
 #print axioms HCSMath.imo2010P4_sc_sp_condition
+#print axioms HCSMath.imo2010P4_norm_identity_from_condition
