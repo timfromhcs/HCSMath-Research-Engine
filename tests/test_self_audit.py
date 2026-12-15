@@ -22,6 +22,27 @@ class TestSelfAudit(unittest.TestCase):
         self.assertGreater(report["counts"]["theorems"], 150)
         self.assertGreater(report["counts"]["tests"], 100)
 
+    def test_corpus_freeze_inventory_matches_tree(self):
+        # PLAN V6 gate: frozen inventory (201 names) must match the tree.
+        import re as _re
+        mod = _load()
+        freeze = ROOT / "research/CORPUS_FREEZE_2026-12-15.txt"
+        self.assertTrue(freeze.is_file())
+        frozen = {ln.strip() for ln in
+                  freeze.read_text(encoding="utf-8").splitlines()
+                  if ln.strip() and not ln.startswith("#")}
+        self.assertEqual(len(frozen), 201)
+        from hcsmath.audit import _blank_comments_and_strings
+        current = set()
+        for f in (ROOT / "lean/HCSMath").glob("*.lean"):
+            blanked = _blank_comments_and_strings(
+                f.read_text(encoding="utf-8"))
+            for nm in _re.findall(
+                    r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+(\S+)",
+                    blanked, _re.M):
+                current.add(f"{f.name}:{nm}")
+        self.assertEqual(frozen, current)
+
     def test_counts_match_live_recount(self):
         mod = _load()
         self.assertEqual(mod.count_theorems(ROOT),
