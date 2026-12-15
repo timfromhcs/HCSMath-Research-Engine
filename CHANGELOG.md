@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.17 — 2026-12-15
+
+- Auditor round-4 fixes (Helper report 7747779337): hunt attempt
+  log no longer records bound-coupled counterexamples as closed;
+  corpus-freeze file is mandatory in self-audit with a 201-entry
+  count guard. Hunt round 5 merged with Lead runner receipt
+  (F-H8 shapes confirmed by execution). Tests: 186.
+
 ## v0.6.16 — 2026-12-15
 
 - IMO 2010 Problem 4 formalized Euclidean statement PROVED:
