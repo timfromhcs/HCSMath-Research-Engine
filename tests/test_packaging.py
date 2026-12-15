@@ -55,6 +55,8 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("ISCC", wf)
         self.assertIn("SHA256SUMS", wf)
         self.assertIn("scripts/checksums.py", wf)
+        self.assertIn("actions/attest-build-provenance@", wf)
+        self.assertIn("attestations: write", wf)
         # artifact-only by design: no credential use, no publishing steps
         self.assertNotIn("secrets.", wf)
         self.assertNotIn("pypa/gh-action-pypi-publish", wf)
