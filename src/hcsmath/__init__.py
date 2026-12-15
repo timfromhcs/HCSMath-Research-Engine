@@ -5,7 +5,7 @@ axioms beyond the standard Lean ones) count as formally verified.
 Bounded numerics, fidelity checks and textual audits never do.
 """
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
-                        IntLit, Le, Lt, NatLit, Not, Or, Prime, Sum, Var,
+                        IntLit, Le, Lt, NatLit, Not, Or, Powerful, Prime, Sum, Var,
                         canonical_string, from_dict, from_json,
                         proposition_hash, to_dict, to_json)
 from .translator import (parse_latex, parse_lean, parse_natural_language,

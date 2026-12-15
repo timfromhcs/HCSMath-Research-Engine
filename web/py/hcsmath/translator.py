@@ -33,7 +33,7 @@ Supported (anything else raises ``ValueError`` -- never guessed):
 from __future__ import annotations
 import re
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies, Le,
-                        Lt, NatLit, Not, Or, Prime, Stmt, Sum, Var)
+                        Lt, NatLit, Not, Or, Powerful, Prime, Stmt, Sum, Var)
 
 _TOKEN_RE = re.compile(r"""
     \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|
@@ -115,13 +115,15 @@ class _Parser:
                 return s
             except ValueError:
                 self.i = save
-        if self.peek() in ("Prime", "Nat.Prime"):
-            self.next()
+        _preds = {"Prime": Prime, "Nat.Prime": Prime,
+                  "Powerful": Powerful, "Nat.Powerful": Powerful}
+        if self.peek() in _preds:
+            cls = _preds[self.next()]
             if self.peek() == "(":
                 self.next(); e = self.expr(); self.expect(")")
             else:
                 e = self.expr_atom()
-            return Prime(e)
+            return cls(e)
         left = self.expr()
         op = self.next()
         if op == "≠":  # a ≠ b  <=>  ¬ (a = b)
@@ -309,6 +311,10 @@ def _stmt_str(s, style: str) -> str:
         e = _expr_str(s.expr, style)
         return {"lean": f"Nat.Prime ({e})", "latex": rf"\operatorname{{Prime}}({e})",
                 "nl": f"{e} is prime"}[style]
+    if isinstance(s, Powerful):
+        e = _expr_str(s.expr, style)
+        return {"lean": f"Nat.Powerful ({e})", "latex": rf"\operatorname{{Powerful}}({e})",
+                "nl": f"{e} is powerful"}[style]
     if isinstance(s, (ForAll, Exists)):
         body = _stmt_str(s.body, style)
         if style == "lean":
