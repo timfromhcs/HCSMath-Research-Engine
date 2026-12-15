@@ -105,3 +105,6 @@ Next checkpoint: after first CI run.
   plus 4 MathlibExamples CI-built. Python 64/64 tests local.
 - Endless cron hcsmath-endless-loop every 4h continues; auto-release
   and GitHub-write are standard.
+- First auto-release CREATED by workflow: v0.1.0
+  https://github.com/timfromhcs/HCSMath-Research-Engine/releases/tag/v0.1.0
+  published 2026-12-15T12:01:31Z after CI success on main.
