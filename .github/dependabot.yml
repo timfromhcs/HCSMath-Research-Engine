@@ -1,0 +1,10 @@
+# Keep SHA-pinned GitHub Actions current (AGENT_PLAN_V4 S2).
+# Dependabot proposes bumps of the pinned commits; merges stay
+# human/lead-reviewed with green CI, never auto-merged.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
