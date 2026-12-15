@@ -145,3 +145,25 @@ tractable; bounded evidence only, not a proof.
 3. Targets 4-6 are kernel-candidate shaped (subset-exact, elementary);
    Lead chooses whether any enters the corpus. Hunt evidence alone
    verifies nothing.
+
+## Lead Runner receipt (2026-12-15, executed by Lead)
+
+Helper could not execute repo code in its environment (execution-risk
+check); Lead (Runner role) ran the six exact commands above on main
+baf4c63 content. Results (hunt reports only, never proofs):
+
+1. Erdos 934 h_one: clear F-H3 error - "unsupported predicate/function
+   application involving 'h' ... registry entry with a decidable
+   evaluator". Diagnostic improvement over round 1 CONFIRMED.
+2. Erdos 698 core (multi-binder): counterexample_found within bound 30
+   (as statically traced by Helper). Multi-binder parse works (F-H2).
+3. Powerful triple: clear F-H3 error naming 'Powerful'. CONFIRMED.
+4. Prime -> 2 | n+1 (bound 50): report completed, no counterexample
+   within bound (bounded absence, not a proof).
+5. Divisibility transitivity (bound 20): report completed, no
+   counterexample within bound.
+6. Sum formula (bound 50): report completed, no counterexample
+   within bound.
+
+No hashes/fidelity verdicts beyond these observed hunt outputs are
+claimed. All targets remain formally_verified=false.
