@@ -328,7 +328,12 @@ parts were superseded by main's 170-count; log entry kept verbatim)
   `k != a` not claimed (tangent case k = a, e.g. a = 1, p = 1+i);
   distinctness/interior and chord-to-collinearity conversion are
   later slices. Corpus recount 171 -> 172 (README + graphics).
-- Evidence: pending CI on this branch; not cited as formally
-  verified until the Lean job and axiom audit are green.
+- Evidence: CI 49562036933 all 4 jobs success (Lean job
+  152604130152), axiom audit [propext, Classical.choice,
+  Quot.sound]. Earlier attempts 49559392634/49560146075 failed
+  on conjugate-injectivity/norm steps + recount incl.
+  web/data.json; fixed by author, Lead review 7737839733 noted.
+  (Evidence lines salvaged by Lead from helper branch 4560612;
+  the branch's recount parts were superseded by main's 177.)
 - Not proved: `Imo2010P4ComplexStatement`, Euclidean equivalence
   bridge, IMO 2010 Problem 4 conclusion.
