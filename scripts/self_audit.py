@@ -61,13 +61,16 @@ def _safe_read(path: Path) -> str:
         return ""
 
 
+THEOREM_RE = re.compile(
+    r"^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|public|scoped)\s+)*"
+    r"(?:theorem|lemma)\s+(\S+)", re.M)
+
+
 def count_theorems(root: Path) -> int:
     n = 0
     for f in (root / "lean/HCSMath").glob("*.lean"):
         blanked = _blank_comments_and_strings(_safe_read(f))
-        n += len(re.findall(
-            r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s",
-            blanked, re.M))
+        n += len(THEOREM_RE.findall(blanked))
     return n
 
 
@@ -162,9 +165,7 @@ def audit_repo(root: Path) -> dict:
         current: dict[str, str] = {}
         for f in (root / "lean/HCSMath").glob("*.lean"):
             blanked = _blank_comments_and_strings(_safe_read(f))
-            for mm in re.finditer(
-                    r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+(\S+)",
-                    blanked, re.M):
+            for mm in THEOREM_RE.finditer(blanked):
                 end = blanked.find(":=", mm.start())
                 seg = blanked[mm.start():end if end > 0 else mm.end()]
                 norm = " ".join(seg.split())
@@ -223,10 +224,12 @@ def audit_repo(root: Path) -> dict:
         if not perm:
             failures.append(
                 f"workflow without TOP-LEVEL permissions: {wf.name}")
-        # Auditor S2/R2: check EVERY permissions line at any indent (YAML
-        # last-wins + job-level grants), values quote-stripped; allow
-        # space before colon, ignore comment-only lines.
-        for pm in re.finditer(r"(?m)^[ \t]*permissions[ \t]*:[ \t]*(\S*)", text):
+        # Auditor S2/R2/S3-1: scan every permissions grant in block,
+        # flow ({permissions: write-all}), quoted-key ('permissions':)
+        # and tagged (!!str write-all) forms; comment lines ignored.
+        for pm in re.finditer(
+                r"(?m)(?:^[ \t]*|[{,][ \t]*)['\"]?permissions['\"]?[ \t]*:[ \t]*"
+                r"(?:!!\w+[ \t]+)?(\S*)", text):
             if pm.group(1).strip("\"'") == "write-all":
                 failures.append(
                     f"workflow with write-all permissions: {wf.name}")
