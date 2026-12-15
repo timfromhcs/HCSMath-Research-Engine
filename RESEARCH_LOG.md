@@ -74,3 +74,8 @@ approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 - CI: no runs (workflows not on remote). Next: TimFromHCS adds the
   two workflow files via web UI or grants workflows permission;
   then CI validates Mathlib pin.
+
+## 2026-12-15 Wave6 / auto-release
+CI green incl Mathlib lake build (run 49534107621). GitHub-write
+connector verified timfromhcs. Auto-release v0.1.0 system built.
+Wave6 +12 kernel-checked theorems, Python 64/64.
