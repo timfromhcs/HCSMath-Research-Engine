@@ -488,6 +488,8 @@ theorem imo2010P4_sc_sp_condition : Imo2010P4ScSpCondition := by
         Complex.ofReal_re, Complex.ofReal_im]
     · linear_combination 2 * htang' + 2 * hc'
     · ring
+  have htwo : ((2 : ℝ) : ℂ) = 2 := by norm_num
+  rw [htwo] at htang_c
   have htang2 : s + c ^ 2 * (starRingEnd ℂ s) = 2 * c := by
     linear_combination c * htang_c - s * hcc
   have hI : (a * b - c ^ 2) * (starRingEnd ℂ s) = a + b - 2 * c := by
