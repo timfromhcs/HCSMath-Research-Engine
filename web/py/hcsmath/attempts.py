@@ -24,6 +24,7 @@ class AttemptRecord:
     outcome: str  # closed | goals | error | unknown
     depth: int
     source: str = "ladder"  # ladder | llm | human | z3
+    detail: str = ""  # optional: e.g. bound_coupling_warning (auditor A5-1)
 
 
 def statement_hash(text: str) -> str:

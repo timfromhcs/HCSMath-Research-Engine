@@ -125,6 +125,17 @@ def audit_repo(root: Path) -> dict:
     # Corpus freeze (PLAN V6 gate): inventoried theorems must not be
     # removed or renamed; additions are allowed.
     freeze = root / "research/CORPUS_FREEZE_2026-12-15.txt"
+    # Auditor A5-2: pin the freeze inventory by content hash so the
+    # frozen set itself cannot be substituted silently. (Gutting a
+    # statement while keeping its name is NOT detected by this -
+    # statement-hash pinning remains future work, recorded honestly.)
+    _FREEZE_SHA256 = "cfbccf584abe9ff7a5760618bb60e73e83ef8849ea8211fd3ecbb72c97fa080e"
+    if freeze.is_file():
+        import hashlib as _hl
+        if _hl.sha256(freeze.read_bytes()).hexdigest() != _FREEZE_SHA256:
+            failures.append("corpus freeze inventory content hash mismatch "
+                            "(inventory substituted or edited without "
+                            "updating the pinned hash in self_audit.py)")
     if not freeze.is_file():
         # Auditor A4-2: deleting the freeze file must not disable the gate.
         failures.append("corpus freeze inventory missing: "

@@ -74,7 +74,8 @@ def hunt_report(statement: str, fmt: str = "natural_language", bound: int = 50,
             AttemptRecord(statement_hash(statement), "bounded_search",
                           "closed" if (ce.status == "counterexample_found"
                                        and not warned)
-                          else "goals", 1, source="hunt"),
+                          else "goals", 1, source="hunt",
+                          detail=ce.bound_coupling_warning or ""),
         ]
         append_attempts(attempt_log, records)
         report["attempts_logged"] = len(records)

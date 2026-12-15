@@ -1,6 +1,6 @@
 # STATUS.md
 
-Checkpoint: **2026-12-15T21:15:00Z** (v0.6.17 released with full release
+Checkpoint: **2026-12-15T21:15:00Z** (latest release per VERSION/releases list, with full release
 assets + SLSA attestations; corpus 209 declarations, 186 tests; web
 demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved
 (bridge interior + normalization + final implication, v0.6.15/16)).
