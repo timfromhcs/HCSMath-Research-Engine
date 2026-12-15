@@ -35,10 +35,13 @@ working here must follow.
 
 **Master plan.** Execution order, roles (incl. Problem Former),
 self-healing specification and hardening backlog live in
-[AGENT_PLAN_V4.md](AGENT_PLAN_V4.md) (2026-12-15). It supersedes the
-execution order of earlier plans; the hard rules above and below
-remain unchanged and override it. Repo invariants are also enforced
-mechanically by `scripts/self_audit.py` in tests/CI.
+[AGENT_PLAN_V4.md](AGENT_PLAN_V4.md) (2026-12-15), superseded as
+execution order by [AGENT_PLAN_V5.md](AGENT_PLAN_V5.md) (same date:
+Lead = Runner+Builder, Helper = Hypothesis Finder; claim taxonomy
+claimed_unbuilt/built_kernel_checked/refereed/prize_eligible).
+The hard rules above and below remain unchanged and override both
+plans. Repo invariants are also enforced mechanically by
+`scripts/self_audit.py` in tests/CI.
 
 ## Roles
 
