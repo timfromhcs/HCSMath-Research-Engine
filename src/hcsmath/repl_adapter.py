@@ -163,6 +163,11 @@ class LeanReplSession:
             # Auditor R-R1: a partial write desyncs the wire - fail closed.
             self._broken = True
             raise ReplError(f"REPL stdin closed: {e}") from e
+        except BaseException:
+            # Auditor R3-1: ValueError (closed stdin) / KeyboardInterrupt
+            # during a partial write can also desync - mark broken, reraise.
+            self._broken = True
+            raise
         buf = ""
         timeout = self.timeout_s if timeout_s is None else float(timeout_s)
         # Total deadline across all lines (auditor R1: a slow-dripping
