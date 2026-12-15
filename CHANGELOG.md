@@ -8,6 +8,18 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.0 — 2026-12-15
+
+- AGENT_PLAN_V6: path to v1.0 stable with explicit gate checklist
+  (kernel assurance, provenance, corpus stability, bridge decision,
+  deploy decision). Roles permanent: Lead = Runner+Builder,
+  Helper = Hypothesis Finder + Auditor.
+- CI: leanchecker replay step for HCSMath oleans (toolchain kernel
+  replay, LEAN_NUM_THREADS=1) in the Lean job.
+- Local LLM proposer + hunt tool + attempt log merged earlier are
+  now on the v0.6 line; local Vulkan caps receipt recorded
+  (Quadro P400, driver 582.78; NV application-driver-state absent).
+
 ## v0.5.0 — 2026-12-15
 
 - AGENT_PLAN_V4.md: new master plan (10 repo + 10 web research
