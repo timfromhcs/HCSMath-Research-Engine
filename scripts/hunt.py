@@ -65,15 +65,15 @@ def hunt_report(statement: str, fmt: str = "natural_language", bound: int = 50,
             lean, mode="tactics", transport=llm_transport)
     if attempt_log is not None:
         from hcsmath.attempts import AttemptRecord, append_attempts, statement_hash
-        outcome = ("closed" if ce.status == "counterexample_found"
-                   else "goals")
-        # 'closed' here means "search finished with a verdict record",
-        # logged per tool below with explicit outcomes.
+        # Auditor A4-1: a warned (bound-coupled) counterexample is NOT a
+        # closed falsification - never ingest it as one downstream.
+        warned = ce.bound_coupling_warning is not None
         records = [
             AttemptRecord(statement_hash(statement), "fidelity",
                           "closed" if fid.ok else "error", 0, source="hunt"),
             AttemptRecord(statement_hash(statement), "bounded_search",
-                          "closed" if ce.status == "counterexample_found"
+                          "closed" if (ce.status == "counterexample_found"
+                                       and not warned)
                           else "goals", 1, source="hunt"),
         ]
         append_attempts(attempt_log, records)

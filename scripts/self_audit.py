@@ -125,6 +125,10 @@ def audit_repo(root: Path) -> dict:
     # Corpus freeze (PLAN V6 gate): inventoried theorems must not be
     # removed or renamed; additions are allowed.
     freeze = root / "research/CORPUS_FREEZE_2026-12-15.txt"
+    if not freeze.is_file():
+        # Auditor A4-2: deleting the freeze file must not disable the gate.
+        failures.append("corpus freeze inventory missing: "
+                        "research/CORPUS_FREEZE_2026-12-15.txt")
     if freeze.is_file():
         frozen = {ln.strip() for ln in
                   _read_text(freeze, failures, "CORPUS_FREEZE").splitlines()
@@ -136,6 +140,10 @@ def audit_repo(root: Path) -> dict:
                     r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+(\S+)",
                     blanked, re.M):
                 current.add(f"{f.name}:{nm}")
+        if len(frozen) != 201:
+            failures.append(
+                f"corpus freeze inventory entry count {len(frozen)} != 201 "
+                "(frozen set itself must not shrink silently)")
         for name in sorted(frozen - current):
             failures.append(f"frozen corpus theorem missing/renamed: {name}")
 
