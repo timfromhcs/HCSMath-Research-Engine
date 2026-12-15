@@ -203,6 +203,14 @@ values, (x+y)/2 >= sqrt(xy). Formalized as
 geom_mean_le_arith_mean_two in AmGm.lean (a,b >= 0 reals), derived
 from the squared form applied to sqrt a, sqrt b. No novelty claimed.
 
+Addendum 6 (same day): Cauchy-Schwarz two-term case, verbatim from
+Brilliant "Cauchy-Schwarz Inequality" (checked 2026-12-15):
+"(a2+b2)(c2+d2) >= (ac+bd)2. This easily follows from the
+Fibonacci-Brahmagupta identity (a2+b2)(c2+d2) = (ac+bd)2 + (ad-bc)2."
+Formalized as cauchy_schwarz_two in AmGm.lean. The general
+finite-sum Cauchy-Schwarz statement on that page is NOT claimed.
+Source: https://brilliant.org/wiki/cauchy-schwarz-inequality/
+
 ## 2026-12-15 — Helper: Imo2010P4 fidelity-first slice (statement only)
 
 Signed Lead assignment (Issue #1 comment 7736405064, PGP VALIDSIG
