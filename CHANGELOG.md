@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.24 — 2026-12-15
+
+- Hunt round 8 merged with Lead runner receipt: A6-1 attempt
+  detail status-prefix pair verified end to end (warned
+  counterexample_found vs warned none_within_bound now
+  distinguishable in the attempt log alone).
+
 ## v0.6.23 — 2026-12-15
 
 - REPL residuals (auditor A5-4/A5-5): EOF sentinel no longer blocks
