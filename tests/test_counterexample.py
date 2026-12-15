@@ -3,6 +3,16 @@ from hcsmath.counterexample import evaluate, search_counterexample
 from hcsmath.translator import parse_natural_language
 
 class TestCounterexample(unittest.TestCase):
+    def test_nested_quantifier_bound_coupling_warning(self):
+        # F-H7 (helper hunt round 3): nested quantifiers must warn.
+        from hcsmath.translator import parse_lean
+        stmt = parse_lean(
+            "∀ n : Nat, 2 < n → 2 ∣ n → ∃ p q : Nat, Nat.Prime p ∧ Nat.Prime q ∧ p + q = n")
+        res = search_counterexample(stmt, bound=10)
+        self.assertIsNotNone(res.bound_coupling_warning)
+        self.assertIn("nested quantifiers", res.bound_coupling_warning)
+        simple = parse_lean("∀ n : Nat, n = n")
+        self.assertIsNone(search_counterexample(simple, bound=3).bound_coupling_warning)
     def test_counterexample_found(self):
         ast = parse_natural_language("for all natural n, n + 1 = n")
         r = search_counterexample(ast, bound=10)
