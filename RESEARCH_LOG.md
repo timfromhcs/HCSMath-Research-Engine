@@ -89,3 +89,9 @@ Python 69/69; artifact HCSMATH-2026-0004; VERSION 0.1.1.
 Failures: pow_two/pow_succ unknown in core Lean (Mathlib names),
 fixed with Nat.pow_succ/Nat.pow_one; NL variable 'a' collided
 with article guard in test, renamed to n/m.
+
+## 2026-12-15T12:10:14Z — Wave 8
+Wave7 CI success (49536186078), v0.1.1 released 12:08:17Z.
+Wave8 +12 kernel-checked core theorems (min/max, sub, pow,
+list/bool/int, dvd, mod_lt), axiom audit clean, corpus 75 total;
+artifact HCSMATH-2026-0005; VERSION 0.1.2. No failures.
