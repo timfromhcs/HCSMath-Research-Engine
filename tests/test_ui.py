@@ -15,6 +15,10 @@ class TestUIPage(unittest.TestCase):
         self.assertIn('id="theorems"', html)
         self.assertIn('id="statement"', html)
         self.assertIn('id="counter"', html)
+        self.assertIn('id="campaign"', html)
+        self.assertIn("closed (candidate, unverified)", html)
+        self.assertIn("not formally verified until kernel check", html)
+        self.assertIn("/attempts/summary", html)
         # no external assets/scripts: page must work offline
         self.assertNotIn("src=\"http", html)
         self.assertNotIn("href=\"http", html)

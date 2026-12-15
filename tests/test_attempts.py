@@ -3,7 +3,9 @@ import unittest
 from pathlib import Path
 
 from hcsmath.attempts import (AttemptRecord, append_attempts, read_attempts,
-                              statement_hash, summarize)
+                              read_attempts_tolerant, records_for,
+                              statement_hash, statement_rows, summarize,
+                              summarize_campaign)
 from hcsmath.search import tactic_search
 
 try:
@@ -30,6 +32,39 @@ class TestAttemptLog(unittest.TestCase):
             self.assertEqual(s["by_outcome"]["closed"], 1)
             self.assertEqual(s["close_rate_by_tactic"]["omega"], 1.0)
             self.assertEqual(s["close_rate_by_tactic"]["grind"], 0.0)
+
+    def test_campaign_tolerant_and_aggregates(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "log.jsonl"
+            h1, h2 = statement_hash("a"), statement_hash("b")
+            append_attempts(p, [
+                AttemptRecord(h1, "omega", "closed", 1),
+                AttemptRecord(h1, "grind", "error", 2, source="llm"),
+                AttemptRecord(h2, "simp", "goals", 1),
+            ])
+            with p.open("a", encoding="utf-8") as f:
+                f.write("not json{\n\n")
+            records, corrupt, present = read_attempts_tolerant(p)
+            self.assertTrue(present)
+            self.assertEqual((len(records), corrupt), (3, 1))
+            s = summarize_campaign(p)
+            self.assertEqual(s["total"], 3)
+            self.assertEqual(s["statements"], 2)
+            self.assertEqual(s["corrupt_lines"], 1)
+            self.assertEqual(s["by_source"]["llm"], 1)
+            self.assertEqual(s["by_depth"]["2"], 1)
+            self.assertAlmostEqual(s["close_rate_overall"], 1 / 3, places=3)
+            self.assertIn("not formally verified", s["note"])
+            rows = statement_rows(p)
+            self.assertEqual(rows["total"], 2)
+            self.assertEqual(rows["rows"][0]["attempts"], 2)
+            self.assertEqual(rows["rows"][0]["statement_hash"], h1)
+            recs = records_for(p, h1)
+            self.assertEqual(recs["total"], 2)
+            self.assertEqual(records_for(p, "unknown")["records"], [])
+            missing = summarize_campaign(Path(td) / "nope.jsonl")
+            self.assertFalse(missing["log_present"])
+            self.assertEqual(missing["total"], 0)
 
     def test_missing_file_is_empty(self):
         with tempfile.TemporaryDirectory() as td:

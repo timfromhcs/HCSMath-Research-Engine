@@ -52,6 +52,104 @@ def read_attempts(path: str | Path) -> list[dict]:
     return out
 
 
+def read_attempts_tolerant(path: str | Path) -> tuple[list[dict], int, bool]:
+    """Display-path reader: skip-and-count corrupt lines (spec §3.1).
+
+    Returns (records, corrupt_lines_skipped, log_present). Blank lines
+    are not corrupt. The strict ``read_attempts`` stays for audits.
+    """
+    p = Path(path)
+    if not p.is_file():
+        return [], 0, False
+    out: list[dict] = []
+    corrupt = 0
+    for line in p.read_text(encoding="utf-8").splitlines():
+        line = line.strip()
+        if not line:
+            continue
+        try:
+            out.append(json.loads(line))
+        except json.JSONDecodeError:
+            corrupt += 1
+    return out, corrupt, True
+
+
+def _clamp_limit_offset(limit, offset, default_limit=50, max_limit=200):
+    try:
+        limit = int(limit)
+    except (TypeError, ValueError):
+        limit = default_limit
+    try:
+        offset = int(offset)
+    except (TypeError, ValueError):
+        offset = 0
+    return max(1, min(max_limit, limit)), max(0, offset)
+
+
+def summarize_campaign(path: str | Path) -> dict:
+    """Extended campaign summary (spec §3): measurement only, never proof."""
+    records, corrupt, present = read_attempts_tolerant(path)
+    by_outcome = Counter(r.get("outcome", "?") for r in records)
+    by_tactic: Counter[str] = Counter()
+    by_source: Counter[str] = Counter(r.get("source", "?") for r in records)
+    by_depth: Counter[str] = Counter(str(r.get("depth", "?")) for r in records)
+    closed = 0
+    for r in records:
+        by_tactic[r.get("tactic", "?")] += 1
+        if r.get("outcome") == "closed":
+            closed += 1
+    total = len(records)
+    return {
+        "total": total, "by_outcome": dict(by_outcome),
+        "by_tactic": dict(by_tactic), "by_source": dict(by_source),
+        "by_depth": dict(by_depth),
+        "statements": len({r.get("statement_hash", "?") for r in records}),
+        "log_present": present, "corrupt_lines": corrupt,
+        "generated_from": total,
+        "close_rate_overall": (round(closed / total, 4) if total else 0.0),
+        "closed": closed,
+        "note": "Closed = REPL reported zero goals during search. "
+                "Candidate only - not formally verified until kernel "
+                "check + axiom audit pass.",
+    }
+
+
+def statement_rows(path: str | Path, limit=50, offset=0) -> dict:
+    """Per-statement aggregates sorted attempts-desc, hash-asc (spec §3)."""
+    records, corrupt, present = read_attempts_tolerant(path)
+    groups: dict[str, list[dict]] = {}
+    for r in records:
+        groups.setdefault(str(r.get("statement_hash", "?")), []).append(r)
+    rows = []
+    for h, rs in groups.items():
+        by_o = Counter(r.get("outcome", "?") for r in rs)
+        closed = by_o.get("closed", 0)
+        rows.append({
+            "statement_hash": h, "attempts": len(rs),
+            "closed": closed, "goals": by_o.get("goals", 0),
+            "error": by_o.get("error", 0), "unknown": by_o.get("unknown", 0),
+            "close_rate": round(closed / len(rs), 4) if rs else 0.0,
+            "last_depth_max": max((r.get("depth", 0) or 0) for r in rs),
+            "sources": dict(Counter(r.get("source", "?") for r in rs)),
+            "tactics_tried": len({r.get("tactic", "?") for r in rs}),
+        })
+    rows.sort(key=lambda x: (-x["attempts"], x["statement_hash"]))
+    limit, offset = _clamp_limit_offset(limit, offset)
+    return {"rows": rows[offset:offset + limit], "total": len(rows),
+            "log_present": present, "corrupt_lines": corrupt,
+            "note": "Grouped by exact theorem-command text hash, not theorem identity."}
+
+
+def records_for(path: str | Path, statement_hash_value: str,
+                limit=100, offset=0) -> dict:
+    """Raw records for one statement hash, in file (append) order."""
+    records, corrupt, present = read_attempts_tolerant(path)
+    mine = [r for r in records if r.get("statement_hash") == statement_hash_value]
+    limit, offset = _clamp_limit_offset(limit, offset, default_limit=100)
+    return {"records": mine[offset:offset + limit], "total": len(mine),
+            "log_present": present, "corrupt_lines": corrupt}
+
+
 def summarize(path: str | Path) -> dict:
     """Counts per outcome/tactic and per-tactic close rate (measurement)."""
     records = read_attempts(path)

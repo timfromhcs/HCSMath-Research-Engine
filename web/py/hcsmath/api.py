@@ -6,8 +6,10 @@ checks statement fidelity/parseability only -- it never proves anything
 and never marks a statement formally verified."""
 from __future__ import annotations
 import json
+import os
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, HTTPServer
+from urllib.parse import parse_qs, urlparse
 from .audit import audit_lean_source, trust_boundary_report
 from .ast_nodes import proposition_hash
 from .counterexample import search_counterexample
@@ -25,6 +27,30 @@ TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
 MAX_COUNTEREXAMPLE_BOUND = 200
+
+
+def _attempts_log_path() -> str:
+    """Server-configured attempt-log path (never browser-supplied, spec §2.5)."""
+    return os.environ.get("HCSMATH_ATTEMPTS_LOG", "attempts.jsonl")
+
+
+def attempts_summary(params: dict, db: TheoremDB) -> dict:
+    from .attempts import summarize_campaign
+    return summarize_campaign(_attempts_log_path())
+
+
+def attempts_statements(params: dict, db: TheoremDB) -> dict:
+    from .attempts import statement_rows
+    return statement_rows(_attempts_log_path(), limit=params.get("limit", 50),
+                          offset=params.get("offset", 0))
+
+
+def attempts_records(params: dict, db: TheoremDB) -> dict:
+    from .attempts import records_for
+    return records_for(_attempts_log_path(),
+                       str(params.get("statement_hash", "")),
+                       limit=params.get("limit", 100),
+                       offset=params.get("offset", 0))
 
 
 def _parse_statement(params: dict):
@@ -274,12 +300,20 @@ def make_handler(db: TheoremDB | None = None):
             self.send_header("Content-Length", str(len(body)))
             self.end_headers(); self.wfile.write(body)
         def do_GET(self):
-            if self.path == "/":
+            parsed = urlparse(self.path)
+            qs = {k: v[0] for k, v in parse_qs(parsed.query).items()}
+            if parsed.path == "/":
                 self._send_html(200, render_index_html())
-            elif self.path == "/health":
+            elif parsed.path == "/health":
                 self._send(200, {"status": "ok", "service": "hcsmath-api-stub"})
-            elif self.path == "/theorems":
+            elif parsed.path == "/theorems":
                 self._send(200, {"theorems": [r.to_dict() for r in db.list()]})
+            elif parsed.path == "/attempts/summary":
+                self._send(200, attempts_summary(qs, db))
+            elif parsed.path == "/attempts/statements":
+                self._send(200, attempts_statements(qs, db))
+            elif parsed.path == "/attempts/records":
+                self._send(200, attempts_records(qs, db))
             else:
                 self._send(404, {"error": "not found"})
         def do_POST(self):
