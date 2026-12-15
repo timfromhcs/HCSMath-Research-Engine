@@ -398,7 +398,7 @@ theorem imo2010P4_second_intersection_unique :
     rw [hp]
     simp only [map_add, map_mul, map_sub, Complex.conj_ofReal]
   have hchord : p + a * k' * (starRingEnd ℂ p) = a + k' := by
-    rw [hp, hconj]
+    rw [hconj, hp]
     linear_combination (k' - (t : ℂ) * k') * haa + (a * (t : ℂ)) * hkk
   exact (imo2010P4_second_intersection_formula a p ha hpa).2.2 k' hchord
 
