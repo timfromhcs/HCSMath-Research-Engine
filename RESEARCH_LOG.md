@@ -261,3 +261,24 @@ verified claim, and equivalence with the Euclidean
 is its own later lemma. Derivation of the power identity
 (tangency gives Re(s * conj c) = 1, so |s - c|^2 = |s|^2 - 1,
 then expand |(1 - t)a + tb|^2) is in the Lean file header.
+
+## 2026-12-15T13:50Z — Helper: Imo2010P4 power-of-point identity proved
+(salvaged by Lead from helper branch commit 1007039, whose recount
+parts were superseded by main's 170-count; log entry kept verbatim)
+- Continuing Lead signed assignment 7736700707 (VALIDSIG
+  6638...9B64), step 1 of the algebraic skeleton; claim comment
+  7737028460, branch agent/helper-imo2010p4-power.
+- `HCSMath.imo2010P4_power_of_point` proves the exact proposition
+  `Imo2010P4PowerOfPoint`: for `s = a + t*(b-a)`, `t` real,
+  `a,b,c` on the unit circle and tangency at `c`,
+  `‖s-c‖^2 = -t*(1-t)*‖b-a‖^2` (signed SA*SB). Proof: coordinate
+  expansion of squared norms + `linear_combination`
+  (coefficients 1-t, t, -1, -2 for the unit-circle and tangency
+  equations). No statement change.
+- Evidence: CI run 49554979408, Lean job 152578988963 success
+  (Lean 4.36.0, lake build), axiom audit
+  [propext, Classical.choice, Quot.sound]. That run's Python jobs
+  failed only on corpus recount 165 != 166; counts/graphics/
+  VERIFIED_RESULTS updated in the follow-up commit on this branch.
+- Not proved: `Imo2010P4ComplexStatement`, Euclidean equivalence
+  bridge, IMO 2010 Problem 4 conclusion.
