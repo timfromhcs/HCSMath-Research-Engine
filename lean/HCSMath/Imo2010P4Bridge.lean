@@ -49,7 +49,7 @@ def imo2010P4ToComplex (X : EuclideanSpace ℝ (Fin 2)) : ℂ :=
 
 /-- Affine normalization: translate the circumcenter `O` to `0` and
 scale by `1 / R` (the similarity `(X - O) / R`). -/
-def imo2010P4Normalize (O X : EuclideanSpace ℝ (Fin 2)) (R : ℝ) : ℂ :=
+noncomputable def imo2010P4Normalize (O X : EuclideanSpace ℝ (Fin 2)) (R : ℝ) : ℂ :=
   ((R⁻¹ : ℝ) : ℂ) * (imo2010P4ToComplex X - imo2010P4ToComplex O)
 
 /-- **Bridge normalization, slice (1), statement only.** From the
@@ -110,9 +110,19 @@ the difference is Euclidean distance. -/
 theorem imo2010P4_norm_toComplex_sub
     (X Y : EuclideanSpace ℝ (Fin 2)) :
     ‖imo2010P4ToComplex X - imo2010P4ToComplex Y‖ = dist X Y := by
-  rw [EuclideanSpace.dist_eq, Fin.sum_univ_two]
-  simp [imo2010P4ToComplex, Complex.norm_eq_abs, Complex.abs_apply,
-    Complex.normSq_apply, Real.dist_eq, sq_abs]
+  have hsq : ‖imo2010P4ToComplex X - imo2010P4ToComplex Y‖ ^ 2 =
+      (dist X Y) ^ 2 := by
+    rw [Complex.sq_norm, Complex.normSq_apply, dist_eq_norm,
+      EuclideanSpace.real_norm_sq_eq, Fin.sum_univ_two]
+    simp [imo2010P4ToComplex]
+    ring
+  rcases sq_eq_sq_iff_eq_or_eq_neg.mp hsq with h | h
+  · exact h
+  · have h1 : ‖imo2010P4ToComplex X - imo2010P4ToComplex Y‖ = 0 := by
+      linarith [norm_nonneg (imo2010P4ToComplex X - imo2010P4ToComplex Y),
+        dist_nonneg (x := X) (y := Y)]
+    rw [h1] at h
+    simpa using h.symm
 
 /-- Normalization differences: the translation cancels. -/
 theorem imo2010P4_normalize_sub
@@ -184,19 +194,21 @@ theorem imo2010P4_collinear_normalize_param
   have hrK0 : rK ≠ 0 := by
     intro hr
     apply hK
-    have hvsub : K -ᵥ A = 0 := by
-      rw [← hrK, hr, zero_smul]
-    exact eq_of_vsub_eq_zero hvsub
+    have h := hrK
+    rw [hr, zero_smul, zero_vadd] at h
+    exact h.symm
   refine ⟨rP / rK, ?_⟩
   have hP : P = A + (rP / rK) • (K - A) := by
     have h1 : P - A = rP • v := by
       have h := hrP
-      rw [vsub_eq_sub] at h
-      exact h.symm
+      rw [vadd_eq_add] at h
+      rw [← h]
+      abel
     have h2 : K - A = rK • v := by
       have h := hrK
-      rw [vsub_eq_sub] at h
-      exact h.symm
+      rw [vadd_eq_add] at h
+      rw [← h]
+      abel
     rw [h2, smul_smul, div_mul_cancel₀ _ hrK0, ← h1]
     abel
   have hcoord : ∀ i : Fin 2, P i = A i + (rP / rK) * (K i - A i) := by
@@ -226,11 +238,10 @@ theorem imo2010P4_bridge_tangent
   have hsc_norm : ‖s - c‖ = dist S C / R :=
     imo2010P4_norm_normalize_sub O S C hR
   have hpyth : ‖s‖ ^ 2 = ‖s - c‖ ^ 2 + 1 := by
-    rw [hs_norm, hsc_norm, div_pow, div_pow, ← add_div,
-      div_eq_iff (pow_ne_zero 2 (ne_of_gt hR))]
     have hCO : dist C O = R := by rw [dist_comm]; exact hOC
-    rw [htan, hCO]
-    ring
+    rw [hs_norm, hsc_norm]
+    field_simp
+    linear_combination htan - (dist C O + R) * hCO
   have hsq : ∀ z : ℂ, ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
     intro z
     rw [Complex.sq_norm, Complex.normSq_apply]
@@ -252,11 +263,11 @@ theorem imo2010P4_ne_of_not_collinear
     A ≠ B ∧ B ≠ C ∧ A ≠ C := by
   refine ⟨?_, ?_, ?_⟩ <;> intro heq <;> apply h
   · subst heq
-    simpa using collinear_pair ℝ B C
+    simpa using collinear_pair ℝ _ _
   · subst heq
-    simpa using collinear_pair ℝ A C
+    simpa using collinear_pair ℝ _ _
   · subst heq
-    simpa using collinear_pair ℝ A B
+    simpa using collinear_pair ℝ _ _
 
 /-- The circumradius is positive: `dist O A ≠ 0`, else
 `A = O = B`, contradicting non-collinearity. -/
