@@ -11,3 +11,8 @@ provenance attestation verifies against this repository.
 Scope: attestation covers the wheel/sdist built in the packaging
 wheel job only. It is provenance evidence, not a correctness proof;
 Lean kernel evidence remains separate.
+
+Second verification (same day): Packaging run 49622905214 wheel
+`hcsmath-0.6.9-py3-none-any.whl` (59110 bytes) downloaded and
+`gh attestation verify ... --repo timfromhcs/HCSMath-Research-Engine`
+again exit 0. Routine duty, recorded for continuity.
