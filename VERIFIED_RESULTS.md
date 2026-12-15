@@ -429,3 +429,14 @@ at the end of the file is recorded here.
   complex hypotheses, the Euclidean bridge, and IMO 2010
   Problem 4 itself remain unproved.
 - Corpus total: 188 formally verified declarations.
+
+## Imo2010P4 complex statement (Helper, reviewed by Lead)
+- `HCSMath.imo2010P4_complex_statement` and
+  `HCSMath.imo2010P4_interior_ne_vertex` in
+  lean/HCSMath/Imo2010P4Complex.lean, kernel-checked by CI run
+  49580795183 Lean job (Lean 4.36.0, lake build success), axiom
+  audit clean for both: [propext, Classical.choice, Quot.sound].
+- This proves the complex unit-circle model statement. It does
+  NOT prove the Euclidean Imo2010P4Statement, the bridge between
+  them, or IMO 2010 Problem 4 itself.
+- Corpus total: 190 formally verified declarations.
