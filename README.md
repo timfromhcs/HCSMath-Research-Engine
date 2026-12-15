@@ -14,7 +14,7 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-146%20passing-success)
-![Theorems](https://img.shields.io/badge/Lean%20declarations-182-blueviolet)
+![Theorems](https://img.shields.io/badge/Lean%20declarations-183-blueviolet)
 
 </div>
 
@@ -53,7 +53,7 @@ plain English above the code.
 <td width="50%">
 
 ### Corpus
-**182** Lean declarations
+**183** Lean declarations
 <br><sub>14 files · Waves 5–15 + AM-GM · recount-verified</sub>
 
 </td>

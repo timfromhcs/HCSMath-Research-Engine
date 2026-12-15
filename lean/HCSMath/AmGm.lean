@@ -77,6 +77,8 @@ No novelty is claimed; these are classical textbook inequalities.
 - `HCSMath.sqrt_add_sqrt_ge_sqrt_add_two`: triangle inequality for
   two-term vectors: `Real.sqrt ((a + c) ^ 2 + (b + d) ^ 2)
   ≤ Real.sqrt (a ^ 2 + b ^ 2) + Real.sqrt (c ^ 2 + d ^ 2)`.
+- `HCSMath.brahmagupta_fibonacci_identity`: the product-of-sums-of-
+  squares identity `(a²+b²)(c²+d²) = (ac-bd)² + (ad+bc)²`.
 
 ## Implementation notes
 
@@ -459,6 +461,19 @@ theorem sqrt_add_sqrt_ge_sqrt_add_two (a b c d : ℝ) :
   rwa [Real.sqrt_sq (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))]
     at hle
 
+/-- **Brahmagupta-Fibonacci identity.** For all real numbers
+`a`, `b`, `c`, `d`,
+`(a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)
+  = (a * c - b * d) ^ 2 + (a * d + b * c) ^ 2`.
+
+Proof idea: expand both sides; every cross term cancels. This is
+the algebraic identity behind the two-term Cauchy-Schwarz proof
+above (its difference form), stated here as an equality. -/
+theorem brahmagupta_fibonacci_identity (a b c d : ℝ) :
+    (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)
+      = (a * c - b * d) ^ 2 + (a * d + b * c) ^ 2 := by
+  ring
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -474,6 +489,7 @@ end HCSMath
 #print axioms HCSMath.sq_sum_three_ge_three_mul_sum_prod
 #print axioms HCSMath.sq_sum_three_eq_iff
 #print axioms HCSMath.sq_sum_le_three_mul_sum_sq
+#print axioms HCSMath.brahmagupta_fibonacci_identity
 #print axioms HCSMath.nesbitt
 #print axioms HCSMath.geom_mean_le_arith_mean_two
 #print axioms HCSMath.harmonic_mean_le_geom_mean_two
