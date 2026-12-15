@@ -20,8 +20,10 @@ results in this file are the power-of-the-point identity
 `imo2010P4_similarity_signed` (exact proposition
 `Imo2010P4SimilaritySigned`) and the step-2(b) chord-uniqueness
 bridge `imo2010P4_second_intersection_unique` (exact
-proposition `Imo2010P4SecondIntersectionUnique`), and only
-those may be cited
+proposition `Imo2010P4SecondIntersectionUnique`) and the
+SC = SP condition polynomial `imo2010P4_sc_sp_condition`
+(exact proposition `Imo2010P4ScSpCondition`, identity
+Lemma 1), and only those may be cited
 as kernel-checked, subject to the axiom audits printed at the end
 of this file. Neither proves the IMO conclusion.
 
@@ -402,6 +404,116 @@ theorem imo2010P4_second_intersection_unique :
     linear_combination (k' - (t : ℂ) * k') * haa + (a * (t : ℂ)) * hkk
   exact (imo2010P4_second_intersection_formula a p ha hpa).2.2 k' hchord
 
+/-- **SC = SP condition polynomial (identity Lemma 1).** Under the
+unit-circle, chord, tangency and `‖s - c‖ = ‖s - p‖` hypotheses,
+the complex polynomial
+`C = 2abc·conj p - ab·p·conj p - ab - ac²·conj p + ap
+     - bc²·conj p + bp + c²·p·conj p + c² - 2cp`
+vanishes. This is the exact factor isolated in the step-2(b)
+factorization of the goal numerator `(a - b)(p·conj p - 1)²·C`
+(Lead's signed assignment, Issue #1 comment 7739325658; claim
+7739416653, queue confirmed 7739430288). Proved as
+`imo2010P4_sc_sp_condition` below. This does not prove
+`‖m - k‖ = ‖m - l‖`, `Imo2010P4ComplexStatement`, or the IMO
+2010 Problem 4 conclusion: denominator nonvanishing and the
+norm-equality assembly are the remaining identity lemmas. -/
+def Imo2010P4ScSpCondition : Prop :=
+  ∀ (a b c s p : ℂ),
+    ‖a‖ = 1 → ‖b‖ = 1 → ‖c‖ = 1 →
+    (∃ t : ℝ, s = a + (t : ℂ) * (b - a)) →
+    ((s - c) * (starRingEnd ℂ c)).re = 0 →
+    ‖s - c‖ = ‖s - p‖ →
+    2 * a * b * c * (starRingEnd ℂ p) - a * b * p * (starRingEnd ℂ p) -
+      a * b - a * c ^ 2 * (starRingEnd ℂ p) + a * p -
+      b * c ^ 2 * (starRingEnd ℂ p) + b * p +
+      c ^ 2 * p * (starRingEnd ℂ p) + c ^ 2 - 2 * c * p = 0
+
+/-- **SC = SP condition polynomial, proved.** Exact proposition
+`Imo2010P4ScSpCondition`, nothing stronger.
+
+Proof (complex-native, no re/im expansion of the goal): the
+chord equation `s + ab·conj s = a + b` and the tangency equation
+in the form `s + c²·conj s = 2c` give, by subtraction and by the
+`ab`/`c²` combination respectively,
+`(ab - c²)·conj s = a + b - 2c` and
+`(ab - c²)·s = 2abc - c²(a + b)`.
+The hypothesis `‖s - c‖ = ‖s - p‖` plus tangency gives
+`p·conj p - s·conj p - p·conj s + 1 = 0`.
+The goal is then the exact polynomial combination
+`(c² - ab)` times that equation, minus `p` times the first
+displayed equation, minus `conj p` times the second
+(`linear_combination`; coefficients checked symbolically
+before submission, kernel verdict is the CI build). -/
+theorem imo2010P4_sc_sp_condition : Imo2010P4ScSpCondition := by
+  intro a b c s p ha hb hc hs htang hsp
+  obtain ⟨t, hs⟩ := hs
+  have hsq : ∀ z : ℂ, ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
+    intro z
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    ring
+  have hc' : c.re ^ 2 + c.im ^ 2 = 1 := by
+    rw [← hsq c, hc]
+    norm_num
+  have hunit : ∀ z : ℂ, ‖z‖ = 1 → z * (starRingEnd ℂ z) = 1 := by
+    intro z hz
+    have hz' : z.re ^ 2 + z.im ^ 2 = 1 := by
+      rw [← hsq z, hz]
+      norm_num
+    apply Complex.ext <;>
+      simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re,
+        Complex.conj_im, Complex.one_re, Complex.one_im]
+    · linear_combination hz'
+    · ring
+  have haa := hunit a ha
+  have hbb := hunit b hb
+  have hcc := hunit c hc
+  have hconj_s : (starRingEnd ℂ s) =
+      (starRingEnd ℂ a) +
+        (t : ℂ) * ((starRingEnd ℂ b) - (starRingEnd ℂ a)) := by
+    rw [hs]
+    simp only [map_add, map_mul, map_sub, Complex.conj_ofReal]
+  have hchord : s + a * b * (starRingEnd ℂ s) = a + b := by
+    rw [hconj_s, hs]
+    linear_combination (b * (1 - (t : ℂ))) * haa + (a * (t : ℂ)) * hbb
+  have htang' : (s.re - c.re) * c.re + (s.im - c.im) * c.im = 0 := by
+    have h := htang
+    simp only [Complex.mul_re, Complex.sub_re, Complex.sub_im,
+      Complex.conj_re, Complex.conj_im] at h
+    linear_combination h
+  have htang_c : s * (starRingEnd ℂ c) + c * (starRingEnd ℂ s) =
+      ((2 : ℝ) : ℂ) := by
+    apply Complex.ext <;>
+      simp only [Complex.add_re, Complex.add_im, Complex.mul_re,
+        Complex.mul_im, Complex.conj_re, Complex.conj_im,
+        Complex.ofReal_re, Complex.ofReal_im]
+    · linear_combination 2 * htang' + 2 * hc'
+    · ring
+  have htwo : ((2 : ℝ) : ℂ) = 2 := by norm_num
+  rw [htwo] at htang_c
+  have htang2 : s + c ^ 2 * (starRingEnd ℂ s) = 2 * c := by
+    linear_combination c * htang_c - s * hcc
+  have hI : (a * b - c ^ 2) * (starRingEnd ℂ s) = a + b - 2 * c := by
+    linear_combination hchord - htang2
+  have hS : (a * b - c ^ 2) * s = 2 * a * b * c - c ^ 2 * (a + b) := by
+    linear_combination a * b * htang2 - c ^ 2 * hchord
+  have hsp2 : (s.re - p.re) ^ 2 + (s.im - p.im) ^ 2 =
+      (s.re - c.re) ^ 2 + (s.im - c.im) ^ 2 := by
+    have h : ‖s - p‖ ^ 2 = ‖s - c‖ ^ 2 := by rw [← hsp]
+    rw [hsq (s - p), hsq (s - c)] at h
+    simp only [Complex.sub_re, Complex.sub_im] at h
+    exact h
+  have hII : p * (starRingEnd ℂ p) - s * (starRingEnd ℂ p) -
+      p * (starRingEnd ℂ s) + 1 = 0 := by
+    apply Complex.ext <;>
+      simp only [Complex.add_re, Complex.add_im, Complex.sub_re,
+        Complex.sub_im, Complex.mul_re, Complex.mul_im,
+        Complex.conj_re, Complex.conj_im, Complex.one_re,
+        Complex.one_im, Complex.zero_re, Complex.zero_im]
+    · linear_combination hsp2 - 2 * htang' - hc'
+    · ring
+  linear_combination (c ^ 2 - a * b) * hII - p * hI -
+    (starRingEnd ℂ p) * hS
+
 end HCSMath
 
 -- Axiom audits for the proved results above. Output is printed
@@ -412,3 +524,4 @@ end HCSMath
 #print axioms HCSMath.imo2010P4_step2_transport
 #print axioms HCSMath.imo2010P4_similarity_signed
 #print axioms HCSMath.imo2010P4_second_intersection_unique
+#print axioms HCSMath.imo2010P4_sc_sp_condition
