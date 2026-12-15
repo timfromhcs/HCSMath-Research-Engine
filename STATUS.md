@@ -1,0 +1,71 @@
+# STATUS.md
+
+Checkpoint: **2026-12-15T11:47:36Z** (Wave 5 endless-work round integrated; GitHub repo created, snapshot push).
+Next checkpoint: after first CI run.
+
+## Wave status
+
+| Wave | Scope | Status |
+|---|---|---|
+| 1 | Discovery | Done: 36 public repos audited, CQ-HECS/HCScrypt/HCSUDA audited, research/DISCOVERY_AUDIT.md |
+| 2 | Lean foundation, Python engine, docs, CI | Done locally: Python 39/39 tests pass, Lean core 13 theorems kernel-checked, loop_once runs |
+| 3 | Build/test/fix | Done locally (above); Mathlib build pending CI |
+| 4 | Publication | Initial public repo creation + snapshot push attempted 2026-12-15 (Tim authorized); result recorded in PUBLICATION_INDEX.md |
+| 3+ | See [ROADMAP.md](ROADMAP.md) | Not started |
+
+## Verified so far
+
+- 13 elementary core-Lean theorems (`lean/HCSMath/Basic.lean`)
+  kernel-checked locally 2026-12-15 with Lean 4.36.0, axiom audit
+  clean (no `sorryAx`). Details + exact commands:
+  [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md). No novelty claimed.
+- Mathlib-dependent theorems: `pending_verification` (no local
+  Mathlib build in Wave 2; CI will run `lake exe cache get` +
+  `lake build`).
+
+## Environment (Wave 2 check, 2026-12-15)
+
+- Initially no `lean`/`lake`/`elan` on the VM. Installed elan 4.5.0
+  via the official script into `~/.elan` with default toolchain
+  `leanprover/lean4:v4.36.0` (Lean 4.36.0, commit
+  `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`; Lake 5.0.0-src).
+  v4.36.0 was the latest stable Lean release found by web search on
+  2026-12-15 (released 2026-11-16).
+- Python 3.12.3 on the VM; CI pins Python 3.12.
+
+## Blockers / open decisions
+
+1. **Mathlib pin unverified locally.** `lean/lakefile.toml` pins
+   Mathlib `v4.36.0` to match `lean-toolchain`
+   `leanprover/lean4:v4.36.0`. The tag pairing was not verified by a
+   local clone/build (deliberately heavy; left to CI). If CI fails on
+   the pin, align `rev` + `lean-toolchain` to a matched pair from the
+   Mathlib tags page and re-run.
+2. **CI never run.** Workflows are written but no push is authorized
+   yet, so Python/Lean/audit jobs have no CI evidence. Local evidence
+   only: Lean core check + axiom audit (above).
+3. **License MIT final** (decided 2026-12-15 under TimFromHCS endless-work authorization).
+4. **No tag/release/Zenodo/preprint** in this wave; `release.yml` is manual-dispatch-only by design.
+
+## Decisions needed from TimFromHCS
+
+- Confirm CI result / Mathlib pin after first run.
+- Confirm Wave 3 target selection from [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md).
+
+## Publication attempt 2026-12-15 (Wave 4)
+
+- `timfromhcs/HCSMath-Research-Engine` did not exist (public API 404).
+- GitHub MCP `create_repository` (public, autoInit=false) was approved
+  but failed: `403 Resource not accessible by integration` — the Muse
+  GitHub App installation cannot create repositories.
+- Local repo is push-ready: initial commit `68615ae`, 51 files, clean tree.
+- Next step (Tim): create empty public repo `HCSMath-Research-Engine`
+  at https://github.com/new (no README/license init), add it to the
+  Muse GitHub App installation repository selection, then the snapshot
+  push can run. No tag/release/Zenodo/preprint in this wave.
+
+## Publication push attempt 2026-12-15T11:48:24Z
+- Repo https://github.com/timfromhcs/HCSMath-Research-Engine public, confirmed empty (branches [], commits 409 empty).
+- Snapshot push (61 files, main) approved but failed twice: `403 Resource not accessible by integration` on POST git/trees — Muse GitHub App has no write access to this new repo (not in App repository selection).
+- Side effect of initialization: remote main now has Initial commit c6e36f26a64b5d0b688a5641ddac92e516190dca with empty README.md. No snapshot files pushed, no sync record advanced.
+- Next: Tim adds HCSMath-Research-Engine to Muse GitHub App repository selection, then re-run snapshot push (README replacement intended). CI cannot run until push succeeds.
