@@ -361,3 +361,18 @@ at the end of the file is recorded here.
   fixed via simpa in 45c8b83), axiom audit clean:
   [propext, Classical.choice, Quot.sound].
 - Corpus total: 181 formally verified declarations.
+
+## Imo2010P4 step-2(b) chord-uniqueness bridge (Helper)
+- `HCSMath.imo2010P4_second_intersection_unique` in
+  lean/HCSMath/Imo2010P4Complex.lean: unit `a`, `k'`, `p != a`,
+  `p` on the real line through `a` and `k'` imply
+  `k' = (p-a)/(1-a*conj p)` (exact proposition
+  `Imo2010P4SecondIntersectionUnique`; cyclically for `l`, `m`),
+  kernel-checked by CI run 49569617451 Lean job 152631272489
+  (Lean 4.36.0, lake build), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
+- Lead signed assignment Issue #1 comment 7738852320. This
+  identifies the statement's `k, l, m` with the rational
+  formulas; the norm identity `||m-k|| = ||m-l||` and IMO 2010
+  Problem 4 itself remain unproved.
+- Corpus total: 182 formally verified declarations.
