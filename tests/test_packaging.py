@@ -1,0 +1,60 @@
+"""Packaging/web invariants: metadata, honest README/web claims, scripts."""
+import json
+import re
+import tomllib
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+def _theorem_total() -> int:
+    n = 0
+    for f in (ROOT / "lean/HCSMath").glob("*.lean"):
+        n += len(re.findall(r"^(?:theorem|lemma)\s",
+                            f.read_text(encoding="utf-8"), re.M))
+    return n
+
+
+class TestPackaging(unittest.TestCase):
+    def test_pyproject_version_matches_VERSION(self):
+        data = tomllib.loads((ROOT / "pyproject.toml").read_text(encoding="utf-8"))
+        version_file = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertEqual(data["project"]["version"], version_file)
+        self.assertEqual(data["build-system"]["build-backend"],
+                         "setuptools.build_meta")
+        self.assertIn("hcsmath", data["project"]["scripts"])
+
+    def test_packaging_scripts_exist(self):
+        for rel in ["packaging/hcsmath_app.py", "packaging/hcsmath.iss",
+                    "packaging/hcsmath.ico", "scripts/build_packaging.ps1",
+                    "docs/assets/hcsmath-logo.svg"]:
+            self.assertTrue((ROOT / rel).is_file(), rel)
+        iss = (ROOT / "packaging/hcsmath.iss").read_text(encoding="utf-8")
+        self.assertIn("HCSMath.exe", iss)
+        self.assertIn("LicenseFile=..\\LICENSE", iss)
+
+    def test_readme_graphics_match_recount(self):
+        for rel in ["docs/graphics/readme-corpus.svg",
+                    "docs/graphics/readme-status.svg"]:
+            self.assertTrue((ROOT / rel).is_file(), rel)
+        data = json.loads((ROOT / "web/data.json").read_text(encoding="utf-8"))
+        self.assertEqual(data["theorems_total"], _theorem_total())
+
+    def test_readme_is_honest_about_missing_pieces(self):
+        readme = (ROOT / "README.md").read_text(encoding="utf-8")
+        for needle in ["not yet", "**no** Vulkan", "no prize problem is solved",
+                       "not on PyPI yet", "deploy is **not done yet**"]:
+            self.assertIn(needle, readme)
+
+    def test_web_demo_never_claims_kernel(self):
+        page = (ROOT / "web/index.html").read_text(encoding="utf-8")
+        self.assertIn("kein Lean-Kernel", page)
+        self.assertIn("not a proof", page)
+        self.assertIn("data.json", page)
+        self.assertTrue((ROOT / "web/vercel.json").is_file())
+        self.assertTrue((ROOT / "web/favicon.svg").is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()

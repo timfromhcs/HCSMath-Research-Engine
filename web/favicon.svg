@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="HCSMath logo">
+  <title>HCSMath Research Engine</title>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="#1b2a4a"/>
+  <rect x="8" y="8" width="240" height="240" rx="48" fill="none" stroke="#7ea6e0" stroke-width="6"/>
+  <!-- sigma made of bars -->
+  <g fill="#f2f5fb">
+    <rect x="62" y="58" width="132" height="26" rx="6"/>
+    <rect x="62" y="172" width="132" height="26" rx="6"/>
+    <polygon points="196,58 150,116 128,128 150,140 196,198 162,198 128,156 94,198 62,198 108,128 62,58"/>
+  </g>
+  <circle cx="196" cy="60" r="13" fill="#7ddb9a"/>
+</svg>
