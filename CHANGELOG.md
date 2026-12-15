@@ -8,6 +8,18 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.5.0 — 2026-12-15
+
+- AGENT_PLAN_V4.md: new master plan (10 repo + 10 web research
+  rounds; SOTA problem board; Teacher/Watcher/Builder/Problem-Former
+  roles; self-healing loop specification; supply-chain hardening
+  backlog incl. Action SHA pinning and kernel cross-check roadmap).
+- scripts/self_audit.py: repo invariants as executable checks
+  (Lean audit, version sync, README/graphic recounts, web-copy
+  drift, workflow permissions, credential scan) + tests.
+- AGENTS.md: additive pointer to the master plan (hard rules unchanged).
+- Hunt tool and attempt log merged earlier are now on the v0.5 line.
+
 ## v0.4.0 — 2026-12-15
 
 - PLAN V3 (docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md): SOTA problem

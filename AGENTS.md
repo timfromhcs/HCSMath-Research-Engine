@@ -33,6 +33,13 @@ working here must follow.
    translation choices. A proof of a mistranslated statement verifies
    nothing about the original problem.
 
+**Master plan.** Execution order, roles (incl. Problem Former),
+self-healing specification and hardening backlog live in
+[AGENT_PLAN_V4.md](AGENT_PLAN_V4.md) (2026-12-15). It supersedes the
+execution order of earlier plans; the hard rules above and below
+remain unchanged and override it. Repo invariants are also enforced
+mechanically by `scripts/self_audit.py` in tests/CI.
+
 ## Roles
 
 | Role | Responsibility | May not |
