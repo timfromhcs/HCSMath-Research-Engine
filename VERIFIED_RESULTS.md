@@ -429,3 +429,20 @@ at the end of the file is recorded here.
   complex hypotheses, the Euclidean bridge, and IMO 2010
   Problem 4 itself remain unproved.
 - Corpus total: 188 formally verified declarations.
+
+## Imo2010P4 complex statement assembly (Helper, awaiting Lead review)
+- `HCSMath.imo2010P4_interior_ne_vertex` and
+  `HCSMath.imo2010P4_complex_statement` in
+  lean/HCSMath/Imo2010P4Complex.lean: the full complex-model
+  statement `Imo2010P4ComplexStatement` (unit circle, strict
+  barycentric interior, second intersections, tangent point,
+  SC = SP implies ||m-k|| = ||m-l||), assembled from
+  interior p != a,b,c, the second-intersection uniqueness
+  bridge, C = 0 from the s hypotheses, and the norm identity
+  from C = 0. Kernel-checked by CI run 49580795183 (all jobs
+  success incl. Lean build and sorry/admit audit), axiom audit
+  clean for both: [propext, Classical.choice, Quot.sound].
+- Exact claim only: complex-model statement. Equivalence with
+  the Euclidean `Imo2010P4Statement` (bridge) and therefore the
+  official IMO 2010 Problem 4 statement remain unproved.
+- Corpus total: 190 formally verified declarations.
