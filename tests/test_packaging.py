@@ -70,6 +70,8 @@ class TestPackaging(unittest.TestCase):
                        "theorem four_div_le_inv_add_inv",
                        "theorem eight_mul_le_prod_add",
                        "theorem add_sq_le_one_add_sq_mul",
+                       "theorem sq_div_add_sq_div_ge",
+                       "Titu's lemma (Engel form), two terms",
                        "#print axioms HCSMath.four_mul_le_add_sq"]:
             self.assertIn(needle, src)
         log = (ROOT / "RESEARCH_LOG.md").read_text(encoding="utf-8")

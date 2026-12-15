@@ -180,6 +180,14 @@ Same Brilliant AM-GM page is the source context (pairwise AM-GM
 multiplied cyclically); the second follows from the square
 (a*b-1)^2 identity. No novelty claimed.
 
+Addendum 3 (same day): Titu's lemma general statement, verbatim
+checked 2026-12-15 on Brilliant "Titu's Lemma" page: for positive
+reals a1..an and b1..bn, sum a_i^2/b_i >= (sum a_i)^2/(sum b_i).
+Formalized here only as the n=2 specialization
+sq_div_add_sq_div_ge in AmGm.lean (a,b real; x,y positive).
+The general n-term statement is NOT claimed. Source:
+https://brilliant.org/wiki/titus-lemma/
+
 ## 2026-12-15 — Helper: Imo2010P4 fidelity-first slice (statement only)
 
 Signed Lead assignment (Issue #1 comment 7736405064, PGP VALIDSIG
