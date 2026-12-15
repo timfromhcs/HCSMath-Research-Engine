@@ -1,7 +1,7 @@
 # STATUS.md
 
-Checkpoint: **2026-12-15T22:00:00Z** (latest release per VERSION/releases list, with full release
-assets + SLSA attestations; corpus 209 declarations, 186 tests; web
+Checkpoint: **2026-12-15T22:30:00Z** (latest release per VERSION/releases list, with full release
+assets + SLSA attestations; corpus 209 declarations, 187 tests; web
 demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved
 (bridge interior + normalization + final implication, v0.6.15/16)).
 Next checkpoint: v1.0.0 gate review after corpus-freeze window

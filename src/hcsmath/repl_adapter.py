@@ -97,6 +97,9 @@ class LeanReplSession:
             raise ReplError(
                 "lean REPL not found (build leanprover-community/repl "
                 "against this toolchain or set HCSMATH_REPL_CMD)")
+        if isinstance(timeout_s, bool) or not (0 < float(timeout_s) <= 3600):
+            # Auditor A7-1: validate before spawning anything.
+            raise ReplError(f"invalid REPL timeout: {timeout_s!r}")
         self.timeout_s = float(timeout_s)
         self._proc = subprocess.Popen(
             self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
