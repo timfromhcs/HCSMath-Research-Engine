@@ -29,6 +29,15 @@ checkpoints/
 .vscode/
 *.swp
 
+# Packaging build outputs (rebuild via scripts/build_packaging.ps1)
+dist-test/
+dist-exe/
+dist-installer/
+build-exe/
+build/
+packaging/*.spec
+.hypothesis/
+
 # Local secrets / environment (never commit)
 .env
 *.env

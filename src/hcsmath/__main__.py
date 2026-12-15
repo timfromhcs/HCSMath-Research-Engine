@@ -1,4 +1,4 @@
-"""CLI: python -m hcsmath {audit FILE...|translate TEXT|loop-once}"""
+"""CLI: python -m hcsmath {audit FILE...|translate TEXT|loop-once|serve|mcp}"""
 import json, sys
 from .agents import LoopRunner
 from .audit import audit_lean_file, trust_boundary_report
@@ -15,6 +15,14 @@ def main(argv=None) -> int:
         return 0 if all(r.ok for r in reports) else 1
     if cmd == "translate" and rest:
         print(to_lean(parse_natural_language(" ".join(rest)))); return 0
+    if cmd == "serve":
+        from .api import run_server
+        run_server(port=int(rest[0]) if rest else 8765)  # pragma: no cover
+        return 0  # pragma: no cover
+    if cmd == "mcp":
+        from .mcp_server import serve_stdio
+        serve_stdio()  # pragma: no cover
+        return 0  # pragma: no cover
     if cmd == "loop-once":
         report = LoopRunner().loop_once()
         for r in report.records:

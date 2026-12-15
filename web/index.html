@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCSMath Research Engine — Web Demo (static, no kernel)</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<style>
+:root { color-scheme: light dark; --bg:#f7f7f5; --fg:#1b1b18; --card:#fff; --line:#d8d8d0; --info:#2456a6; --warn:#8a5a00; }
+@media (prefers-color-scheme: dark) { :root { --bg:#121210; --fg:#ecece6; --card:#1c1c19; --line:#3a3a34; --info:#9db9ec; --warn:#f0c36d; } }
+body { margin:0; font:16px/1.5 system-ui,sans-serif; background:var(--bg); color:var(--fg); }
+header,main,footer { max-width:64rem; margin:0 auto; padding:1rem; }
+section { background:var(--card); border:1px solid var(--line); border-radius:.6rem; padding:1rem; margin-bottom:1rem; }
+.badge { display:inline-block; padding:.05rem .5rem; border:1px solid currentColor; border-radius:1rem; font-size:.85rem; font-weight:600; }
+.b-warn { color:var(--warn); } .b-info { color:var(--info); }
+textarea,input { width:100%; padding:.5rem; margin:.3rem 0 .7rem; background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:.4rem; }
+button { padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem; background:var(--card); color:var(--fg); font-weight:600; cursor:pointer; }
+:focus-visible { outline:3px solid var(--info); outline-offset:2px; }
+pre { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line); border-radius:.4rem; padding:.6rem; }
+table { border-collapse:collapse; width:100%; } th,td { border-bottom:1px solid var(--line); padding:.3rem .5rem; text-align:left; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HCSMath Research Engine — Web Demo</h1>
+  <p><span class="badge b-warn">static demo — kein Lean-Kernel, kein Server</span></p>
+  <p>This page runs <strong>entirely in your browser</strong>: it shows live
+  repository counts and two small client-side demos (text audit + bounded
+  counterexample search for a mini grammar). It can <strong>not</strong> verify
+  proofs. Real kernel checks, the full GUI, API and MCP run locally:
+  download the Windows EXE/installer or run
+  <code>PYTHONPATH=src python -m hcsmath serve</code> / <code>mcp</code> from the repo.
+  Status labels on this page never claim <em>formally_verified</em>.</p>
+</header>
+<main>
+  <section aria-labelledby="counts-h">
+    <h2 id="counts-h">Corpus (from data.json, regenerated from the repo)</h2>
+    <div id="counts" aria-live="polite">Loading data.json…</div>
+  </section>
+
+  <section aria-labelledby="audit-h">
+    <h2 id="audit-h">Demo audit (browser regex — not a kernel)</h2>
+    <label for="src">Lean source</label>
+    <textarea id="src" rows="5">theorem t : True := by sorry</textarea>
+    <button id="audit" type="button">Audit text</button>
+    <pre id="audit-out" aria-live="polite"></pre>
+  </section>
+
+  <section aria-labelledby="counter-h">
+    <h2 id="counter-h">Demo counterexample search (mini grammar)</h2>
+    <p>Grammar: <code>for all natural n, EXPR CMP EXPR</code> with
+    <code>+ - * ^</code> (Nat truncated subtraction), literals, <code>n</code>,
+    comparisons <code>= &lt; &lt;=</code>. Bounded — absence is not a proof.</p>
+    <label for="stmt">Statement</label>
+    <input id="stmt" value="for all natural n, n + 1 = n">
+    <label for="bound">Bound</label>
+    <input id="bound" type="number" value="20" min="0" max="1000">
+    <button id="counter" type="button">Search</button>
+    <pre id="counter-out" aria-live="polite"></pre>
+  </section>
+
+  <section aria-labelledby="next-h">
+    <h2 id="next-h">Roadmap links</h2>
+    <p>Full GUI/API/MCP: local EXE or <code>python -m hcsmath serve|mcp</code>.
+    Browser-Python (Pyodide/WASM) and Lean-in-browser are evaluated in
+    <code>docs/PLAN_V2_PACKAGING_WEB_2026-12-15.md</code> — not yet shipped here.</p>
+  </section>
+</main>
+<footer><p>Verification rule: only Lean kernel-checked exact propositions with a
+clean axiom audit are <em>formally verified</em> — never on this demo page.
+Made with love by HCSMEDIA and TimFromHCS.</p></footer>
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+fetch("data.json").then(r => r.json()).then(d => {
+  let h = "<p>Version <strong>" + esc(d.version) + "</strong> · theorems/lemmas: <strong>" +
+    d.theorems_total + "</strong> · test methods: <strong>" + d.test_methods + "</strong></p><table><thead><tr><th>File</th><th>Declarations</th></tr></thead><tbody>";
+  for (const [k,v] of Object.entries(d.theorems_by_file)) h += "<tr><td>" + esc(k) + "</td><td>" + v + "</td></tr>";
+  $("counts").innerHTML = h + "</tbody></table><p><small>" + esc(d.note) + "</small></p>";
+}).catch(() => { $("counts").textContent = "data.json could not be loaded."; });
+
+$("audit").addEventListener("click", () => {
+  const src = $("src").value.replace(/--.*$/gm, "").replace(/"([^"\\]|\\.)*"/g, '""');
+  const hits = [...src.matchAll(/\b(sorry|admit|native_decide)\b/g)].map(m => m[1]);
+  $("audit-out").textContent = hits.length
+    ? "Demo-Audit findings: " + hits.join(", ") + " (text only, no kernel)"
+    : "Demo-Audit: no sorry/admit/native_decide text found (text only, no kernel)";
+});
+
+/* tiny expression parser for the demo grammar */
+function tokenize(s) {
+  const toks = []; let i = 0;
+  while (i < s.length) {
+    const c = s[i];
+    if (c === " ") { i++; continue; }
+    if (c >= "0" && c <= "9") { let j = i; while (j < s.length && /\d/.test(s[j])) j++; toks.push({t:"num", v:+s.slice(i,j)}); i = j; continue; }
+    if (/[A-Za-z_]/.test(c)) { let j = i; while (j < s.length && /[A-Za-z_]/.test(s[j])) j++; toks.push({t:"id", v:s.slice(i,j)}); i = j; continue; }
+    if (s.startsWith("<=", i)) { toks.push({t:"op", v:"<="}); i += 2; continue; }
+    if ("+-*^=<".includes(c)) { toks.push({t:"op", v:c}); i++; continue; }
+    throw new Error("unexpected character " + c);
+  }
+  return toks;
+}
+function parseStmt(text) {
+  const m = text.match(/^for all natural ([A-Za-z_]\w*),\s*(.+)$/);
+  if (!m) throw new Error("expected: for all natural n, EXPR CMP EXPR");
+  const varName = m[1], toks = tokenize(m[2]); let p = 0;
+  const peek = () => toks[p];
+  function expr() {
+    let node = term();
+    while (peek() && peek().t === "op" && ["+","-"].includes(peek().v)) {
+      const op = toks[p++].v; node = {kind:"bin", op, l:node, r:term()};
+    }
+    return node;
+  }
+  function term() {
+    let node = factor();
+    while (peek() && peek().t === "op" && ["*","^"].includes(peek().v)) {
+      const op = toks[p++].v; node = {kind:"bin", op, l:node, r:factor()};
+    }
+    return node;
+  }
+  function factor() {
+    const tk = toks[p++];
+    if (!tk) throw new Error("unexpected end");
+    if (tk.t === "num") return {kind:"num", v:tk.v};
+    if (tk.t === "id" && tk.v === varName) return {kind:"var"};
+    throw new Error("unsupported token " + tk.v);
+  }
+  const l = expr();
+  const cmp = toks[p++];
+  if (!cmp || cmp.t !== "op" || !["=","<","<="].includes(cmp.v)) throw new Error("expected comparison = < <=");
+  const r = expr();
+  if (p !== toks.length) throw new Error("trailing tokens");
+  return {varName, cmp: cmp.v, l, r};
+}
+function ev(node, n) {
+  if (node.kind === "num") return node.v;
+  if (node.kind === "var") return n;
+  const a = ev(node.l, n), b = ev(node.r, n);
+  return {"+":a+b, "-":Math.max(0,a-b), "*":a*b, "^":a**b}[node.op];
+}
+$("counter").addEventListener("click", () => {
+  try {
+    const st = parseStmt($("stmt").value);
+    const bound = Math.max(0, Math.min(1000, +$("bound").value || 0));
+    for (let n = 0; n <= bound; n++) {
+      const a = ev(st.l, n), b = ev(st.r, n);
+      const holds = st.cmp === "=" ? a === b : st.cmp === "<" ? a < b : a <= b;
+      if (!holds) {
+        $("counter-out").textContent = "counterexample_found: " + st.varName + " = " + n +
+          " (left=" + a + ", right=" + b + ") — demo search, no kernel verdict";
+        return;
+      }
+    }
+    $("counter-out").textContent = "none_within_bound (0.." + bound + ") — absence is NOT a proof";
+  } catch (e) {
+    $("counter-out").textContent = "parse error: " + e.message;
+  }
+});
+</script>
+</body>
+</html>

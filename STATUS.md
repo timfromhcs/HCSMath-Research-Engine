@@ -162,3 +162,21 @@ Next checkpoint: after first CI run.
 - VERSION unchanged 0.1.3 (no release spam); v0.1.3 auto-release
   published 2026-12-15T12:24:08Z after Wave11 CI success.
   Wave12 CI 49539635011 was in_progress at slice start.
+
+## Wave 14 / v0.2.0 2026-12-15T12:30:13Z
+- Direction: big problems first, then build out, then prove, with
+  graphics, proof explanations, neutral Gegenprofil without oracle.
+- research/BIG_PROBLEMS_2026-12-15.md; docs/graphics/*.svg;
+  docs/proofs/WAVE14_EXPLAINED.md; src/hcsmath/adversarial.py.
+- Wave14 +12 kernel-checked (143 core, 147 total formally verified),
+  incl. Collatz/Goldbach/Twin/Beal partial lemmas, not solutions.
+  Lean exit 0, axiom audit clean (propext/Quot.sound or none).
+- Python 77/77. VERSION 0.2.0, artifact HCSMATH-2026-0011.
+
+## Wave 15 2026-12-15T12:34:39Z
+- Wave15: +12 kernel-checked (155 core, 159 total formally verified),
+  deeper big-problem finite checks + adversarial traps 91/221,
+  bounded Beal box, primeCheck15 no-divisor soundness.
+- Python 79/79 (bounded_counterexample_search, absence != proof),
+  graphics corpus W15=159, docs/proofs/WAVE15_EXPLAINED.md.
+- Artifact HCSMATH-2026-0012. VERSION unchanged 0.2.0 (no release spam).

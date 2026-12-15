@@ -8,6 +8,42 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.3.0 — 2026-12-15
+
+- Lead expansion merged to main: agent comms + lease protocol
+  (AGENT_COMMS.md), PLAN V1/V2, role skills, PGP identity exchange.
+- One tool registry behind HTTP API, CLI and real MCP stdio server
+  (spec 2025-11-25); kernel/axiom evidence tools (never
+  formally_verified from API layer); embedded local GUI.
+- Packaging: pure-Python wheel (pyproject), Windows EXE (PyInstaller)
+  and Inno Setup installer built and smoke-tested locally; CI
+  packaging workflow builds artifacts only (no publish).
+- Web: static Vercel-ready demo under web/ (not deployed; no kernel
+  in browser, honestly labelled). Rust/Vulkan/CUDA remain plan-only.
+- Mutation suite + Hypothesis property tests + optional Z3
+  counterexample backend (seeded, models re-verified by evaluator).
+- Completely redesigned README with graphics generated from recounts
+  (159 Lean declarations, 128 test methods at release time).
+- Verification rule unchanged: only Lean kernel-checked exact
+  propositions with clean axiom audit are formally verified.
+
+## v0.2.0 — 2026-12-15
+
+- Big problems scan research/BIG_PROBLEMS_2026-12-15.md (Millennium,
+  Beal, Erdős, Collatz, Goldbach, Twin Prime, abc; 2026 AI claims
+  claimed/unverified, no sponsor award).
+- Graphics scripts/make_graphics.py -> docs/graphics/*.svg (corpus
+  growth, problem map, proof dependency, Collatz/Goldbach data).
+- Proof explanations docs/proofs/WAVE14_EXPLAINED.md (DE/EN) and
+  neutral adversarial Gegenprofil without oracle
+  (src/hcsmath/adversarial.py, docs/ADVERSARIAL_NEUTRAL.md).
+- Wave14: +12 kernel-checked theorems incl. Collatz/Goldbach/Twin
+  Prime/Beal partial sub-lemmas (not solutions); corpus 143 core +
+  4 Mathlib = 147 formally verified. Python 77/77 tests.
+- Artifact HCSMATH-2026-0011. Note: Wave13/artifact 0010 were
+  completed by the 3-minute cron before this direction landed, so
+  this milestone is Wave14/0011 to avoid overwriting it.
+
 ## v0.1.3 — 2026-12-15
 
 - Wave 11: 12 core-Lean theorems kernel-checked locally

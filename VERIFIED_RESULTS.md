@@ -172,3 +172,22 @@ at the end of the file is recorded here.
   Prior art: standard Nat/Bool/Int/Option/List lemmas; no novelty claimed.
 - Corpus total: 131 core theorems (119+12) + 4 Mathlib =
   135 formally verified exact propositions.
+
+## Wave 14 (2026-12-15T12:30:13Z)
+- Wave14: 12 core-Lean theorems in lean/HCSMath/Wave14.lean
+  kernel-checked locally, Lean 4.36.0, exit 0, axiom audit clean
+  (propext/Quot.sound or none, no placeholder axiom).
+- Big-problem partials: Collatz even/odd step + orbit 27, Goldbach
+  100 and even 4..20 finite check, twin pair 11/13, Beal example.
+  Exact sub-statements only; no big problem solved, no novelty.
+- Corpus total: 143 core + 4 Mathlib = 147 formally verified.
+
+## Wave 15 (2026-12-15T12:34:39Z)
+- Wave15: 12 core-Lean theorems in lean/HCSMath/Wave15.lean
+  kernel-checked locally, Lean 4.36.0, exit 0, axiom audit clean
+  (none, or propext/Quot.sound/Classical.choice; no placeholder axiom).
+- Big-problem partials deepened (Collatz 1..50, Goldbach 4..50 and
+  1000, twin pairs, bounded Beal box, prime gap 113..127) plus
+  adversarial traps 91/221. Exact sub-statements only; no big
+  problem solved, no novelty claimed.
+- Corpus total: 155 core + 4 Mathlib = 159 formally verified.

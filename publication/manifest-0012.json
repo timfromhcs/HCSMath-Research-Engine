@@ -1,0 +1,14 @@
+{
+  "result_id": "HCSMATH-2026-0012",
+  "timestamp_utc": "2026-12-15T12:34:39Z",
+  "files": {
+    "lean/HCSMath/Wave15.lean": "f56979b0b3831503d82589b480c02f43261c2ea5ff71cac3f069bbae4771e8a1",
+    "lean/HCSMath.lean": "7a787f5ef2d84d8802698d1ae2c5557268804ca2bff34e423348aba39e6a9716",
+    "scripts/make_graphics.py": "908bde15f755600841c2b18ad728a6f259fef5d674c3a6468200eb93ba67a8d6",
+    "src/hcsmath/adversarial.py": "1848d3126d8029e462a97e7c1ddb1ec40962dcb43c7887b3a87072e9af6d59d1",
+    "tests/test_graphics_adversarial.py": "f67339232fb8def0d80d9aa14b0003ebaf6a78298cc2c6212287c79deeb69b0c",
+    "docs/proofs/WAVE15_EXPLAINED.md": "2edf834e4a29814d0100fe2699f74ac3063a4d296e678586e3a465ea2960ef2d",
+    "docs/graphics/corpus-growth.svg": "91735b4b3a6e59f8cab89a39c2130ba77be207fc63ecffdd858f08be73b4691e",
+    "publication/2026-12-15-wave15-checkpoint.md": "1eb8e55b0de0c18638f444d866b441f35f2ac72231d7084ec3e4480c1313173d"
+  }
+}

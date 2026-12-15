@@ -28,3 +28,10 @@ Re-check primary sources before acting on any entry; Wave 9 adds
 scheduled re-checks (see [ROADMAP.md](ROADMAP.md)).
 
 Wave 5 re-check 2026-12-15: no new sponsor award found in literature scan; all 2026 claims remain claimed/unverified. See research/WAVE5_LITERATURE_2026-12-15.md.
+
+## Re-check 2026-12-15 (big problems scan)
+
+No new sponsor award found. Dec 2026 Beal/abc/Riemann/Navier-Stokes
+claims remain `claimed / unverified`; Clay/AMS/Erdős payment requires
+refereed publication + acceptance/waiting rules. Details and sources:
+[research/BIG_PROBLEMS_2026-12-15.md](research/BIG_PROBLEMS_2026-12-15.md).

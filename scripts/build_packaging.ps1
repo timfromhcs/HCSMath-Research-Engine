@@ -1,0 +1,30 @@
+# Build wheel + Windows EXE + Inno installer (Windows, PowerShell).
+# Prereqs: pip install pyinstaller build; Inno Setup 6 (ISCC.exe on PATH or default location).
+$ErrorActionPreference = "Stop"
+Set-Location (Join-Path $PSScriptRoot "..")
+
+Write-Host "== Wheel =="
+python -m build --wheel --outdir dist-test .
+if ($LASTEXITCODE -ne 0) { throw "wheel build failed" }
+
+Write-Host "== EXE (PyInstaller onefile) =="
+python -m PyInstaller --onefile --windowed --name HCSMath `
+  --icon "$PWD\packaging\hcsmath.ico" --paths src `
+  --distpath dist-exe --workpath build-exe --specpath packaging `
+  packaging/hcsmath_app.py
+if ($LASTEXITCODE -ne 0) { throw "exe build failed" }
+
+Write-Host "== EXE smoke test =="
+$p = Start-Process dist-exe/HCSMath.exe -ArgumentList '--check','--port','8791' -Wait -PassThru -WindowStyle Hidden
+if ($p.ExitCode -ne 0) { throw "exe smoke test failed" }
+Write-Host "EXE smoke test OK"
+
+Write-Host "== Installer (Inno Setup) =="
+$iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
+if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
+if (-not $iscc) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
+if (-not $iscc) { $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
+if (-not (Test-Path $iscc)) { throw "ISCC.exe (Inno Setup 6) not found" }
+& $iscc packaging/hcsmath.iss
+if ($LASTEXITCODE -ne 0) { throw "installer build failed" }
+Write-Host "Done: dist-test/*.whl, dist-exe/HCSMath.exe, dist-installer/HCSMath-Setup.exe"

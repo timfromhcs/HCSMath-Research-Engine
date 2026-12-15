@@ -1,0 +1,75 @@
+name: "Packaging artifacts only, no publish"
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Build-only pipeline: wheel + Windows EXE + Inno installer as runner
+# artifacts. Nothing is published from here (no PyPI, no releases, no
+# secrets) - publishing stays a human-approved step (AGENTS.md rule 4).
+concurrency:
+  group: packaging-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  wheel:
+    name: Build python wheel
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Build wheel and sdist
+        run: |
+          python -m pip install build
+          python -m build --outdir dist-test .
+      - name: Smoke test installed wheel
+        run: |
+          python -m pip install dist-test/*.whl
+          python -c "import hcsmath; print(hcsmath.__name__)"
+          hcsmath loop-once | head -1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hcsmath-wheel
+          path: dist-test/
+
+  windows-exe:
+    name: Build Windows EXE and installer
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: python -m pip install pyinstaller build
+      - name: Build EXE with PyInstaller
+        shell: pwsh
+        run: |
+          python -m PyInstaller --onefile --windowed --name HCSMath `
+            --icon "$PWD\packaging\hcsmath.ico" --paths src `
+            --distpath dist-exe --workpath build-exe --specpath packaging `
+            packaging/hcsmath_app.py
+      - name: Smoke test EXE health endpoint
+        shell: pwsh
+        run: |
+          $p = Start-Process dist-exe/HCSMath.exe -ArgumentList '--check','--port','8791' -Wait -PassThru -WindowStyle Hidden
+          if ($p.ExitCode -ne 0) { throw "EXE smoke test failed" }
+      - name: Build Inno installer
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found on runner" }
+          & $iscc packaging/hcsmath.iss
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hcsmath-windows
+          path: |
+            dist-exe/HCSMath.exe
+            dist-installer/HCSMath-Setup.exe

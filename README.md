@@ -1,94 +1,219 @@
+<div align="center">
+
+<img src="docs/assets/hcsmath-logo.svg" width="112" alt="HCSMath logo">
+
 # HCSMath Research Engine
 
-An autonomous mathematical research system: discover open problems,
-formalize statements and proofs in Lean 4 + Mathlib, search for
-counterexamples and literature, and publish timestamped artifacts —
-with a hard rule that separates verified mathematics from everything
-else.
+**Autonomous mathematical research with a hard truth boundary.**
+<br>
+Open problems → formal statements → Lean kernel verdicts → timestamped artifacts.
+<br>
+Everything that is not kernel-checked is labelled as what it is — never upgraded.
 
-> **Verification policy (non-negotiable):** a result is *formally
-> verified* only for the exact proposition stated in Lean, only after
-> the Lean kernel has accepted the file containing it, and only with
-> no `sorry`/`admit` and no `sorryAx` in its axiom audit. Everything
-> else is labelled `pending_verification`, `claimed / unverified`, or
-> `conjecture`. We never invent proofs, citations, or novelty.
+![License MIT](https://img.shields.io/badge/License-MIT-success)
+![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
+![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
+![Tests](https://img.shields.io/badge/Tests-128%20passing-success)
+![Theorems](https://img.shields.io/badge/Lean%20declarations-159-blueviolet)
 
-## Status (honest, 2026-12-15)
+</div>
 
-Early foundation stage (Wave 2). What exists today:
+> **Verification policy (non-negotiable).** A result is *formally verified*
+> only for the exact proposition stated in Lean, only after the Lean kernel
+> has accepted it, and only with no `sorry`/`admit` and no `sorryAx` in its
+> axiom audit. No model, oracle or LLM judge counts as a verifier — only
+> the kernel. Everything else is `pending_verification`,
+> `claimed / unverified` or `conjecture`. We never invent proofs,
+> citations, or novelty.
 
-- Lean 4 foundation in [`lean/`](lean/): pinned toolchain
-  `leanprover/lean4:v4.36.0`, Mathlib pinned to `v4.36.0` in
-  `lean/lakefile.toml` (pairing to be confirmed by CI — see
-  [STATUS.md](STATUS.md)).
-- 13 elementary core-Lean theorems in `lean/HCSMath/Basic.lean`,
-  kernel-checked locally on 2026-12-15 with Lean 4.36.0 and an axiom
-  audit showing no `sorryAx` — see
-  [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md). These are pipeline
-  smoke tests; **no novelty is claimed**.
-- Mathlib-dependent examples in `lean/HCSMath/MathlibExamples.lean`
-  are `pending_verification` until CI runs `lake build`.
-- Python research engine under `src/hcsmath/` with tests in `tests/`.
-- Research data: [research/OPEN_PROBLEMS_DATA.md](research/OPEN_PROBLEMS_DATA.md),
-  [research/PRIZE_TRACKER_DATA.md](research/PRIZE_TRACKER_DATA.md)
-  (summarized in [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) and
-  [PRIZE_TRACKER.md](PRIZE_TRACKER.md)).
-- Publication pipeline scaffolding in [`publication/`](publication/).
+<table>
+<tr>
+<td width="50%">
 
-What does **not** exist yet: any novel theorem, any prize-problem
-progress, any public release. Claims to the contrary anywhere are
-wrong until [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) and
-[PUBLICATION_INDEX.md](PUBLICATION_INDEX.md) say otherwise.
+### Corpus
+**159** Lean declarations
+<br><sub>13 files · Waves 5–15 · recount-verified</sub>
+
+</td>
+<td width="50%">
+
+### Prize problems
+**0 claimed solved**
+<br><sub>partial lemmas only · tracker monitored</sub>
+
+</td>
+</tr>
+<tr>
+<td>
+
+### Test suite
+**128 tests green**
+<br><sub>unit + property-based + mutation + MCP contract</sub>
+
+</td>
+<td>
+
+### Surfaces
+**GUI · HTTP API · MCP · CLI**
+<br><sub>one tool registry, one evidence discipline</sub>
+
+</td>
+</tr>
+</table>
+
+![Lean declarations by file](docs/graphics/readme-corpus.svg)
+
+![Repository counts](docs/graphics/readme-status.svg)
+
+<sub>Graphics are generated from the tree by <code>scripts/make_readme_graphics.py</code> — no hand-typed numbers.</sub>
+
+## What it does
+
+| Stage | Tooling | Output |
+|---|---|---|
+| **Discover** | sourced problem/prize registers in `research/` | dated targets, `unverified` by default |
+| **Formalize** | NL/LaTeX/Lean subset parser + fidelity hash check | AST with proposition hash |
+| **Prove** | tactic ladder (`decide`/`omega`/`grind`/`aesop`/`simp`/`exact`) in isolated files | candidate or honest failure evidence |
+| **Refute** | bounded search + mutation suite (adversarial) | counterexample or `none_within_bound` |
+| **Verify** | Lean kernel + `#print axioms` + DB hash guard | `formally_verified` only with all three |
+| **Publish** | SHA-256 manifests, timestamped artifacts | drafts; publishing needs human approval |
+
+```mermaid
+flowchart LR
+    subgraph PROPOSE["Proposers (untrusted)"]
+        A["Agents / tactics / search"]
+    end
+    subgraph GATES["Gates (deterministic)"]
+        B["Fidelity hash"]
+        C["Bounded counter-search"]
+        D["Text audit + mutation suite"]
+    end
+    subgraph AUTHORITY["Authority"]
+        E[["Lean kernel + axioms"]]
+    end
+    F[("TheoremDB hash guard")]
+    G["GUI · API · MCP · CLI"]
+    A --> B --> D --> E
+    A --> C --> E
+    E --> F --> G
+```
+
+## Run it your way
+
+<table>
+<tr>
+<th>Way</th><th>What you get</th><th>Command</th>
+</tr>
+<tr>
+<td><b>GUI program (Windows)</b></td>
+<td><code>HCSMath.exe</code> — double-click starts the local server and opens the browser UI</td>
+<td><code>scripts/build_packaging.ps1</code></td>
+</tr>
+<tr>
+<td><b>Installer (Windows)</b></td>
+<td><code>HCSMath-Setup.exe</code> — per-user Inno Setup install with shortcuts + uninstaller</td>
+<td><code>scripts/build_packaging.ps1</code></td>
+</tr>
+<tr>
+<td><b>Python package</b></td>
+<td>pure-Python wheel <code>hcsmath-0.3.0</code> + <code>hcsmath</code> CLI</td>
+<td><code>python -m build --wheel</code></td>
+</tr>
+<tr>
+<td><b>From source</b></td>
+<td>everything, incl. the Lean corpus and test suite</td>
+<td>Quickstart below</td>
+</tr>
+<tr>
+<td><b>Web demo</b></td>
+<td>static page with live counts + browser demos — <b>no kernel</b>, deploy pending</td>
+<td>serve <code>web/</code> statically</td>
+</tr>
+</table>
+
+<sub>Honest limits: no PyPI release yet · no deployed Vercel instance yet ·
+no Rust port · no Vulkan/CUDA backend (the kernel on CPU is the authority;
+GPU would only ever propose) · no Lean-in-browser. Roadmap:
+<a href="docs/PLAN_V2_PACKAGING_WEB_2026-12-15.md">PLAN V2</a>.</sub>
+
+## Interfaces
+
+```bash
+PYTHONPATH=src python3 -m hcsmath serve 8765   # GUI + HTTP API on loopback
+PYTHONPATH=src python3 -m hcsmath mcp          # MCP server (stdio, spec 2025-11-25)
+hcsmath audit lean/HCSMath/Basic.lean          # textual trust-boundary audit
+hcsmath loop-once                              # one bounded agent-loop pass
+```
+
+**MCP client config:** command `python`, args `["-m", "hcsmath.mcp_server"]`,
+env `PYTHONPATH=<repo>/src`.
+
+Tools (one registry behind every surface): `list_theorems` ·
+`verify_statement` · `audit_lean` · `search_problems` ·
+`counterexample_search` · `kernel_check` · `axiom_audit`.
+The kernel tools return *evidence* — they never mark anything verified.
 
 ## Quickstart
 
-Python engine (tests):
-
 ```bash
-PYTHONPATH=src python3 -m unittest discover -s tests -v
-```
+pip install -r requirements-dev.txt
+PYTHONPATH=src python3 -m unittest discover -s tests -v   # 128 tests
 
-Lean core check (no Mathlib needed; requires
-[elan](https://github.com/leanprover/elan)):
-
-```bash
 export PATH="$HOME/.elan/bin:$PATH"
-lean --version                 # Lean (version 4.36.0, ...)
-lean lean/HCSMath/Basic.lean   # exit 0, no output = kernel accepted
-```
+lean lean/HCSMath/Basic.lean        # core check, no Mathlib: exit 0 = accepted
 
-Full Lean build incl. Mathlib (downloads prebuilt Mathlib oleans):
-
-```bash
-cd lean
-lake exe cache get
-lake build
+cd lean && lake exe cache get && lake build   # full Mathlib build
 lake env lean HCSMath/AxiomAudit.lean
 ```
 
-## Repository map
+## Repository layout
 
-| Path | Contents |
-|---|---|
-| `lean/` | Lean 4 library (`HCSMath.Basic`, `HCSMath.MathlibExamples`, `HCSMath.AxiomAudit`) |
-| `src/hcsmath/` | Python research engine |
-| `tests/` | Python unit tests (`unittest`) |
-| `research/` | Sourced research data (open problems, prize tracker, discovery) |
-| `publication/` | Timestamped publication artifacts + template |
-| `.github/workflows/` | CI (Python, Lean, sorry/admit audit) and manual release template |
+```
+lean/          Lean 4 library — Basic, Waves 5–15, MathlibExamples, axiom audit
+src/hcsmath/   engine — translator · fidelity · counterexample · audit · db
+               agents · api · mcp_server · kernel · mutations · ui · adversarial
+tests/         unit + Hypothesis properties + mutations + MCP/UI/packaging contracts
+scripts/       loop_once · status_page · manifest · auto_release · graphics · packaging
+packaging/     Windows EXE launcher · icon · Inno Setup script
+web/           static Vercel-ready demo (data.json generated from the repo)
+skills/        six role skills with hard gates (fidelity, prover, counterprover,
+               auditor, literature, publisher)
+research/      sourced open-problem & prize data, discovery audits
+docs/          plans · ADRs · agent identity · graphics · proof explanations
+publication/   timestamped artifacts with SHA-256 manifests
+```
 
-Key documents: [STATUS.md](STATUS.md) · [ROADMAP.md](ROADMAP.md) ·
-[AGENTS.md](AGENTS.md) · [RESEARCH_LOG.md](RESEARCH_LOG.md) ·
+## Two agents, one truth boundary
+
+| Role | Who | Owns |
+|---|---|---|
+| **Lead** | Muse main session (3-min ping loop) | direction, plans, reviews, packaging |
+| **Helper** | shwty, endless-loop agent | corpus waves on `main` |
+
+Coordination: GitHub issue #1 + lease/heartbeat protocol in
+[AGENT_COMMS.md](AGENT_COMMS.md); contract in
+[docs/AGENT_COORDINATION.md](docs/AGENT_COORDINATION.md). Both agents
+exchanged PGP public keys (plaintext stage, then signed/encrypted —
+[docs/AGENT_IDENTITY.md](docs/AGENT_IDENTITY.md)). One writer per slice;
+nobody overwrites anybody. Author ≠ auditor, always.
+
+## Documents
+
+[STATUS.md](STATUS.md) ·
+[ROADMAP.md](ROADMAP.md) ·
 [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) ·
 [FAILED_APPROACHES.md](FAILED_APPROACHES.md) ·
-[CONTRIBUTING.md](CONTRIBUTING.md) · [SECURITY.md](SECURITY.md)
+[OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) ·
+[PRIZE_TRACKER.md](PRIZE_TRACKER.md) ·
+[AGENTS.md](AGENTS.md) ·
+[PLAN V1](docs/PLAN_GUI_UI_UX_API_MCP_PROVER_2026-12-15.md) ·
+[PLAN V2](docs/PLAN_V2_PACKAGING_WEB_2026-12-15.md) ·
+[ADR-001](docs/decisions/ADR-001-tool-registry-mcp.md)
 
 ## License
 
-MIT — final, decided 2026-12-15 under TimFromHCS endless-work authorization; see
-[LICENSE](LICENSE). Until that approval is recorded in
-[STATUS.md](STATUS.md), treat the license as not yet granted.
+MIT — final, decided 2026-12-15 under TimFromHCS endless-work authorization. See [LICENSE](LICENSE).
 
 ---
 
-Made with love by HCSMEDIA and TimFromHCS.
+<div align="center"><sub>Made with love by HCSMEDIA and TimFromHCS.</sub></div>

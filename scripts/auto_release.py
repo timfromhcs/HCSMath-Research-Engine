@@ -17,7 +17,7 @@ HELPER = Path.home() / "workspace/custom-connectors/custom.github-write/bin/gith
 OWNER, REPO = "timfromhcs", "HCSMath-Research-Engine"
 
 def read_version() -> str:
-    return (ROOT / "VERSION").read_text().strip()
+    return (ROOT / "VERSION").read_text(encoding="utf-8").strip()
 
 def bump(version: str, kind: str) -> str:
     m = re.fullmatch(r"(\d+)\.(\d+)\.(\d+)", version)
@@ -32,14 +32,14 @@ def bump(version: str, kind: str) -> str:
 def count_theorems() -> dict:
     counts = {}
     for f in sorted((ROOT / "lean/HCSMath").glob("*.lean")):
-        n = len(re.findall(r"^(?:theorem|lemma)\s", f.read_text(), re.M))
+        n = len(re.findall(r"^(?:theorem|lemma)\s", f.read_text(encoding="utf-8"), re.M))
         if n: counts[f.name] = n
     return counts
 
 def count_tests() -> int:
     n = 0
     for f in (ROOT / "tests").glob("test_*.py"):
-        n += len(re.findall(r"^\s+def test_", f.read_text(), re.M))
+        n += len(re.findall(r"^\s+def test_", f.read_text(encoding="utf-8"), re.M))
     return n
 
 def manifest() -> list[dict]:
@@ -99,13 +99,13 @@ def main() -> int:
     version = a.version or (bump(read_version(), a.bump) if a.bump else read_version())
     text = notes(version, a.ci_status, a.mathlib_status)
     if a.notes_out:
-        Path(a.notes_out).write_text(text)
+        Path(a.notes_out).write_text(text, encoding="utf-8")
     print(text)
     if not a.execute:
         print(f"DRY-RUN: would create release v{version} (prerelease={a.prerelease})")
         return 0
     notes_file = ROOT / f".release-notes-v{version}.md"
-    notes_file.write_text(text)
+    notes_file.write_text(text, encoding="utf-8")
     cmd = [sys.executable, str(HELPER), "create-release", "--owner", OWNER,
            "--repo", REPO, "--tag", f"v{version}",
            "--name", f"HCSMath Research Engine v{version}",
