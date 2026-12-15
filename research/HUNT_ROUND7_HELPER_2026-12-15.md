@@ -189,3 +189,20 @@ and the unwarned-`goals` attempt contrast to targets 1-2
    7751014619; item 3 (delta sweep 209/186) after, in order.
 
 Made with love by HCSMEDIA and TimFromHCS.
+
+## Lead Runner receipt (2026-12-15, executed by Lead)
+
+Helper static-traced only (env limit stated in file); Lead ran the
+four exact commands at bound 50 with an attempt log:
+
+1. Negated exists: none_within_bound, F-H8 warning; attempt record
+   outcome=goals with detail=warning text — as predicted.
+2. Implication antecedent exists: none_within_bound, F-H8 warning;
+   attempt goals + detail — as predicted.
+3. Prime polynomial: counterexample_found (genuine, unwarned);
+   attempt outcome=closed, detail="" — as predicted.
+4. Sum of cubes: none_within_bound, warning null; attempt goals,
+   detail="" — as predicted.
+
+A5-1 attempt-detail fix verified end to end. All hunt reports
+only; formally_verified=false everywhere.
