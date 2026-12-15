@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.1.2 — 2026-12-15
+
+- Wave 8: 12 core-Lean theorems kernel-checked locally
+  (`lean/HCSMath/Wave8.lean`, Lean 4.36.0, exit 0, axiom audit
+  clean); corpus 71 core + 4 Mathlib = 75 formally verified.
+- Artifact HCSMATH-2026-0005. No novelty claimed.
+
 ## v0.1.1 — 2026-12-15
 
 - Wave 7: 14 core-Lean theorems kernel-checked locally
