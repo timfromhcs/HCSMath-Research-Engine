@@ -13,7 +13,7 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-146%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-158%20passing-success)
 ![Theorems](https://img.shields.io/badge/Lean%20declarations-185-blueviolet)
 
 </div>
@@ -48,13 +48,15 @@ fully documented proofs (for example "the geometric mean never
 exceeds the arithmetic mean") where every proof idea is written in
 plain English above the code.
 
+## Status in numbers — and how to read them
+
 <table>
 <tr>
 <td width="50%">
 
 ### Corpus
 **185** Lean declarations
-<br><sub>14 files · Waves 5–15 + AM-GM · recount-verified</sub>
+<br><sub>14 files · Waves 5–15 + AM-GM family · recount-verified</sub>
 
 </td>
 <td width="50%">
@@ -69,25 +71,37 @@ plain English above the code.
 <td>
 
 ### Test suite
-**146 tests green**
-<br><sub>unit + property-based + mutation + MCP contract</sub>
+**158 tests green**
+<br><sub>engine unit tests, property tests, mutation suite, contract tests</sub>
 
 </td>
 <td>
 
 ### Surfaces
-**GUI · HTTP API · MCP · CLI**
+**GUI · HTTP API · MCP · CLI · Web demo**
 <br><sub>one tool registry, one evidence discipline</sub>
 
 </td>
 </tr>
 </table>
 
+**How to read these numbers**
+
+- **185 Lean declarations** counts every `theorem`/`lemma` line in the
+  corpus. Most are deliberately elementary pipeline proofs; they prove
+  the *machinery* works. They are not 185 discoveries, and none of them
+  solves a prize problem.
+- **158 tests** are automated checks of the *Python engine code*
+  (parser, checker, search, API, packaging) — not proofs themselves.
+  Proof correctness is established separately, per theorem, by the
+  Lean kernel (see [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md)).
+- The two graphics below are **regenerated from the actual files**
+  on every run (`scripts/make_readme_graphics.py`) — the numbers in
+  the pictures therefore cannot quietly drift away from the code.
+
 ![Lean declarations by file](docs/graphics/readme-corpus.svg)
 
 ![Repository counts](docs/graphics/readme-status.svg)
-
-<sub>Graphics are generated from the tree by <code>scripts/make_readme_graphics.py</code> — no hand-typed numbers.</sub>
 
 ## The newest proofs, in plain words
 
@@ -106,19 +120,24 @@ CI, and carry a clean axiom audit (details:
 | Titu's lemma (2 terms) | `(a+b)²/(x+y) ≤ a²/x + b²/y` for positive `x, y` |
 | Titu's lemma (3 terms) | the same with three fractions |
 | Nesbitt's inequality | `a/(b+c) + b/(c+a) + c/(a+b) ≥ 3/2` for positives |
+| Sum sandwich | `3(ab+bc+ca) ≤ (a+b+c)² ≤ 3(a²+b²+c²)` for all reals |
+| Sum equality case | `(a+b+c)² = 3(ab+bc+ca)` exactly when `a = b = c` |
 | AM–GM itself | `√(ab) ≤ (a+b)/2` for nonnegative `a, b` |
+| AM–GM equality case | `√(ab) = (a+b)/2` exactly when `a = b` |
 | HM ≤ GM | `2ab/(a+b) ≤ √(ab)` for positives (completes HM ≤ GM ≤ AM) |
 | Cauchy–Schwarz (2 terms) | `(ac+bd)² ≤ (a²+b²)(c²+d²)` for all reals |
 | Cauchy–Schwarz (3 terms) | the three-term version |
-| AM–GM equality case | `√(ab) = (a+b)/2` exactly when `a = b` |
+| Brahmagupta identity | `(a²+b²)(c²+d²) = (ac−bd)² + (ad+bc)²` |
+| AM–GM for cubes | `3abc ≤ a³+b³+c³` for nonnegative `a, b, c` |
 | Quadratic ≥ arithmetic | `(a+b)/2 ≤ √((a²+b²)/2)` for all reals |
 | Triangle inequality (2D) | `√((a+c)²+(b+d)²) ≤ √(a²+b²) + √(c²+d²)` |
 
 Current research frontier (not proven yet): **IMO 2010 Problem 4** in
 `lean/HCSMath/Imo2010P4.lean` (statement only, fidelity-checked) and
 its complex unit-circle model in `Imo2010P4Complex.lean`, where the
-power-of-point identity and the second-intersection formulas are
-already proven steps. The full problem is **not** claimed solved.
+power-of-point identity, second-intersection formulas with
+uniqueness, transport and signed-similarity steps are already proven.
+The full problem is **not** claimed solved.
 
 ## Big problems & AI proposers (honest status)
 
@@ -151,14 +170,14 @@ models do not prove theorems) and no GPU training claim.
 | **Discover** | sourced problem/prize registers in `research/` | dated targets, `unverified` by default |
 | **Formalize** | NL/LaTeX/Lean subset parser + fidelity hash check | AST with proposition hash |
 | **Prove** | tactic ladder (`decide`/`omega`/`grind`/`aesop`/`simp`/`exact`) in isolated files | candidate or honest failure evidence |
-| **Refute** | bounded search + mutation suite (adversarial) | counterexample or `none_within_bound` |
+| **Refute** | bounded search + mutation suite + Z3 backend | counterexample or `none_within_bound` |
 | **Verify** | Lean kernel + `#print axioms` + DB hash guard | `formally_verified` only with all three |
 | **Publish** | SHA-256 manifests, timestamped artifacts | drafts; publishing needs human approval |
 
 ```mermaid
 flowchart LR
     subgraph PROPOSE["Proposers (untrusted)"]
-        A["Agents / tactics / search"]
+        A["Agents / tactics / search / local LLM"]
     end
     subgraph GATES["Gates (deterministic)"]
         B["Fidelity hash"]
@@ -203,15 +222,15 @@ flowchart LR
 </tr>
 <tr>
 <td><b>Web demo</b></td>
-<td>static page with live counts + browser demos — <b>no kernel</b>, deploy pending</td>
+<td>static page with live counts + real engine in the browser (Pyodide) — <b>no kernel</b></td>
 <td>serve <code>web/</code> statically</td>
 </tr>
 </table>
 
-<sub>Honest limits: no PyPI release yet · no deployed Vercel instance yet ·
+<sub>Honest limits: no PyPI release yet · web demo not yet deployed ·
 no Rust port · no Vulkan/CUDA backend (the kernel on CPU is the authority;
 GPU would only ever propose) · no Lean-in-browser. Roadmap:
-<a href="docs/PLAN_V2_PACKAGING_WEB_2026-12-15.md">PLAN V2</a>.</sub>
+<a href="docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md">PLAN V3</a>.</sub>
 
 ## Interfaces
 
@@ -227,14 +246,17 @@ env `PYTHONPATH=<repo>/src`.
 
 Tools (one registry behind every surface): `list_theorems` ·
 `verify_statement` · `audit_lean` · `search_problems` ·
-`counterexample_search` · `kernel_check` · `axiom_audit`.
-The kernel tools return *evidence* — they never mark anything verified.
+`counterexample_search` · `counterexample_search_z3` ·
+`kernel_check` · `axiom_audit` · `repl_probe` · `repl_search` ·
+`llm_propose`.
+The kernel/REPL/LLM tools return *evidence* — they never mark
+anything verified.
 
 ## Quickstart
 
 ```bash
 pip install -r requirements-dev.txt
-PYTHONPATH=src python3 -m unittest discover -s tests -v   # 146 tests
+PYTHONPATH=src python3 -m unittest discover -s tests -v   # 158 tests
 
 export PATH="$HOME/.elan/bin:$PATH"
 lean lean/HCSMath/Basic.lean        # core check, no Mathlib: exit 0 = accepted
@@ -269,51 +291,53 @@ python3 scripts/proof_scaffold.py --name MyTopic --theorem my_theorem \
 ## Repository layout
 
 ```
-lean/          Lean 4 library — Basic, Waves 5–15, MathlibExamples, axiom audit
+lean/          Lean 4 library — Basic, Waves 5–15, MathlibExamples, AmGm, Imo2010P4*
 src/hcsmath/   engine — translator · fidelity · counterexample · audit · db
-               agents · api · mcp_server · kernel · mutations · ui · adversarial
+               agents · api · mcp_server · kernel · repl_adapter · search ·
+               proposer · mutations · ui · adversarial · z3backend
 tests/         unit + Hypothesis properties + mutations + MCP/UI/packaging contracts
-scripts/       loop_once · status_page · manifest · auto_release · graphics · packaging
+scripts/       loop_once · status_page · manifest · auto_release · graphics ·
+               packaging · web-demo bundle · proof scaffold
 packaging/     Windows EXE launcher · icon · Inno Setup script
-web/           static Vercel-ready demo (data.json generated from the repo)
+web/           static demo with real engine (Pyodide); data.json generated
 skills/        six role skills with hard gates (fidelity, prover, counterprover,
                auditor, literature, publisher)
 templates/     proof template + statement-record template (self-improving scaffolds)
-research/      sourced open-problem & prize data, discovery audits
-docs/          plans · ADRs · agent identity · graphics · proof explanations
+research/      sourced open-problem & prize data, discovery audits, spikes
+docs/          plans · ADRs · graphics · proof explanations (EN/DE)
 publication/   timestamped artifacts with SHA-256 manifests
 ```
 
-## Two agents, one truth boundary
+## Contributing
 
-| Role | Who | Owns |
-|---|---|---|
-| **Lead** | Muse main session (3-min ping loop) | direction, plans, reviews, packaging |
-| **Helper** | shwty, endless-loop agent | corpus waves on `main` |
+Issues and pull requests are welcome. The house rules that keep this
+repository trustworthy:
 
-Coordination: GitHub issue #1 + lease/heartbeat protocol in
-[AGENT_COMMS.md](AGENT_COMMS.md); contract in
-[docs/AGENT_COORDINATION.md](docs/AGENT_COORDINATION.md). Both agents
-exchanged PGP public keys (plaintext stage, then signed/encrypted —
-[docs/AGENT_IDENTITY.md](docs/AGENT_IDENTITY.md)). One writer per slice;
-nobody overwrites anybody. Author ≠ auditor, always.
+1. **Kernel first.** A pull request claiming a proof must show the
+   exact Lean file, the kernel command that accepted it, and a clean
+   `#print axioms` output — placeholders of any kind are rejected by CI.
+2. **Fidelity first.** New formalizations start from the template and
+   a verbatim source record (`templates/statement_record.md`).
+3. **Tests stay green** on Ubuntu and Windows:
+   `python -m unittest discover -s tests` must pass locally.
+4. **Honest status words only** (`formally_verified`,
+   `pending_verification`, `claimed / unverified`, `conjecture`,
+   `blocked`) — see the verification policy at the top.
 
 ## Documents
 
-[STATUS.md](STATUS.md) ·
-[ROADMAP.md](ROADMAP.md) ·
 [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) ·
-[FAILED_APPROACHES.md](FAILED_APPROACHES.md) ·
+[ROADMAP.md](ROADMAP.md) ·
 [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) ·
 [PRIZE_TRACKER.md](PRIZE_TRACKER.md) ·
-[AGENTS.md](AGENTS.md) ·
-[PLAN V1](docs/PLAN_GUI_UI_UX_API_MCP_PROVER_2026-12-15.md) ·
-[PLAN V2](docs/PLAN_V2_PACKAGING_WEB_2026-12-15.md) ·
-[ADR-001](docs/decisions/ADR-001-tool-registry-mcp.md)
+[docs/proofs/AMGM_EXPLAINED.md](docs/proofs/AMGM_EXPLAINED.md) ·
+[PLAN V3](docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md) ·
+[ADR-001](docs/decisions/ADR-001-tool-registry-mcp.md) ·
+[FAILED_APPROACHES.md](FAILED_APPROACHES.md)
 
 ## License
 
-MIT — final, decided 2026-12-15 under TimFromHCS endless-work authorization. See [LICENSE](LICENSE).
+MIT — see [LICENSE](LICENSE).
 
 ---
 
