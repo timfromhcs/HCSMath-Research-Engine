@@ -171,3 +171,43 @@ Problem 2: "Let a, b and c be positive real numbers. Show that
 1/a + 1/b >= 4/(a+b)." Formalized in AmGm.lean as
 four_mul_le_one_add_sq_mul (all reals, stronger) and
 four_div_le_inv_add_inv (positive reals). Translation choices as above.
+
+## 2026-12-15 — Helper: Imo2010P4 fidelity-first slice (statement only)
+
+Signed Lead assignment (Issue #1 comment 7736405064, PGP VALIDSIG
+6638 3BE7 535A 832B 63C7 7495 BB69 BC39 09DB 9B64 verified exact).
+Correction first: Imo2010P4 is **geometry**, not combinatorics —
+the Runde-B draft in `research/COMPFILES_TARGETS.md` misclassified
+it; the process/box problem of IMO 2010 is Problem 5. No process
+or state model is needed.
+
+Source statement (verbatim, official IMO 2010 English paper,
+Day 2, Thursday July 8 2010; accessed 2026-12-15):
+"Problem 4. Let P be a point inside the triangle ABC. The lines AP,
+BP and CP intersect the circumcircle Γ of triangle ABC again at the
+points K, L and M respectively. The tangent to Γ at C intersects
+the line AB at S. Suppose that SC = SP. Prove that MK = ML."
+URL: https://dev.skoljka.org/media/documents/d936dfd2-3ac8-4523-a1dc-8dca9d973f3b/IMO-2010-problems-eng.pdf
+(official-paper mirror; cross-checked 2026-12-15 against
+Mathematics Magazine 83 (2010) 320–323, http://yisun.io/papers/imo2010.pdf,
+and https://www.imo-register.org.uk/2010-report.html).
+Wording discrepancy flagged: secondary compilations (Evan Chen,
+https://web.evanchen.cc/exams/IMO-2010-notes.pdf, accessed
+2026-12-15) restate it with "interior" and explicit `CA ≠ CB`;
+the official paper says "inside" and omits `CA ≠ CB`, because the
+existence of S already excludes the parallel case. Formalization
+follows the official paper.
+
+Formalized in `lean/HCSMath/Imo2010P4.lean` as the proposition
+`HCSMath.Imo2010P4Statement` only — **no proof, no verified
+claim**, pending CI kernel check of the statement file itself.
+Choice: Mathlib (core Lean has no Euclidean geometry); points in
+`EuclideanSpace ℝ (Fin 2)`, inside = interior of convex hull,
+circumcircle via one shared equidistant centre O, second
+intersections via collinearity + on-circle + distinctness, tangent
+via the Pythagorean right-angle condition at C. Full translation
+table and proof-strategy note (power of point S, similarity
+SAP ~ SPB, key sub-angle identity ∠PAB + ∠PCB = ∠PBA + ∠PCA,
+then equal arcs/chords MK = ML) are in the Lean file header.
+Next step needs a Lead decision: directed-angle formalization in
+Mathlib vs coordinate/complex model on the unit circle.
