@@ -327,3 +327,21 @@ at the end of the file is recorded here.
 - Exact algebraic step only; IMO 2010 Problem 4 itself and the
   Euclidean equivalence bridge remain unproved.
 - Corpus total: 177 formally verified declarations.
+
+## Imo2010P4 step-2(a) transport + signed similarity (Helper)
+- `HCSMath.imo2010P4_step2_transport` in
+  lean/HCSMath/Imo2010P4Complex.lean: from the power-of-point
+  hypotheses plus `||s-c|| = ||s-p||`, `||s-p||^2 =
+  -t*(1-t)*||b-a||^2` (exact proposition
+  `Imo2010P4Step2Transport`), kernel-checked by CI run
+  49566220371 Lean job 152619094466 (Lean 4.36.0, lake build),
+  axiom audit clean: [propext, Classical.choice, Quot.sound].
+- `HCSMath.imo2010P4_similarity_signed`: separately stated
+  corollary `SP^2 = SA*SB` in signed coordinate form
+  `||s-p||^2 = (-t*||b-a||)*((1-t)*||b-a||)` (exact proposition
+  `Imo2010P4SimilaritySigned`), same CI run/job, axiom audit
+  clean: [propext, Classical.choice, Quot.sound].
+- Lead signed assignment Issue #1 comment 7738589038. Exact
+  algebraic steps only; IMO 2010 Problem 4 itself, step 2(b)
+  and the Euclidean equivalence bridge remain unproved.
+- Corpus total: 179 formally verified declarations.
