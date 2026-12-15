@@ -12,9 +12,13 @@ Status: **the IMO statement below is NOT formally verified.**
 `Imo2010P4ComplexStatement` is defined, not proved. The proved
 results in this file are the power-of-the-point identity
 `imo2010P4_power_of_point` (exact proposition
-`Imo2010P4PowerOfPoint`) and the second-intersection formula
+`Imo2010P4PowerOfPoint`), the second-intersection formula
 `imo2010P4_second_intersection_formula` (exact proposition
-`Imo2010P4SecondIntersectionFormula`), and only those may be cited
+`Imo2010P4SecondIntersectionFormula`), the step-2 transport
+`imo2010P4_step2_transport` (exact proposition
+`Imo2010P4Step2Transport`) and its signed similarity corollary
+`imo2010P4_similarity_signed` (exact proposition
+`Imo2010P4SimilaritySigned`), and only those may be cited
 as kernel-checked, subject to the axiom audits printed at the end
 of this file. Neither proves the IMO conclusion.
 
@@ -94,6 +98,23 @@ the double intersection; distinctness needs the interior
 hypothesis and belongs to a later slice, as does converting the
 chord equation to the real-parameter collinearity used in
 `Imo2010P4ComplexStatement`.
+
+Step 2(a) (Lead's signed assignment, Issue #1 comment
+7738589038): transport the power identity along the hypothesis
+`‖s - c‖ = ‖s - p‖` (the `SC = SP` configuration) to get
+`‖s - p‖ ^ 2 = -t * (1 - t) * ‖b - a‖ ^ 2`, stated exactly as
+`Imo2010P4Step2Transport` and proved as
+`imo2010P4_step2_transport`. This is deliberately a separate
+named proposition, not merged with the similarity reading: the
+corollary `SP ^ 2 = SA * SB` in signed coordinate form,
+`‖s - p‖ ^ 2 = (-t * ‖b - a‖) * ((1 - t) * ‖b - a‖)` with the
+signed displacements from `s` to `a` resp. `b` along the
+direction `a → b`, is stated separately as
+`Imo2010P4SimilaritySigned` and proved as
+`imo2010P4_similarity_signed`. Note `p` enters step 2(a) only
+through the norm equality: no interior/barycentric hypothesis
+is needed or added, and neither result proves the IMO
+conclusion.
 
 Step 3 (later): with `‖s - c‖ = ‖s - p‖`, the power identity pins
 `p` to a real-algebraic curve; substituting the rational
@@ -260,6 +281,59 @@ theorem imo2010P4_second_intersection_formula :
     rw [eq_div_iff hden]
     linear_combination -hk' + k' * hd
 
+/-- **Step-2 transport.** From the hypotheses of
+`Imo2010P4PowerOfPoint` (unit circle, `s = a + t * (b - a)` with
+`t` real, tangency at `c`) plus the `SC = SP` hypothesis
+`‖s - c‖ = ‖s - p‖`, the signed power identity transports to
+`p`: `‖s - p‖ ^ 2 = -t * (1 - t) * ‖b - a‖ ^ 2`. Proved as
+`imo2010P4_step2_transport` below (Lead's signed assignment,
+Issue #1 comment 7738589038). -/
+def Imo2010P4Step2Transport : Prop :=
+  ∀ (a b c s p : ℂ) (t : ℝ),
+    ‖a‖ = 1 → ‖b‖ = 1 → ‖c‖ = 1 →
+    s = a + (t : ℂ) * (b - a) →
+    ((s - c) * (starRingEnd ℂ c)).re = 0 →
+    ‖s - c‖ = ‖s - p‖ →
+    ‖s - p‖ ^ 2 = -t * (1 - t) * ‖b - a‖ ^ 2
+
+/-- **Step-2 transport, proved.** Exact proposition
+`Imo2010P4Step2Transport`, nothing stronger; in particular this
+does not prove `Imo2010P4ComplexStatement` or the IMO 2010
+Problem 4 conclusion. Proof: one rewrite along `‖s - c‖ =
+‖s - p‖`, then `imo2010P4_power_of_point`. The value is the
+named exact proposition: step 2(b) can consume `‖s - p‖ ^ 2`
+directly without re-deriving the sign convention. -/
+theorem imo2010P4_step2_transport : Imo2010P4Step2Transport := by
+  intro a b c s p t ha hb hc hs htang hsp
+  rw [← hsp]
+  exact imo2010P4_power_of_point a b c s t ha hb hc hs htang
+
+/-- **Similarity corollary, signed coordinate form.** Under the
+same hypotheses as `Imo2010P4Step2Transport`, `SP ^ 2 = SA * SB`
+with signed lengths along line `AB`: the signed displacement
+from `s = a + t * (b - a)` to `a` in the direction `a → b` is
+`-t * ‖b - a‖`, and from `s` to `b` is `(1 - t) * ‖b - a‖`, so
+`‖s - p‖ ^ 2 = (-t * ‖b - a‖) * ((1 - t) * ‖b - a‖)`. Stated
+separately from the transport, not merged into one lemma.
+Proved as `imo2010P4_similarity_signed` below. -/
+def Imo2010P4SimilaritySigned : Prop :=
+  ∀ (a b c s p : ℂ) (t : ℝ),
+    ‖a‖ = 1 → ‖b‖ = 1 → ‖c‖ = 1 →
+    s = a + (t : ℂ) * (b - a) →
+    ((s - c) * (starRingEnd ℂ c)).re = 0 →
+    ‖s - c‖ = ‖s - p‖ →
+    ‖s - p‖ ^ 2 = (-t * ‖b - a‖) * ((1 - t) * ‖b - a‖)
+
+/-- **Similarity corollary, proved.** Exact proposition
+`Imo2010P4SimilaritySigned`, nothing stronger; in particular
+this does not prove `Imo2010P4ComplexStatement` or the IMO 2010
+Problem 4 conclusion. Proof: `imo2010P4_step2_transport`, then
+`ring` to read the right side as the signed product. -/
+theorem imo2010P4_similarity_signed : Imo2010P4SimilaritySigned := by
+  intro a b c s p t ha hb hc hs htang hsp
+  rw [imo2010P4_step2_transport a b c s p t ha hb hc hs htang hsp]
+  ring
+
 end HCSMath
 
 -- Axiom audits for the proved results above. Output is printed
@@ -267,3 +341,5 @@ end HCSMath
 -- (propext, Classical.choice, Quot.sound) or none.
 #print axioms HCSMath.imo2010P4_power_of_point
 #print axioms HCSMath.imo2010P4_second_intersection_formula
+#print axioms HCSMath.imo2010P4_step2_transport
+#print axioms HCSMath.imo2010P4_similarity_signed
