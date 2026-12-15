@@ -60,6 +60,7 @@ class TestHunt(unittest.TestCase):
             rows = [json.loads(x) for x in
                     log.read_text(encoding="utf-8").splitlines() if x.strip()]
             self.assertEqual(rows[1]["outcome"], "goals")
+            self.assertTrue(rows[1]["detail"].startswith("counterexample_found:"))
 
     def test_cli_parse_error_exit2(self):
         proc = subprocess.run(

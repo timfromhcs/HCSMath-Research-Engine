@@ -154,7 +154,7 @@ class LeanReplSession:
                 "start a fresh session instead of reusing this one")
         assert self._proc.stdin is not None
         timeout = self.timeout_s if timeout_s is None else float(timeout_s)
-        if not (timeout > 0) or timeout == float("inf"):
+        if not (0 < timeout <= 3600):
             # Auditor A5-4: NaN/<=0/inf timeouts would disable the deadline.
             raise ReplError(f"invalid REPL timeout: {timeout!r}")
         wire = encode_command(payload)

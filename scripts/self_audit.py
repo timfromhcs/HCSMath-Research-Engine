@@ -133,7 +133,12 @@ def audit_repo(root: Path) -> dict:
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.
-        _norm = freeze.read_bytes().replace(b"\r\n", b"\n")
+        try:
+            _raw = freeze.read_bytes()
+        except OSError as e:
+            failures.append(f"corpus freeze inventory unreadable: {e}")
+            _raw = b""
+        _norm = _raw.replace(b"\r\n", b"\n")
         if _hl.sha256(_norm).hexdigest() != _FREEZE_SHA256:
             failures.append("corpus freeze inventory content hash mismatch "
                             "(inventory substituted or edited without "
