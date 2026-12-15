@@ -31,11 +31,12 @@ for that year and record source URL + access date in the Lean file header.
 | Imo2015P4 | Combinatorics | high | sequence/process invariants |
 | Imo2014P3 | Geometry | high | convex quadrilateral configuration |
 | Imo2011P6 | Combinatorics | very high | P6, process on a board |
-| Imo2010P4 | Combinatorics | medium-high | process invariant, finite state reasoning |
+| Imo2010P4 | Geometry | high | configuration: interior point, second intersections, tangent (corrected 2026-12-15; process/boxes is Imo2010P5) |
 | Imo2006P6 | Algebra | high | polynomial/real-variable bounds |
 
-Recommendation: start with Imo2010P4 (process invariant, no geometry
-configuration), then Imo2006P6 (algebra). Geometry P6s last: statement
+Recommendation (corrected 2026-12-15): Imo2010P4 is geometry, not a
+process problem — statement-only formalization started in
+`lean/HCSMath/Imo2010P4.lean` (see RESEARCH_LOG.md). Then Imo2006P6 (algebra). Geometry P6s last: statement
 fidelity (inside/on segment, directed vs undirected angles) is the
 main risk, not the proof idea.
 
