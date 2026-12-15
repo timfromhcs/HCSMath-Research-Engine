@@ -7,7 +7,7 @@ from pathlib import Path
 from hcsmath.api import handle_request
 from hcsmath.db import TheoremDB
 from hcsmath.repl_adapter import (LeanReplSession, encode_command,
-                                  parse_responses, repl_probe)
+                                  parse_responses, repl_probe, repl_probe_file)
 
 # Fake REPL: blank-line separated JSON in, one JSON line per command out.
 FAKE_REPL = textwrap.dedent("""
@@ -21,6 +21,13 @@ FAKE_REPL = textwrap.dedent("""
             req = json.loads(buf); buf = ""
             if "tactic" in req:
                 sys.stdout.write(json.dumps({"proofState": 99, "goals": []}) + "\\n")
+                sys.stdout.flush()
+                continue
+            if "path" in req:
+                sys.stdout.write(json.dumps(
+                    {"tactics": [{"tactic": "nlinarith", "proofState": 0},
+                                 {"tactic": "field_simp", "proofState": 1}],
+                     "env": 0}) + "\\n")
                 sys.stdout.flush()
                 continue
             env += 1
@@ -69,6 +76,15 @@ class TestReplAdapter(unittest.TestCase):
             ps = opened["sorries"][0]["proofState"]
             after = s.tactic("exact trivial", ps)
             self.assertEqual(after["goals"], [])
+
+    def test_probe_file_counts_tactics(self):
+        td, cmd = _fake_cmd()
+        self.addCleanup(td.cleanup)
+        ev = repl_probe_file("HCSMath/AmGm.lean", repl_cmd=cmd)
+        self.assertTrue(ev["repl_available"])
+        self.assertEqual(ev["tactics"], 2)
+        self.assertEqual(ev["sorries"], 0)
+        self.assertFalse(ev["formally_verified"])
 
     def test_probe_evidence_never_verified(self):
         td, cmd = _fake_cmd()

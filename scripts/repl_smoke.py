@@ -13,7 +13,8 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from hcsmath.repl_adapter import LeanReplSession, find_repl_cmd, repl_probe  # noqa: E402
+from hcsmath.repl_adapter import (LeanReplSession, find_repl_cmd, repl_probe,  # noqa: E402
+                                  repl_probe_file)
 
 COMMANDS = [
     "def smokeProbeNat : Nat := 41",
@@ -50,6 +51,18 @@ def main() -> int:
         print("REPL smoke tactic: FAILED (expected empty goals)")
         return 1
     print("REPL smoke tactic: OK")
+    # Optional file-mode section (CI sets HCSMATH_REPL_FILE_SMOKE=1
+    # after building this repo's Lean project incl. Mathlib oleans):
+    # check a real corpus file through the REPL file protocol.
+    import os
+    if os.environ.get("HCSMATH_REPL_FILE_SMOKE") == "1":
+        ev = repl_probe_file("HCSMath/AmGm.lean", timeout_s=300)
+        print(f"file probe: {ev}")
+        if (not ev["repl_available"] or ev["sorries"] or ev["errors"]
+                or ev.get("tactics", 0) == 0):
+            print("REPL smoke file: FAILED")
+            return 1
+        print("REPL smoke file: OK")
     print("REPL smoke: OK")
     return 0
 

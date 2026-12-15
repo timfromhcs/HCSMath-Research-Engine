@@ -147,6 +147,10 @@ class LeanReplSession:
         """Experimental tactic mode (exploration only, see module doc)."""
         return self.send({"tactic": tactic, "proofState": proof_state})
 
+    def check_file(self, path: str, all_tactics: bool = True) -> dict:
+        """File mode: REPL reads a whole file relative to its cwd."""
+        return self.send({"path": path, "allTactics": all_tactics})
+
     def close(self) -> None:
         try:
             if self._proc.stdin:
@@ -184,6 +188,10 @@ def repl_probe(commands: list[str], timeout_s: float = 60,
         for c in commands:
             responses.append(s.command(c))
     sorries = [so for r in responses for so in r.get("sorries", [])]
+    return _summarize(responses, sorries)
+
+
+def _summarize(responses: list[dict], sorries: list) -> dict:
     errors = [m for r in responses for m in r.get("messages", [])
               if m.get("severity") == "error"]
     return {"status": "pending_verification", "formally_verified": False,
@@ -192,3 +200,25 @@ def repl_probe(commands: list[str], timeout_s: float = 60,
             "final_env": responses[-1].get("env") if responses else None,
             "note": "REPL exploration evidence only; acceptance requires "
                     "kernel_check + axiom_audit in kernel.py"}
+
+
+def repl_probe_file(path: str, timeout_s: float = 300,
+                    repl_cmd: list[str] | None = None,
+                    root: str | Path | None = None) -> dict:
+    """Check one file via REPL file mode; evidence dict, never a verdict.
+
+    ``path`` is relative to the Lean project dir (cwd of the session).
+    The count of executed tactics is reported when the REPL returns
+    them (allTactics mode)."""
+    cmd = repl_cmd or find_repl_cmd(root)
+    if not cmd:
+        return {"status": "pending_verification", "formally_verified": False,
+                "repl_available": False, "path": path,
+                "note": "lean REPL not found; build it against this "
+                        "toolchain or set HCSMATH_REPL_CMD"}
+    with LeanReplSession(cmd, cwd=lean_dir(root), timeout_s=timeout_s) as s:
+        resp = s.check_file(path)
+    ev = _summarize([resp], resp.get("sorries", []))
+    ev["path"] = path
+    ev["tactics"] = len(resp.get("tactics", []))
+    return ev
