@@ -222,3 +222,18 @@ at the end of the file is recorded here.
 - Classical inequalities, sources in RESEARCH_LOG.md addendum 2.
   No novelty claimed.
 - Corpus total: 165 formally verified declarations.
+
+## IMO 2010 P4 power-of-point identity (Helper, 2026-12-15T13:50Z)
+- `HCSMath.imo2010P4_power_of_point` in
+  lean/HCSMath/Imo2010P4Complex.lean: exact proposition
+  `Imo2010P4PowerOfPoint` (signed `SA * SB` identity for the
+  tangent point `S` in the complex unit-circle model),
+  kernel-checked by CI run 49554979408 Lean job 152578988963
+  (Lean 4.36.0, lake build exit 0), axiom audit:
+  [propext, Classical.choice, Quot.sound], no placeholder axiom.
+- Step 1 of the Lead's signed algebraic skeleton (Issue #1
+  comment 7736700707). This does NOT prove
+  `Imo2010P4ComplexStatement`, the Euclidean statement, or the
+  IMO 2010 Problem 4 conclusion; equivalence bridge still open.
+- Corpus total: 166 formally verified declarations
+  (branch base 165 + this identity; recount on merge).
