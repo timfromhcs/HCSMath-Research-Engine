@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.18 — 2026-12-15
+
+- Documentation drift fixes from Helper delta sweep (7749846786):
+  VERIFIED_RESULTS CI citation corrected (Lean job vs Packaging
+  run), STATUS top checkpoint refreshed to v0.6.17/209/186 with
+  proved-bridge wording, README frontier rows exact-scoped.
+
 ## v0.6.17 — 2026-12-15
 
 - Auditor round-4 fixes (Helper report 7747779337): hunt attempt
