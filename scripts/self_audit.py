@@ -180,9 +180,10 @@ def audit_repo(root: Path) -> dict:
         if not perm:
             failures.append(
                 f"workflow without TOP-LEVEL permissions: {wf.name}")
-        # Auditor S2: check EVERY permissions line at any indent (YAML
-        # last-wins + job-level grants), values quote-stripped.
-        for pm in re.finditer(r"permissions:[ \t]*(\S*)", text):
+        # Auditor S2/R2: check EVERY permissions line at any indent (YAML
+        # last-wins + job-level grants), values quote-stripped; allow
+        # space before colon, ignore comment-only lines.
+        for pm in re.finditer(r"(?m)^[ \t]*permissions[ \t]*:[ \t]*(\S*)", text):
             if pm.group(1).strip("\"'") == "write-all":
                 failures.append(
                     f"workflow with write-all permissions: {wf.name}")
@@ -204,9 +205,13 @@ def audit_repo(root: Path) -> dict:
             rel_parts = p.relative_to(root).parts
         except ValueError:
             continue
-        # Auditor S1: SKIP_DIRS match relative to root only (a root path
-        # containing e.g. "build" must not silently scan zero files).
-        if any(part in SKIP_DIRS for part in rel_parts[:-1]):
+        # Auditor S1/R1: SKIP_DIRS match at root level only (a root path
+        # containing e.g. "build" must not silently scan zero files, and
+        # nested dirs like src/build/ must not hide secrets). VCS/build
+        # internals (.git/.lake/__pycache__) always skipped at any depth.
+        if any(part in {".git", ".lake", "__pycache__"} for part in rel_parts):
+            continue
+        if rel_parts and rel_parts[0] in SKIP_DIRS:
             continue
         suffix = p.suffix.lower()
         known = suffix in SCAN_SUFFIXES or suffix == ""

@@ -132,10 +132,16 @@ class LeanReplSession:
                 "REPL session desynced after an earlier timeout; "
                 "start a fresh session instead of reusing this one")
         assert self._proc.stdin is not None
+        wire = encode_command(payload)
+        if len(wire) > 1_000_000:
+            self._broken = True
+            raise ReplError("REPL payload exceeds 1MB cap; refusing write")
         try:
-            self._proc.stdin.write(encode_command(payload))
+            self._proc.stdin.write(wire)
             self._proc.stdin.flush()
         except (BrokenPipeError, OSError) as e:
+            # Auditor R-R1: a partial write desyncs the wire - fail closed.
+            self._broken = True
             raise ReplError(f"REPL stdin closed: {e}") from e
         buf = ""
         timeout = self.timeout_s if timeout_s is None else float(timeout_s)
