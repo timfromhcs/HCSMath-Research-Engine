@@ -52,7 +52,8 @@ No novelty is claimed; these are classical textbook inequalities.
 - `HCSMath.sq_sum_three_ge_three_mul_sum_prod`: for all reals
   `a`, `b`, `c`, `3 * (a * b + b * c + c * a) ≤ (a + b + c) ^ 2`
   (the key lemma inside Nesbitt's proof, named separately), with
-  equality characterization `sq_sum_three_eq_iff`.
+  equality characterization `sq_sum_three_eq_iff`, and the upper
+  sandwich `sq_sum_le_three_mul_sum_sq`.
 - `HCSMath.nesbitt`: **Nesbitt's inequality.** For positive reals
   `a`, `b`, `c`, `3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
 - `HCSMath.geom_mean_le_arith_mean_two`: the classical two-variable
@@ -268,6 +269,19 @@ theorem sq_sum_three_eq_iff {a b c : ℝ} :
   · rintro ⟨rfl, rfl⟩
     ring
 
+/-- For all real numbers `a`, `b`, `c`,
+`(a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)`.
+
+Proof idea: the difference of the two sides is the sum of the
+three squared pairwise differences
+`(a - b) ^ 2 + (b - c) ^ 2 + (c - a) ^ 2`. Together with
+`sq_sum_three_ge_three_mul_sum_prod` this sandwiches the cross
+terms between the square of the sum and three times the sum of
+squares. -/
+theorem sq_sum_le_three_mul_sum_sq (a b c : ℝ) :
+    (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2) := by
+  nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+
 /-- **Nesbitt's inequality.** For positive real numbers `a`, `b`, `c`,
 `3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
 
@@ -459,6 +473,7 @@ end HCSMath
 #print axioms HCSMath.sq_div_add_sq_div_add_sq_div_ge
 #print axioms HCSMath.sq_sum_three_ge_three_mul_sum_prod
 #print axioms HCSMath.sq_sum_three_eq_iff
+#print axioms HCSMath.sq_sum_le_three_mul_sum_sq
 #print axioms HCSMath.nesbitt
 #print axioms HCSMath.geom_mean_le_arith_mean_two
 #print axioms HCSMath.harmonic_mean_le_geom_mean_two

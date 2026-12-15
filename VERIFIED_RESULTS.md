@@ -361,3 +361,11 @@ at the end of the file is recorded here.
   fixed via simpa in 45c8b83), axiom audit clean:
   [propext, Classical.choice, Quot.sound].
 - Corpus total: 181 formally verified declarations.
+
+## Upper sandwich (Lead, 2026-12-15T14:57Z)
+- `HCSMath.sq_sum_le_three_mul_sum_sq` in lean/HCSMath/AmGm.lean:
+  (a+b+c)^2 <= 3(a^2+b^2+c^2) for all reals, kernel-checked by
+  CI run 49568936291 (Lean 4.36.0, lake build exit 0, first
+  attempt), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
+- Corpus total: 182 formally verified declarations.
