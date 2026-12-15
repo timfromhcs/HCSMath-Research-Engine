@@ -134,3 +134,9 @@ Next checkpoint: after first CI run.
   formally verified), Python 69/69, artifact HCSMATH-2026-0006.
 - VERSION unchanged 0.1.2 (no release spam); Wave8 CI
   49536895886 was pending at slice start.
+
+## Wave 10 2026-12-15T12:17:28Z
+- Wave10: +12 core theorems kernel-checked (95 core, 99 total
+  formally verified), Python 69/69, artifact HCSMATH-2026-0007.
+- VERSION unchanged 0.1.2 (no release spam); Wave9 CI
+  49537563843 was in_progress at slice start.

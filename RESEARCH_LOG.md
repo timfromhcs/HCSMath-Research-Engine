@@ -103,3 +103,10 @@ div_le_self), axiom audit clean, corpus 87 total; artifact
 HCSMATH-2026-0006; VERSION unchanged 0.1.2. No failures
 (first test run without PYTHONPATH=src was a harness error,
 69/69 with correct PYTHONPATH).
+
+## 2026-12-15T12:17:28Z — Wave 10
+Wave10 +12 kernel-checked core theorems (sub, add_eq_zero,
+le_antisymm, lt_irrefl, succ_add/add_succ, list map_id/append_nil,
+Bool and_true, Int neg_neg, dvd_add), axiom audit clean, corpus
+99 total; artifact HCSMATH-2026-0007; VERSION unchanged 0.1.2.
+No failures.

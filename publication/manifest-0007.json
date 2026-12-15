@@ -1,0 +1,15 @@
+{
+  "files": {
+    "CHANGELOG.md": "e07201ff3a6d51bdba8886dac47fe3a4842b5147ea17e882d662f51adce07547",
+    "PUBLICATION_INDEX.md": "fd2e7ed86960dc541e4e61835f430abf13b0a3c76ba03713ba7eafa67c109bbf",
+    "RESEARCH_LOG.md": "f2a18eed8e523fedc569f3a2e1d50255ed5baf2d6506eafbb7e3e298bc7f6de6",
+    "STATUS.md": "ec854af29781c1907a0137252df4b1eabb69ec9256e85d8abc39bfd8ed2281e7",
+    "VERIFIED_RESULTS.md": "7a772706541e713de540ed1e91801b946bcb11376496afd529d51b23bb977735",
+    "VERSION": "297b50f08386d3521f8fdaf2f78eb8d9d0acdf452d2e61596905fba37208c792",
+    "lean/HCSMath.lean": "4da16f886c5ad6789a39037f2ad165f705fd3cc56553528beba75fbf52b928c8",
+    "lean/HCSMath/Wave10.lean": "2ae13cd2b27662e5995b5d15d58c41d1b31c7d8a114790d3aa0a81a021fad616",
+    "publication/2026-12-15-wave10-checkpoint.md": "916f3b07f68e586604ca7500cca3de4e15d53b821f5e336018cf60bb50f291e5"
+  },
+  "id": "HCSMATH-2026-0007",
+  "utc": "2026-12-15T12:17:28Z"
+}
