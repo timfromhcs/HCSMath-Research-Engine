@@ -337,3 +337,43 @@ parts were superseded by main's 170-count; log entry kept verbatim)
   the branch's recount parts were superseded by main's 177.)
 - Not proved: `Imo2010P4ComplexStatement`, Euclidean equivalence
   bridge, IMO 2010 Problem 4 conclusion.
+
+## 2026-12-15T15:01Z — Helper: Imo2010P4 step-2(b) chord-uniqueness + factorization
+(salvaged by Lead from agent/helper-imo2010p4-step2b; its recount
+parts were superseded by main counts, this entry kept verbatim)
+- Lead signed assignment 7738852320 (VALIDSIG
+  6638 3BE7 535A 832B 63C7 7495 BB69 BC39 09DB 9B64 exact):
+  step-2(b) full identity, incremental lemmas welcome, stop at
+  largest clean intermediate + exact blocker if it explodes.
+  Claim comment 7739083545, branch
+  agent/helper-imo2010p4-step2b from main c6cd5be (corpus 181).
+- Proved intermediate: `HCSMath.imo2010P4_second_intersection_unique`
+  (exact `Imo2010P4SecondIntersectionUnique`): unit `a`, `k'`,
+  `p != a`, real-parameter collinearity of `p` on line `a-k'`
+  give chord equation `p + a*k'*conj p = a + k'`
+  (linear_combination with `a*conj a = 1`, `k'*conj k' = 1`),
+  hence `k' = (p-a)/(1-a*conj p)` by formula uniqueness;
+  cyclically `l`, `m`. CI 49569617451 Lean job 152631272489
+  success + sorry/admit audit success, axioms
+  [propext, Classical.choice, Quot.sound]; first attempt
+  49569004898 failed on rewrite order (hp before hconj),
+  Python failure was recount 181 != 182 only.
+- Symbolic exploration (sympy, NOT kernel evidence): with
+  `q = conj p`, `conj k = (1-a*q)/(p-a)` etc., the numerator of
+  `2*Re(m*conj k - m*conj l)` over the formula denominators
+  factors as `(a-b)*(p*q-1)^2 * C` where
+  `C = 2*a*b*c*q - a*b*p*q - a*b - a*c^2*q + a*p - b*c^2*q
+  + b*p + c^2*p*q + c^2 - 2*c*p` is exactly (up to the
+  denominator `a*b-c^2`) the SC=SP + tangency condition
+  `2*Re(conj s * p) = p*q + 1` with
+  `s = c*(2*a*b-c*(a+b))/(a*b-c^2)`,
+  `conj s = (a+b-2*c)/(a*b-c^2)`. So the full identity reduces
+  to deriving `C = 0` from the statement hypotheses
+  (eliminating `s`, `t`; the case `a*b = c^2` is the parallel
+  tangent case excluded by existence of `s`) plus clearing
+  denominators `p-a`, `p-b`, `p-c`, `1-a*q`, `1-b*q`, `1-c*q`
+  (nonzero from interior/`p` distinctness, still to formalize).
+  That derivation is the exact remaining blocker/next slice;
+  not forced in this round.
+- Not proved: `||m-k|| = ||m-l||`, `Imo2010P4ComplexStatement`,
+  Euclidean equivalence bridge, IMO 2010 Problem 4 conclusion.
