@@ -335,3 +335,15 @@ at the end of the file is recorded here.
   attempt), axiom audit clean for both:
   [propext, Classical.choice, Quot.sound].
 - Corpus total: 178 formally verified declarations.
+
+## Imo2010P4 step-2 transport + similarity (Helper, reviewed by Lead)
+- `HCSMath.imo2010P4_step2_transport` and
+  `HCSMath.imo2010P4_similarity_signed` in
+  lean/HCSMath/Imo2010P4Complex.lean, kernel-checked by CI run
+  49566220371 Lean job (Lean 4.36.0, lake build success), axiom
+  audit clean for both: [propext, Classical.choice, Quot.sound].
+  Python jobs of that run failed only on the stale recount
+  (177 != 179 on the helper branch base), fixed by this merge recount.
+- Exact algebraic steps only; Imo2010P4ComplexStatement, the
+  Euclidean bridge, and IMO 2010 Problem 4 remain unproved.
+- Corpus total: 180 formally verified declarations.
