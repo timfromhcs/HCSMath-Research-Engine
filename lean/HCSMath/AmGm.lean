@@ -81,6 +81,8 @@ No novelty is claimed; these are classical textbook inequalities.
   squares identity `(a²+b²)(c²+d²) = (ac-bd)² + (ad+bc)²`.
 - `HCSMath.three_mul_le_sum_cubes`: AM-GM for three cubes,
   `3abc ≤ a³ + b³ + c³` for nonnegative reals.
+- `HCSMath.sq_arith_mean_le_mean_sq_two`: squared arithmetic mean
+  `((a+b)/2)² ≤ (a²+b²)/2` for all reals.
 
 ## Implementation notes
 
@@ -492,6 +494,18 @@ theorem three_mul_le_sum_cubes {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
     nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
   nlinarith [hfactor]
 
+/-- **Square of the arithmetic mean ≤ mean of squares, two
+variables.** For all real numbers `a` and `b`,
+`((a + b) / 2) ^ 2 ≤ (a ^ 2 + b ^ 2) / 2`.
+
+Proof idea: the difference of the two sides is `(a - b) ^ 2 / 4`.
+This is the squared form behind `arith_le_quadratic_mean_two`,
+stated separately because several proofs manipulate the squared
+form directly. -/
+theorem sq_arith_mean_le_mean_sq_two (a b : ℝ) :
+    ((a + b) / 2) ^ 2 ≤ (a ^ 2 + b ^ 2) / 2 := by
+  nlinarith [sq_nonneg (a - b)]
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -508,6 +522,7 @@ end HCSMath
 #print axioms HCSMath.sq_sum_three_eq_iff
 #print axioms HCSMath.sq_sum_le_three_mul_sum_sq
 #print axioms HCSMath.brahmagupta_fibonacci_identity
+#print axioms HCSMath.sq_arith_mean_le_mean_sq_two
 #print axioms HCSMath.three_mul_le_sum_cubes
 #print axioms HCSMath.nesbitt
 #print axioms HCSMath.geom_mean_le_arith_mean_two
