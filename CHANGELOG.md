@@ -8,6 +8,25 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.3.0 — 2026-12-15
+
+- Lead expansion merged to main: agent comms + lease protocol
+  (AGENT_COMMS.md), PLAN V1/V2, role skills, PGP identity exchange.
+- One tool registry behind HTTP API, CLI and real MCP stdio server
+  (spec 2025-11-25); kernel/axiom evidence tools (never
+  formally_verified from API layer); embedded local GUI.
+- Packaging: pure-Python wheel (pyproject), Windows EXE (PyInstaller)
+  and Inno Setup installer built and smoke-tested locally; CI
+  packaging workflow builds artifacts only (no publish).
+- Web: static Vercel-ready demo under web/ (not deployed; no kernel
+  in browser, honestly labelled). Rust/Vulkan/CUDA remain plan-only.
+- Mutation suite + Hypothesis property tests + optional Z3
+  counterexample backend (seeded, models re-verified by evaluator).
+- Completely redesigned README with graphics generated from recounts
+  (159 Lean declarations, 128 test methods at release time).
+- Verification rule unchanged: only Lean kernel-checked exact
+  propositions with clean axiom audit are formally verified.
+
 ## v0.2.0 — 2026-12-15
 
 - Big problems scan research/BIG_PROBLEMS_2026-12-15.md (Millennium,

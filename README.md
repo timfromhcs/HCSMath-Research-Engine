@@ -1,4 +1,4 @@
-﻿<div align="center">
+<div align="center">
 
 <img src="docs/assets/hcsmath-logo.svg" width="112" alt="HCSMath logo">
 
@@ -116,7 +116,7 @@ flowchart LR
 </tr>
 <tr>
 <td><b>Python package</b></td>
-<td>pure-Python wheel <code>hcsmath-0.2.0</code> + <code>hcsmath</code> CLI</td>
+<td>pure-Python wheel <code>hcsmath-0.3.0</code> + <code>hcsmath</code> CLI</td>
 <td><code>python -m build --wheel</code></td>
 </tr>
 <tr>
