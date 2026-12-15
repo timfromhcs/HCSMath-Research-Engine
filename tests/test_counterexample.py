@@ -13,6 +13,11 @@ class TestCounterexample(unittest.TestCase):
         self.assertIn("nested quantifiers", res.bound_coupling_warning)
         simple = parse_lean("∀ n : Nat, n = n")
         self.assertIsNone(search_counterexample(simple, bound=3).bound_coupling_warning)
+        # F-H8: bare top-level exists must warn (helper hunt round 4).
+        top = parse_lean("∃ n : Nat, Nat.Prime n ∧ Nat.Prime (n + 2) ∧ 100 < n")
+        res2 = search_counterexample(top, bound=10)
+        self.assertIsNotNone(res2.bound_coupling_warning)
+        self.assertIn("F-H8", res2.bound_coupling_warning)
     def test_counterexample_found(self):
         ast = parse_natural_language("for all natural n, n + 1 = n")
         r = search_counterexample(ast, bound=10)
