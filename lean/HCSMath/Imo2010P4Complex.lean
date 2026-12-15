@@ -18,7 +18,10 @@ results in this file are the power-of-the-point identity
 `imo2010P4_step2_transport` (exact proposition
 `Imo2010P4Step2Transport`) and its signed similarity corollary
 `imo2010P4_similarity_signed` (exact proposition
-`Imo2010P4SimilaritySigned`), and only those may be cited
+`Imo2010P4SimilaritySigned`) and the step-2(b) chord-uniqueness
+bridge `imo2010P4_second_intersection_unique` (exact
+proposition `Imo2010P4SecondIntersectionUnique`), and only
+those may be cited
 as kernel-checked, subject to the axiom audits printed at the end
 of this file. Neither proves the IMO conclusion.
 
@@ -115,6 +118,18 @@ direction `a → b`, is stated separately as
 through the norm equality: no interior/barycentric hypothesis
 is needed or added, and neither result proves the IMO
 conclusion.
+
+Step 2(b), first intermediate (Lead's signed assignment,
+Issue #1 comment 7738852320): the chord-uniqueness bridge
+`imo2010P4_second_intersection_unique` converts the statement's
+real-parameter collinearity for `k` (resp. `l`, `m` cyclically)
+into the rational formula: a unit-circle point `k'` with `p`
+on the real line through `a` and `k'` satisfies the chord
+equation, hence equals `(p - a) / (1 - a * conj p)` by the
+uniqueness part of the second-intersection formula. This is
+what lets the norm identity `‖m - k‖ = ‖m - l‖` be substituted
+with rational expressions at all; that identity itself is not
+proved here.
 
 Step 3 (later): with `‖s - c‖ = ‖s - p‖`, the power identity pins
 `p` to a real-algebraic curve; substituting the rational
@@ -334,6 +349,59 @@ theorem imo2010P4_similarity_signed : Imo2010P4SimilaritySigned := by
   rw [imo2010P4_step2_transport a b c s p t ha hb hc hs htang hsp]
   ring
 
+/-- **Second-intersection uniqueness bridge.** For `a` and `k'`
+on the unit circle, `p ≠ a`, and `p` on the real line through
+`a` and `k'` (the collinearity encoding of
+`Imo2010P4ComplexStatement`), `k'` is the rational expression
+`(p - a) / (1 - a * conj p)`. Cyclically this identifies `l`
+and `m` with their formulas. Proved as
+`imo2010P4_second_intersection_unique` below (Lead's signed
+assignment, Issue #1 comment 7738852320). -/
+def Imo2010P4SecondIntersectionUnique : Prop :=
+  ∀ (a p k' : ℂ), ‖a‖ = 1 → ‖k'‖ = 1 → p ≠ a →
+    (∃ t : ℝ, p = a + (t : ℂ) * (k' - a)) →
+    k' = (p - a) / (1 - a * (starRingEnd ℂ p))
+
+/-- **Second-intersection uniqueness bridge, proved.** Exact
+proposition `Imo2010P4SecondIntersectionUnique`, nothing
+stronger; in particular this does not prove
+`Imo2010P4ComplexStatement`, the norm identity
+`‖m - k‖ = ‖m - l‖`, or the IMO 2010 Problem 4 conclusion.
+
+Proof: real-parameter collinearity plus `a * conj a = 1` and
+`k' * conj k' = 1` gives the chord equation
+`p + a * k' * conj p = a + k'` by `linear_combination`; the
+uniqueness part of `imo2010P4_second_intersection_formula`
+then identifies `k'` with the rational expression. -/
+theorem imo2010P4_second_intersection_unique :
+    Imo2010P4SecondIntersectionUnique := by
+  intro a p k' ha hk hpa hcol
+  obtain ⟨t, hp⟩ := hcol
+  have hunit : ∀ z : ℂ, ‖z‖ = 1 → z * (starRingEnd ℂ z) = 1 := by
+    intro z hz
+    have hz' : z.re ^ 2 + z.im ^ 2 = 1 := by
+      have hsq : ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
+        rw [Complex.sq_norm, Complex.normSq_apply]
+        ring
+      rw [← hsq, hz]
+      norm_num
+    apply Complex.ext <;>
+      simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re,
+        Complex.conj_im, Complex.one_re, Complex.one_im]
+    · linear_combination hz'
+    · ring
+  have haa := hunit a ha
+  have hkk := hunit k' hk
+  have hconj : (starRingEnd ℂ p) =
+      (starRingEnd ℂ a) +
+        (t : ℂ) * ((starRingEnd ℂ k') - (starRingEnd ℂ a)) := by
+    rw [hp]
+    simp only [map_add, map_mul, map_sub, Complex.conj_ofReal]
+  have hchord : p + a * k' * (starRingEnd ℂ p) = a + k' := by
+    rw [hconj, hp]
+    linear_combination (k' - (t : ℂ) * k') * haa + (a * (t : ℂ)) * hkk
+  exact (imo2010P4_second_intersection_formula a p ha hpa).2.2 k' hchord
+
 end HCSMath
 
 -- Axiom audits for the proved results above. Output is printed
@@ -343,3 +411,4 @@ end HCSMath
 #print axioms HCSMath.imo2010P4_second_intersection_formula
 #print axioms HCSMath.imo2010P4_step2_transport
 #print axioms HCSMath.imo2010P4_similarity_signed
+#print axioms HCSMath.imo2010P4_second_intersection_unique
