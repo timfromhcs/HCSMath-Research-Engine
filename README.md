@@ -13,8 +13,8 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-158%20passing-success)
-![Theorems](https://img.shields.io/badge/Lean%20declarations-185-blueviolet)
+![Tests](https://img.shields.io/badge/Tests-161%20passing-success)
+![Theorems](https://img.shields.io/badge/Lean%20declarations-186-blueviolet)
 
 </div>
 
@@ -55,7 +55,7 @@ plain English above the code.
 <td width="50%">
 
 ### Corpus
-**185** Lean declarations
+**186** Lean declarations
 <br><sub>14 files · Waves 5–15 + AM-GM family · recount-verified</sub>
 
 </td>
@@ -71,7 +71,7 @@ plain English above the code.
 <td>
 
 ### Test suite
-**158 tests green**
+**161 tests green**
 <br><sub>engine unit tests, property tests, mutation suite, contract tests</sub>
 
 </td>
@@ -87,11 +87,11 @@ plain English above the code.
 
 **How to read these numbers**
 
-- **185 Lean declarations** counts every `theorem`/`lemma` line in the
+- **186 Lean declarations** counts every `theorem`/`lemma` line in the
   corpus. Most are deliberately elementary pipeline proofs; they prove
   the *machinery* works. They are not 185 discoveries, and none of them
   solves a prize problem.
-- **158 tests** are automated checks of the *Python engine code*
+- **161 tests** are automated checks of the *Python engine code*
   (parser, checker, search, API, packaging) — not proofs themselves.
   Proof correctness is established separately, per theorem, by the
   Lean kernel (see [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md)).
@@ -256,7 +256,7 @@ anything verified.
 
 ```bash
 pip install -r requirements-dev.txt
-PYTHONPATH=src python3 -m unittest discover -s tests -v   # 158 tests
+PYTHONPATH=src python3 -m unittest discover -s tests -v   # 161 tests
 
 export PATH="$HOME/.elan/bin:$PATH"
 lean lean/HCSMath/Basic.lean        # core check, no Mathlib: exit 0 = accepted

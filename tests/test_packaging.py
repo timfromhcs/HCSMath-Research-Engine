@@ -77,6 +77,7 @@ class TestPackaging(unittest.TestCase):
                        "theorem sq_sum_le_three_mul_sum_sq",
                        "theorem brahmagupta_fibonacci_identity",
                        "theorem three_mul_le_sum_cubes",
+                       "theorem sq_arith_mean_le_mean_sq_two",
                        "theorem nesbitt",
                        "theorem geom_mean_le_arith_mean_two",
                        "theorem harmonic_mean_le_geom_mean_two",
