@@ -1,7 +1,9 @@
 # STATUS.md
 
-Checkpoint: **2026-12-15T11:47:36Z** (Wave 5 endless-work round integrated; GitHub repo created, snapshot push).
-Next checkpoint: after first CI run.
+Checkpoint: **2026-12-15T14:20:00Z** (v0.3.0 released; Lead expansion
+merged: GUI/API/MCP, packaging, web demo, AM-GM family; corpus 175).
+Next checkpoint: after Imo2010P4 complex-model proof slice + Vercel
+deploy decision.
 
 ## Wave status
 
@@ -12,6 +14,11 @@ Next checkpoint: after first CI run.
 | 3 | Build/test/fix | Done locally (above); Mathlib build pending CI |
 | 4 | Publication | Initial public repo creation + snapshot push attempted 2026-12-15 (Tim authorized); result recorded in PUBLICATION_INDEX.md |
 | 3+ | See [ROADMAP.md](ROADMAP.md) | Not started |
+
+Note (2026-12-15T14:20Z): the table above is the Wave-2 snapshot.
+Current evidence (v0.3.0, corpus 175, CI green since run
+49534107621, blockers) is in the "Lead expansion + v0.3.0" section
+at the end of this file.
 
 ## Verified so far
 
@@ -180,3 +187,32 @@ Next checkpoint: after first CI run.
 - Python 79/79 (bounded_counterexample_search, absence != proof),
   graphics corpus W15=159, docs/proofs/WAVE15_EXPLAINED.md.
 - Artifact HCSMATH-2026-0012. VERSION unchanged 0.2.0 (no release spam).
+
+## Lead expansion + v0.3.0 (2026-12-15, merged to main)
+- v0.3.0 released 2026-12-15T13:06:21Z (auto-release after green CI
+  49546546596; tag+release verified via API).
+- Surfaces: embedded GUI (GET /), versioned tool registry behind
+  HTTP/CLI/MCP stdio (spec 2025-11-25), kernel/axiom evidence tools,
+  REPL adapter + pinned CI smoke (REPL @1b9fdf8, toolchain v4.36.0).
+- Packaging: pyproject wheel, Windows EXE + Inno installer built
+  and smoke-tested locally (scripts/build_packaging.ps1); CI
+  packaging workflow builds artifacts only, nothing published.
+- Web: static demo v2 with real engine via pinned Pyodide
+  (web/, v314.0.8) — NOT deployed (needs Tim's Vercel account).
+- AM-GM family in lean/HCSMath/AmGm.lean, all kernel-verified with
+  clean axiom audits: squared/ratio/product/reciprocal AM-GM,
+  HM-GM-AM chain, Titu n=2/n=3, Nesbitt, Cauchy-Schwarz n=2/n=3,
+  AM-GM equality case, RMS-AM. Corpus total 175 declarations.
+- Helper (shwty): power-of-point identity proved+merged;
+  k,l,m formula slice in progress on agent/helper-imo2010p4-formulas
+  (one unsolved goal at last CI, author fixing).
+- Python tests: 140 methods (unittest + Hypothesis + mutations +
+  MCP/UI/packaging contracts), green on Ubuntu and Windows CI.
+- Blockers:
+  1. Vercel deploy: needs Tim's account/approval (web/ is ready).
+  2. GitHub Discussions disabled (has_discussions=false):
+     Tim enables in Settings; issue #1 is the channel until then.
+  3. Pantograph deferred: no upstream build for Lean v4.36.0
+     (max v4.35.0) — see research/REPL_PANTOGRAPH_SPIKE_2026-12-15.md.
+  4. Imo2010P4 full proof open (complex route in progress);
+     statement-only formalizations are NOT verified results.
