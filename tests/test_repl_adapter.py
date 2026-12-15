@@ -174,6 +174,15 @@ class TestReplAdapter(unittest.TestCase):
             with self.assertRaisesRegex(ReplError, "desynced"):
                 s.command("def w2 := 2")
 
+    def test_nan_timeout_rejected(self):
+        # Auditor A5-4: NaN timeout must not silently disable deadlines.
+        td, cmd = _fake_cmd()
+        self.addCleanup(td.cleanup)
+        from hcsmath.repl_adapter import ReplError
+        with LeanReplSession(cmd, timeout_s=10) as s:
+            with self.assertRaisesRegex(ReplError, "invalid REPL timeout"):
+                s.send({"cmd": "def f := 2"}, timeout_s=float("nan"))
+
     def test_probe_evidence_never_verified(self):
         td, cmd = _fake_cmd()
         self.addCleanup(td.cleanup)

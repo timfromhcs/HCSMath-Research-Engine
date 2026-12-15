@@ -102,7 +102,8 @@ class LeanReplSession:
             self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, errors="replace",
             cwd=str(cwd) if cwd else None)
-        self._lines: queue.Queue[str | None] = queue.Queue(maxsize=1000)
+        # ~10MB in flight, aligned with send()'s response cap (auditor A5-4).
+        self._lines: queue.Queue[str | None] = queue.Queue(maxsize=160)
         self._reader = threading.Thread(target=self._pump, daemon=True)
         self._reader.start()
         # Drain stderr continuously (bounded ring) so a chatty REPL
@@ -152,6 +153,10 @@ class LeanReplSession:
                 "REPL session desynced after an earlier timeout; "
                 "start a fresh session instead of reusing this one")
         assert self._proc.stdin is not None
+        timeout = self.timeout_s if timeout_s is None else float(timeout_s)
+        if not (timeout > 0) or timeout == float("inf"):
+            # Auditor A5-4: NaN/<=0/inf timeouts would disable the deadline.
+            raise ReplError(f"invalid REPL timeout: {timeout!r}")
         wire = encode_command(payload)
         if len(wire) > 1_000_000:
             self._broken = True
@@ -169,7 +174,6 @@ class LeanReplSession:
             self._broken = True
             raise
         buf = ""
-        timeout = self.timeout_s if timeout_s is None else float(timeout_s)
         # Total deadline across all lines (auditor R1: a slow-dripping
         # REPL must not reset the timeout per line).
         end = time.monotonic() + timeout
