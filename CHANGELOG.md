@@ -8,6 +8,21 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.4.0 — 2026-12-15
+
+- PLAN V3 (docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md): SOTA problem
+  board with honest statuses, Lead+Helper 10-round research bases,
+  roles incl. Problem Former, local-AI proposer architecture.
+- Local LLM proposer adapter (src/hcsmath/proposer.py, llm_propose
+  MCP/HTTP tool): loopback-only OpenAI-compatible endpoint,
+  fail-closed evidence, always proposal_unverified — never a proof.
+- REPL file-mode CI smoke merged (corpus file through pinned REPL).
+- AmGm family completed to 18 theorems (corpus 185 declarations),
+  incl. Titu n=2/n=3, Nesbitt, Cauchy-Schwarz n=2/n=3, HM-GM-AM
+  chain, equality cases, RMS-AM, triangle inequality, Brahmagupta.
+- Verification rule unchanged: only Lean kernel-checked exact
+  propositions with clean axiom audits are formally verified.
+
 ## v0.3.0 — 2026-12-15
 
 - Lead expansion merged to main: agent comms + lease protocol
