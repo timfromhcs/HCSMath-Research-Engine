@@ -1,0 +1,2 @@
+# Dev/test-only dependencies (runtime stays stdlib-only).
+hypothesis>=6.100
