@@ -18,7 +18,8 @@ from .translator import parse_lean, parse_natural_language, to_lean
 from .ui import render_index_html
 
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
-         "counterexample_search", "kernel_check", "axiom_audit")
+         "counterexample_search", "counterexample_search_z3",
+         "kernel_check", "axiom_audit")
 
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
@@ -41,6 +42,23 @@ def _counterexample_search(params: dict, db: TheoremDB) -> dict:
     result = search_counterexample(_parse_statement(params), bound=bound)
     return {**asdict(result),
             "note": "Bounded search only; none_within_bound is NOT a proof."}
+
+
+def _counterexample_search_z3(params: dict, db: TheoremDB) -> dict:
+    from .z3backend import MAX_BOUND, z3_counterexample_search
+    bound = int(params.get("bound", 50))
+    if not 0 <= bound <= MAX_BOUND:
+        raise ValueError(f"bound must be 0..{MAX_BOUND}")
+    try:
+        result = z3_counterexample_search(
+            _parse_statement(params), bound=bound,
+            seed=int(params.get("seed", 0)),
+            timeout_ms=int(params.get("timeout_ms", 10000)))
+    except ImportError as e:
+        raise ValueError(str(e)) from e
+    return {**asdict(result),
+            "note": "Z3 proposer backend; models re-verified by the Python "
+                    "evaluator. none_within_bound is NOT a proof."}
 
 
 def _kernel_check(params: dict, db: TheoremDB) -> dict:
@@ -106,6 +124,16 @@ TOOL_REGISTRY = {
                                 "format": {"enum": ["natural_language", "lean"]},
                                 "bound": {"type": "integer", "minimum": 0,
                                           "maximum": MAX_COUNTEREXAMPLE_BOUND}},
+                               ("statement",))},
+    "counterexample_search_z3": {
+        "handler": _counterexample_search_z3, "read_only": True,
+        "description": "Optional Z3 backend counterexample search (bounded, seeded). Models re-verified by Python evaluator; absence within bound is not a proof.",
+        "inputSchema": _schema({"statement": _STR,
+                                "format": {"enum": ["natural_language", "lean"]},
+                                "bound": {"type": "integer", "minimum": 0,
+                                          "maximum": 1000},
+                                "seed": {"type": "integer"},
+                                "timeout_ms": {"type": "integer"}},
                                ("statement",))},
     "kernel_check": {
         "handler": _kernel_check, "read_only": False,

@@ -41,6 +41,7 @@ class TestMCPInProcess(unittest.TestCase):
         names = {t["name"] for t in r["result"]["tools"]}
         self.assertEqual(names, {"list_theorems", "verify_statement", "audit_lean",
                                  "search_problems", "counterexample_search",
+                                 "counterexample_search_z3",
                                  "kernel_check", "axiom_audit"})
         for t in r["result"]["tools"]:
             self.assertEqual(t["inputSchema"]["type"], "object")
