@@ -308,3 +308,21 @@ at the end of the file is recorded here.
 - Classical mean inequality, derivation recorded in
   RESEARCH_LOG.md addendum 8. No novelty claimed.
 - Corpus total: 175 formally verified declarations.
+
+## Imo2010P4 second-intersection formula (Helper shwty, 2026-12-15)
+- `HCSMath.imo2010P4_second_intersection_formula` in
+  lean/HCSMath/Imo2010P4Complex.lean: exact proposition
+  `Imo2010P4SecondIntersectionFormula` (for |a| = 1, p != a:
+  k = (p-a)/(1-a*conj p) has |k| = 1, satisfies the chord
+  equation p + a*k*conj p = a + k, and is unique with that
+  property; cyclically l, m), kernel-checked by CI run
+  49562036933 (Lean job 152604130152 success, all 4 jobs green),
+  axiom audit: [propext, Classical.choice, Quot.sound], no
+  placeholder axiom. Lead signed task 7737491290 + signed
+  rebase review 7738067927; this branch rebases the slice onto
+  main f7e73e2 (corpus 175).
+- This proves ONE algebraic step of the complex-model route.
+  k != a is not claimed (tangent double-intersection case). It
+  does NOT prove Imo2010P4Statement, Imo2010P4ComplexStatement,
+  or IMO 2010 Problem 4. No novelty claimed.
+- Corpus total: 176 formally verified declarations.
