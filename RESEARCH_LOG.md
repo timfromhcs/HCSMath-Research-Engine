@@ -118,3 +118,12 @@ and_self, Option map_id/map_some, Prod fst_snd, Int add_comm),
 axiom audit clean (propext/Quot.sound or none), corpus 111 total
 (100 milestone); artifact HCSMATH-2026-0008; VERSION 0.1.3.
 Python 69/69. No failures.
+
+## 2026-12-15T12:24:57Z — Wave 12
+Wave12 +12 kernel-checked core theorems (le/lt trans,
+add_le_add_left, min_le_right, le_max_right, gcd_dvd_left,
+Bool or_self/and_false, Option getD_some/isSome_some,
+Int mul_comm/sub_add_cancel), axiom audit clean
+(propext/Quot.sound or none), corpus 123 total;
+artifact HCSMATH-2026-0009; VERSION unchanged 0.1.3.
+Python 69/69. No failures.
