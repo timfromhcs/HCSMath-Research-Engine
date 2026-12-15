@@ -21,6 +21,7 @@ class CounterexampleResult:
     checked: int = 0
     note: str = field(default="Bounded search only; absence of a counterexample "
                               "within the bound is not a proof.")
+    bound_coupling_warning: str | None = None  # F-H7, see _nested_quantifier
 
 def _is_prime(n: int) -> bool:
     if n < 2: return False
@@ -82,6 +83,21 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
     if isinstance(node, Not): return not evaluate(node.body, env, bound)
     raise TypeError(f"unknown node: {node!r}")
 
+def _has_nested_quantifier(node, depth: int = 0) -> bool:
+    """True if a ForAll/Exists occurs under another quantifier (F-H7):
+    inner variables share the outer bound, which can manufacture
+    spurious counterexamples or hide genuine inner witnesses."""
+    if isinstance(node, (ForAll, Exists)):
+        if depth >= 1:
+            return True
+        return _has_nested_quantifier(node.body, depth + 1)
+    for attr in ("left", "right", "body", "expr", "lower", "upper"):
+        child = getattr(node, attr, None)
+        if child is not None and _has_nested_quantifier(child, depth):
+            return True
+    return False
+
+
 def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     """Search assignments (values 0..bound inclusive) to free variables --
     and, for a top-level ``forall``, to its bound variable -- that falsify
@@ -91,9 +107,17 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     target, names = stmt, sorted(free_variables(stmt))
     if isinstance(stmt, ForAll) and not names:
         target, names = stmt.body, [stmt.var]
+    warning = None
+    if _has_nested_quantifier(stmt):
+        warning = ("nested quantifiers share the search bound: inner "
+                   "witnesses above the bound are invisible and inner "
+                   "ranges coupled to the bound can manufacture spurious "
+                   "counterexamples (F-H7)")
     checked = 0
     for values in itertools.product(range(bound + 1), repeat=len(names)):
         env = dict(zip(names, values)); checked += 1
         if not evaluate(target, env, bound):
-            return CounterexampleResult("counterexample_found", bound, env, checked)
-    return CounterexampleResult("none_within_bound", bound, None, checked)
+            return CounterexampleResult("counterexample_found", bound, env,
+                                        checked, bound_coupling_warning=warning)
+    return CounterexampleResult("none_within_bound", bound, None, checked,
+                                bound_coupling_warning=warning)
