@@ -1,0 +1,17 @@
+/-
+  HCSMath — root module of the HCSMath Research Engine Lean library.
+
+  Imports the core-Lean foundation (HCSMath.Basic, checkable without
+  Mathlib) and the Mathlib-dependent examples
+  (HCSMath.MathlibExamples, requires Mathlib oleans via
+  `lake exe cache get`).
+
+  Verification policy: a result is "formally verified" only for the
+  exact proposition stated in Lean, only after the Lean kernel has
+  accepted the file containing it, and only with no placeholder proofs
+  and no the placeholder axiom in its axiom audit. See ../VERIFIED_RESULTS.md.
+-/
+
+import HCSMath.Basic
+import HCSMath.Wave5
+import HCSMath.MathlibExamples

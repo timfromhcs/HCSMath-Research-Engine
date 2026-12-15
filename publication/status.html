@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8">
+<title>HCSMath Research Engine — Status</title></head>
+<body>
+<h1>HCSMath Research Engine — Status</h1>
+<p>Static rendering of STATUS.md, VERIFIED_RESULTS.md and
+PRIZE_TRACKER.md. Rendering only: no claim is upgraded here;
+&ldquo;formally verified&rdquo; means Lean kernel-checked exact
+proposition as defined in VERIFIED_RESULTS.md.</p>
+<nav><a href="#status">Status</a> · <a href="#verified">Verified results</a> · <a href="#prize">Prize tracker</a></nav>
+<section id="status"><h2>Status</h2>
+<h2>STATUS.md</h2>
+<p>Checkpoint: <strong>2026-12-15T11:47:36Z</strong> (Wave 5 endless-work round integrated; GitHub repo created, snapshot push). Next checkpoint: after first CI run.</p>
+<h3>Wave status</h3>
+<table><thead><tr><th>Wave</th><th>Scope</th><th>Status</th></tr></thead><tbody>
+<tr><td>1</td><td>Discovery</td><td>Done: 36 public repos audited, CQ-HECS/HCScrypt/HCSUDA audited, research/DISCOVERY_AUDIT.md</td></tr>
+<tr><td>2</td><td>Lean foundation, Python engine, docs, CI</td><td>Done locally: Python 39/39 tests pass, Lean core 13 theorems kernel-checked, loop_once runs</td></tr>
+<tr><td>3</td><td>Build/test/fix</td><td>Done locally (above); Mathlib build pending CI</td></tr>
+<tr><td>4</td><td>Publication</td><td>Initial public repo creation + snapshot push attempted 2026-12-15 (Tim authorized); result recorded in PUBLICATION_INDEX.md</td></tr>
+<tr><td>3+</td><td>See <a href="ROADMAP.md">ROADMAP.md</a></td><td>Not started</td></tr>
+</tbody></table>
+<h3>Verified so far</h3>
+<ul>
+<li>13 elementary core-Lean theorems (<code>lean/HCSMath/Basic.lean</code>) kernel-checked locally 2026-12-15 with Lean 4.36.0, axiom audit clean (no <code>sorryAx</code>). Details + exact commands: <a href="VERIFIED_RESULTS.md">VERIFIED_RESULTS.md</a>. No novelty claimed.</li>
+<li>Mathlib-dependent theorems: <code>pending_verification</code> (no local Mathlib build in Wave 2; CI will run <code>lake exe cache get</code> + <code>lake build</code>).</li>
+</ul>
+<h3>Environment (Wave 2 check, 2026-12-15)</h3>
+<ul>
+<li>Initially no <code>lean</code>/<code>lake</code>/<code>elan</code> on the VM. Installed elan 4.5.0 via the official script into <code>~/.elan</code> with default toolchain <code>leanprover/lean4:v4.36.0</code> (Lean 4.36.0, commit <code>611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9</code>; Lake 5.0.0-src). v4.36.0 was the latest stable Lean release found by web search on 2026-12-15 (released 2026-11-16).</li>
+<li>Python 3.12.3 on the VM; CI pins Python 3.12.</li>
+</ul>
+<h3>Blockers / open decisions</h3>
+<p>1. <strong>Mathlib pin unverified locally.</strong> <code>lean/lakefile.toml</code> pins Mathlib <code>v4.36.0</code> to match <code>lean-toolchain</code> <code>leanprover/lean4:v4.36.0</code>. The tag pairing was not verified by a local clone/build (deliberately heavy; left to CI). If CI fails on the pin, align <code>rev</code> + <code>lean-toolchain</code> to a matched pair from the Mathlib tags page and re-run. 2. <strong>CI never run.</strong> Workflows are written but no push is authorized yet, so Python/Lean/audit jobs have no CI evidence. Local evidence only: Lean core check + axiom audit (above). 3. <strong>License MIT final</strong> (decided 2026-12-15 under TimFromHCS endless-work authorization). 4. <strong>No tag/release/Zenodo/preprint</strong> in this wave; <code>release.yml</code> is manual-dispatch-only by design.</p>
+<h3>Decisions needed from TimFromHCS</h3>
+<ul>
+<li>Confirm CI result / Mathlib pin after first run.</li>
+<li>Confirm Wave 3 target selection from <a href="OPEN_PROBLEMS.md">OPEN_PROBLEMS.md</a>.</li>
+</ul>
+<h3>Publication attempt 2026-12-15 (Wave 4)</h3>
+<ul>
+<li><code>timfromhcs/HCSMath-Research-Engine</code> did not exist (public API 404).</li>
+<li>GitHub MCP <code>create_repository</code> (public, autoInit=false) was approved but failed: <code>403 Resource not accessible by integration</code> — the Muse GitHub App installation cannot create repositories.</li>
+<li>Local repo is push-ready: initial commit <code>68615ae</code>, 51 files, clean tree.</li>
+<li>Next step (Tim): create empty public repo <code>HCSMath-Research-Engine</code> at https://github.com/new (no README/license init), add it to the Muse GitHub App installation repository selection, then the snapshot push can run. No tag/release/Zenodo/preprint in this wave.</li>
+</ul>
+</section>
+<section id="verified"><h2>Verified results</h2>
+<h2>VERIFIED_RESULTS.md</h2>
+<p>Only results whose <strong>exact stated proposition</strong> was accepted by the Lean kernel, in a file with no <code>sorry</code>/<code>admit</code> and no <code>sorryAx</code> in <code>#print axioms</code>, belong in the verified table. Everything else goes in the pending table and must not be described as verified.</p>
+<h3>Formally verified (kernel-checked)</h3>
+<p>Check record (Wave 2):</p>
+<ul>
+<li>Date (UTC): 2026-12-15T11:42:25Z</li>
+<li>Toolchain: <code>Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)</code> (elan 4.5.0, installed 2026-12-15 into <code>~/.elan</code>; Lake 5.0.0-src)</li>
+<li>Command (repository root): <code>lean lean/HCSMath/Basic.lean</code></li>
+<li>Output: *(none)* — exit code 0. No errors, no warnings.</li>
+<li>File SHA256: <code>lean/HCSMath/Basic.lean</code> = <code>6acd47254a79182ffba5614c4308a987e0e4db220cfdae30722062cb7eb91400</code></li>
+<li>Axiom audit: <code>HCSMath/AxiomAudit.lean</code> run against the compiled <code>HCSMath.Basic</code> olean (<code>LEAN_PATH</code> pointing at the olean dir), exit code 0. Output summary: 11 theorems depend on no axioms; <code>mul_assoc_nat</code> depends on <code>[propext]</code>; <code>add_self_eq_two_mul_nat</code> depends on <code>[propext, Quot.sound]</code>. No <code>sorryAx</code> anywhere.</li>
+<li>Novelty: <strong>none claimed.</strong> These are elementary, well-known facts about natural numbers, restated to smoke-test the pipeline.</li>
+</ul>
+<table><thead><tr><th>Theorem</th><th>Exact proposition</th><th>File</th></tr></thead><tbody>
+<tr><td><code>HCSMath.add_comm_nat</code></td><td><code>∀ (a b : Nat), a + b = b + a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.add_assoc_nat</code></td><td><code>∀ (a b c : Nat), a + b + c = a + (b + c)</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.zero_add_nat</code></td><td><code>∀ (a : Nat), 0 + a = a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.add_zero_nat</code></td><td><code>∀ (a : Nat), a + 0 = a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.mul_comm_nat</code></td><td><code>∀ (a b : Nat), a * b = b * a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.mul_assoc_nat</code></td><td><code>∀ (a b c : Nat), a * b * c = a * (b * c)</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.one_mul_nat</code></td><td><code>∀ (a : Nat), 1 * a = a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.mul_one_nat</code></td><td><code>∀ (a : Nat), a * 1 = a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.dvd_refl_nat</code></td><td><code>∀ (a : Nat), a ∣ a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.add_self_eq_two_mul_nat</code></td><td><code>∀ (a : Nat), a + a = 2 * a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.le_refl_nat</code></td><td><code>∀ (a : Nat), a ≤ a</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.lt_succ_self_nat</code></td><td><code>∀ (a : Nat), a &lt; a + 1</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+<tr><td><code>HCSMath.add_le_add_nat</code></td><td><code>∀ {a b c d : Nat}, a ≤ b → c ≤ d → a + c ≤ b + d</code></td><td><code>lean/HCSMath/Basic.lean</code></td></tr>
+</tbody></table>
+<h3>Wave 5 formally verified (kernel-checked, 2026-12-15)</h3>
+<ul>
+<li>Command: <code>lean lean/HCSMath/Wave5.lean</code> exit 0, Lean 4.36.0, core Lean only (no Mathlib).</li>
+<li>Axiom audit: 20 theorems, no <code>sorryAx</code>; axioms only <code>propext</code>, <code>Quot.sound</code>, or none.</li>
+<li>File SHA256: <code>e96cd82488a9f09c21eb641f91e9d1e438c9112638f57536a1ae098998e92048</code></li>
+<li>Novelty: <strong>none claimed</strong> — known elementary mathematics (sum formulas, divisibility, inequalities, lists), first real formalization target chosen autonomously under endless-work authorization.</li>
+<li>Total kernel-checked corpus: <strong>33 theorems</strong> (13 Basic + 20 Wave5).</li>
+</ul>
+<p>| <code>HCSMath.two_mul_sumTo</code> | <code>∀ n, 2 * sumTo n = n * (n + 1)</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.sumOdd_eq_mul_self</code> | <code>∀ n, sumOdd n = n * n</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.fact_pos</code> | <code>∀ n, 0 &lt; fact n</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.pow_add_nat</code> | <code>∀ a m n, a ^ (m + n) = a ^ m * a ^ n</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.mul_pow_nat</code> | <code>∀ a b n, (a * b) ^ n = a ^ n * b ^ n</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.dvd_trans_nat</code> | <code>∀ {a b c}, a ∣ b → b ∣ c → a ∣ c</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.dvd_add_nat</code> | <code>∀ {a b c}, a ∣ b → a ∣ c → a ∣ b + c</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.dvd_mul_of_dvd_left_nat</code> | <code>∀ {a b} (c), a ∣ b → a ∣ b * c</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.gcd_dvd_add_nat</code> | <code>∀ a b, Nat.gcd a b ∣ a + b</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.mod_two_eq_zero_or_one</code> | <code>∀ n, n % 2 = 0 ∨ n % 2 = 1</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.mul_le_mul_nat</code> | <code>∀ {a b c d}, a ≤ b → c ≤ d → a * c ≤ b * d</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.lt_add_of_pos_nat</code> | <code>∀ {a b}, 0 &lt; b → a &lt; a + b</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.sub_add_cancel_nat</code> | <code>∀ {m n}, m ≤ n → n - m + m = n</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.int_mul_self_nonneg</code> | <code>∀ a : Int, 0 ≤ a * a</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.length_append_wave5</code> | <code>∀ l₁ l₂, (l₁ ++ l₂).length = l₁.length + l₂.length</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.length_reverse_wave5</code> | <code>∀ l, l.reverse.length = l.length</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.reverse_append_wave5</code> | <code>∀ l₁ l₂, (l₁ ++ l₂).reverse = l₂.reverse ++ l₁.reverse</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.length_map_wave5</code> | <code>∀ f l, (l.map f).length = l.length</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.listSum_append</code> | <code>∀ l₁ l₂, listSum (l₁ ++ l₂) = listSum l₁ + listSum l₂</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<p>| <code>HCSMath.listSum_reverse</code> | <code>∀ l, listSum l.reverse = listSum l</code> | <code>lean/HCSMath/Wave5.lean</code> |</p>
+<h3>Pending verification (NOT verified)</h3>
+<p>No local Mathlib clone/build was performed in Wave 2. The following become verified only after CI (or a local <code>cd lean &amp;&amp; lake exe cache get &amp;&amp; lake build</code>) kernel-checks the file and the axiom audit output at the end of the file is recorded here.</p>
+<table><thead><tr><th>Theorem</th><th>Exact proposition</th><th>File</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>HCSMath.prime_two</code></td><td><code>Nat.Prime 2</code></td><td><code>lean/HCSMath/MathlibExamples.lean</code></td><td><code>pending_verification</code></td></tr>
+<tr><td><code>HCSMath.prime_three</code></td><td><code>Nat.Prime 3</code></td><td><code>lean/HCSMath/MathlibExamples.lean</code></td><td><code>pending_verification</code></td></tr>
+<tr><td><code>HCSMath.prime_five</code></td><td><code>Nat.Prime 5</code></td><td><code>lean/HCSMath/MathlibExamples.lean</code></td><td><code>pending_verification</code></td></tr>
+<tr><td><code>HCSMath.even_add_even</code></td><td><code>∀ {a b : Nat}, Even a → Even b → Even (a + b)</code></td><td><code>lean/HCSMath/MathlibExamples.lean</code></td><td><code>pending_verification</code></td></tr>
+</tbody></table>
+</section>
+<section id="prize"><h2>Prize tracker</h2>
+<h2>PRIZE_TRACKER.md</h2>
+<p>Summary + index. The sourced data lives in <a href="research/PRIZE_TRACKER_DATA.md">research/PRIZE_TRACKER_DATA.md</a> (date checked: 2026-12-15) — that file is authoritative for amounts, eligibility, deadlines, and status. Amounts/status are only as found in the sources cited there. Recent (2026) claimed solutions are <code>claimed / unverified</code> — a claim, preprint, or Lean artifact is not a prize award and not community acceptance. No reward is promised to HCSMath; eligibility is decided by each sponsor.</p>
+<h3>Tracked (as of 2026-12-15, per data file)</h3>
+<ul>
+<li><strong>Clay Millennium Prize Problems</strong> — 7 × US$1,000,000, no time limit; qualifying refereed publication + ≥2 years + general acceptance required; CMI does not accept direct submissions. Poincaré solved/closed; others open or subject to <code>claimed / unverified</code> 2026 claims with no award.</li>
+<li><strong>Beal Conjecture Prize</strong> — US$1,000,000 (AMS); proof or counterexample must be published in a refereed, respected publication. Not awarded; 2026 claims <code>claimed / unverified</code>.</li>
+<li><strong>Erdős Problems prizes</strong> (erdosproblems.com) — many small prizes; terms and per-problem status in the data file.</li>
+</ul>
+<p>Full tables, sources, and eligibility details: <a href="research/PRIZE_TRACKER_DATA.md">research/PRIZE_TRACKER_DATA.md</a>. Re-check primary sources before acting on any entry; Wave 9 adds scheduled re-checks (see <a href="ROADMAP.md">ROADMAP.md</a>).</p>
+<p>Wave 5 re-check 2026-12-15: no new sponsor award found in literature scan; all 2026 claims remain claimed/unverified. See research/WAVE5_LITERATURE_2026-12-15.md.</p>
+</section>
+</body>
+</html>

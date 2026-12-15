@@ -1,0 +1,182 @@
+"""AST nodes for mathematical statements (documented subset, stdlib only).
+
+Nodes are immutable dataclasses. ``canonical_string`` is a deterministic
+S-expression form; ``proposition_hash`` is its SHA-256 hex digest. The hash
+identifies a proposition syntactically -- it is not a proof of anything.
+"""
+from __future__ import annotations
+import hashlib, json
+from dataclasses import dataclass
+from typing import Any, Union
+
+BIN_OPS = ("+", "*", "^", "-")
+
+@dataclass(frozen=True)
+class Var:
+    name: str
+    def __post_init__(self):
+        if not self.name or not (self.name[0].isalpha() or self.name[0] == "_"):
+            raise ValueError(f"invalid variable name: {self.name!r}")
+
+@dataclass(frozen=True)
+class NatLit:
+    value: int
+    def __post_init__(self):
+        if not isinstance(self.value, int) or isinstance(self.value, bool) or self.value < 0:
+            raise ValueError("NatLit value must be a non-negative int")
+
+@dataclass(frozen=True)
+class IntLit:
+    value: int
+    def __post_init__(self):
+        if not isinstance(self.value, int) or isinstance(self.value, bool):
+            raise ValueError("IntLit value must be an int")
+
+@dataclass(frozen=True)
+class BinOp:
+    op: str
+    left: "Expr"
+    right: "Expr"
+    def __post_init__(self):
+        if self.op not in BIN_OPS:
+            raise ValueError(f"unsupported BinOp: {self.op!r}")
+
+@dataclass(frozen=True)
+class Sum:
+    """Bounded sum ``sum_{var=lower}^{upper} body`` (inclusive bounds).
+
+    An expression node. ``var`` is bound in ``body`` only, not in the
+    bounds. Empty range (lower > upper) is the empty sum; evaluation
+    semantics live in ``counterexample.evaluate``.
+    """
+    var: str; lower: "Expr"; upper: "Expr"; body: "Expr"
+    def __post_init__(self):
+        if not self.var or not (self.var[0].isalpha() or self.var[0] == "_") \
+                or not all(c.isalnum() or c == "_" for c in self.var):
+            raise ValueError(f"invalid sum variable: {self.var!r}")
+
+@dataclass(frozen=True)
+class Eq:
+    left: "Expr"; right: "Expr"
+@dataclass(frozen=True)
+class Le:
+    left: "Expr"; right: "Expr"
+@dataclass(frozen=True)
+class Lt:
+    left: "Expr"; right: "Expr"
+@dataclass(frozen=True)
+class Divides:
+    left: "Expr"; right: "Expr"
+@dataclass(frozen=True)
+class Prime:
+    expr: "Expr"
+@dataclass(frozen=True)
+class ForAll:
+    var: str; body: "Stmt"; domain: str = "Nat"
+@dataclass(frozen=True)
+class Exists:
+    var: str; body: "Stmt"; domain: str = "Nat"
+@dataclass(frozen=True)
+class Implies:
+    left: "Stmt"; right: "Stmt"
+@dataclass(frozen=True)
+class And:
+    left: "Stmt"; right: "Stmt"
+@dataclass(frozen=True)
+class Or:
+    left: "Stmt"; right: "Stmt"
+@dataclass(frozen=True)
+class Not:
+    body: "Stmt"
+
+Expr = Union[Var, NatLit, IntLit, BinOp, Sum]
+Stmt = Union[Eq, Le, Lt, Divides, Prime, ForAll, Exists, Implies, And, Or, Not]
+Node = Union[Expr, Stmt]
+
+_CLASSES = {c.__name__: c for c in
+            (Var, NatLit, IntLit, BinOp, Sum, Eq, Le, Lt, Divides, Prime,
+             ForAll, Exists, Implies, And, Or, Not)}
+
+def to_dict(node: Node) -> dict[str, Any]:
+    t = type(node).__name__
+    if isinstance(node, Var): return {"type": t, "name": node.name}
+    if isinstance(node, (NatLit, IntLit)): return {"type": t, "value": node.value}
+    if isinstance(node, BinOp):
+        return {"type": t, "op": node.op, "left": to_dict(node.left), "right": to_dict(node.right)}
+    if isinstance(node, (Eq, Le, Lt, Divides, Implies, And, Or)):
+        return {"type": t, "left": to_dict(node.left), "right": to_dict(node.right)}
+    if isinstance(node, Sum):
+        return {"type": t, "var": node.var, "lower": to_dict(node.lower),
+                "upper": to_dict(node.upper), "body": to_dict(node.body)}
+    if isinstance(node, Prime): return {"type": t, "expr": to_dict(node.expr)}
+    if isinstance(node, (ForAll, Exists)):
+        return {"type": t, "var": node.var, "domain": node.domain, "body": to_dict(node.body)}
+    if isinstance(node, Not): return {"type": t, "body": to_dict(node.body)}
+    raise TypeError(f"unknown node: {node!r}")
+
+def from_dict(data: dict[str, Any]) -> Node:
+    if not isinstance(data, dict) or data.get("type") not in _CLASSES:
+        raise ValueError(f"invalid AST dict: {data!r}")
+    t = data["type"]
+    try:
+        if t == "Var": return Var(data["name"])
+        if t == "NatLit": return NatLit(data["value"])
+        if t == "IntLit": return IntLit(data["value"])
+        if t == "BinOp": return BinOp(data["op"], from_dict(data["left"]), from_dict(data["right"]))
+        if t in ("Eq", "Le", "Lt", "Divides", "Implies", "And", "Or"):
+            return _CLASSES[t](from_dict(data["left"]), from_dict(data["right"]))
+        if t == "Sum":
+            return Sum(data["var"], from_dict(data["lower"]),
+                       from_dict(data["upper"]), from_dict(data["body"]))
+        if t == "Prime": return Prime(from_dict(data["expr"]))
+        if t in ("ForAll", "Exists"):
+            return _CLASSES[t](data["var"], from_dict(data["body"]), data.get("domain", "Nat"))
+        if t == "Not": return Not(from_dict(data["body"]))
+    except KeyError as e:
+        raise ValueError(f"missing field {e} in AST dict {data!r}") from e
+    raise ValueError(f"unsupported AST type {t!r}")  # pragma: no cover
+
+def to_json(node: Node) -> str:
+    return json.dumps(to_dict(node), sort_keys=True, separators=(",", ":"))
+
+def from_json(text: str) -> Node:
+    return from_dict(json.loads(text))
+
+def canonical_string(node: Node) -> str:
+    if isinstance(node, Var): return node.name
+    if isinstance(node, NatLit): return f"(nat {node.value})"
+    if isinstance(node, IntLit): return f"(int {node.value})"
+    if isinstance(node, BinOp):
+        return f"({node.op} {canonical_string(node.left)} {canonical_string(node.right)})"
+    sym = {Eq: "=", Le: "<=", Lt: "<", Divides: "|", Implies: "->", And: "and", Or: "or"}
+    if type(node) in sym:
+        return f"({sym[type(node)]} {canonical_string(node.left)} {canonical_string(node.right)})"
+    if isinstance(node, Sum):
+        return (f"(sum {node.var} {canonical_string(node.lower)} "
+                f"{canonical_string(node.upper)} {canonical_string(node.body)})")
+    if isinstance(node, Prime): return f"(prime {canonical_string(node.expr)})"
+    if isinstance(node, ForAll):
+        return f"(forall {node.var}:{node.domain} {canonical_string(node.body)})"
+    if isinstance(node, Exists):
+        return f"(exists {node.var}:{node.domain} {canonical_string(node.body)})"
+    if isinstance(node, Not): return f"(not {canonical_string(node.body)})"
+    raise TypeError(f"unknown node: {node!r}")
+
+def proposition_hash(node: Node) -> str:
+    return hashlib.sha256(canonical_string(node).encode("utf-8")).hexdigest()
+
+def free_variables(node: Node, bound: frozenset = frozenset()) -> set[str]:
+    if isinstance(node, Var):
+        return set() if node.name in bound else {node.name}
+    if isinstance(node, (NatLit, IntLit)): return set()
+    if isinstance(node, BinOp) or isinstance(node, (Eq, Le, Lt, Divides, Implies, And, Or)):
+        return free_variables(node.left, bound) | free_variables(node.right, bound)
+    if isinstance(node, Sum):
+        return (free_variables(node.lower, bound)
+                | free_variables(node.upper, bound)
+                | free_variables(node.body, bound | {node.var}))
+    if isinstance(node, Prime): return free_variables(node.expr, bound)
+    if isinstance(node, (ForAll, Exists)):
+        return free_variables(node.body, bound | {node.var})
+    if isinstance(node, Not): return free_variables(node.body, bound)
+    raise TypeError(f"unknown node: {node!r}")

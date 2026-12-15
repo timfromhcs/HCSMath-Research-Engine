@@ -1,0 +1,85 @@
+# VERIFIED_RESULTS.md
+
+Only results whose **exact stated proposition** was accepted by the
+Lean kernel, in a file with no `sorry`/`admit` and no `sorryAx` in
+`#print axioms`, belong in the verified table. Everything else goes
+in the pending table and must not be described as verified.
+
+## Formally verified (kernel-checked)
+
+Check record (Wave 2):
+
+- Date (UTC): 2026-12-15T11:42:25Z
+- Toolchain: `Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)`
+  (elan 4.5.0, installed 2026-12-15 into `~/.elan`; Lake 5.0.0-src)
+- Command (repository root): `lean lean/HCSMath/Basic.lean`
+- Output: *(none)* — exit code 0. No errors, no warnings.
+- File SHA256: `lean/HCSMath/Basic.lean` =
+  `6acd47254a79182ffba5614c4308a987e0e4db220cfdae30722062cb7eb91400`
+- Axiom audit: `HCSMath/AxiomAudit.lean` run against the compiled
+  `HCSMath.Basic` olean (`LEAN_PATH` pointing at the olean dir),
+  exit code 0. Output summary: 11 theorems depend on no axioms;
+  `mul_assoc_nat` depends on `[propext]`;
+  `add_self_eq_two_mul_nat` depends on `[propext, Quot.sound]`.
+  No `sorryAx` anywhere.
+- Novelty: **none claimed.** These are elementary, well-known facts
+  about natural numbers, restated to smoke-test the pipeline.
+
+| Theorem | Exact proposition | File |
+|---|---|---|
+| `HCSMath.add_comm_nat` | `∀ (a b : Nat), a + b = b + a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.add_assoc_nat` | `∀ (a b c : Nat), a + b + c = a + (b + c)` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.zero_add_nat` | `∀ (a : Nat), 0 + a = a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.add_zero_nat` | `∀ (a : Nat), a + 0 = a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.mul_comm_nat` | `∀ (a b : Nat), a * b = b * a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.mul_assoc_nat` | `∀ (a b c : Nat), a * b * c = a * (b * c)` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.one_mul_nat` | `∀ (a : Nat), 1 * a = a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.mul_one_nat` | `∀ (a : Nat), a * 1 = a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.dvd_refl_nat` | `∀ (a : Nat), a ∣ a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.add_self_eq_two_mul_nat` | `∀ (a : Nat), a + a = 2 * a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.le_refl_nat` | `∀ (a : Nat), a ≤ a` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.lt_succ_self_nat` | `∀ (a : Nat), a < a + 1` | `lean/HCSMath/Basic.lean` |
+| `HCSMath.add_le_add_nat` | `∀ {a b c d : Nat}, a ≤ b → c ≤ d → a + c ≤ b + d` | `lean/HCSMath/Basic.lean` |
+
+## Wave 5 formally verified (kernel-checked, 2026-12-15)
+
+- Command: `lean lean/HCSMath/Wave5.lean` exit 0, Lean 4.36.0, core Lean only (no Mathlib).
+- Axiom audit: 20 theorems, no `sorryAx`; axioms only `propext`, `Quot.sound`, or none.
+- File SHA256: `e96cd82488a9f09c21eb641f91e9d1e438c9112638f57536a1ae098998e92048`
+- Novelty: **none claimed** — known elementary mathematics (sum formulas, divisibility, inequalities, lists), first real formalization target chosen autonomously under endless-work authorization.
+- Total kernel-checked corpus: **33 theorems** (13 Basic + 20 Wave5).
+
+| `HCSMath.two_mul_sumTo` | `∀ n, 2 * sumTo n = n * (n + 1)` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.sumOdd_eq_mul_self` | `∀ n, sumOdd n = n * n` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.fact_pos` | `∀ n, 0 < fact n` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.pow_add_nat` | `∀ a m n, a ^ (m + n) = a ^ m * a ^ n` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.mul_pow_nat` | `∀ a b n, (a * b) ^ n = a ^ n * b ^ n` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.dvd_trans_nat` | `∀ {a b c}, a ∣ b → b ∣ c → a ∣ c` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.dvd_add_nat` | `∀ {a b c}, a ∣ b → a ∣ c → a ∣ b + c` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.dvd_mul_of_dvd_left_nat` | `∀ {a b} (c), a ∣ b → a ∣ b * c` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.gcd_dvd_add_nat` | `∀ a b, Nat.gcd a b ∣ a + b` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.mod_two_eq_zero_or_one` | `∀ n, n % 2 = 0 ∨ n % 2 = 1` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.mul_le_mul_nat` | `∀ {a b c d}, a ≤ b → c ≤ d → a * c ≤ b * d` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.lt_add_of_pos_nat` | `∀ {a b}, 0 < b → a < a + b` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.sub_add_cancel_nat` | `∀ {m n}, m ≤ n → n - m + m = n` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.int_mul_self_nonneg` | `∀ a : Int, 0 ≤ a * a` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.length_append_wave5` | `∀ l₁ l₂, (l₁ ++ l₂).length = l₁.length + l₂.length` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.length_reverse_wave5` | `∀ l, l.reverse.length = l.length` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.reverse_append_wave5` | `∀ l₁ l₂, (l₁ ++ l₂).reverse = l₂.reverse ++ l₁.reverse` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.length_map_wave5` | `∀ f l, (l.map f).length = l.length` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.listSum_append` | `∀ l₁ l₂, listSum (l₁ ++ l₂) = listSum l₁ + listSum l₂` | `lean/HCSMath/Wave5.lean` |
+| `HCSMath.listSum_reverse` | `∀ l, listSum l.reverse = listSum l` | `lean/HCSMath/Wave5.lean` |
+
+## Pending verification (NOT verified)
+
+No local Mathlib clone/build was performed in Wave 2. The following
+become verified only after CI (or a local `cd lean && lake exe cache
+get && lake build`) kernel-checks the file and the axiom audit output
+at the end of the file is recorded here.
+
+| Theorem | Exact proposition | File | Status |
+|---|---|---|---|
+| `HCSMath.prime_two` | `Nat.Prime 2` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
+| `HCSMath.prime_three` | `Nat.Prime 3` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
+| `HCSMath.prime_five` | `Nat.Prime 5` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
+| `HCSMath.even_add_even` | `∀ {a b : Nat}, Even a → Even b → Even (a + b)` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |

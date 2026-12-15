@@ -1,0 +1,54 @@
+import unittest
+from hcsmath.ast_nodes import (BinOp, Eq, ForAll, NatLit, Prime, Var,
+                               canonical_string, from_json, proposition_hash, to_json)
+from hcsmath.translator import (parse_latex, parse_lean, parse_natural_language,
+                                to_latex, to_lean, to_natural_language)
+
+class TestTranslator(unittest.TestCase):
+    def test_nl_forall(self):
+        ast = parse_natural_language("for all natural n, n + 0 = n")
+        self.assertEqual(ast, ForAll("n", Eq(BinOp("+", Var("n"), NatLit(0)), Var("n"))))
+        self.assertEqual(to_lean(ast), "∀ n : Nat, n + 0 = n")
+
+    def test_roundtrips(self):
+        for text in ["for all natural n, n + 0 = n",
+                     "there exists a natural n such that n * n = 4",
+                     "for all natural n, 2 divides n * 2",
+                     "for all natural n, n is prime",
+                     "for all natural n, n <= n + 1"]:
+            ast = parse_natural_language(text)
+            self.assertEqual(parse_lean(to_lean(ast)), ast, text)
+            self.assertEqual(parse_latex(to_latex(ast)), ast, text)
+
+    def test_latex(self):
+        ast = parse_latex(r"\forall n \in \mathbb{N}, n \le n + 1")
+        self.assertEqual(to_lean(ast), "∀ n : Nat, n ≤ n + 1")
+        ast2 = parse_latex(r"\exists n \in \mathbb{N}, 2 \mid n")
+        self.assertIn("∣", to_lean(ast2))
+
+    def test_prime_lean(self):
+        self.assertEqual(parse_lean("∀ n : Nat, Nat.Prime (n)"),
+                         ForAll("n", Prime(Var("n"))))
+
+    def test_json_and_hash(self):
+        ast = parse_natural_language("for all natural n, n ^ 2 = n * n")
+        self.assertEqual(from_json(to_json(ast)), ast)
+        self.assertEqual(len(proposition_hash(ast)), 64)
+        self.assertIn("forall n:Nat", canonical_string(ast))
+
+    def test_nl_generation(self):
+        ast = parse_natural_language("for all natural n, n + 0 = n")
+        self.assertEqual(parse_natural_language(to_natural_language(ast)), ast)
+
+    def test_unsupported_raises(self):
+        for bad in ["the Riemann hypothesis is true", "for all real x, x = x",
+                    "n + = n", "", "for all natural n, n = n and n = n"]:
+            with self.assertRaises(ValueError, msg=bad):
+                parse_natural_language(bad)
+        with self.assertRaises(ValueError):
+            parse_latex(r"\forall n, \sqrt{n} = n")
+        with self.assertRaises(ValueError):
+            parse_lean("∀ n : Int, n = n")
+
+if __name__ == "__main__":
+    unittest.main()

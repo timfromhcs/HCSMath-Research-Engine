@@ -1,0 +1,38 @@
+# PUBLICATION_INDEX.md
+
+Index of publication artifacts in [`publication/`](publication/).
+An artifact is a timestamped, self-contained record (see
+[publication/TEMPLATE.md](publication/TEMPLATE.md)). Listing here
+does **not** mean external publication happened — the `External`
+column records that separately, and external publication requires
+human approval.
+
+| ID | Date (UTC) | Title | Verification status | External |
+|---|---|---|---|---|
+| HCSMATH-2026-0001 | 2026-12-15 | [Discovery note](publication/2026-12-15-discovery-note.md) | `pending_integration` (placeholder; no verified claims) | Not published |
+
+## Rules
+
+- Stable IDs are never reused or renumbered.
+- Every artifact carries: UTC ISO 8601 timestamp, git commit (or
+  `uncommitted` + file hashes), exact statement(s), verification
+  status per [AGENTS.md](AGENTS.md), Lean/Mathlib versions, SHA256
+  manifest, provenance.
+- Corrections are new artifacts referencing the old ID; artifacts are
+  never silently edited after external publication.
+
+| HCSMATH-2026-0001 | 2026-12-15T11:43:57Z | Discovery note | research_note (no theorem claimed) | publication/2026-12-15-discovery-note.md |
+
+Publication blocked 2026-12-15: GitHub App cannot create repositories
+(403 Resource not accessible by integration). Local initial commit
+68615ae is push-ready pending manual empty-repo creation by TimFromHCS.
+
+| HCSMATH-2026-0002 | 2026-12-15T11:47:36Z | Wave 5 checkpoint | formally_verified (20 Wave5 theorems only) | publication/2026-12-15-wave5-checkpoint.md |
+
+GitHub repo created 2026-12-15: https://github.com/timfromhcs/HCSMath-Research-Engine (public, empty at creation). Snapshot push in Wave 5 integration; remote SHA recorded after push.
+
+## Publication push attempt 2026-12-15T11:48:24Z
+- Repo https://github.com/timfromhcs/HCSMath-Research-Engine public, confirmed empty (branches [], commits 409 empty).
+- Snapshot push (61 files, main) approved but failed twice: `403 Resource not accessible by integration` on POST git/trees — Muse GitHub App has no write access to this new repo (not in App repository selection).
+- Side effect of initialization: remote main now has Initial commit c6e36f26a64b5d0b688a5641ddac92e516190dca with empty README.md. No snapshot files pushed, no sync record advanced.
+- Next: Tim adds HCSMath-Research-Engine to Muse GitHub App repository selection, then re-run snapshot push (README replacement intended). CI cannot run until push succeeds.

@@ -1,0 +1,135 @@
+"""Agent roles, task queue, checkpoints, bounded self-healing loop.
+
+Foundation only: stages dispatch to registered handlers or recorded
+no-ops; failures are captured and the loop continues with the next stage
+(self-healing = record + continue, never claim success). Iterations are
+hard-bounded; there is no endless process.
+"""
+from __future__ import annotations
+import json
+from dataclasses import asdict, dataclass, field
+from datetime import datetime, timezone
+from enum import Enum
+from pathlib import Path
+from typing import Callable
+
+class Role(str, Enum):
+    DIRECTION = "Direction"
+    LITERATURE = "Literature"
+    STRATEGY = "Strategy"
+    CONJECTURE = "Conjecture"
+    NUMERICS = "Numerics"
+    FORMALIZATION = "Formalization"
+    VERIFICATION = "Verification"
+    ADVERSARIAL = "Adversarial"
+    PUBLICATION = "Publication"
+    HCSMATH_DEV = "HCSMathDev"
+
+class TaskStatus(str, Enum):
+    PENDING = "pending"; RUNNING = "running"; DONE = "done"; FAILED = "failed"
+
+STAGES = ("DISCOVER", "RESEARCH", "SELECT", "FORMALIZE", "EXPERIMENT",
+          "CONJECTURE", "COUNTEREXAMPLE", "PROVE", "VERIFY", "ADVERSARIAL",
+          "PUBLISH", "IMPROVE", "BUILD", "TEST")
+MAX_ITERATIONS = 10
+
+@dataclass
+class Task:
+    id: str
+    title: str
+    role: Role
+    priority: int = 0            # higher runs first
+    status: TaskStatus = TaskStatus.PENDING
+    payload: dict = field(default_factory=dict)
+    result: dict | None = None
+    error: str | None = None
+    def to_dict(self) -> dict:
+        d = asdict(self); d["role"] = self.role.value; d["status"] = self.status.value
+        return d
+    @classmethod
+    def from_dict(cls, d: dict) -> "Task":
+        return cls(d["id"], d["title"], Role(d["role"]), d.get("priority", 0),
+                   TaskStatus(d.get("status", "pending")), d.get("payload", {}),
+                   d.get("result"), d.get("error"))
+
+class TaskQueue:
+    def __init__(self): self._tasks: list[Task] = []
+    def add(self, task: Task) -> Task:
+        if any(t.id == task.id for t in self._tasks):
+            raise ValueError(f"duplicate task id {task.id!r}")
+        self._tasks.append(task); return task
+    def next_pending(self) -> Task | None:
+        pending = [t for t in self._tasks if t.status is TaskStatus.PENDING]
+        return max(pending, key=lambda t: t.priority) if pending else None
+    def all(self) -> list[Task]:
+        return sorted(self._tasks, key=lambda t: -t.priority)
+    def to_dict(self) -> dict:
+        return {"tasks": [t.to_dict() for t in self._tasks]}
+    @classmethod
+    def from_dict(cls, d: dict) -> "TaskQueue":
+        q = cls(); q._tasks = [Task.from_dict(t) for t in d.get("tasks", [])]
+        return q
+
+@dataclass
+class StageRecord:
+    stage: str
+    status: str                  # ok | noop | failed
+    detail: str = ""
+    error: str | None = None
+
+@dataclass
+class LoopReport:
+    iterations: int
+    records: list[StageRecord] = field(default_factory=list)
+    @property
+    def failures(self) -> list[StageRecord]:
+        return [r for r in self.records if r.status == "failed"]
+
+class LoopRunner:
+    """Bounded loop: ``loop_once`` runs each stage once per iteration."""
+    def __init__(self, handlers: dict[str, Callable[[dict], dict]] | None = None,
+                 queue: TaskQueue | None = None):
+        self.handlers = dict(handlers or {})
+        unknown = set(self.handlers) - set(STAGES)
+        if unknown:
+            raise ValueError(f"unknown stages: {sorted(unknown)}")
+        self.queue = queue or TaskQueue()
+        self.context: dict = {}
+
+    def loop_once(self, iterations: int = 1) -> LoopReport:
+        if not 1 <= iterations <= MAX_ITERATIONS:
+            raise ValueError(f"iterations must be 1..{MAX_ITERATIONS} (bounded loop)")
+        report = LoopReport(iterations)
+        for _ in range(iterations):
+            for stage in STAGES:
+                handler = self.handlers.get(stage)
+                if handler is None:
+                    report.records.append(StageRecord(stage, "noop", "no handler registered"))
+                    continue
+                try:
+                    out = handler(self.context) or {}
+                    if not isinstance(out, dict):
+                        raise TypeError("handler must return dict or None")
+                    self.context.update(out)
+                    report.records.append(StageRecord(stage, "ok", str(out)[:200]))
+                except Exception as e:  # capture + continue (self-healing)
+                    report.records.append(StageRecord(stage, "failed", "", f"{type(e).__name__}: {e}"))
+        return report
+
+    def checkpoint(self, path: str | Path) -> None:
+        data = {"saved_at": datetime.now(timezone.utc).isoformat(),
+                "queue": self.queue.to_dict(), "context": self.context}
+        Path(path).write_text(json.dumps(data, indent=2, sort_keys=True) + "\n",
+                              encoding="utf-8")
+
+    @classmethod
+    def recover(cls, path: str | Path,
+                handlers: dict[str, Callable[[dict], dict]] | None = None) -> "LoopRunner":
+        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        runner = cls(handlers, TaskQueue.from_dict(data.get("queue", {})))
+        runner.context = data.get("context", {})
+        # Tasks left RUNNING by a crash return to PENDING for retry.
+        for t in runner.queue.all():
+            if t.status is TaskStatus.RUNNING:
+                t.status = TaskStatus.PENDING
+        return runner

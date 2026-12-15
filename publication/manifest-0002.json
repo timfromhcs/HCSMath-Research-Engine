@@ -1,0 +1,16 @@
+{
+  "id": "HCSMATH-2026-0002",
+  "timestamp_utc": "2026-12-15T11:47:36Z",
+  "files": {
+    "publication/2026-12-15-wave5-checkpoint.md": "58f4720e3da9604074ea3bf9c1beb54502bcf64352dc650eaf21051cd07ab07d",
+    "lean/HCSMath/Wave5.lean": "e96cd82488a9f09c21eb641f91e9d1e438c9112638f57536a1ae098998e92048",
+    "lean/HCSMath/Basic.lean": "6acd47254a79182ffba5614c4308a987e0e4db220cfdae30722062cb7eb91400",
+    "research/WAVE5_LITERATURE_2026-12-15.md": "5143732900e73f92b3324fb0b579457f3eb9de83ea2cc87dfd254ba27ab19432",
+    "scripts/wave5_counterexample.py": "cb9bb43d6af86c71fca755d9a1eb2a9412e8e72a84cf8b5a7cfd7586e02b37b9",
+    "publication/wave5-experiment-manifest.json": "3eee31de930b18c3c68ceb2af90b5b5562efef752b4c20e5d2eee2a730f9e223",
+    "src/hcsmath/translator.py": "c0d05aa92e99786c5b303372751f49b54a949fd08fd7d5f9064447e8a26427a5",
+    "src/hcsmath/ast_nodes.py": "f2ed6d1f34048bb5b78f9646c9542fdf22df9ef9ac2702a6275bcddc90bfae79",
+    "scripts/status_page.py": "5b94c14fa644e0bd54857e97e20225d760a0ab1ebdc620e573add488c7c29b6e",
+    "VERIFIED_RESULTS.md": "cc0f59c7ab64ceda534f4ee6a4d0ba0a002d9eeea4be7f54385f0c2269135b35"
+  }
+}

@@ -1,0 +1,73 @@
+# AGENTS.md — agent roles, loop, and hard rules
+
+This repository is built and operated by a multi-agent system under
+human direction (TimFromHCS). This file is the contract every agent
+working here must follow.
+
+## Hard rules (override everything else)
+
+1. **Formal verification means kernel-checked.** Only an exact
+   proposition accepted by the Lean kernel, in a file with no
+   `sorry`/`admit` and no `sorryAx` in `#print axioms`, may be called
+   *formally verified* — and only that exact proposition, nothing
+   stronger, nothing "essentially equivalent" without a checked proof
+   of the equivalence.
+2. **Never invent** proofs, citations, sources, dates, prize terms,
+   or novelty. Unknown = say unknown / `unverified`. A claim found in
+   a secondary source is `claimed / unverified` until a primary source
+   confirms it.
+3. **No `sorry`/`admit`** in any file presented as verified. CI fails
+   if either token appears under `lean/`.
+4. **No credentials, no costs, no push/tag/release** without explicit
+   human approval. Preparing drafts, workflows, and artifacts locally
+   is fine; publishing is a human decision.
+5. **Do not damage other repositories** (e.g. CQ-HECS, HCSUDA).
+   Discovery is read-only.
+6. **License is MIT, final** (decided 2026-12-15 under TimFromHCS
+   endless-work authorization, see [LICENSE](LICENSE)).
+7. **Honest status.** Report blockers with the exact decision needed.
+   Never fake a green build/test. After at most three fix attempts on
+   a slice, mark it blocked instead of claiming success.
+8. **Statement fidelity.** Before formalizing, record the source
+   statement verbatim (with source + date checked) and note any
+   translation choices. A proof of a mistranslated statement verifies
+   nothing about the original problem.
+
+## Roles
+
+| Role | Responsibility | May not |
+|---|---|---|
+| Coordinator | Wave planning, integration, checkpoint reports, final status | Mark results verified without kernel evidence |
+| Discovery | Inventory of existing repos/work, literature, open problems, prizes — sourced + dated | Edit the repos it inventories |
+| Formalizer | Lean statements/proofs, axiom audits | Use `sorry`/`admit`; claim novelty |
+| Engine builder | Python engine (`src/`), tests, scripts | Weaken tests to get green |
+| Auditor | Independent re-check: rebuild, grep audit, citation spot-checks, status-label review | Approve its own work |
+| Publisher | Publication artifacts, manifests, timestamps (drafts) | Publish/push/release without approval |
+
+One agent may hold several roles across waves, but the auditor of a
+result must not be its author in the same wave.
+
+## The loop (per target)
+
+1. **Select** a target from [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md);
+   re-check its primary source and current status first.
+2. **Record** the exact statement + source + date in the research log.
+3. **Formalize** the statement in Lean; check statement fidelity.
+4. **Attempt** proof / counterexample search; log every approach,
+   including failures, in [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
+5. **Verify**: kernel check + `#print axioms` + sorry/admit grep.
+   Only then add to [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md).
+6. **Publish** (draft artifact in `publication/` with manifest);
+   human approval before any external publication.
+7. **Self-heal**: CI failures, broken pins, and stale statuses are
+   filed as blockers in [STATUS.md](STATUS.md) and fixed in the next
+   wave — never silently ignored.
+
+## Conventions
+
+- Repo docs in English; human-facing reports may be German.
+- Dates ISO 8601; timestamps UTC.
+- Every external fact carries source + date checked.
+- Status vocabulary: `formally_verified` (kernel-checked exact
+  proposition), `pending_verification`, `claimed / unverified`,
+  `conjecture`, `blocked`, `unverified`.

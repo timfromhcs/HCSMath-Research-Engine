@@ -1,0 +1,55 @@
+{
+  "date": "2026-12-15",
+  "experiment": "wave5_counterexample",
+  "parameters": {
+    "collatz_N": 100000,
+    "collatz_step_cap": 10000,
+    "deterministic": true,
+    "euler_bound": 100,
+    "goldbach_M": 10000,
+    "seed": null
+  },
+  "reproduce": "python3 scripts/wave5_counterexample.py --write-manifest",
+  "results": {
+    "collatz": {
+      "argmax_peak": 77671,
+      "argmax_steps": 77031,
+      "checked_starts": 100000,
+      "max_peak": 1570824736,
+      "max_steps_to_1": 350,
+      "status": "none_within_bound"
+    },
+    "date": "2026-12-15",
+    "euler_polynomial_n2_n_41": {
+      "bound": 100,
+      "checked": 41,
+      "counterexample": {
+        "n": 40
+      },
+      "status": "counterexample_found",
+      "value_at_counterexample": 1681
+    },
+    "experiment": "wave5_counterexample",
+    "goldbach": {
+      "argmin_even": 4,
+      "checked_evens": 4999,
+      "min_representations_p_le_q": 1,
+      "status": "none_within_bound"
+    },
+    "note": "Bounded search only; none_within_bound is NOT a proof of Collatz or Goldbach. Euler counterexample refutes only the stated forall-prime claim.",
+    "parameters": {
+      "collatz_N": 100000,
+      "collatz_step_cap": 10000,
+      "deterministic": true,
+      "euler_bound": 100,
+      "goldbach_M": 10000,
+      "seed": null
+    }
+  },
+  "sha256": {
+    "canonical_results_json": "3c8c849eb29e65a7d4c0289e7cbd47e50dc3c381f3ffcaadd97c065ff01e3e4b",
+    "research/WAVE5_LITERATURE_2026-12-15.md": "5143732900e73f92b3324fb0b579457f3eb9de83ea2cc87dfd254ba27ab19432",
+    "scripts/wave5_counterexample.py": "cb9bb43d6af86c71fca755d9a1eb2a9412e8e72a84cf8b5a7cfd7586e02b37b9"
+  },
+  "status": "bounded_experiment_not_a_proof"
+}

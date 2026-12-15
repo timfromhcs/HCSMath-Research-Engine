@@ -1,0 +1,63 @@
+# RESEARCH_LOG.md
+
+Chronological log of research activity. Every entry: date (UTC),
+actor/role, what was done, evidence (command/output/source), outcome,
+next step. External facts need source + date checked. Failed
+approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
+
+## 2026-12-15 — Wave 1: discovery data
+
+- Role: discovery (parallel workstream).
+- Produced `research/OPEN_PROBLEMS_DATA.md` and
+  `research/PRIZE_TRACKER_DATA.md` (sourced, dated 2026-12-15).
+  Recent (2026) claimed solutions are labelled `claimed / unverified`
+  in those files; no sponsor award is reported for them.
+- Outcome: data present; summaries in [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md)
+  and [PRIZE_TRACKER.md](PRIZE_TRACKER.md); integration into
+  `publication/2026-12-15-discovery-note.md` pending coordinator.
+
+## 2026-12-15 — Wave 2: Lean foundation + docs/CI
+
+- Role: formalizer / engine builder.
+- Environment check: no `lean`/`lake`/`elan` on the VM. Installed
+  elan 4.5.0 via the official script
+  (`curl -sSf https://elan.lean-lang.org/elan-init.sh | sh -s -- -y
+  --default-toolchain leanprover/lean4:v4.36.0`) into `~/.elan`.
+  Result: Lean 4.36.0 (commit
+  `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`), Lake 5.0.0-src.
+  v4.36.0 identified by web search on 2026-12-15 as the latest stable
+  Lean release (2026-11-16).
+- Wrote `lean/` (pinned toolchain, Mathlib `v4.36.0` pin in
+  `lakefile.toml`, `HCSMath.Basic`, `HCSMath.MathlibExamples`,
+  `HCSMath.AxiomAudit`, root module). No `sorry`/`admit` tokens in
+  `lean/` (grep-clean).
+- Kernel check: `lean lean/HCSMath/Basic.lean` → exit 0, no output
+  (2026-12-15T11:42:25Z). Axiom audit clean, no `sorryAx`.
+  Recorded in [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md).
+- Deliberately **not** done: local Mathlib clone/build (heavy; CI's
+  job), any push/tag/release, any novelty claim.
+- Wrote root docs, `.github/workflows/ci.yml` +
+  `release.yml` (manual only), and `publication/` scaffolding.
+- Open: Mathlib pin pairing unverified until first CI run; MIT
+  license is a proposal pending approval. See [STATUS.md](STATUS.md).
+
+## 2026-12-15T11:43:57Z — Waves 1-4 foundation checkpoint
+
+- Discovery: 36 public timfromhcs repos; CQ-HECS (1,793 files, HEAD 25e16e5c), HCScrypt (43 files, Lean v4.33.1), HCSUDA (563 files, HEAD b64deb0c) audited read-only. No prior HCSMath repo found (code search unverified).
+- Python engine: 39/39 unittest pass. Lean 4.36.0 installed via elan; 13 core theorems kernel-checked, axiom audit clean (no sorryAx); Mathlib examples pending_verification.
+- Prize tracker/open problems data written with sources; 2026 Riemann/Navier-Stokes/Yang-Mills/Beal claims marked claimed/unverified.
+- Publication artifact HCSMATH-2026-0001 integrated; manifest generated.
+
+## 2026-12-15T11:47:36Z — Wave 5 endless-work round
+
+- Decision (TimFromHCS authorization 2026-12-15, decide autonomously): MIT final; first target elementary corpus, no novelty claimed.
+- Lean Wave5.lean: 20 theorems, exit 0, axiom audit clean, total 33 kernel-checked.
+- Translator Sum node, status_page.py; Python 57/57 tests.
+- Literature 5 entries claimed/unverified; experiments Collatz/Goldbach bounded negative, Euler counterexample n=40.
+- Artifact HCSMATH-2026-0002. GitHub repo created public empty; snapshot push follows.
+
+## Publication push attempt 2026-12-15T11:48:24Z
+- Repo https://github.com/timfromhcs/HCSMath-Research-Engine public, confirmed empty (branches [], commits 409 empty).
+- Snapshot push (61 files, main) approved but failed twice: `403 Resource not accessible by integration` on POST git/trees — Muse GitHub App has no write access to this new repo (not in App repository selection).
+- Side effect of initialization: remote main now has Initial commit c6e36f26a64b5d0b688a5641ddac92e516190dca with empty README.md. No snapshot files pushed, no sync record advanced.
+- Next: Tim adds HCSMath-Research-Engine to Muse GitHub App repository selection, then re-run snapshot push (README replacement intended). CI cannot run until push succeeds.

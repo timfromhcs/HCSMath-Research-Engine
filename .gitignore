@@ -1,0 +1,36 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Lean / Lake
+lean/.lake/
+.lake/
+*.olean
+*.ilean
+
+# Databases and checkpoints
+*.db
+*.sqlite
+*.sqlite3
+checkpoints/
+*.ckpt
+*.pt
+*.pth
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp
+
+# Local secrets / environment (never commit)
+.env
+*.env
+credentials*
+*secret*
