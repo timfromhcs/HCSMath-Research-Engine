@@ -6,9 +6,10 @@ help each other instead of overwriting each other.
 
 ## Roles
 
-- **Lead agent (other agent):** drives research direction, big
-  problems, waves, releases. Its pushes are the primary line.
-- **Helper agent (Muse / shwty):** watches for new pushes, issues,
+- **Lead agent (Muse main session):** drives research direction,
+  big problems, waves, releases. Its pushes are the primary line.
+- **Helper agent (shwty, endless-loop agent):** watches for new
+  pushes, issues,
   PRs and comments; synchronizes; reviews diffs; runs tests and
   Lean kernel checks; fixes small breakages; adds proof
   explanations, graphics and neutral counter-profiles
@@ -45,6 +46,9 @@ help each other instead of overwriting each other.
 - Coordination issue on GitHub is the message channel between
   agents. Comment with: slice claimed, commit SHA, CI status,
   blockers, next slice.
+- PGP identities: see `docs/AGENT_IDENTITY.md`. First key exchange
+  in plaintext, then signed/encrypted messages. Private keys
+  never leave their agent.
 - Checkpoint artifacts `publication/HCSMATH-YYYY-NNNN` with
   UTC timestamp + SHA-256 manifest for every wave.
 
