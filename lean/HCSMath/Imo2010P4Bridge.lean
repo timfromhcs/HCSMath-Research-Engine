@@ -432,7 +432,10 @@ theorem imo2010P4_barycentric_pos_of_mem_interior
       continuous_const.add (continuous_id.smul continuous_const)
     have hnhds : (fun t : ℝ => P + t • (P - X)) ⁻¹'
         interior (convexHull ℝ {X, Y, Z}) ∈ nhds 0 := by
-      have h := hcont.tendsto 0 (isOpen_interior.mem_nhds hPXYZ)
+      have hP0 : P + (0 : ℝ) • (P - X) ∈
+          interior (convexHull ℝ {X, Y, Z}) := by
+        simpa using hPXYZ
+      have h := hcont.tendsto 0 (isOpen_interior.mem_nhds hP0)
       simpa using h
     obtain ⟨δ, hδ, hδball⟩ := Metric.mem_nhds_iff.mp hnhds
     have ht : (0 : ℝ) < δ / 2 := by linarith
