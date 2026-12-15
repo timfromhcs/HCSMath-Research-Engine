@@ -51,7 +51,8 @@ No novelty is claimed; these are classical textbook inequalities.
   by applying the two-term form twice.
 - `HCSMath.sq_sum_three_ge_three_mul_sum_prod`: for all reals
   `a`, `b`, `c`, `3 * (a * b + b * c + c * a) ≤ (a + b + c) ^ 2`
-  (the key lemma inside Nesbitt's proof, named separately).
+  (the key lemma inside Nesbitt's proof, named separately), with
+  equality characterization `sq_sum_three_eq_iff`.
 - `HCSMath.nesbitt`: **Nesbitt's inequality.** For positive reals
   `a`, `b`, `c`, `3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
 - `HCSMath.geom_mean_le_arith_mean_two`: the classical two-variable
@@ -239,6 +240,31 @@ below, isolated as a named lemma. -/
 theorem sq_sum_three_ge_three_mul_sum_prod (a b c : ℝ) :
     3 * (a * b + b * c + c * a) ≤ (a + b + c) ^ 2 := by
   nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+
+/-- **Equality case of the three-variable sum lemma.** For all real
+numbers `a`, `b`, `c`,
+`(a + b + c) ^ 2 = 3 * (a * b + b * c + c * a)` if and only if
+`a = b ∧ b = c`.
+
+Proof idea: the difference of the two sides is half the sum of
+the three squared pairwise differences,
+`((a - b) ^ 2 + (b - c) ^ 2 + (c - a) ^ 2) / 2`, which vanishes
+exactly when each square does. -/
+theorem sq_sum_three_eq_iff {a b c : ℝ} :
+    (a + b + c) ^ 2 = 3 * (a * b + b * c + c * a) ↔ a = b ∧ b = c := by
+  constructor
+  · intro h
+    have hsum : (a - b) ^ 2 + (b - c) ^ 2 + (c - a) ^ 2 = 0 := by
+      nlinarith [h]
+    have hab : (a - b) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+    have hbc : (b - c) ^ 2 = 0 := by
+      nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+    constructor
+    · exact sub_eq_zero.mp (pow_eq_zero_iff (show (2 : ℕ) ≠ 0 by norm_num)).mp hab
+    · exact sub_eq_zero.mp (pow_eq_zero_iff (show (2 : ℕ) ≠ 0 by norm_num)).mp hbc
+  · rintro ⟨rfl, rfl⟩
+    ring
 
 /-- **Nesbitt's inequality.** For positive real numbers `a`, `b`, `c`,
 `3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
@@ -430,6 +456,7 @@ end HCSMath
 #print axioms HCSMath.sq_div_add_sq_div_ge
 #print axioms HCSMath.sq_div_add_sq_div_add_sq_div_ge
 #print axioms HCSMath.sq_sum_three_ge_three_mul_sum_prod
+#print axioms HCSMath.sq_sum_three_eq_iff
 #print axioms HCSMath.nesbitt
 #print axioms HCSMath.geom_mean_le_arith_mean_two
 #print axioms HCSMath.harmonic_mean_le_geom_mean_two
