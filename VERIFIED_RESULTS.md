@@ -404,3 +404,16 @@ at the end of the file is recorded here.
   attempt), axiom audit clean:
   [propext, Classical.choice, Quot.sound].
 - Corpus total: 186 formally verified declarations.
+
+## Imo2010P4 SC=SP condition (Helper, reviewed by Lead)
+- `HCSMath.imo2010P4_sc_sp_condition` in
+  lean/HCSMath/Imo2010P4Complex.lean: the polynomial C=0 condition
+  derived from SC=SP + tangency in the complex model,
+  kernel-checked by CI run 49574739489 Lean job (Lean 4.36.0,
+  lake build success), axiom audit clean:
+  [propext, Classical.choice, Quot.sound]. Python jobs of that
+  run failed only on the stale recount, fixed by this merge.
+- Exact intermediate step only; the full identity
+  norm(m-k)=norm(m-l), Imo2010P4ComplexStatement, the bridge and
+  IMO 2010 Problem 4 remain unproved.
+- Corpus total: 187 formally verified declarations.

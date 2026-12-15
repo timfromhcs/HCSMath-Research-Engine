@@ -4,7 +4,7 @@
   "theorems_by_file": {
     "AmGm": 22,
     "Basic": 13,
-    "Imo2010P4Complex": 5,
+    "Imo2010P4Complex": 6,
     "MathlibExamples": 4,
     "Wave10": 12,
     "Wave11": 12,
@@ -18,6 +18,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 186,
+  "theorems_total": 187,
   "version": "0.4.0"
 }
