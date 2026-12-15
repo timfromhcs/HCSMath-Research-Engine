@@ -15,6 +15,7 @@
   "mutations.py",
   "proposer.py",
   "repl_adapter.py",
+  "search.py",
   "translator.py",
   "ui.py",
   "z3backend.py"

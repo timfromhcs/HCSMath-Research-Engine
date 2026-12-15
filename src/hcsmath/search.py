@@ -1,0 +1,91 @@
+"""Budgeted REPL tactic search (PLAN V3 Phase B foundation).
+
+Depth-limited search over a fixed tactic ladder against a live Lean
+REPL session: open a goal at a placeholder proof, try tactics, follow
+remaining goals one level deeper. The result is a *candidate tactic
+script* with a full attempt log — evidence only. Acceptance still
+requires writing the candidate into a file and passing
+``kernel.kernel_check`` + ``axiom_audit`` (see ADR-001). No attempt
+is ever reported as a proof here.
+"""
+from __future__ import annotations
+
+from .repl_adapter import LeanReplSession, ReplError, find_repl_cmd
+
+DEFAULT_LADDER = ("exact trivial", "omega", "grind", "decide", "simp", "aesop")
+
+
+def _outcome(resp: dict) -> tuple[str, int]:
+    messages = resp.get("messages") or []
+    if any(m.get("severity") == "error" for m in messages):
+        return "error", -1
+    goals = resp.get("goals")
+    if goals is None:
+        return "unknown", -1
+    return ("closed" if len(goals) == 0 else "goals"), len(goals)
+
+
+def tactic_search(theorem_cmd: str, ladder=DEFAULT_LADDER, max_depth: int = 2,
+                  budget: int = 32, session_factory=None,
+                  timeout_s: float = 120) -> dict:
+    """Try ladder tactics (depth <= max_depth) on one REPL goal.
+
+    ``theorem_cmd`` must contain a placeholder proof so the REPL
+    returns a proofState. Returns an evidence dict with every attempt
+    logged; ``found`` is a candidate tactic list or None."""
+    ev = {"status": "pending_verification", "formally_verified": False,
+          "attempts": [], "found": None, "budget": int(budget)}
+    if session_factory is None:
+        cmd = find_repl_cmd()
+        if not cmd:
+            ev["repl_available"] = False
+            ev["note"] = "lean REPL not found; search unavailable (fail-closed)"
+            return ev
+        session_factory = lambda: LeanReplSession(cmd, timeout_s=timeout_s)  # noqa: E731
+    attempts = ev["attempts"]
+    try:
+        with session_factory() as s:
+            opened = s.command(theorem_cmd)
+            sorries = opened.get("sorries") or []
+            if not sorries or "proofState" not in sorries[0]:
+                ev["note"] = f"no proofState in REPL response: {opened}"
+                return ev
+            root_state = sorries[0]["proofState"]
+            frontier = [(root_state, [])]  # (proofState, tactics so far)
+            for _depth in range(max(1, int(max_depth))):
+                next_frontier = []
+                for state, prefix in frontier:
+                    for tac in ladder:
+                        if len(attempts) >= budget:
+                            ev["note"] = "budget exhausted"
+                            return ev
+                        try:
+                            resp = s.tactic(tac, state)
+                        except ReplError as e:
+                            attempts.append({"tactics": prefix + [tac],
+                                             "outcome": "error", "detail": str(e)})
+                            continue
+                        outcome, ngoals = _outcome(resp)
+                        entry = {"tactics": prefix + [tac], "outcome": outcome}
+                        if ngoals >= 0:
+                            entry["goals"] = ngoals
+                        attempts.append(entry)
+                        if outcome == "closed":
+                            ev["found"] = prefix + [tac]
+                            ev["note"] = ("Candidate tactic script found by "
+                                          "search; NOT verified - run "
+                                          "kernel_check + axiom_audit on the "
+                                          "assembled file.")
+                            return ev
+                        if outcome == "goals" and isinstance(
+                                resp.get("proofState"), int):
+                            next_frontier.append(
+                                (resp["proofState"], prefix + [tac]))
+                frontier = next_frontier
+                if not frontier:
+                    break
+    except ReplError as e:
+        ev["note"] = f"REPL session failed: {e}"
+        return ev
+    ev["note"] = "budget/depth exhausted without closing the goal (evidence only)"
+    return ev
