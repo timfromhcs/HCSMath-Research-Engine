@@ -239,7 +239,6 @@ theorem imo2010P4_bridge_tangent
     have hCO : dist C O = R := by rw [dist_comm]; exact hOC
     rw [hs_norm, hsc_norm, div_pow, div_pow, htan, hCO]
     field_simp
-    ring
   have hsq : ∀ z : ℂ, ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
     intro z
     rw [Complex.sq_norm, Complex.normSq_apply]
