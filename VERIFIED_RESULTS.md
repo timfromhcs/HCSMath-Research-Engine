@@ -485,3 +485,17 @@ at the end of the file is recorded here.
   complex theorem via the normalization) is the NEXT slice and is
   NOT proved here; IMO 2010 Problem 4 itself remains unsolved.
 - Corpus total: 208 formally verified declarations.
+
+## Imo2010P4 final implication: Euclidean statement proved (Helper, reviewed by Lead)
+- `HCSMath.imo2010P4_statement : Imo2010P4Statement` in
+  lean/HCSMath/Imo2010P4Bridge.lean, kernel-checked by CI run
+  49643662249 (Lean 4.36.0, lake build success); `#print axioms`
+  readout from the CI log: [propext, Classical.choice, Quot.sound],
+  no `sorryAx`.
+- Exact scope: the formalized proposition `Imo2010P4Statement` in
+  lean/HCSMath/Imo2010P4.lean (fidelity record there), proved by
+  composition: bridge normalization (proved v0.6.15) feeding the
+  complex-model theorem, transporting dist M K / dist M L back
+  through the normalization identities. This is the complete
+  formalized Euclidean statement as recorded in the repository.
+- Corpus total: 209 formally verified declarations.
