@@ -14,7 +14,7 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-167%20passing-success)
-![Theorems](https://img.shields.io/badge/Lean%20declarations-188-blueviolet)
+![Theorems](https://img.shields.io/badge/Lean%20declarations-190-blueviolet)
 
 </div>
 
@@ -55,7 +55,7 @@ plain English above the code.
 <td width="50%">
 
 ### Corpus
-**188** Lean declarations
+**190** Lean declarations
 <br><sub>14 files · Waves 5–15 + AM-GM family · recount-verified</sub>
 
 </td>
@@ -87,7 +87,7 @@ plain English above the code.
 
 **How to read these numbers**
 
-- **188 Lean declarations** counts every `theorem`/`lemma` line in the
+- **190 Lean declarations** counts every `theorem`/`lemma` line in the
   corpus. Most are deliberately elementary pipeline proofs; they prove
   the *machinery* works. They are not 185 discoveries, and none of them
   solves a prize problem.
