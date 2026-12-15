@@ -1,0 +1,47 @@
+import threading
+import unittest
+import urllib.request
+from http.server import ThreadingHTTPServer
+
+from hcsmath.api import make_handler
+from hcsmath.db import TheoremDB
+from hcsmath.ui import render_index_html
+
+
+class TestUIPage(unittest.TestCase):
+    def test_page_is_self_contained(self):
+        html = render_index_html()
+        self.assertIn("HCSMath Research Engine", html)
+        self.assertIn('id="theorems"', html)
+        self.assertIn('id="statement"', html)
+        self.assertIn('id="counter"', html)
+        # no external assets/scripts: page must work offline
+        self.assertNotIn("src=\"http", html)
+        self.assertNotIn("href=\"http", html)
+        self.assertNotIn("@import", html)
+
+    def test_status_vocabulary_present(self):
+        html = render_index_html()
+        for word in ("formally_verified", "pending_verification",
+                     "conjecture", "refuted"):
+            self.assertIn(word, html)
+
+    def test_served_at_root(self):
+        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(TheoremDB()))
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        try:
+            port = server.server_address[1]
+            with urllib.request.urlopen(
+                    f"http://127.0.0.1:{port}/", timeout=5) as r:
+                body = r.read().decode("utf-8")
+                self.assertEqual(r.status, 200)
+                self.assertIn("text/html", r.headers["Content-Type"])
+            self.assertIn("HCSMath Research Engine", body)
+        finally:
+            server.shutdown()
+            server.server_close()
+
+
+if __name__ == "__main__":
+    unittest.main()

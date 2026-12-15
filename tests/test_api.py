@@ -12,7 +12,12 @@ class TestAPI(unittest.TestCase):
         r = handle_request({"id": 1, "method": "tools/list"}, self.db)
         names = {t["name"] for t in r["result"]["tools"]}
         self.assertEqual(names, {"list_theorems", "verify_statement",
-                                 "audit_lean", "search_problems"})
+                                 "audit_lean", "search_problems",
+                                 "counterexample_search", "kernel_check",
+                                 "axiom_audit"})
+        for t in r["result"]["tools"]:
+            self.assertIn("inputSchema", t)
+            self.assertIn("readOnlyHint", t["annotations"])
 
     def test_list_and_search(self):
         r = handle_request({"method": "list_theorems"}, self.db)
@@ -32,6 +37,22 @@ class TestAPI(unittest.TestCase):
         r = handle_request({"method": "audit_lean", "params":
                             {"source": "theorem t : True := by sorry"}}, self.db)
         self.assertFalse(r["result"]["ok"])
+
+    def test_counterexample_search_tool(self):
+        r = handle_request({"method": "counterexample_search", "params":
+                            {"statement": "for all natural n, n + 1 = n",
+                             "bound": 5}}, self.db)
+        self.assertEqual(r["result"]["status"], "counterexample_found")
+        r = handle_request({"method": "counterexample_search", "params":
+                            {"statement": "for all natural n, n + 1 = n",
+                             "bound": 9999}}, self.db)
+        self.assertIn("error", r)  # bound cap: finite, honest calls only
+
+    def test_kernel_check_without_lean_fails_closed(self):
+        r = handle_request({"method": "kernel_check", "params":
+                            {"source": "theorem t : True := trivial"}}, self.db)
+        self.assertFalse(r["result"]["formally_verified"])
+        self.assertEqual(r["result"]["status"], "pending_verification")
 
     def test_unknown_and_bad_input(self):
         self.assertIn("error", handle_request({"method": "nope"}, self.db))
