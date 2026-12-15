@@ -22,8 +22,10 @@ Mathlib CI green + stable corpus. Operationalized 2026-12-15:
 - [x] Release assets carry checksums (SHA256SUMS, fail-closed
       `--strict` verify) and SLSA build-provenance attestations
       (wheel job, pinned attest v2 SHA, since 2026-12-15).
-- [ ] Corpus stability: no theorem removals in the freeze window;
-    every verified theorem cited with a CI run (self-audit coverage).
+- [ ] Corpus stability: freeze started 2026-12-15 with the frozen
+    201-name inventory enforced by self-audit (removals/renames fail
+    CI; additions allowed) — window duration still to elapse before
+    v1.0.0; every verified theorem cited with a CI run (coverage).
 - [ ] Imo2010P4: bridge decided (proved, or explicitly descoped for
       v1.0 with the complex-model results standing on their own).
 - [x] Web demo deployed: Vercel production (project hcsmediacorp/web,
