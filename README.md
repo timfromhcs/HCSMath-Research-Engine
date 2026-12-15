@@ -112,7 +112,7 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.1** (latest release). Corpus: **201** Lean declarations.
+Version **0.6.2** (latest release). Corpus: **201** Lean declarations.
 Tests: **174** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
@@ -267,7 +267,7 @@ verified by themselves.
 **Web demo:** serve `web/` statically. It runs the real Python engine in
 the browser via Pyodide — but the browser has **no Lean kernel**, so the
 demo can explore and search, never verify. (Honest limit:
-web demo not yet deployed to a public URL.)
+web demo deployed on Vercel (see Getting help).)
 
 ## Architecture
 
@@ -383,7 +383,7 @@ green ✓, self-audit green ✓, `leanchecker` replay ✓ (core-scoped),
 artifact checksums ✓, corpus stability, an explicit Imo2010P4 bridge
 decision (proved or descoped), and a web-demo deploy decision.
 Until every gate is evidenced, releases stay on the 0.x line
-(current: **0.6.1**). Earlier plans: [`ROADMAP.md`](ROADMAP.md),
+(current: **0.6.2**). Earlier plans: [`ROADMAP.md`](ROADMAP.md),
 [`docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md`](docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md).
 
 ## Getting help

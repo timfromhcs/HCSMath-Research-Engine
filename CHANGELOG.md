@@ -8,6 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.2 — 2026-12-15
+
+- Verifiable web demo deployed on Vercel (production, static config in
+  `web/vercel.json`); live `data.json` regenerated from the tree.
+- Imo2010P4 bridge slice 1 merged: 11 normalization/transport theorems
+  + conditional assembly in `Imo2010P4Bridge.lean` (interior sub-lemma
+  explicitly open). Corpus total: 201 declarations.
+- Comparator evaluation note (research only).
+
 ## v0.6.1 — 2026-12-15
 
 - Provenance: packaging CI generates `SHA256SUMS.txt` for wheel/EXE/
