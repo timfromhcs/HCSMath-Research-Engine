@@ -305,3 +305,24 @@ parts were superseded by main's 170-count; log entry kept verbatim)
   VERIFIED_RESULTS updated in the follow-up commit on this branch.
 - Not proved: `Imo2010P4ComplexStatement`, Euclidean equivalence
   bridge, IMO 2010 Problem 4 conclusion.
+
+## 2026-12-15T14:27Z — Helper: Imo2010P4 second-intersection formula (rebased)
+- Lead signed task 7737491290 (VALIDSIG 6638...9B64 exact):
+  k,l,m rational formulas first, no bridge. Claim 7737638789.
+  First branch agent/helper-imo2010p4-formulas (base 5adb4f0,
+  corpus 171): CI 49559392634/49560146075 failed on
+  conjugate-injectivity/norm steps + recount; Lead signed
+  review 7738067927 asked rebase onto current main + regen.
+  Fixed proof: CI 49562036933 all 4 jobs success, axioms
+  [propext, Classical.choice, Quot.sound].
+- This branch agent/helper-imo2010p4-formulas-v2 rebases the
+  identical slice onto main f7e73e2 (corpus 175 -> 176):
+  `imo2010P4_second_intersection_formula` proves exact
+  `Imo2010P4SecondIntersectionFormula` (|a|=1, p!=a =>
+  k=(p-a)/(1-a*conj p), |k|=1, chord equation, uniqueness;
+  cyclic l,m). k!=a not claimed (tangent case); distinctness
+  from interior + chord-to-collinearity conversion later.
+  Graphics/data recount updated to 176 (manual equivalent of
+  make_readme_graphics.py output; CI recount test is the gate).
+- Not proved: Imo2010P4ComplexStatement, Euclidean bridge,
+  IMO 2010 Problem 4 conclusion.
