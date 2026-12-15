@@ -488,8 +488,11 @@ at the end of the file is recorded here.
 
 ## Imo2010P4 final implication: Euclidean statement proved (Helper, reviewed by Lead)
 - `HCSMath.imo2010P4_statement : Imo2010P4Statement` in
-  lean/HCSMath/Imo2010P4Bridge.lean, kernel-checked by CI run
-  49643662249 (Lean 4.36.0, lake build success); `#print axioms`
+  lean/HCSMath/Imo2010P4Bridge.lean, kernel-checked by the Lean job
+  of CI run 49643662261 on the slice commit (lake build success;
+  that run's Python jobs failed only on the stale 208 recount,
+  fixed in d36a0e4; green main CI 49645298856 thereafter);
+  `#print axioms`
   readout from the CI log: [propext, Classical.choice, Quot.sound],
   no `sorryAx`.
 - Exact scope: the formalized proposition `Imo2010P4Statement` in
