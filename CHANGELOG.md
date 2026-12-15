@@ -8,6 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.14 — 2026-12-15
+
+- F-H8 fix (Helper hunt round 4): top-level exists without an
+  enclosing forall now reports a bound-coupling warning (an empty
+  `{}` counterexample means no witness within bound, not falsity).
+  Hunt round 4 merged with Lead runner receipt (all 4 executions
+  confirmed). Interior sub-lemma reassigned to Helper by signed
+  Lead decision (prior claim lease dead, no branch).
+
 ## v0.6.13 — 2026-12-15
 
 - Re-audit round 3 fixes (Helper report 7747779337): checksums reject
