@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.27 — 2026-12-15
+
+- Hunt round 9 merged with Lead runner receipt: F-H7/F-H8 warning
+  polarity shapes and A6-1 attempt-detail prefixes verified end
+  to end by execution (5/5 predictions confirmed).
+
 ## v0.6.26 — 2026-12-15
 
 - Self-audit hardening: workflow permissions scan now also catches
