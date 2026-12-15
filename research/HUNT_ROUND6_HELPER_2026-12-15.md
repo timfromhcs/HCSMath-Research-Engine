@@ -169,3 +169,18 @@ the exponent path round 5's Gauss target did not).
    7750281264; item 3 (delta sweep 209/186) after, in order.
 
 Made with love by HCSMEDIA and TimFromHCS.
+
+## Lead Runner receipt (2026-12-15, executed by Lead)
+
+Helper static-traced only (env limit stated in file); Lead ran the
+four exact commands at bound 50 on main ec0e86a content:
+
+1. Sibling ∀∧∃: counterexample_found with F-H8 warning non-null —
+   sibling forall does not mask it, as predicted.
+2. ∃ n m primes sum 2026: counterexample_found with F-H7 nested
+   warning (multi-binder inner exists share the bound).
+3. ∀∃ successor: counterexample_found (n=50 boundary) with F-H7
+   nested warning, as predicted.
+4. Sum of squares: none_within_bound, warning null, as predicted.
+
+All hunt reports only; formally_verified=false everywhere.
