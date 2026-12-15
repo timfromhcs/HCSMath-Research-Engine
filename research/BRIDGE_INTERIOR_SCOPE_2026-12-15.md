@@ -132,3 +132,18 @@ to be located/proved, is the real remaining work. Uniqueness of
 weights from S1 affine independence is standard
 (`AffineIndependent` injectivity of centerMass coordinates) —
 exact lemma name unverified, check before use.
+
+## Addendum 3 2026-12-15 (Lead S2 non-strict probe, partial)
+
+Verified by execution up to the final algebra step:
+`Finset.mem_convexHull'` (Mathlib/Analysis/Convex/Combination.lean:418,
+pinned v4.36.0) applied to Finset {A,B,C} yields weights w with
+0 ≤ w, sum = 1 (via Finset.sum_insert under pairwise-distinctness,
+linarith closes the sum goal), and ∑ y ∈ {A,B,C}, w y • y = P.
+Bounded Lead probe stopped (3-attempt rule) at the last goal:
+rewriting the 3-term sum to `w A • A + (w B • B + w C • C) = w A • A +
+w B • B + w C • C` (associativity normal form; try `abel` or
+`simp only [Finset.sum_insert ...]` + `add_assoc` in the right
+orientation). Strictness (>0 from interior) remains the open core
+as recorded in Addendum 2. Scratch probe NOT merged; interior claim
+7742401897 owns the bridge file.
