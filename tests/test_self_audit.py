@@ -42,7 +42,8 @@ class TestSelfAudit(unittest.TestCase):
             blanked = _blank_comments_and_strings(
                 f.read_text(encoding="utf-8"))
             for mm in _re.finditer(
-                    r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+(\S+)",
+                    r"^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|public|scoped)\s+)*"
+                    r"(?:theorem|lemma)\s+(\S+)",
                     blanked, _re.M):
                 end = blanked.find(":=", mm.start())
                 seg = blanked[mm.start():end if end > 0 else mm.end()]
