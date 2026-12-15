@@ -528,6 +528,29 @@ theorem imo2010P4_bridge_normalization :
   imo2010P4_bridge_normalization_of_interior
     imo2010P4_bridge_interior
 
+/-- **Final bridge implication, proved** (signed Lead assignment,
+Issue #1 comment 7749197800): the Euclidean statement
+`Imo2010P4Statement` follows by composing the proved bridge
+normalization (which produces complex points satisfying every
+hypothesis of `Imo2010P4ComplexStatement`, plus the two distance
+identities `dist M K = R * ‖m - k‖` and `dist M L = R * ‖m - l‖`)
+with the proved complex statement `imo2010P4_complex_statement`.
+Exact scope: this proves the formalized proposition
+`Imo2010P4Statement` as defined in `HCSMath.Imo2010P4` — no more,
+no less; fidelity of that formalization to the official IMO 2010
+Problem 4 wording is documented in that file's header. -/
+theorem imo2010P4_statement : Imo2010P4Statement := by
+  intro A B C P K L M S O hcol hP hOA hOB hAPK hdK hKA hBPL hdL hLB
+    hCPM hdM hMC hABS htang hscsp
+  obtain ⟨R, a, b, c, p, k, l, m, s, _hR, ha, hb, hc, hab, hbc, hac,
+    hp, hk, hka, hpk, hl, hlb, hpl, hm, hmc, hpm, hs, htang', hscsp',
+    hdMK, hdML⟩ :=
+    imo2010P4_bridge_normalization A B C P K L M S O hcol hP hOA hOB
+      hAPK hdK hKA hBPL hdL hLB hCPM hdM hMC hABS htang hscsp
+  have h := imo2010P4_complex_statement a b c p k l m s ha hb hc hab
+    hbc hac hp hk hka hpk hl hlb hpl hm hmc hpm hs htang' hscsp'
+  rw [hdMK, hdML, h]
+
 end HCSMath
 
 -- Axiom audits for the proved transport lemmas above. Output is
@@ -551,3 +574,4 @@ end HCSMath
 #print axioms HCSMath.imo2010P4_normalize_affine_combination
 #print axioms HCSMath.imo2010P4_bridge_interior
 #print axioms HCSMath.imo2010P4_bridge_normalization
+#print axioms HCSMath.imo2010P4_statement
