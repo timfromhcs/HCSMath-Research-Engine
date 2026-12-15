@@ -26,8 +26,11 @@ Mathlib CI green + stable corpus. Operationalized 2026-12-15:
     201-name inventory enforced by self-audit (removals/renames fail
     CI; additions allowed) — window duration still to elapse before
     v1.0.0; every verified theorem cited with a CI run (coverage).
-- [ ] Imo2010P4: bridge decided (proved, or explicitly descoped for
-      v1.0 with the complex-model results standing on their own).
+- [x] Imo2010P4: bridge PROVED — `Imo2010P4BridgeInterior`,
+      `Imo2010P4BridgeNormalization` and finally
+      `imo2010P4_statement : Imo2010P4Statement` kernel-checked
+      with clean axioms (2026-12-15; exact proposition + fidelity
+      record in VERIFIED_RESULTS.md / Imo2010P4.lean).
 - [x] Web demo deployed: Vercel production (project hcsmediacorp/web,
       live data.json regenerated from tree; browser has no kernel).
 - [x] STATUS.md checkpoint matches reality (counts, blockers;

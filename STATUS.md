@@ -1,7 +1,7 @@
 # STATUS.md
 
-Checkpoint: **2026-12-15T19:30:00Z** (v0.6.15 released with full release
-assets + SLSA attestations; corpus 208 declarations, 185 tests; web
+Checkpoint: **2026-12-15T19:30:00Z** (v0.6.16 released with full release
+assets + SLSA attestations; corpus 209 declarations, 185 tests; web
 demo LIVE on Vercel; Imo2010P4 bridge slice 1 merged, interior open).
 Next checkpoint: after bridge-interior slice or v1.0.0 gate review
 (AGENT_PLAN_V6.md §1).

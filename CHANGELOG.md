@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.16 — 2026-12-15
+
+- IMO 2010 Problem 4 formalized Euclidean statement PROVED:
+  `imo2010P4_statement : Imo2010P4Statement` (kernel-checked,
+  axioms [propext, Classical.choice, Quot.sound]) via complex
+  model + bridge normalization + final implication. Corpus: 209.
+  PLAN V6 bridge gate box ticked as proved.
+
 ## v0.6.15 — 2026-12-15
 
 - Imo2010P4 bridge completed to the normalization proposition:
