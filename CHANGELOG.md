@@ -8,6 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.6 — 2026-12-15
+
+- Auditor hardening (Helper report 7742777584, fixes by Lead):
+  checksums fail closed on empty/absolute/escaping/malformed entries
+  (`--strict` in packaging CI); REPL total-deadline + non-object
+  response breaks session; self-audit secret-scan/permissions/
+  coverage/AST test-count fixes. STATUS drift F1/F2 fixed per
+  Helper sweep 7742922667. Tests: 180.
+
 ## v0.6.5 — 2026-12-15
 
 - Predicate registry: `Nat.Powerful` now parses, round-trips, and
