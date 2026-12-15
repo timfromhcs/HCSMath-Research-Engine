@@ -73,3 +73,6 @@ GitHub repo created 2026-12-15: https://github.com/timfromhcs/HCSMath-Research-E
 
 | HCSMATH-2026-0010 | 2026-12-15T12:28:07Z | Wave13 checkpoint, corpus 135 | formally_verified (12 Wave13 theorems) | publication/2026-12-15-wave13-checkpoint.md |
 - VERSION unchanged 0.1.3; v0.1.3 published 2026-12-15T12:24:08Z; no new release in this slice.
+
+| HCSMATH-2026-0011 | 2026-12-15T12:30:13Z | Wave14 big problems + graphics + explanations + Gegenprofil | formally_verified (12 Wave14 exact sub-statements only) | publication/2026-12-15-wave14-big-problems.md |
+- VERSION 0.2.0 milestone; auto-release after CI green.

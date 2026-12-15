@@ -1,0 +1,18 @@
+{
+  "result_id": "HCSMATH-2026-0011",
+  "timestamp_utc": "2026-12-15T12:30:13Z",
+  "files": {
+    "research/BIG_PROBLEMS_2026-12-15.md": "b7800a5859c57dcd22dd9fcf6fae284632cf1ed969dce0059e906b2c3039e7d4",
+    "lean/HCSMath/Wave14.lean": "3702abbb3ca2db63cdd4c1c806e74459a216df35ba0ac42437f8195d61e6149b",
+    "scripts/make_graphics.py": "5fb82adf22ba2fd6652b50aa347f024a50b0d341d5caa47c62bc38c10d13ad19",
+    "src/hcsmath/adversarial.py": "4a86d12304dcc96e3636163c0b39a0fe9a01d780f3cdee04486f05e460b7236f",
+    "tests/test_graphics_adversarial.py": "c5d8c2bb685e5547a50977d1cab8f00bad44cffdd1e3b61df2bbfe1f6ecea9f3",
+    "docs/proofs/WAVE14_EXPLAINED.md": "9e3ccc78606eb0e79bf7c61741aef5067331aae1feb82830ed4b8e6a1c3c49b9",
+    "docs/ADVERSARIAL_NEUTRAL.md": "fe84a636b504181775d89841ec44b7bac8212339a0aaf2b86bcc6e21e583504c",
+    "docs/graphics/corpus-growth.svg": "e88954adcf1b8d262a1a007e316caba34f9f5c1f6d05ecff157b8ad556011298",
+    "docs/graphics/problem-map.svg": "c89151a64ad2f645f9b8b335488db9bb085fe0da2c9868cfe5b64c648ddecaec",
+    "docs/graphics/proof-dependency.svg": "b0d10cb911406a24d8c9f71b3a81e5f85331cefef3a3513b51ed5f85714db1ea",
+    "docs/graphics/experiments.svg": "58abb2f1f2a8538ea4153d8ed0c105be19d905a928fec4a30695bcaad087d2d9",
+    "publication/2026-12-15-wave14-big-problems.md": "00ef75db3fd288795edd1d2d94d902ad5792906b35599861b961df6d861e984b"
+  }
+}

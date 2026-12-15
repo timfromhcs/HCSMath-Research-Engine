@@ -8,6 +8,23 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.2.0 — 2026-12-15
+
+- Big problems scan research/BIG_PROBLEMS_2026-12-15.md (Millennium,
+  Beal, Erdős, Collatz, Goldbach, Twin Prime, abc; 2026 AI claims
+  claimed/unverified, no sponsor award).
+- Graphics scripts/make_graphics.py -> docs/graphics/*.svg (corpus
+  growth, problem map, proof dependency, Collatz/Goldbach data).
+- Proof explanations docs/proofs/WAVE14_EXPLAINED.md (DE/EN) and
+  neutral adversarial Gegenprofil without oracle
+  (src/hcsmath/adversarial.py, docs/ADVERSARIAL_NEUTRAL.md).
+- Wave14: +12 kernel-checked theorems incl. Collatz/Goldbach/Twin
+  Prime/Beal partial sub-lemmas (not solutions); corpus 143 core +
+  4 Mathlib = 147 formally verified. Python 77/77 tests.
+- Artifact HCSMATH-2026-0011. Note: Wave13/artifact 0010 were
+  completed by the 3-minute cron before this direction landed, so
+  this milestone is Wave14/0011 to avoid overwriting it.
+
 ## v0.1.3 — 2026-12-15
 
 - Wave 11: 12 core-Lean theorems kernel-checked locally

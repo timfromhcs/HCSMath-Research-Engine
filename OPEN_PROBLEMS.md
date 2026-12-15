@@ -39,3 +39,11 @@ Wave 3+ is a coordinator + TimFromHCS decision (see
 [STATUS.md](STATUS.md)).
 
 Wave 5 literature scan: [research/WAVE5_LITERATURE_2026-12-15.md](research/WAVE5_LITERATURE_2026-12-15.md) — Compfiles 2026 entries are claimed/unverified with sorry placeholders, not verified targets yet.
+
+## Big problems scan 2026-12-15 (Wave14 direction)
+
+See [research/BIG_PROBLEMS_2026-12-15.md](research/BIG_PROBLEMS_2026-12-15.md):
+Millennium/Beal/Erdős/Collatz/Goldbach/Twin Prime/abc with sources,
+rewards, claimed/unverified 2026 AI claims, formalizable sub-steps.
+Selected: large partial lemmas (Wave14), medium Erdős/Compfiles small
+target next (live re-check first), reachable explained lemmas.

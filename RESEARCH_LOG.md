@@ -136,3 +136,11 @@ getD_none/isNone_none, Int add_assoc/mul_one), axiom audit clean
 (propext/Quot.sound or none), corpus 135 total;
 artifact HCSMATH-2026-0010; VERSION unchanged 0.1.3.
 Python 69/69. No failures.
+
+## 2026-12-15T12:30:13Z — Wave14 big problems / graphics / Gegenprofil
+Big-problem scan with sources (2026 claims claimed/unverified, no
+award), SVG graphics from real data, DE/EN proof explanations,
+neutral adversarial profile without oracle, Wave14 +12 kernel-checked
+partial lemmas, corpus 147, Python 77/77, VERSION 0.2.0,
+artifact HCSMATH-2026-0011. Wave13/0010 had been completed by the
+3-minute cron first; not overwritten.
