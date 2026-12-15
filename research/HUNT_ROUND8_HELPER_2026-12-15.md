@@ -171,3 +171,22 @@ polarity (warning text describes an empty `{}` counterexample
 even in target 2's `none_within_bound` shape) remains open for
 Lead wording decision, now with the A6-1 prefix as the
 downstream disambiguator. Hashes/fidelity pending Runner.
+
+## Lead Runner receipt (2026-12-15, executed by Lead)
+
+Helper static-traced only (env limit stated in file); Lead ran the
+five exact commands at bound 50 with an attempt log:
+
+1. `1=1 → ∃ prime >100`: counterexample_found, attempt goals with
+   detail prefix `counterexample_found:` + F-H8 text — as predicted.
+2. `1=2 → ∃ prime >100`: none_within_bound, attempt goals with
+   detail prefix `none_within_bound:` + same F-H8 text — the
+   A6-1 pair is now distinguishable in the log alone, as predicted.
+3. `∀∃ m=n+100`: counterexample_found, attempt goals with
+   `counterexample_found:` + F-H7 text — as predicted.
+4. Prime polynomial: counterexample_found unwarned, attempt
+   closed with empty detail — genuine CE preserved, as predicted.
+5. Sum of squares: none_within_bound, attempt goals, empty
+   detail — as predicted.
+
+All hunt reports only; formally_verified=false everywhere.
