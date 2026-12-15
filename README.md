@@ -26,6 +26,28 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 > `claimed / unverified` or `conjecture`. We never invent proofs,
 > citations, or novelty.
 
+## Start here (30-second version)
+
+This project tries to solve math problems **and prove that the answers
+are right**, using a program called *Lean* as the judge.
+
+- A **theorem** is a math claim, like "for every positive number `a`,
+  `a + 1` is greater than `a`".
+- A **proof** in Lean is a step-by-step recipe the computer can check.
+  If Lean accepts every step, the claim is certainly true — no
+  opinions involved. That final check is done by Lean's **kernel**.
+- The hard rule above means: a claim counts as *proven* only after
+  the kernel accepts it **and** an audit shows no hidden shortcuts
+  were used. An AI guessing an answer never counts.
+- Everything here — GUI, API, MCP tools, counterexample search,
+  templates — exists to *find* good claims and *check* them.
+  Only the kernel decides.
+
+New to Lean? Read `lean/HCSMath/AmGm.lean` first: it contains small,
+fully documented proofs (for example "the geometric mean never
+exceeds the arithmetic mean") where every proof idea is written in
+plain English above the code.
+
 <table>
 <tr>
 <td width="50%">
@@ -66,6 +88,37 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 ![Repository counts](docs/graphics/readme-status.svg)
 
 <sub>Graphics are generated from the tree by <code>scripts/make_readme_graphics.py</code> — no hand-typed numbers.</sub>
+
+## The newest proofs, in plain words
+
+All of these live in `lean/HCSMath/AmGm.lean`, are kernel-checked in
+CI, and carry a clean axiom audit (details:
+[VERIFIED_RESULTS.md](VERIFIED_RESULTS.md)). In words:
+
+| Proof | What it says |
+|---|---|
+| AM–GM squared | `4ab ≤ (a+b)²` for all reals — the difference is a square |
+| Ratio form | `a/b + b/a ≥ 2` for positive `a, b` |
+| Product form | `4ab ≤ (1+a²)(1+b²)` for all reals |
+| Reciprocal form | `4/(a+b) ≤ 1/a + 1/b` for positives |
+| Three-factor product | `8abc ≤ (a+b)(b+c)(c+a)` for positives |
+| Square expansion | `(a+b)² ≤ (1+a²)(1+b²)` for all reals |
+| Titu's lemma (2 terms) | `(a+b)²/(x+y) ≤ a²/x + b²/y` for positive `x, y` |
+| Titu's lemma (3 terms) | the same with three fractions |
+| Nesbitt's inequality | `a/(b+c) + b/(c+a) + c/(a+b) ≥ 3/2` for positives |
+| AM–GM itself | `√(ab) ≤ (a+b)/2` for nonnegative `a, b` |
+| HM ≤ GM | `2ab/(a+b) ≤ √(ab)` for positives (completes HM ≤ GM ≤ AM) |
+| Cauchy–Schwarz (2 terms) | `(ac+bd)² ≤ (a²+b²)(c²+d²)` for all reals |
+| Cauchy–Schwarz (3 terms) | the three-term version |
+| AM–GM equality case | `√(ab) = (a+b)/2` exactly when `a = b` |
+| Quadratic ≥ arithmetic | `(a+b)/2 ≤ √((a²+b²)/2)` for all reals |
+| Triangle inequality (2D) | `√((a+c)²+(b+d)²) ≤ √(a²+b²) + √(c²+d²)` |
+
+Current research frontier (not proven yet): **IMO 2010 Problem 4** in
+`lean/HCSMath/Imo2010P4.lean` (statement only, fidelity-checked) and
+its complex unit-circle model in `Imo2010P4Complex.lean`, where the
+power-of-point identity and the second-intersection formulas are
+already proven steps. The full problem is **not** claimed solved.
 
 ## What it does
 
@@ -166,6 +219,29 @@ cd lean && lake exe cache get && lake build   # full Mathlib build
 lake env lean HCSMath/AxiomAudit.lean
 ```
 
+## Proof templates that improve themselves
+
+New proofs start from a template, not a blank page:
+
+- `templates/ProofTemplate.lean` — a complete, documented Lean file
+  skeleton (header, docstring, axiom-audit footer) following
+  [docs/PROOF_DOCUMENTATION.md](docs/PROOF_DOCUMENTATION.md).
+- `templates/statement_record.md` — the fidelity log format: verbatim
+  source statement, URL, date checked, translation choices.
+- `scripts/proof_scaffold.py` generates a filled scaffold from the
+  template. Crucially, it **recomputes hints from the verified
+  corpus on every run**: tactic frequencies (which proof methods
+  actually succeeded in `lean/HCSMath/`) and the count of recorded
+  failed approaches are injected into the new file. The more proofs
+  land, the better the next scaffold's starting hints become —
+  automatically, with no hand-edited template text.
+
+```bash
+python3 scripts/proof_scaffold.py --name MyTopic --theorem my_theorem \
+  --title "My Theorem" --type "∀ x : Nat, x = x" --args "{x : Nat}" \
+  --source-url https://example.org --proof-body "rfl"
+```
+
 ## Repository layout
 
 ```
@@ -178,6 +254,7 @@ packaging/     Windows EXE launcher · icon · Inno Setup script
 web/           static Vercel-ready demo (data.json generated from the repo)
 skills/        six role skills with hard gates (fidelity, prover, counterprover,
                auditor, literature, publisher)
+templates/     proof template + statement-record template (self-improving scaffolds)
 research/      sourced open-problem & prize data, discovery audits
 docs/          plans · ADRs · agent identity · graphics · proof explanations
 publication/   timestamped artifacts with SHA-256 manifests
