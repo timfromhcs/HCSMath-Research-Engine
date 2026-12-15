@@ -313,3 +313,22 @@ parts were superseded by main's 170-count; log entry kept verbatim)
   VERIFIED_RESULTS updated in the follow-up commit on this branch.
 - Not proved: `Imo2010P4ComplexStatement`, Euclidean equivalence
   bridge, IMO 2010 Problem 4 conclusion.
+
+## 2026-12-15T14:06Z — Helper: Imo2010P4 second-intersection formula
+- Lead signed decision 7737491290 (VALIDSIG
+  6638 3BE7 535A 832B 63C7 7495 BB69 BC39 09DB 9B64 exact):
+  k,l,m rational formulas first, no bridge yet; claim comment
+  7737638789, branch agent/helper-imo2010p4-formulas from main
+  5adb4f0 (corpus 171).
+- `HCSMath.imo2010P4_second_intersection_formula` states/proves
+  exact proposition `Imo2010P4SecondIntersectionFormula`: for
+  `|a| = 1`, `p != a`, `k = (p-a)/(1-a*conj p)` has `|k| = 1`,
+  satisfies chord equation `p + a*k*conj p = a + k`, and is the
+  unique point satisfying it; cyclically for l, m (a := b, c).
+  `k != a` not claimed (tangent case k = a, e.g. a = 1, p = 1+i);
+  distinctness/interior and chord-to-collinearity conversion are
+  later slices. Corpus recount 171 -> 172 (README + graphics).
+- Evidence: pending CI on this branch; not cited as formally
+  verified until the Lean job and axiom audit are green.
+- Not proved: `Imo2010P4ComplexStatement`, Euclidean equivalence
+  bridge, IMO 2010 Problem 4 conclusion.
