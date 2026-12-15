@@ -212,3 +212,13 @@ at the end of the file is recorded here.
 - Sources verbatim in RESEARCH_LOG.md addendum (Brilliant wiki,
   checked 2026-12-15). No novelty claimed.
 - Corpus total: 163 formally verified declarations.
+
+## AM-GM product forms (Lead, 2026-12-15T13:26Z)
+- `HCSMath.eight_mul_le_prod_add` and
+  `HCSMath.add_sq_le_one_add_sq_mul` in lean/HCSMath/AmGm.lean,
+  kernel-checked by CI run 49550562043 (Lean 4.36.0, lake build
+  exit 0, first attempt), axiom audit clean for both:
+  [propext, Classical.choice, Quot.sound], no placeholder axiom.
+- Classical inequalities, sources in RESEARCH_LOG.md addendum 2.
+  No novelty claimed.
+- Corpus total: 165 formally verified declarations.

@@ -33,6 +33,10 @@ No novelty is claimed; these are classical textbook inequalities.
   `4 * a * b ≤ (1 + a ^ 2) * (1 + b ^ 2)`.
 - `HCSMath.four_div_le_inv_add_inv`: for positive reals `a`, `b`,
   `4 / (a + b) ≤ 1 / a + 1 / b`.
+- `HCSMath.eight_mul_le_prod_add`: for positive reals `a`, `b`, `c`,
+  `8 * a * b * c ≤ (a + b) * (b + c) * (c + a)`.
+- `HCSMath.add_sq_le_one_add_sq_mul`: for all reals `a`, `b`,
+  `(a + b) ^ 2 ≤ (1 + a ^ 2) * (1 + b ^ 2)`.
 
 ## Implementation notes
 
@@ -112,6 +116,29 @@ theorem four_div_le_inv_add_inv {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     ring
   rwa [heq] at step1
 
+/-- For positive real numbers `a`, `b`, `c`,
+`8 * a * b * c ≤ (a + b) * (b + c) * (c + a)`.
+
+Proof idea: the difference of the two sides is the sum of squares
+`a * (b - c) ^ 2 + b * (c - a) ^ 2 + c * (a - b) ^ 2`, and positivity
+makes each summand nonnegative. This is the three-variable product
+form obtained by multiplying the pairwise AM-GM bounds. -/
+theorem eight_mul_le_prod_add {a b c : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hc : 0 < c) :
+    8 * a * b * c ≤ (a + b) * (b + c) * (c + a) := by
+  nlinarith [mul_nonneg ha.le (sq_nonneg (b - c)),
+    mul_nonneg hb.le (sq_nonneg (c - a)),
+    mul_nonneg hc.le (sq_nonneg (a - b))]
+
+/-- For all real numbers `a` and `b`,
+`(a + b) ^ 2 ≤ (1 + a ^ 2) * (1 + b ^ 2)`.
+
+Proof idea: the difference of the two sides is `(a * b - 1) ^ 2`,
+a single square. -/
+theorem add_sq_le_one_add_sq_mul (a b : ℝ) :
+    (a + b) ^ 2 ≤ (1 + a ^ 2) * (1 + b ^ 2) := by
+  nlinarith [sq_nonneg (a * b - 1)]
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -120,3 +147,5 @@ end HCSMath
 #print axioms HCSMath.ratio_add_ratio_ge_two
 #print axioms HCSMath.four_mul_le_one_add_sq_mul
 #print axioms HCSMath.four_div_le_inv_add_inv
+#print axioms HCSMath.eight_mul_le_prod_add
+#print axioms HCSMath.add_sq_le_one_add_sq_mul
