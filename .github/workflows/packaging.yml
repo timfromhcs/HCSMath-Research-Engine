@@ -68,10 +68,25 @@ jobs:
       - name: Build REPL
         working-directory: third_party/repl
         run: lake build
+      - name: Cache elan toolchains and Lake packages
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.elan
+            lean/.lake
+          key: lean-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml') }}
+          restore-keys: |
+            lean-${{ runner.os }}-
+      - name: Build this project including Mathlib oleans
+        working-directory: lean
+        run: |
+          lake exe cache get
+          lake build
       - name: Run REPL smoke probe through the adapter
         env:
           PYTHONPATH: src
-          HCSMATH_REPL_CMD: ${{ github.workspace }}/third_party/repl/.lake/build/bin/repl
+          HCSMATH_REPL_CMD: lake env ${{ github.workspace }}/third_party/repl/.lake/build/bin/repl
+          HCSMATH_REPL_FILE_SMOKE: "1"
         run: python3 scripts/repl_smoke.py
 
   web-smoke:
