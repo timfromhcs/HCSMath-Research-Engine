@@ -8,6 +8,16 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.4 — 2026-12-15
+
+- Auto-release now attaches wheel + sdist + `SHA256SUMS.txt`
+  automatically (build + checksum verify inside the release job);
+  Windows EXE/installer assets are added by the Lead runner duty.
+- Hunt round 2 merged with Lead runner receipt (F-H3 errors confirmed
+  by execution; static-trace targets verified as recorded).
+- Bridge slice 1 additionally re-built locally by Lead: all 11 axiom
+  audits [propext, Classical.choice, Quot.sound], no `sorryAx`.
+
 ## v0.6.3 — 2026-12-15
 
 - GUI campaign view built per helper spec (backlog item 9): tolerant
