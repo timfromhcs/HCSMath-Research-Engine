@@ -222,3 +222,13 @@ at the end of the file is recorded here.
 - Classical inequalities, sources in RESEARCH_LOG.md addendum 2.
   No novelty claimed.
 - Corpus total: 165 formally verified declarations.
+
+## Titu's lemma, two terms (Lead, 2026-12-15T13:44Z)
+- `HCSMath.sq_div_add_sq_div_ge` in lean/HCSMath/AmGm.lean
+  (Engel form of Cauchy-Schwarz, n=2 specialization only),
+  kernel-checked by CI run 49554110480 (Lean 4.36.0, lake build
+  exit 0, first attempt), axiom audit clean:
+  [propext, Classical.choice, Quot.sound], no placeholder axiom.
+- General n-term statement recorded in RESEARCH_LOG.md addendum 3
+  (Brilliant, checked 2026-12-15) but NOT claimed/formalized.
+- Corpus total: 166 formally verified declarations.

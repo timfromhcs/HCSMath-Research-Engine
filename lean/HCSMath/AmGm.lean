@@ -37,6 +37,9 @@ No novelty is claimed; these are classical textbook inequalities.
   `8 * a * b * c ≤ (a + b) * (b + c) * (c + a)`.
 - `HCSMath.add_sq_le_one_add_sq_mul`: for all reals `a`, `b`,
   `(a + b) ^ 2 ≤ (1 + a ^ 2) * (1 + b ^ 2)`.
+- `HCSMath.sq_div_add_sq_div_ge`: Titu's lemma (Engel form of
+  Cauchy-Schwarz) for two terms: for reals `a`, `b` and positive
+  reals `x`, `y`, `(a + b) ^ 2 / (x + y) ≤ a ^ 2 / x + b ^ 2 / y`.
 
 ## Implementation notes
 
@@ -50,6 +53,10 @@ non-vanishing hypotheses) and then applies the same square fact.
 - Brilliant.org wiki, "Applying the Arithmetic Mean Geometric Mean
   Inequality", <https://brilliant.org/wiki/applying-the-arithmetic-mean-geometric-mean/>
   (statement checked 2026-12-15; see `RESEARCH_LOG.md`).
+- Brilliant.org wiki, "Titu's Lemma",
+  <https://brilliant.org/wiki/titus-lemma/> (general Engel-form
+  statement checked 2026-12-15; the `n = 2` specialization is
+  formalized here).
 
 ## Tags
 
@@ -139,6 +146,30 @@ theorem add_sq_le_one_add_sq_mul (a b : ℝ) :
     (a + b) ^ 2 ≤ (1 + a ^ 2) * (1 + b ^ 2) := by
   nlinarith [sq_nonneg (a * b - 1)]
 
+/-- **Titu's lemma (Engel form), two terms.** For real numbers
+`a`, `b` and positive real numbers `x`, `y`,
+`(a + b) ^ 2 / (x + y) ≤ a ^ 2 / x + b ^ 2 / y`.
+
+Proof idea: the difference of the two sides is
+`(a * y - b * x) ^ 2 / (x * y * (x + y))`, a square divided by a
+positive quantity. This is the `n = 2` specialization of the
+classical Engel form of Cauchy-Schwarz (see References); the
+general `n`-term statement is not claimed here. -/
+theorem sq_div_add_sq_div_ge {a b x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
+    (a + b) ^ 2 / (x + y) ≤ a ^ 2 / x + b ^ 2 / y := by
+  have hx0 : x ≠ 0 := ne_of_gt hx
+  have hy0 : y ≠ 0 := ne_of_gt hy
+  have hxy : (0 : ℝ) < x * y * (x + y) :=
+    mul_pos (mul_pos hx hy) (add_pos hx hy)
+  have hdiff : 0 ≤ a ^ 2 / x + b ^ 2 / y - (a + b) ^ 2 / (x + y) := by
+    have heq : a ^ 2 / x + b ^ 2 / y - (a + b) ^ 2 / (x + y)
+        = (a * y - b * x) ^ 2 / (x * y * (x + y)) := by
+      field_simp
+      ring
+    rw [heq]
+    exact div_nonneg (sq_nonneg _) hxy.le
+  linarith
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -149,3 +180,4 @@ end HCSMath
 #print axioms HCSMath.four_div_le_inv_add_inv
 #print axioms HCSMath.eight_mul_le_prod_add
 #print axioms HCSMath.add_sq_le_one_add_sq_mul
+#print axioms HCSMath.sq_div_add_sq_div_ge
