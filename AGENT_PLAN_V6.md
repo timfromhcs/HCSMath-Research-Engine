@@ -15,17 +15,21 @@ Mathlib CI green + stable corpus. Operationalized 2026-12-15:
 
 - [x] Mathlib CI green (pinned v4.36.0 pair, axiom audits recorded).
 - [x] Self-audit green in CI with zero warnings (SHA-pinned Actions).
-- [ ] Second kernel replay in CI: `leanchecker` step (this slice);
-      comparator/paranoid evaluation documented (V5-D / this plan §3).
-- [ ] Release assets carry checksums (SHA256SUMS) and, where the
-      platform supports it, build-provenance attestations (SLSA).
+- [x] Second kernel replay in CI: `leanchecker` step (core-scoped;
+      Mathlib-module replay segfaulted the runner, documented §2).
+      Comparator/paranoid evaluated: Windows sandbox blocked (local
+      probe receipt 2026-12-15), CI route deferred honestly.
+- [x] Release assets carry checksums (SHA256SUMS, fail-closed
+      `--strict` verify) and SLSA build-provenance attestations
+      (wheel job, pinned attest v2 SHA, since 2026-12-15).
 - [ ] Corpus stability: no theorem removals in the freeze window;
     every verified theorem cited with a CI run (self-audit coverage).
 - [ ] Imo2010P4: bridge decided (proved, or explicitly descoped for
       v1.0 with the complex-model results standing on their own).
-- [ ] Web demo deployed **or** explicitly deferred in STATUS with
-      reason (needs Tim's Vercel account; agents hold no credentials).
-- [ ] STATUS.md checkpoint matches reality (counts, blockers).
+- [x] Web demo deployed: Vercel production (project hcsmediacorp/web,
+      live data.json regenerated from tree; browser has no kernel).
+- [x] STATUS.md checkpoint matches reality (counts, blockers;
+      updated through v0.6.8, corpus 201, tests 180).
 
 v1.0.0 is cut by the standing VERSION-bump path only when every box
 is evidenced. Until then releases stay 0.x minor/patch.

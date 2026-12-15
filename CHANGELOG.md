@@ -8,6 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.8 — 2026-12-15
+
+- SLSA build-provenance attestation for wheel/sdist in packaging CI
+  (pinned actions/attest-build-provenance v2 SHA, scoped job
+  permissions, non-PR events). PLAN V6 §1 gate checklist updated:
+  leanchecker replay, checksums+SLSA, Vercel deploy, STATUS
+  checkpoint now evidenced; corpus-stability window and the
+  Imo2010P4 bridge decision remain open for v1.0.0.
+
 ## v0.6.7 — 2026-12-15
 
 - GitHub Actions pins bumped to current majors (full-SHA pinned):
