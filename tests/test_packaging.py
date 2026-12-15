@@ -44,7 +44,7 @@ class TestPackaging(unittest.TestCase):
     def test_readme_is_honest_about_missing_pieces(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
         for needle in ["release yet", "no Vulkan/CUDA backend", "0 claimed solved",
-                       "no PyPI release yet", "web demo not yet deployed"]:
+                       "no PyPI release yet", "web demo deployed on Vercel"]:
             self.assertIn(needle, readme)
 
     def test_packaging_workflow_builds_artifacts_only(self):
