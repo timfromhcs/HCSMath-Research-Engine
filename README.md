@@ -179,13 +179,13 @@ these are well-known results formalized to prove the pipeline end to end.
 | Quadratic ≥ arithmetic | `(a+b)/2 ≤ √((a²+b²)/2)` for all reals |
 | Triangle inequality (2D) | `√((a+c)²+(b+d)²) ≤ √(a²+b²) + √(c²+d²)` |
 
-### Research frontier (not proven — explicitly)
+### Research frontier (exact scope stated per row)
 
 | Target | Status |
 |---|---|
 | IMO 2010 Problem 4 (`Imo2010P4.lean` + `Imo2010P4Bridge.lean`) | The formalized Euclidean statement `Imo2010P4Statement` is **proved** (`imo2010P4_statement`, kernel-checked, axioms clean) via the complex model + bridge; see VERIFIED_RESULTS.md for the exact proposition and fidelity record |
-| IMO 2010 P4 complex model (`Imo2010P4Complex.lean`) | Power-of-point identity, second-intersection formula + uniqueness, transport and signed-similarity steps, `SC = SP` condition, norm identity — each kernel-verified separately. The Euclidean bridge back to the original geometry is the remaining step |
-| IMO 2010 P4 bridge, slice 1 (`Imo2010P4Bridge.lean`) | Normalization transport lemmas (distance/norm scaling, unit circle, collinearity, tangent form), strict-interior barycentric coordinates (`Imo2010P4BridgeInterior`, perturbation + uniqueness) and the assembled normalization proposition — kernel-verified as exact propositions. The final implication back to the Euclidean conclusion and the IMO problem itself remain unsolved here |
+| IMO 2010 P4 complex model (`Imo2010P4Complex.lean`) | Power-of-point identity, second-intersection formula + uniqueness, transport and signed-similarity steps, `SC = SP` condition, norm identity — each kernel-verified separately; completed by the bridge below |
+| IMO 2010 P4 bridge, slice 1 (`Imo2010P4Bridge.lean`) | Normalization transport lemmas (distance/norm scaling, unit circle, collinearity, tangent form), strict-interior barycentric coordinates (`Imo2010P4BridgeInterior`, perturbation + uniqueness) and the assembled normalization proposition — kernel-verified as exact propositions; the final implication to the Euclidean conclusion is proved in the same file (`imo2010P4_statement`) |
 | Erdős #595, Beal, P vs NP, Riemann, Navier–Stokes, Yang–Mills, Hodge, BSD | Tracked as `claimed / unverified` or open; statement-fidelity and audit work only — see [Big problems](#big-problems-and-ai-proposers) |
 
 ## Requirements
