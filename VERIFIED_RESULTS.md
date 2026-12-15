@@ -336,14 +336,28 @@ at the end of the file is recorded here.
   [propext, Classical.choice, Quot.sound].
 - Corpus total: 178 formally verified declarations.
 
-## Imo2010P4 step-2 transport + similarity (Helper, reviewed by Lead)
-- `HCSMath.imo2010P4_step2_transport` and
-  `HCSMath.imo2010P4_similarity_signed` in
-  lean/HCSMath/Imo2010P4Complex.lean, kernel-checked by CI run
-  49566220371 Lean job (Lean 4.36.0, lake build success), axiom
-  audit clean for both: [propext, Classical.choice, Quot.sound].
-  Python jobs of that run failed only on the stale recount
-  (177 != 179 on the helper branch base), fixed by this merge recount.
+## Imo2010P4 step-2(a) transport + signed similarity (Helper)
+- `HCSMath.imo2010P4_step2_transport` in
+  lean/HCSMath/Imo2010P4Complex.lean: from the power-of-point
+  hypotheses plus `||s-c|| = ||s-p||`, `||s-p||^2 =
+  -t*(1-t)*||b-a||^2` (exact proposition
+  `Imo2010P4Step2Transport`), kernel-checked by CI run
+  49566220371 Lean job 152619094466 (Lean 4.36.0, lake build),
+  axiom audit clean: [propext, Classical.choice, Quot.sound].
+- `HCSMath.imo2010P4_similarity_signed`: separately stated
+  corollary `SP^2 = SA*SB` in signed coordinate form
+  `||s-p||^2 = (-t*||b-a||)*((1-t)*||b-a||)` (exact proposition
+  `Imo2010P4SimilaritySigned`), same CI run/job, axiom audit
+  clean: [propext, Classical.choice, Quot.sound].
 - Exact algebraic steps only; Imo2010P4ComplexStatement, the
   Euclidean bridge, and IMO 2010 Problem 4 remain unproved.
 - Corpus total: 180 formally verified declarations.
+
+## Three-variable equality case (Lead, 2026-12-15T14:53Z)
+- `HCSMath.sq_sum_three_eq_iff`: (a+b+c)^2 = 3(ab+bc+ca) iff
+  a = b and b = c, in lean/HCSMath/AmGm.lean. Kernel-checked by
+  CI run 49568235830 (Lean 4.36.0, lake build exit 0; first
+  attempt 49567729731 failed on a pow_eq_zero_iff application,
+  fixed via simpa in 45c8b83), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
+- Corpus total: 181 formally verified declarations.
