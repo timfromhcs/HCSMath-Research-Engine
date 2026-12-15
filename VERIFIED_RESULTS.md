@@ -318,3 +318,12 @@ at the end of the file is recorded here.
   (Brilliant Cauchy-Schwarz page, checked 2026-12-15).
   General inner-product form NOT claimed.
 - Corpus total: 176 formally verified declarations.
+
+## Imo2010P4 second-intersection formula (Helper, reviewed by Lead)
+- `HCSMath.imo2010P4_second_intersection_formula` in
+  lean/HCSMath/Imo2010P4Complex.lean, kernel-checked by CI run
+  49562036933 Lean job (Lean 4.36.0, lake build), axiom audit
+  clean: [propext, Classical.choice, Quot.sound].
+- Exact algebraic step only; IMO 2010 Problem 4 itself and the
+  Euclidean equivalence bridge remain unproved.
+- Corpus total: 177 formally verified declarations.
