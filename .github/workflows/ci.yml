@@ -8,6 +8,12 @@ on:
 permissions:
   contents: read
 
+# 3-minute endless loop: cancel superseded CI runs on same ref,
+# keep only the newest. Pushes are bundled into one commit per loop.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   python-tests:
     name: Python tests
@@ -51,7 +57,11 @@ jobs:
           lake --version
           elan --version
       - name: Core-Lean check (no Mathlib)
-        run: lean lean/HCSMath/Basic.lean
+        run: |
+          lean lean/HCSMath/Basic.lean
+          lean lean/HCSMath/Wave5.lean
+          lean lean/HCSMath/Wave6.lean
+          lean lean/HCSMath/Wave7.lean
       - name: Fetch Mathlib oleans and build
         working-directory: lean
         run: |

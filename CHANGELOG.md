@@ -8,6 +8,20 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.1.1 — 2026-12-15
+
+- Wave 7: 14 core-Lean theorems kernel-checked locally
+  (`lean/HCSMath/Wave7.lean`, Lean 4.36.0, exit 0, axiom audit clean);
+  core corpus 59 theorems, plus 4 Mathlib theorems now
+  formally_verified with independent CI axiom readout
+  (prime_two/three/five: propext, Classical.choice, Quot.sound;
+  even_add_even: propext; no placeholder axiom).
+- Translator: `>=`/`≥`/`>` relations canonicalised by swapping
+  sides to `≤`/`<` (symbolic, LaTeX, NL); Python 69/69 tests.
+- CI/auto-release concurrency groups (cancel superseded CI on same
+  ref; auto-release queued, never parallel); bundled pushes.
+- Artifact HCSMATH-2026-0004. No novelty claimed.
+
 ## v0.1.0 — 2026-12-15
 
 - Waves 1-6: discovery audit, Lean 4.36.0 + Mathlib v4.36.0

@@ -11,7 +11,8 @@ Supported (anything else raises ``ValueError`` -- never guessed):
   ``\\sum_{i=lo}^{hi} body``, NL "the sum of body for i from lo to hi".
   Other sum domains (e.g. ``Finset.range``) raise ``ValueError``.
   ``sum`` is a reserved word in expressions.
-- Statements: ``=``, ``<=``/``≤``, ``<``, ``|``/``∣`` (divides),
+- Statements: ``=``, ``<=``/``≤``, ``<``, ``>=``/``≥``, ``>`` (canonicalised by
+  swapping sides to ``≤``/``<``), ``|``/``∣`` (divides),
   ``Prime(e)`` / ``Nat.Prime e``, ``forall``/``∀ x : Nat, S``,
   ``exists``/``∃ x : Nat, S``, ``->``/``→``, ``and``/``∧``, ``or``/``∨``,
   ``not``/``¬``, parentheses. Precedence: not > and > or > implies
@@ -19,7 +20,8 @@ Supported (anything else raises ``ValueError`` -- never guessed):
 - Natural-language templates: "for all natural n, S",
   "there exists a natural n such that S", "a divides b", "a is prime",
   "a equals b" / "a is equal to b", "a is less than or equal to b",
-  "a is less than b", "S implies S", "not S", plus symbolic expressions.
+  "a is less than b", "a is greater than or equal to b",
+  "a is greater than b", "S implies S", "not S", plus symbolic expressions.
   Ambiguous unparenthesised "and"/"or" in NL is NOT accepted.
 - LaTeX subset: ``\\forall \\exists \\in \\mathbb{N} \\le \\leq \\lt \\mid
   \\cdot \\times \\implies \\Rightarrow \\land \\lor \\lnot \\neg
@@ -35,7 +37,7 @@ from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies, Le,
 
 _TOKEN_RE = re.compile(r"""
     \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|
-    (?P<sym>∀|∃|∑|∈|≤|∣|→|∧|∨|¬|<=|->|[=+*^<|(),:\-{}]))""", re.VERBOSE)
+    (?P<sym>∀|∃|∑|∈|≤|≥|∣|→|∧|∨|¬|<=|>=|->|[=+*^<>|(),:\-{}]))""", re.VERBOSE)
 
 def _tokenize(text: str) -> list[str]:
     toks, pos = [], 0
@@ -97,7 +99,7 @@ class _Parser:
             save = self.i
             try:
                 self.next(); s = self.stmt(); self.expect(")")
-                if self.peek() in ("=", "<=", "≤", "<", "|", "∣"):
+                if self.peek() in ("=", "<=", "≤", "<", ">=", "≥", ">", "|", "∣"):
                     raise ValueError("relation after parenthesised statement")
                 return s
             except ValueError:
@@ -111,9 +113,11 @@ class _Parser:
             return Prime(e)
         left = self.expr()
         op = self.next()
+        if op in (">=", "≥", ">"):  # canonicalise: a >= b  <=>  b <= a
+            return (Le if op in (">=", "≥") else Lt)(self.expr(), left)
         cls = {"=": Eq, "<=": Le, "≤": Le, "<": Lt, "|": Divides, "∣": Divides}.get(op)
         if cls is None:
-            raise ValueError(f"expected relation (=, <=, <, |), got {op!r}")
+            raise ValueError(f"expected relation (=, <=, <, >=, >, |), got {op!r}")
         return cls(left, self.expr())
     def expr(self):
         left = self.term()
@@ -187,8 +191,12 @@ def parse_lean(text: str) -> Stmt:
 def parse_natural_language(text: str) -> Stmt:
     """Parse documented NL templates; unsupported phrasing raises ValueError."""
     s = " " + text.strip().rstrip(".").strip() + " "
-    low = s.lower()
+    # Fixed relation phrases containing "or" are unambiguous; fold them
+    # to symbols before the connective guard below.
+    s = re.sub(r"(?i)\bis greater than or equal to\b", ">=", s)
+    s = re.sub(r"(?i)\bis less than or equal to\b", "<=", s)
     # Reject ambiguous NL connectives rather than guessing precedence.
+    low = s.lower()
     if re.search(r"\b(and|or)\b", low):
         raise ValueError("NL 'and'/'or' unsupported (ambiguous); use symbolic form")
     s = re.sub(r"(?i)\bfor all natural(?: numbers)?\s+([A-Za-z_]\w*)\s*,",
@@ -203,6 +211,8 @@ def parse_natural_language(text: str) -> Stmt:
         r"|\bimplies\b|$))",
         lambda m: (f"sum {m.group(2)} = {m.group(3).strip()} to "
                    f"{m.group(4).strip()}, ({m.group(1).strip()})"), s)
+    s = re.sub(r"(?i)\bis greater than or equal to\b", ">=", s)
+    s = re.sub(r"(?i)\bis greater than\b", ">", s)
     s = re.sub(r"(?i)\bis less than or equal to\b", "<=", s)
     s = re.sub(r"(?i)\bis less than\b", "<", s)
     s = re.sub(r"(?i)\bis equal to\b", "=", s)
@@ -227,7 +237,7 @@ def parse_natural_language(text: str) -> Stmt:
         raise ValueError(f"unsupported natural-language phrasing: {text!r}")
     return _parse_symbolic(s)
 
-_LATEX = [(r"\\operatorname\{Prime\}", "Prime"), (r"\\mathbb\{N\}", "Nat"),
+_LATEX = [(r"\\operatorname\{Prime\}", "Prime"), (r"\\geq?\b", ">="), (r"\\gt\b", ">"), (r"\\mathbb\{N\}", "Nat"),
           (r"\\forall", "forall"), (r"\\exists", "exists"), (r"\\in", ":"),
           (r"\\leq?\b", "<="), (r"\\lt\b", "<"), (r"\\mid", "|"),
           (r"\\cdot|\\times", "*"), (r"\\implies|\\Rightarrow|\\rightarrow", "->"),

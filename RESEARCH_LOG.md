@@ -79,3 +79,13 @@ approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 CI green incl Mathlib lake build (run 49534107621). GitHub-write
 connector verified timfromhcs. Auto-release v0.1.0 system built.
 Wave6 +12 kernel-checked theorems, Python 64/64.
+
+## 2026-12-15T12:05:40Z — Wave 7
+Concurrency groups in ci/auto-release workflows; Mathlib axiom
+readout from CI log job 152505765848 (no placeholder axiom, 4
+theorems formally_verified); Wave7 +14 kernel-checked core
+theorems (59 core, 63 total); translator >=/> canonicalisation,
+Python 69/69; artifact HCSMATH-2026-0004; VERSION 0.1.1.
+Failures: pow_two/pow_succ unknown in core Lean (Mathlib names),
+fixed with Nat.pow_succ/Nat.pow_one; NL variable 'a' collided
+with article guard in test, renamed to n/m.

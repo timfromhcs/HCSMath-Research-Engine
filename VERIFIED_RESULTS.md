@@ -79,10 +79,10 @@ at the end of the file is recorded here.
 
 | Theorem | Exact proposition | File | Status |
 |---|---|---|---|
-| `HCSMath.prime_two` | `Nat.Prime 2` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
-| `HCSMath.prime_three` | `Nat.Prime 3` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
-| `HCSMath.prime_five` | `Nat.Prime 5` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
-| `HCSMath.even_add_even` | `∀ {a b : Nat}, Even a → Even b → Even (a + b)` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
+| `HCSMath.prime_two` | `Nat.Prime 2` | `lean/HCSMath/MathlibExamples.lean` | `formally_verified` (CI axiom readout, see Wave 7) |
+| `HCSMath.prime_three` | `Nat.Prime 3` | `lean/HCSMath/MathlibExamples.lean` | `formally_verified` (CI axiom readout, see Wave 7) |
+| `HCSMath.prime_five` | `Nat.Prime 5` | `lean/HCSMath/MathlibExamples.lean` | `formally_verified` (CI axiom readout, see Wave 7) |
+| `HCSMath.even_add_even` | `∀ {a b : Nat}, Even a → Even b → Even (a + b)` | `lean/HCSMath/MathlibExamples.lean` | `formally_verified` (CI axiom readout, see Wave 7) |
 
 ## Wave 6 + Mathlib CI (2026-12-15)
 
@@ -97,3 +97,22 @@ at the end of the file is recorded here.
   lake build; their `#print axioms` output is in the CI log and was
   not independently re-read in this round, so they are recorded as
   CI-built, pending independent axiom-audit readout.
+
+## Wave 7 + Mathlib axiom readout (2026-12-15T12:05:40Z)
+
+- Mathlib axiom readout independently retrieved from CI log:
+  run 49534107621, Lean job 152505765848, via
+  custom.github-write `ci-log` command (signed log URL fetched
+  without credential, URL not recorded). Lines:
+  `prime_two/prime_three/prime_five` depend on
+  [propext, Classical.choice, Quot.sound];
+  `even_add_even` depends on [propext]. No placeholder axiom.
+  The 4 MathlibExamples theorems are therefore
+  **formally_verified** for their exact propositions.
+- Wave7: 14 core-Lean theorems in `lean/HCSMath/Wave7.lean`
+  kernel-checked locally, Lean 4.36.0, exit 0, axiom audit clean
+  (only propext/Quot.sound or none). Prior art: standard Nat/List
+  lemmas; no novelty claimed.
+- Corpus total: 59 core theorems (13+20+12+14) + 4 Mathlib =
+  63 formally verified exact propositions.
+- Python: 69/69 tests (translator >=/> canonicalisation +5).

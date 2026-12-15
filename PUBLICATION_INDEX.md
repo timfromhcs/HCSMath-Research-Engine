@@ -51,3 +51,7 @@ GitHub repo created 2026-12-15: https://github.com/timfromhcs/HCSMath-Research-E
 
 | HCSMATH-2026-0003 | 2026-12-15T12:00:00Z | Wave6 + auto-release | formally_verified (12 Wave6 theorems) | publication/2026-12-15-wave6-auto-release.md |
 - Release v0.1.0: https://github.com/timfromhcs/HCSMath-Research-Engine/releases/tag/v0.1.0 (auto-release workflow, 2026-12-15)
+
+| HCSMATH-2026-0004 | 2026-12-15T12:05:40Z | Wave7 + concurrency | formally_verified (14 Wave7 + 4 Mathlib readout) | publication/2026-12-15-wave7-checkpoint.md |
+- Release v0.1.1: auto-release after CI green on VERSION 0.1.1
+  (URL recorded after creation; see GitHub releases).

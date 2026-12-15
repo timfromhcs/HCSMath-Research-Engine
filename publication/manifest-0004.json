@@ -1,0 +1,16 @@
+{
+  "files": {
+    ".github/workflows/auto-release.yml": "ffe084a797f47af385f1a567aad56fa0b62c6e4876c99a965cbdddb37f8945f6",
+    ".github/workflows/ci.yml": "f6180b94cffe4d00d0a887705e9265c254e24217161129085f830435b48b8135",
+    "CHANGELOG.md": "181e19c3eedf3885281ade8fe3917796dd18e0e6599128e0b23e14af11622850",
+    "VERIFIED_RESULTS.md": "2c9979a56c0944cbb8183a85c6096bb23f5a20d9876182fb267c9688bd2aac4e",
+    "VERSION": "80447316529fc62014fbaa047fb67c51ac30e32830cda370405349d8d66d196c",
+    "lean/HCSMath/MathlibExamples.lean": "11b07fbc47a91ef354a15ea62dce786a06d55af9f68dc6b823eff62e8e723930",
+    "lean/HCSMath/Wave7.lean": "250a28b273f18c196df61bb94ebbc37abf51e8a8caf69a88076a347f3097153f",
+    "publication/2026-12-15-wave7-checkpoint.md": "7b67190c4c1a037823462e4f4febaf55fa3fea844f7065f85de7df33b3e78a92",
+    "src/hcsmath/translator.py": "df0a072df34d6c0ec4c8b27b1774b355eb521aff7e44b4366bda4219c2f5ad2e",
+    "tests/test_translator_wave7.py": "a0b3f0585032f77af7d77bf6fa013f494e619f44cfddb6194ec0cbe4f432864e"
+  },
+  "id": "HCSMATH-2026-0004",
+  "utc": "2026-12-15T12:05:40Z"
+}

@@ -19,6 +19,12 @@ on:
 permissions:
   contents: write
 
+# Never run two releases at once; queue instead of cancelling so a
+# version tag is created exactly once. Tag-exists check is the guard.
+concurrency:
+  group: auto-release-main
+  cancel-in-progress: false
+
 jobs:
   auto-release:
     name: Auto release if VERSION is new

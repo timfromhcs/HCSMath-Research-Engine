@@ -108,3 +108,16 @@ Next checkpoint: after first CI run.
 - First auto-release CREATED by workflow: v0.1.0
   https://github.com/timfromhcs/HCSMath-Research-Engine/releases/tag/v0.1.0
   published 2026-12-15T12:01:31Z after CI success on main.
+
+## Wave 7 2026-12-15T12:05:40Z
+- Concurrency hardening: ci.yml group ci-ref cancel-in-progress,
+  auto-release.yml group auto-release-main queued (no parallel
+  releases). Bundled pushes: one commit per loop round.
+- Mathlib axiom readout from CI log (run 49534107621, job
+  152505765848): prime_two/three/five [propext, Classical.choice,
+  Quot.sound], even_add_even [propext], no placeholder axiom.
+  4 Mathlib theorems formally_verified.
+- Wave7: +14 core theorems kernel-checked, core total 59,
+  +4 Mathlib = 63 formally verified. Python 69/69.
+- Translator >=/> canonicalisation. VERSION 0.1.1, artifact
+  HCSMATH-2026-0004. Endless loop every 3 minutes.
