@@ -112,3 +112,21 @@ counterexamples for n near B — see finding F-H7.
    end-to-end (Powerful registry payoff); target 4 exercises
    Nat.Prime + multi-binder ∃. Lead chooses corpus/kernel follow-ups.
 3. F-H7 (inner-bound disclosure) before any Legendre/Bertrand-shaped hunt.
+
+## Lead Runner receipt (2026-12-15, executed by Lead)
+
+Helper could not execute repo code (env limit, stated above); Lead
+(Runner) ran the three exact commands on main 748b85f content:
+
+1. Erdos 364 triple, bound 100: `none_within_bound`, `checked: 1` —
+   matches Helper expectation exactly.
+2. Erdos 364 weak quadruple, bound 100: `none_within_bound`,
+   `checked: 1` — matches.
+3. Goldbach shape, bound 50: `none_within_bound`, no counterexample
+   within bound (nested-existential bound coupling F-H7 applies:
+   p,q ranges share the same bound).
+
+All hunt reports only: formally_verified=false everywhere; bounded
+absence is not a proof. F-H7 (nested-quantifier bound coupling can
+manufacture spurious counterexamples in other shapes) is accepted
+as a finding for the next translator/evaluator hardening slice.
