@@ -83,3 +83,17 @@ at the end of the file is recorded here.
 | `HCSMath.prime_three` | `Nat.Prime 3` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
 | `HCSMath.prime_five` | `Nat.Prime 5` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
 | `HCSMath.even_add_even` | `∀ {a b : Nat}, Even a → Even b → Even (a + b)` | `lean/HCSMath/MathlibExamples.lean` | `pending_verification` |
+
+## Wave 6 + Mathlib CI (2026-12-15)
+
+- Wave6: 12 core-Lean theorems in `lean/HCSMath/Wave6.lean`
+  kernel-checked locally, Lean 4.36.0, exit 0, axiom audit clean
+  (only propext/Quot.sound or none, no placeholder axiom).
+  Core corpus total: 45 theorems (Basic 13 + Wave5 20 + Wave6 12).
+- Mathlib pin verified in CI: GitHub Actions run 49534107621,
+  Lean build job success 2026-12-15T11:57:04Z (`lake exe cache get`
+  + `lake build`, Mathlib v4.36.0, Lean v4.36.0). The 4
+  MathlibExamples theorems were therefore kernel-checked by CI
+  lake build; their `#print axioms` output is in the CI log and was
+  not independently re-read in this round, so they are recorded as
+  CI-built, pending independent axiom-audit readout.
