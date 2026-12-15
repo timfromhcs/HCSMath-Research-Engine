@@ -53,6 +53,12 @@ No novelty is claimed; these are classical textbook inequalities.
 - `HCSMath.cauchy_schwarz_two`: the two-term Cauchy-Schwarz
   inequality `(a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)`
   for all reals.
+- `HCSMath.cauchy_schwarz_three`: the three-term form
+  `(a * d + b * e + c * f) ^ 2 ≤ (a ^ 2 + b ^ 2 + c ^ 2) *
+  (d ^ 2 + e ^ 2 + f ^ 2)` for all reals.
+- `HCSMath.geom_mean_eq_arith_iff`: equality case of two-variable
+  AM-GM: for nonnegative `a`, `b`,
+  `Real.sqrt (a * b) = (a + b) / 2 ↔ a = b`.
 
 ## Implementation notes
 
@@ -282,6 +288,47 @@ theorem cauchy_schwarz_two (a b c d : ℝ) :
     (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) := by
   nlinarith [sq_nonneg (a * d - b * c)]
 
+/-- **Cauchy-Schwarz inequality, three terms.** For all real
+numbers `a`, `b`, `c`, `d`, `e`, `f`,
+`(a * d + b * e + c * f) ^ 2
+  ≤ (a ^ 2 + b ^ 2 + c ^ 2) * (d ^ 2 + e ^ 2 + f ^ 2)`.
+
+Proof idea: Lagrange's identity in three terms — the difference
+of the two sides is the sum of the three pairwise squares
+`(a * e - b * d) ^ 2 + (a * f - c * d) ^ 2 + (b * f - c * e) ^ 2`. -/
+theorem cauchy_schwarz_three (a b c d e f : ℝ) :
+    (a * d + b * e + c * f) ^ 2
+      ≤ (a ^ 2 + b ^ 2 + c ^ 2) * (d ^ 2 + e ^ 2 + f ^ 2) := by
+  nlinarith [sq_nonneg (a * e - b * d), sq_nonneg (a * f - c * d),
+    sq_nonneg (b * f - c * e)]
+
+/-- **Equality case of two-variable AM-GM.** For nonnegative real
+numbers `a` and `b`, `Real.sqrt (a * b) = (a + b) / 2` if and only
+if `a = b`.
+
+Proof idea: the equality hypothesis rewrites
+`(Real.sqrt a - Real.sqrt b) ^ 2` to `0` (using `Real.sq_sqrt` on
+both sides), so `Real.sqrt a = Real.sqrt b` and squaring gives
+`a = b`; the converse is `Real.sqrt_mul_self`. -/
+theorem geom_mean_eq_arith_iff {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    Real.sqrt (a * b) = (a + b) / 2 ↔ a = b := by
+  have hsqa : Real.sqrt a ^ 2 = a := Real.sq_sqrt ha
+  have hsqb : Real.sqrt b ^ 2 = b := Real.sq_sqrt hb
+  constructor
+  · intro h
+    rw [Real.sqrt_mul ha] at h
+    have hzero : (Real.sqrt a - Real.sqrt b) ^ 2 = 0 := by
+      linear_combination hsqa + hsqb - 2 * h
+    have hroots : Real.sqrt a = Real.sqrt b := by
+      have := pow_eq_zero_iff (show (2 : ℕ) ≠ 0 by norm_num) |>.mp hzero
+      exact sub_eq_zero.mp this
+    calc a = Real.sqrt a ^ 2 := hsqa.symm
+      _ = Real.sqrt b ^ 2 := by rw [hroots]
+      _ = b := hsqb
+  · intro h
+    rw [h, Real.sqrt_mul_self ha]
+    ring
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -298,3 +345,5 @@ end HCSMath
 #print axioms HCSMath.geom_mean_le_arith_mean_two
 #print axioms HCSMath.harmonic_mean_le_geom_mean_two
 #print axioms HCSMath.cauchy_schwarz_two
+#print axioms HCSMath.cauchy_schwarz_three
+#print axioms HCSMath.geom_mean_eq_arith_iff
