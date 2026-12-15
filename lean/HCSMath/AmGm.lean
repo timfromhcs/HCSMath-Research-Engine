@@ -261,8 +261,10 @@ theorem sq_sum_three_eq_iff {a b c : ℝ} :
     have hbc : (b - c) ^ 2 = 0 := by
       nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
     constructor
-    · exact sub_eq_zero.mp (pow_eq_zero_iff (show (2 : ℕ) ≠ 0 by norm_num)).mp hab
-    · exact sub_eq_zero.mp (pow_eq_zero_iff (show (2 : ℕ) ≠ 0 by norm_num)).mp hbc
+    · have hab0 : a - b = 0 := by simpa using hab
+      exact sub_eq_zero.mp hab0
+    · have hbc0 : b - c = 0 := by simpa using hbc
+      exact sub_eq_zero.mp hbc0
   · rintro ⟨rfl, rfl⟩
     ring
 
