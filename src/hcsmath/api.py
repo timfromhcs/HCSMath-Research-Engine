@@ -19,7 +19,7 @@ from .ui import render_index_html
 
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
          "counterexample_search", "counterexample_search_z3",
-         "kernel_check", "axiom_audit")
+         "kernel_check", "axiom_audit", "repl_probe")
 
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
@@ -59,6 +59,19 @@ def _counterexample_search_z3(params: dict, db: TheoremDB) -> dict:
     return {**asdict(result),
             "note": "Z3 proposer backend; models re-verified by the Python "
                     "evaluator. none_within_bound is NOT a proof."}
+
+
+def _repl_probe(params: dict, db: TheoremDB) -> dict:
+    from .repl_adapter import ReplError, repl_probe
+    commands = params.get("commands") or []
+    if not isinstance(commands, list) or not all(
+            isinstance(c, str) for c in commands):
+        raise ValueError("commands must be a list of strings")
+    try:
+        return repl_probe(commands,
+                          timeout_s=float(params.get("timeout_s", 60)))
+    except ReplError as e:
+        raise ValueError(str(e)) from e
 
 
 def _kernel_check(params: dict, db: TheoremDB) -> dict:
@@ -141,6 +154,13 @@ TOOL_REGISTRY = {
         "inputSchema": _schema({"source": _STR,
                                 "timeout_s": {"type": "number"}},
                                ("source",))},
+    "repl_probe": {
+        "handler": _repl_probe, "read_only": False,
+        "description": "Exploratory Lean REPL command-mode probe (evidence only; never formally_verified). Requires a REPL built against this toolchain.",
+        "inputSchema": _schema({"commands": {"type": "array",
+                                              "items": {"type": "string"}},
+                                "timeout_s": {"type": "number"}},
+                               ("commands",))},
     "axiom_audit": {
         "handler": _axiom_audit, "read_only": False,
         "description": "Kernel-check plus #print axioms parse for one theorem; evidence only.",

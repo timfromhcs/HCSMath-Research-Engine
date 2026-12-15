@@ -15,7 +15,8 @@ class TestAPI(unittest.TestCase):
                                  "audit_lean", "search_problems",
                                  "counterexample_search",
                                  "counterexample_search_z3",
-                                 "kernel_check", "axiom_audit"})
+                                 "kernel_check", "axiom_audit",
+                                 "repl_probe"})
         for t in r["result"]["tools"]:
             self.assertIn("inputSchema", t)
             self.assertIn("readOnlyHint", t["annotations"])
