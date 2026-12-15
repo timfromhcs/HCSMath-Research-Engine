@@ -88,3 +88,20 @@ Next checkpoint: after first CI run.
   via the GitHub web UI or grants the App workflows permission.
 - CI status: no workflow files on remote main, therefore no CI runs
   yet. Mathlib pin remains `pending_verification` until CI runs.
+
+## Auto-release + GitHub write 2026-12-15
+
+- CI GREEN: run 49534107621 success (Python, Lean/Mathlib build,
+  sorry/admit audit), Mathlib v4.36.0 pin verified by CI lake build.
+- Workflows ci.yml/release.yml added via web UI (bccf812, 8c6506a).
+- custom.github-write connector verified as timfromhcs (repo+workflow
+  scopes present); standard write route from now on, including
+  .github/workflows/*.
+- Auto-release system: VERSION, CHANGELOG.md, scripts/auto_release.py,
+  .github/workflows/auto-release.yml. Release line v0.1.0 foundation,
+  v0.1.x patches, v0.2.0 next wave, v1.0.0 only Mathlib CI green +
+  stable corpus. Release only on new VERSION tag + CI success.
+- Wave6: +12 core theorems kernel-checked locally, core total 45,
+  plus 4 MathlibExamples CI-built. Python 64/64 tests local.
+- Endless cron hcsmath-endless-loop every 4h continues; auto-release
+  and GitHub-write are standard.
