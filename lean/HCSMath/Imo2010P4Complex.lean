@@ -243,8 +243,8 @@ theorem imo2010P4_second_intersection_formula :
     have h2 := congrArg (starRingEnd ℂ) h
     simpa using h2.symm
   have hnorm_den : ‖d‖ = ‖p - a‖ := by
-    rw [hden_eq, norm_mul, ha, one_mul, norm_sub_rev p a]
-    simp
+    rw [hden_eq, norm_mul, ha, one_mul, norm_sub_rev p a,
+      Complex.norm_def, Complex.norm_def, Complex.normSq_conj]
   have hk : (p - a) / d * d = p - a := div_mul_cancel₀ _ hden
   show ‖(p - a) / d‖ = 1 ∧
     p + a * ((p - a) / d) * (starRingEnd ℂ p) = a + (p - a) / d ∧
