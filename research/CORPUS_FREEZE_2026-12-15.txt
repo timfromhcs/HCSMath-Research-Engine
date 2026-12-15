@@ -1,4 +1,7 @@
-# Frozen corpus inventory 2026-12-15 (201 declarations, v0.6.8).\n# Rule: no removals/renames of these names; additions allowed.\n# Regenerate only by explicit Lead decision + VERSION bump.\nAmGm.lean:add_sq_le_one_add_sq_mul
+# Frozen corpus inventory 2026-12-15 (201 declarations, v0.6.8).
+# Rule: no removals/renames of these names; additions allowed.
+# Regenerate only by explicit Lead decision + VERSION bump.
+AmGm.lean:add_sq_le_one_add_sq_mul
 AmGm.lean:arith_le_quadratic_mean_two
 AmGm.lean:brahmagupta_fibonacci_identity
 AmGm.lean:cauchy_schwarz_three
