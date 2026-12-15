@@ -50,6 +50,9 @@ No novelty is claimed; these are classical textbook inequalities.
 - `HCSMath.harmonic_mean_le_geom_mean_two`: the left half of the
   harmonic-geometric-arithmetic chain: for positive reals `a`, `b`,
   `2 * a * b / (a + b) ≤ Real.sqrt (a * b)`.
+- `HCSMath.cauchy_schwarz_two`: the two-term Cauchy-Schwarz
+  inequality `(a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)`
+  for all reals.
 
 ## Implementation notes
 
@@ -67,6 +70,10 @@ non-vanishing hypotheses) and then applies the same square fact.
   <https://brilliant.org/wiki/titus-lemma/> (general Engel-form
   statement checked 2026-12-15; the `n = 2` specialization is
   formalized here).
+- Brilliant.org wiki, "Cauchy-Schwarz Inequality",
+  <https://brilliant.org/wiki/cauchy-schwarz-inequality/>
+  (two-term case via the Fibonacci-Brahmagupta identity checked
+  2026-12-15; general finite-sum form not claimed here).
 
 ## Tags
 
@@ -263,6 +270,18 @@ theorem harmonic_mean_le_geom_mean_two {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   rw [div_le_iff₀ hsum]
   nlinarith [hfactor, hsq]
 
+/-- **Cauchy-Schwarz inequality, two terms.** For all real numbers
+`a`, `b`, `c`, `d`,
+`(a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)`.
+
+Proof idea: Lagrange's identity — the difference of the two sides
+is `(a * d - b * c) ^ 2`, a single square. This is the `n = 2`
+case of the classical Cauchy-Schwarz inequality; the general
+finite-sum form is not claimed here. -/
+theorem cauchy_schwarz_two (a b c d : ℝ) :
+    (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2) := by
+  nlinarith [sq_nonneg (a * d - b * c)]
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -278,3 +297,4 @@ end HCSMath
 #print axioms HCSMath.nesbitt
 #print axioms HCSMath.geom_mean_le_arith_mean_two
 #print axioms HCSMath.harmonic_mean_le_geom_mean_two
+#print axioms HCSMath.cauchy_schwarz_two

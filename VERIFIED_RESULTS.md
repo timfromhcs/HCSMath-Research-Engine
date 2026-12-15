@@ -276,3 +276,13 @@ at the end of the file is recorded here.
   axiom audit clean: [propext, Classical.choice, Quot.sound].
 - Classical inequality, no novelty claimed.
 - Corpus total: 171 formally verified declarations.
+
+## Cauchy-Schwarz two terms (Lead, 2026-12-15T14:08Z)
+- `HCSMath.cauchy_schwarz_two` in lean/HCSMath/AmGm.lean,
+  kernel-checked by CI run 49558878299 (Lean 4.36.0, lake build
+  exit 0, first attempt), axiom audit clean:
+  [propext, Classical.choice, Quot.sound], no placeholder axiom.
+- Classical inequality via Lagrange identity; source verbatim in
+  RESEARCH_LOG.md addendum 6 (Brilliant, checked 2026-12-15).
+  General finite-sum form NOT claimed. No novelty claimed.
+- Corpus total: 172 formally verified declarations.
