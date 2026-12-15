@@ -133,7 +133,16 @@ class LeanReplSession:
                 self._lines.put(chunk)
         except Exception:
             pass
-        self._lines.put(None)
+        # EOF sentinel must not block forever on a full queue after the
+        # session was marked broken (auditor A5-4): retry briefly, then
+        # drop - the send side has already failed closed by then.
+        for _ in range(20):
+            try:
+                self._lines.put(None, timeout=0.25)
+                break
+            except queue.Full:
+                if self._broken:
+                    break
 
     def _pump_err(self) -> None:
         assert self._proc.stderr is not None
@@ -233,6 +242,10 @@ class LeanReplSession:
             self._proc.wait(timeout=5)
         except Exception:
             self._proc.kill()
+            try:
+                self._proc.wait(timeout=5)  # auditor A5-5: reap after kill
+            except Exception:
+                pass
         for stream in (self._proc.stdout, self._proc.stderr):
             try:
                 if stream:
