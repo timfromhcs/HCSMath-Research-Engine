@@ -473,14 +473,15 @@ theorem imo2010P4_sc_sp_condition : Imo2010P4ScSpCondition := by
     rw [hs]
     simp only [map_add, map_mul, map_sub, Complex.conj_ofReal]
   have hchord : s + a * b * (starRingEnd ℂ s) = a + b := by
-    rw [hs, hconj_s]
+    rw [hconj_s, hs]
     linear_combination (b * (1 - (t : ℂ))) * haa + (a * (t : ℂ)) * hbb
   have htang' : (s.re - c.re) * c.re + (s.im - c.im) * c.im = 0 := by
     have h := htang
     simp only [Complex.mul_re, Complex.sub_re, Complex.sub_im,
       Complex.conj_re, Complex.conj_im] at h
     linear_combination h
-  have htang_c : s * (starRingEnd ℂ c) + c * (starRingEnd ℂ s) = 2 := by
+  have htang_c : s * (starRingEnd ℂ c) + c * (starRingEnd ℂ s) =
+      ((2 : ℝ) : ℂ) := by
     apply Complex.ext <;>
       simp only [Complex.add_re, Complex.add_im, Complex.mul_re,
         Complex.mul_im, Complex.conj_re, Complex.conj_im,
@@ -506,7 +507,7 @@ theorem imo2010P4_sc_sp_condition : Imo2010P4ScSpCondition := by
         Complex.sub_im, Complex.mul_re, Complex.mul_im,
         Complex.conj_re, Complex.conj_im, Complex.one_re,
         Complex.one_im, Complex.zero_re, Complex.zero_im]
-    · linear_combination -hsp2 - 2 * htang' - hc'
+    · linear_combination hsp2 - 2 * htang' - hc'
     · ring
   linear_combination (c ^ 2 - a * b) * hII - p * hI -
     (starRingEnd ℂ p) * hS
