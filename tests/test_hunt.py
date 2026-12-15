@@ -44,6 +44,23 @@ class TestHunt(unittest.TestCase):
             self.assertEqual([x["tactic"] for x in rows],
                              ["fidelity", "bounded_search"])
 
+    def test_warned_counterexample_not_logged_closed(self):
+        # Auditor A4-1: bound-coupled CE must not log as "closed".
+        hunt = _load_hunt()
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            stmt = ("∀ n : Nat, 1 < n → ∃ p : Nat, "
+                    "Nat.Prime p ∧ n < p ∧ p < 2 * n")
+            r = hunt.hunt_report(stmt, fmt="lean", bound=20,
+                                 attempt_log=log)
+            self.assertEqual(r["counterexample"]["status"],
+                             "counterexample_found")
+            self.assertIsNotNone(
+                r["counterexample"]["bound_coupling_warning"])
+            rows = [json.loads(x) for x in
+                    log.read_text(encoding="utf-8").splitlines() if x.strip()]
+            self.assertEqual(rows[1]["outcome"], "goals")
+
     def test_cli_parse_error_exit2(self):
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts/hunt.py"),
