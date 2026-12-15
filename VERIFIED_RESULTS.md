@@ -286,3 +286,15 @@ at the end of the file is recorded here.
   RESEARCH_LOG.md addendum 6 (Brilliant, checked 2026-12-15).
   General finite-sum form NOT claimed. No novelty claimed.
 - Corpus total: 172 formally verified declarations.
+
+## Cauchy-Schwarz three terms + AM-GM equality (Lead, 2026-12-15T14:14Z)
+- `HCSMath.cauchy_schwarz_three` and
+  `HCSMath.geom_mean_eq_arith_iff` in lean/HCSMath/AmGm.lean,
+  kernel-checked by CI run 49559965674 (Lean 4.36.0, lake build
+  exit 0; first attempt 49559490741 failed on a rewrite pattern in
+  the equality reverse direction, fixed by subst in e1bd2b1),
+  axiom audit clean for both:
+  [propext, Classical.choice, Quot.sound].
+- Sources in RESEARCH_LOG.md addenda 6-7 (Brilliant, checked
+  2026-12-15). General finite-sum forms NOT claimed.
+- Corpus total: 174 formally verified declarations.
