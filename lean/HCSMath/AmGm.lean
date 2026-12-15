@@ -29,6 +29,10 @@ No novelty is claimed; these are classical textbook inequalities.
   all reals (no positivity needed).
 - `HCSMath.ratio_add_ratio_ge_two`: for positive reals `a`, `b`,
   `2 ≤ a / b + b / a`.
+- `HCSMath.four_mul_le_one_add_sq_mul`: for all reals `a`, `b`,
+  `4 * a * b ≤ (1 + a ^ 2) * (1 + b ^ 2)`.
+- `HCSMath.four_div_le_inv_add_inv`: for positive reals `a`, `b`,
+  `4 / (a + b) ≤ 1 / a + 1 / b`.
 
 ## Implementation notes
 
@@ -75,9 +79,43 @@ theorem ratio_add_ratio_ge_two {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
   rw [heq, le_div_iff₀ hab]
   exact hsq
 
+/-- For all real numbers `a` and `b`, `4 * a * b ≤ (1 + a ^ 2) * (1 + b ^ 2)`.
+
+Proof idea: the difference of the two sides is the sum of two squares,
+`(a * b - 1) ^ 2 + (a - b) ^ 2`, hence nonnegative. The source states
+this for positive reals; the squared-decomposition proof needs no
+positivity assumption, so the formal statement is stronger. -/
+theorem four_mul_le_one_add_sq_mul (a b : ℝ) :
+    4 * a * b ≤ (1 + a ^ 2) * (1 + b ^ 2) := by
+  nlinarith [sq_nonneg (a * b - 1), sq_nonneg (a - b)]
+
+/-- For positive real numbers `a` and `b`, `4 / (a + b) ≤ 1 / a + 1 / b`
+(the harmonic-arithmetic form of AM-GM for two variables).
+
+Proof idea: cross-multiplying by the positive denominators reduces
+the claim to `4 * (a * b) ≤ (a + b) * (a + b)`, which is
+`four_mul_le_add_sq` above. -/
+theorem four_div_le_inv_add_inv {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    4 / (a + b) ≤ 1 / a + 1 / b := by
+  have ha0 : a ≠ 0 := ne_of_gt ha
+  have hb0 : b ≠ 0 := ne_of_gt hb
+  have hs : (0 : ℝ) < a + b := add_pos ha hb
+  have hab : (0 : ℝ) < a * b := mul_pos ha hb
+  have hsq : 4 * (a * b) ≤ (a + b) * (a + b) := by
+    have h := four_mul_le_add_sq a b
+    nlinarith [h]
+  have step1 : (4 : ℝ) / (a + b) ≤ (a + b) / (a * b) := by
+    rw [div_le_div_iff₀ hs hab]
+    exact hsq
+  have heq : (a + b) / (a * b) = 1 / a + 1 / b := by
+    field_simp
+  rwa [heq] at step1
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
 -- standard axioms (propext, Classical.choice, Quot.sound) or none.
 #print axioms HCSMath.four_mul_le_add_sq
 #print axioms HCSMath.ratio_add_ratio_ge_two
+#print axioms HCSMath.four_mul_le_one_add_sq_mul
+#print axioms HCSMath.four_div_le_inv_add_inv
