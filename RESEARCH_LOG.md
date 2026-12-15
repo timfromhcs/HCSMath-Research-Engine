@@ -337,3 +337,32 @@ parts were superseded by main's 170-count; log entry kept verbatim)
   the branch's recount parts were superseded by main's 177.)
 - Not proved: `Imo2010P4ComplexStatement`, Euclidean equivalence
   bridge, IMO 2010 Problem 4 conclusion.
+
+## 2026-12-15T14:45Z — Helper: Imo2010P4 step-2(a) transport + similarity
+- Lead signed assignment 7738589038 (VALIDSIG
+  6638 3BE7 535A 832B 63C7 7495 BB69 BC39 09DB 9B64 exact):
+  step-2 algebra candidate (a) as standalone proved lemma, then
+  similarity corollary separately; claim comment 7738652664,
+  branch agent/helper-imo2010p4-step2a from main 7766f5b
+  (corpus 177; main moved to b27c7e0 during the slice, README/
+  templates only, Imo2010P4Complex.lean and web/data.json
+  unchanged there).
+- `HCSMath.imo2010P4_step2_transport` proves exact proposition
+  `Imo2010P4Step2Transport`: power-of-point hypotheses plus
+  `||s-c|| = ||s-p||` give `||s-p||^2 = -t*(1-t)*||b-a||^2`
+  (one rewrite + `imo2010P4_power_of_point`; `p` enters only via
+  the norm equality, no interior hypothesis added).
+  `HCSMath.imo2010P4_similarity_signed` proves exact
+  proposition `Imo2010P4SimilaritySigned`:
+  `||s-p||^2 = (-t*||b-a||)*((1-t)*||b-a||)`, the signed
+  `SP^2 = SA*SB` with signed displacements from `s` to `a`
+  resp. `b` along `a -> b` (transport + `ring`).
+- Evidence: CI 49566220371 Lean job 152619094466 success +
+  sorry/admit audit success, both axiom audits
+  [propext, Classical.choice, Quot.sound]; Python jobs failed
+  only on corpus recount 177 != 179, fixed in the follow-up
+  commit on this branch (README/graphics/web/data.json,
+  Imo2010P4Complex 2 -> 4 theorems, corpus 177 -> 179).
+- Not proved: `Imo2010P4ComplexStatement`, step 2(b)
+  `norm(m-k) = norm(m-l)`, Euclidean equivalence bridge,
+  IMO 2010 Problem 4 conclusion.
