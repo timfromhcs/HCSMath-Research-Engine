@@ -369,3 +369,11 @@ at the end of the file is recorded here.
   attempt), axiom audit clean:
   [propext, Classical.choice, Quot.sound].
 - Corpus total: 182 formally verified declarations.
+
+## Brahmagupta-Fibonacci identity (Lead, 2026-12-15T15:01Z)
+- `HCSMath.brahmagupta_fibonacci_identity` in lean/HCSMath/AmGm.lean:
+  (a^2+b^2)(c^2+d^2) = (ac-bd)^2 + (ad+bc)^2 for all reals,
+  kernel-checked by CI run 49569789871 (Lean 4.36.0, lake build
+  exit 0, first attempt), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
+- Corpus total: 183 formally verified declarations.
