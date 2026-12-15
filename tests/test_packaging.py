@@ -113,6 +113,11 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("node web/smoke.mjs", wf)
         self.assertTrue((ROOT / "web/smoke.mjs").is_file())
 
+    def test_ci_runs_leanchecker_replay(self):
+        ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        self.assertIn('lake env leanchecker "HCSMath.$m"', ci)
+        self.assertIn("LEAN_NUM_THREADS", ci)
+
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")
         self.assertIn("kein Lean-Kernel", page)

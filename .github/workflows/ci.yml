@@ -87,6 +87,19 @@ jobs:
       - name: Axiom audit (core theorems)
         working-directory: lean
         run: lake env lean HCSMath/AxiomAudit.lean
+      - name: Replay core oleans through leanchecker (toolchain kernel replay)
+        working-directory: lean
+        env:
+          LEAN_NUM_THREADS: "1"
+        # Scope: core-Lean modules only (Basic + Waves, no Mathlib import).
+        # Replaying the root/Mathlib-importing modules segfaulted the
+        # runner (exit 139, run 49582428584) while loading the full
+        # Mathlib environment per module; see AGENT_PLAN_V6.md.
+        run: |
+          for m in Basic Wave5 Wave6 Wave7 Wave8 Wave9 Wave10 Wave11 Wave12 Wave13 Wave14 Wave15; do
+            echo "leanchecker HCSMath.$m"
+            lake env leanchecker "HCSMath.$m"
+          done
 
   audit:
     name: sorry/admit audit

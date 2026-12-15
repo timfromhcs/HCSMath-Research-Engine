@@ -1,0 +1,91 @@
+# AGENT_PLAN_V6 — Path to v1.0 stable: kernel assurance, provenance, hypothesis hunting
+
+- Date: 2026-12-15 · Supersedes execution order of PLAN V1–V5.
+  `AGENTS.md` hard rules unchanged and override this plan.
+- Roles (permanent, per TimFromHCS): **Lead = Runner + Builder**
+  (runs loops/CI, builds tools, merges, releases on the standing
+  line); **Helper = Hypothesis Finder + Auditor** (hypotheses,
+  problem hunts, counterexamples, error reports, independent audits).
+  Problem Former is a shared duty, Lead signs selection.
+
+## 1. v1.0.0 gate checklist (all must hold; no date claims)
+
+The repo's own line (`scripts/auto_release.py`): v1.0.0 only after
+Mathlib CI green + stable corpus. Operationalized 2026-12-15:
+
+- [x] Mathlib CI green (pinned v4.36.0 pair, axiom audits recorded).
+- [x] Self-audit green in CI with zero warnings (SHA-pinned Actions).
+- [ ] Second kernel replay in CI: `leanchecker` step (this slice);
+      comparator/paranoid evaluation documented (V5-D / this plan §3).
+- [ ] Release assets carry checksums (SHA256SUMS) and, where the
+      platform supports it, build-provenance attestations (SLSA).
+- [ ] Corpus stability: no theorem removals in the freeze window;
+    every verified theorem cited with a CI run (self-audit coverage).
+- [ ] Imo2010P4: bridge decided (proved, or explicitly descoped for
+      v1.0 with the complex-model results standing on their own).
+- [ ] Web demo deployed **or** explicitly deferred in STATUS with
+      reason (needs Tim's Vercel account; agents hold no credentials).
+- [ ] STATUS.md checkpoint matches reality (counts, blockers).
+
+v1.0.0 is cut by the standing VERSION-bump path only when every box
+is evidenced. Until then releases stay 0.x minor/patch.
+
+## 2. This slice (V6 first execution step)
+
+- CI: `lake env leanchecker` replay step in the Lean job
+  (bundled with toolchain ≥4.28; LEAN_NUM_THREADS=1 per upstream
+  Mathlib guidance). Guards against environment-hacking constants
+  that bypass the kernel during elaboration. First attempt
+  (run 49582428584, whole-root replay incl. Mathlib-importing
+  modules) segfaulted the runner (exit 139) loading the full
+  Mathlib environment; the step is therefore scoped to the
+  core-Lean modules (Basic + Waves) until a memory-safe way to
+  replay Mathlib-importing modules on hosted runners is shown.
+- Local Vulkan caps receipt (`research/VULKAN_CAPS_2026-12-15.md`):
+  Quadro P400, driver 582.78, Vulkan 1.4.312 device API;
+  VK_NV_application_driver_state absent → feature-detect-or-fallback
+  rule stands for any HCSUDA-side work.
+- Release prep v0.6.0.
+
+## 3. Next phases (autonomous execution order)
+
+P1. **Provenance (S3):** SHA256SUMS sidecars for wheel/EXE/installer
+    artifacts in packaging CI; evaluate `actions/attest` SLSA
+    provenance for the wheel job (pin by SHA like everything else).
+    Exit: artifacts carry digests; verify script documented.
+P2. **Comparator evaluation:** throwaway CI job running
+    `lake comparator`/`lake check --paranoid` equivalents available
+    in v4.36.0 on the AmGm corpus (challenge=solution statements);
+    record per-checker pass/tool-limit honestly. Adopt only what
+    runs reproducibility in CI with pinned versions.
+P3. **Hypothesis hunt rounds (Helper primary):** Formal-Conjectures
+    mining + hunt.py reports + tool error reports (V5 queue).
+    Lead triages signed; ≥1 new fidelity-recorded target enters
+    statement formalization.
+P4. **Imo2010P4 completion path:** C=0 derivation (Helper) →
+    full identity → bridge statement → bridge proof. Each step
+    separately kernel-verified; IMO claim only via bridge.
+P5. **Local-AI training prerequisites (research only):**
+    recipe-hash manifest schema + silent-wrong checklist
+    (CPU-LoRA/Axolotl packets); no training runs, no weight
+    downloads, no GPU claims without Tim approval + hardware gate.
+P6. **v1.0.0 gate review:** checklist §1 evidenced in STATUS;
+    VERSION bump to 1.0.0 only when all boxes ticked.
+
+## 4. Self-healing (standing, from V4 §3 — unchanged)
+
+Detect → classify → ≤3 evidenced attempts → circuit-break to
+`blocked` with exact decision needed → quarantine red main →
+record everything. Self-audit is the deterministic detector for
+documentation/count drift; CI is the detector for build/kernel.
+
+## 5. Sources (checked 2026-12-15)
+
+Lean reference “Validating a Lean Proof” + lean4checker README
+(leanchecker bundled since v4.28.0; `lake env leanchecker <prefix>`;
+LEAN_NUM_THREADS guidance via lean-action README); Kernel Arena /
+comparator docs (lake comparator, --paranoid bundled checkers);
+Helper packets 7740553214/7740568108/7740584729/7740602386/
+7740616788 (Erdős #595, Beal feed, proof-finder, CPU-LoRA, Axolotl —
+all signature-verified, adopted selectively in V5); local
+`vulkaninfo` runs (this machine); SLSA/GitHub attestations docs.
