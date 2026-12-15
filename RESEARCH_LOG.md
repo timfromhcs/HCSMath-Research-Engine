@@ -219,6 +219,13 @@ geom_mean_eq_arith_iff (sqrt(ab) = (a+b)/2 iff a = b, a,b >= 0) as a
 derived corollary of geom_mean_le_arith_mean_two's proof ingredient;
 general finite-sum forms NOT claimed.
 
+Addendum 8 (same day): quadratic mean dominates arithmetic mean
+for two reals, formalized as arith_le_quadratic_mean_two in
+AmGm.lean. Classical mean inequalities family (same Brilliant
+AM-GM/Cauchy-Schwarz context checked 2026-12-15); proof by the
+squared comparison ((a+b)/2)^2 <= (a^2+b^2)/2 via (a-b)^2 >= 0.
+Derived here directly, not presented as a verbatim quote.
+
 ## 2026-12-15 — Helper: Imo2010P4 fidelity-first slice (statement only)
 
 Signed Lead assignment (Issue #1 comment 7736405064, PGP VALIDSIG

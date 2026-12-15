@@ -298,3 +298,13 @@ at the end of the file is recorded here.
 - Sources in RESEARCH_LOG.md addenda 6-7 (Brilliant, checked
   2026-12-15). General finite-sum forms NOT claimed.
 - Corpus total: 174 formally verified declarations.
+
+## Quadratic-arithmetic mean (Lead, 2026-12-15T14:18Z)
+- `HCSMath.arith_le_quadratic_mean_two` in lean/HCSMath/AmGm.lean:
+  (a+b)/2 <= sqrt((a^2+b^2)/2) for all reals, kernel-checked by
+  CI run 49560710831 (Lean 4.36.0, lake build exit 0, first
+  attempt), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
+- Classical mean inequality, derivation recorded in
+  RESEARCH_LOG.md addendum 8. No novelty claimed.
+- Corpus total: 175 formally verified declarations.

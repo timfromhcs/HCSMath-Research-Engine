@@ -59,6 +59,9 @@ No novelty is claimed; these are classical textbook inequalities.
 - `HCSMath.geom_mean_eq_arith_iff`: equality case of two-variable
   AM-GM: for nonnegative `a`, `b`,
   `Real.sqrt (a * b) = (a + b) / 2 ↔ a = b`.
+- `HCSMath.arith_le_quadratic_mean_two`: quadratic mean dominates
+  arithmetic mean for all reals:
+  `(a + b) / 2 ≤ Real.sqrt ((a ^ 2 + b ^ 2) / 2)`.
 
 ## Implementation notes
 
@@ -330,6 +333,22 @@ theorem geom_mean_eq_arith_iff {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
     rw [Real.sqrt_mul_self ha]
     ring
 
+/-- **Quadratic mean dominates arithmetic mean, two variables.**
+For all real numbers `a` and `b`,
+`(a + b) / 2 ≤ Real.sqrt ((a ^ 2 + b ^ 2) / 2)`.
+
+Proof idea: squaring is monotone on nonnegative reals, and
+`((a + b) / 2) ^ 2 ≤ (a ^ 2 + b ^ 2) / 2` because the difference is
+`(a - b) ^ 2 / 4`. Taking square roots and using
+`Real.sqrt_sq_eq_abs` together with `le_abs_self` finishes. -/
+theorem arith_le_quadratic_mean_two (a b : ℝ) :
+    (a + b) / 2 ≤ Real.sqrt ((a ^ 2 + b ^ 2) / 2) := by
+  have h : ((a + b) / 2) ^ 2 ≤ (a ^ 2 + b ^ 2) / 2 := by
+    nlinarith [sq_nonneg (a - b)]
+  have h2 := Real.sqrt_le_sqrt h
+  rw [Real.sqrt_sq_eq_abs] at h2
+  exact (le_abs_self _).trans h2
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -348,3 +367,4 @@ end HCSMath
 #print axioms HCSMath.cauchy_schwarz_two
 #print axioms HCSMath.cauchy_schwarz_three
 #print axioms HCSMath.geom_mean_eq_arith_iff
+#print axioms HCSMath.arith_le_quadratic_mean_two

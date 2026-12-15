@@ -78,6 +78,7 @@ class TestPackaging(unittest.TestCase):
                        "theorem cauchy_schwarz_two",
                        "theorem cauchy_schwarz_three",
                        "theorem geom_mean_eq_arith_iff",
+                       "theorem arith_le_quadratic_mean_two",
                        "Titu's lemma (Engel form), two terms",
                        "Nesbitt's inequality",
                        "#print axioms HCSMath.four_mul_le_add_sq"]:
