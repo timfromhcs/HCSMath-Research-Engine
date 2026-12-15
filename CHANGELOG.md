@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.7 — 2026-12-15
+
+- GitHub Actions pins bumped to current majors (full-SHA pinned):
+  checkout v7.0.1, setup-python v7.1.0, setup-node v7.2.0,
+  upload-artifact v7.0.2 (dependabot PRs #5/#4/#2 merged; #3 pin
+  applied manually after conflict, PR closed as superseded).
+  Main CI + Packaging green on the new pins.
+
 ## v0.6.6 — 2026-12-15
 
 - Auditor hardening (Helper report 7742777584, fixes by Lead):
