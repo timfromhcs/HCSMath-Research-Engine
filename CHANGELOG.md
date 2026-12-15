@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.26 — 2026-12-15
+
+- Self-audit hardening: workflow permissions scan now also catches
+  flow-style, quoted-key and tagged (!!str) write-all grants;
+  theorem regex covers attribute-prefixed and
+  private/protected/noncomputable/public declarations (shared
+  THEOREM_RE for count + freeze extraction).
+
 ## v0.6.25 — 2026-12-15
 
 - Corpus freeze v2: per-theorem statement hashes pinned in the
