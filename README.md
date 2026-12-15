@@ -13,7 +13,7 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-161%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-167%20passing-success)
 ![Theorems](https://img.shields.io/badge/Lean%20declarations-187-blueviolet)
 
 </div>
@@ -71,7 +71,7 @@ plain English above the code.
 <td>
 
 ### Test suite
-**161 tests green**
+**167 tests green**
 <br><sub>engine unit tests, property tests, mutation suite, contract tests</sub>
 
 </td>

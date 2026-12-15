@@ -206,7 +206,7 @@ at the end of this file.
 - Helper (shwty): power-of-point identity proved+merged;
   k,l,m formula slice in progress on agent/helper-imo2010p4-formulas
   (one unsolved goal at last CI, author fixing).
-- Python tests: 146 methods (unittest + Hypothesis + mutations +
+- Python tests: 167 methods (unittest + Hypothesis + mutations +
   MCP/UI/packaging contracts), green on Ubuntu and Windows CI.
 - Blockers:
   1. Vercel deploy: needs Tim's account/approval (web/ is ready).
