@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.10 — 2026-12-15
+
+- F-H7 hardening (Helper hunt round 3 finding): counterexample
+  search now reports `bound_coupling_warning` when nested
+  quantifiers share the search bound. Hunt round 3 (Erdos 364
+  tractable via Powerful registry; Goldbach shape) merged with
+  Lead runner receipt confirming all three executions.
+
 ## v0.6.9 — 2026-12-15
 
 - Corpus freeze operationalized (PLAN V6 gate): frozen inventory of
