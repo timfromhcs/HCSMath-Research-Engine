@@ -8,6 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.3 — 2026-12-15
+
+- GUI campaign view built per helper spec (backlog item 9): tolerant
+  attempt-log reader, `/attempts/summary|statements|records` API
+  routes (server-configured log path), Campaign UI section with
+  separate outcome-badge vocabulary (closed = candidate, unverified).
+- Release v0.6.2 assets verified complete (wheel/sdist/EXE/installer/
+  SHA256SUMS); Vercel production serves current `data.json`.
+
 ## v0.6.2 — 2026-12-15
 
 - Verifiable web demo deployed on Vercel (production, static config in
