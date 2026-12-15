@@ -308,3 +308,13 @@ at the end of the file is recorded here.
 - Classical mean inequality, derivation recorded in
   RESEARCH_LOG.md addendum 8. No novelty claimed.
 - Corpus total: 175 formally verified declarations.
+
+## Triangle inequality two terms (Lead, 2026-12-15T14:26Z)
+- `HCSMath.sqrt_add_sqrt_ge_sqrt_add_two` in lean/HCSMath/AmGm.lean,
+  kernel-checked by CI run 49562537940 (Lean 4.36.0, lake build
+  exit 0, first attempt), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
+- From cauchy_schwarz_two; source in RESEARCH_LOG.md addendum 9
+  (Brilliant Cauchy-Schwarz page, checked 2026-12-15).
+  General inner-product form NOT claimed.
+- Corpus total: 176 formally verified declarations.
