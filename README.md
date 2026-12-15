@@ -32,7 +32,7 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 
 ### Corpus
 **165** Lean declarations
-<br><sub>13 files · Waves 5–15 · recount-verified</sub>
+<br><sub>14 files · Waves 5–15 + AM-GM · recount-verified</sub>
 
 </td>
 <td width="50%">

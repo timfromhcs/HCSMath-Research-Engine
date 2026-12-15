@@ -1,0 +1,88 @@
+import sys
+import tempfile
+import textwrap
+import unittest
+from pathlib import Path
+
+from hcsmath.api import handle_request
+from hcsmath.db import TheoremDB
+from hcsmath.repl_adapter import (LeanReplSession, encode_command,
+                                  parse_responses, repl_probe)
+
+# Fake REPL: blank-line separated JSON in, one JSON line per command out.
+FAKE_REPL = textwrap.dedent("""
+    import json, sys
+    env = 0
+    buf = ""
+    for line in sys.stdin:
+        if line.strip() == "":
+            if not buf.strip():
+                continue
+            req = json.loads(buf); buf = ""
+            env += 1
+            cmd = req.get("cmd", "")
+            resp = {"env": env, "messages": []}
+            if "sorry" in cmd:
+                resp["sorries"] = [{"pos": {"line": 1, "column": 1},
+                                    "goal": "True", "proofState": 0}]
+            if "badcmd" in cmd:
+                resp["messages"] = [{"severity": "error", "data": "boom"}]
+            sys.stdout.write(json.dumps(resp) + "\\n"); sys.stdout.flush()
+        else:
+            buf += line
+""")
+
+
+def _fake_cmd():
+    td = tempfile.TemporaryDirectory()
+    p = Path(td.name) / "fake_repl.py"
+    p.write_text(FAKE_REPL, encoding="utf-8")
+    return td, [sys.executable, str(p)]
+
+
+class TestReplAdapter(unittest.TestCase):
+    def test_encode_and_parse(self):
+        wire = encode_command({"cmd": "def f := 2"})
+        self.assertTrue(wire.endswith("\n\n"))
+        parsed = parse_responses(['{"env": 1,\n', ' "sorries": []}\n', "\n"])
+        self.assertEqual(parsed, [{"env": 1, "sorries": []}])
+
+    def test_session_command_mode_env_chaining(self):
+        td, cmd = _fake_cmd()
+        self.addCleanup(td.cleanup)
+        with LeanReplSession(cmd, timeout_s=10) as s:
+            r1 = s.command("def f := 2")
+            self.assertEqual(r1["env"], 1)
+            r2 = s.command("theorem t : True := by sorry")
+            self.assertEqual(r2["env"], 2)
+            self.assertEqual(len(r2["sorries"]), 1)
+
+    def test_probe_evidence_never_verified(self):
+        td, cmd = _fake_cmd()
+        self.addCleanup(td.cleanup)
+        ev = repl_probe(["def f := 2", "badcmd here"], repl_cmd=cmd)
+        self.assertTrue(ev["repl_available"])
+        self.assertEqual(ev["responses"], 2)
+        self.assertEqual(ev["errors"], 1)
+        self.assertFalse(ev["formally_verified"])
+
+    def test_probe_via_api_fails_closed_without_repl(self):
+        db = TheoremDB()
+        r = handle_request({"method": "repl_probe", "params": {
+            "commands": ["def f := 2"]}}, db)
+        # Either a real REPL is found (CI may build one later) or the
+        # adapter fails closed; both must keep formally_verified False.
+        if "result" in r:
+            self.assertFalse(r["result"]["formally_verified"])
+        else:
+            self.assertIn("error", r)
+
+    def test_probe_rejects_non_string_commands(self):
+        db = TheoremDB()
+        r = handle_request({"method": "repl_probe", "params": {
+            "commands": [1, 2]}}, db)
+        self.assertIn("error", r)
+
+
+if __name__ == "__main__":
+    unittest.main()
