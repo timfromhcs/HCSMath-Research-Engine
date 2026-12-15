@@ -121,8 +121,8 @@ theorem imo2010P4_norm_toComplex_sub
   · have h1 : ‖imo2010P4ToComplex X - imo2010P4ToComplex Y‖ = 0 := by
       linarith [norm_nonneg (imo2010P4ToComplex X - imo2010P4ToComplex Y),
         dist_nonneg (x := X) (y := Y)]
-    rw [h1] at h
-    simpa using h.symm
+    have hdist : dist X Y = 0 := by linarith
+    rw [h1, hdist]
 
 /-- Normalization differences: the translation cancels. -/
 theorem imo2010P4_normalize_sub
@@ -196,18 +196,16 @@ theorem imo2010P4_collinear_normalize_param
     apply hK
     have h := hrK
     rw [hr, zero_smul, zero_vadd] at h
-    exact h.symm
+    exact h
   refine ⟨rP / rK, ?_⟩
   have hP : P = A + (rP / rK) • (K - A) := by
     have h1 : P - A = rP • v := by
-      have h := hrP
-      rw [vadd_eq_add] at h
-      rw [← h]
+      have h : P = rP • v + A := hrP
+      rw [h]
       abel
     have h2 : K - A = rK • v := by
-      have h := hrK
-      rw [vadd_eq_add] at h
-      rw [← h]
+      have h : K = rK • v + A := hrK
+      rw [h]
       abel
     rw [h2, smul_smul, div_mul_cancel₀ _ hrK0, ← h1]
     abel
@@ -239,9 +237,9 @@ theorem imo2010P4_bridge_tangent
     imo2010P4_norm_normalize_sub O S C hR
   have hpyth : ‖s‖ ^ 2 = ‖s - c‖ ^ 2 + 1 := by
     have hCO : dist C O = R := by rw [dist_comm]; exact hOC
-    rw [hs_norm, hsc_norm]
+    rw [hs_norm, hsc_norm, div_pow, div_pow, htan, hCO]
     field_simp
-    linear_combination htan - (dist C O + R) * hCO
+    ring
   have hsq : ∀ z : ℂ, ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
     intro z
     rw [Complex.sq_norm, Complex.normSq_apply]
