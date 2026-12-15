@@ -211,6 +211,14 @@ Formalized as cauchy_schwarz_two in AmGm.lean. The general
 finite-sum Cauchy-Schwarz statement on that page is NOT claimed.
 Source: https://brilliant.org/wiki/cauchy-schwarz-inequality/
 
+Addendum 7 (same day): three-term Cauchy-Schwarz, verbatim from the
+same page: "The case of 3 terms states that (a2+b2+c2)(d2+e2+f2) >=
+(ad+be+cf)2." Formalized as cauchy_schwarz_three (Lagrange identity
+for n=3). Also formalized the AM-GM equality characterization
+geom_mean_eq_arith_iff (sqrt(ab) = (a+b)/2 iff a = b, a,b >= 0) as a
+derived corollary of geom_mean_le_arith_mean_two's proof ingredient;
+general finite-sum forms NOT claimed.
+
 ## 2026-12-15 — Helper: Imo2010P4 fidelity-first slice (statement only)
 
 Signed Lead assignment (Issue #1 comment 7736405064, PGP VALIDSIG
