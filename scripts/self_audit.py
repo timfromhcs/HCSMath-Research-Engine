@@ -25,30 +25,49 @@ import tomllib
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from hcsmath.audit import audit_lean_source  # noqa: E402
+from hcsmath.audit import _blank_comments_and_strings, audit_lean_source  # noqa: E402
 
 SKIP_DIRS = {".git", "node_modules", "dist-test", "dist-exe", "dist-installer",
-             "build", "build-exe", "third_party", "__pycache__"}
+             "build", "build-exe", "third_party", "__pycache__", ".hypothesis"}
 SECRET_PATTERNS = [
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),
+    re.compile(r"github_pat_[A-Za-z0-9_]{20,}"),
+    re.compile(r"gh[pousr]_[A-Za-z0-9]{20,}"),
     re.compile(r"AKIA[0-9A-Z]{16}"),
-    re.compile(r"BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY"),
+    re.compile(r"BEGIN (?:[A-Z]+ )?PRIVATE KEY"),
+    re.compile(r"sk-[A-Za-z0-9]{20,}"),
+    re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}"),
 ]
-UNPINNED = re.compile(r"uses:\s*([\w./-]+)@v\d+")
+SCAN_SUFFIXES = {".py", ".md", ".yml", ".yaml", ".toml", ".lean", ".html",
+                 ".json", ".ps1", ".iss", ".txt", ".env", ".sh", ".js",
+                 ".ts", ".cfg", ".ini", ".key", ".pem"}
+USES_RE = re.compile(r"^\s*-\s+uses:\s*(\S+)", re.M)
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+
+
+def _read_text(path: Path, failures: list[str], label: str) -> str:
+    """Read a required file; record a failure instead of crashing."""
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as e:
+        failures.append(f"unreadable {label}: {type(e).__name__}: {e}")
+        return ""
 
 
 def count_theorems(root: Path) -> int:
     n = 0
     for f in (root / "lean/HCSMath").glob("*.lean"):
-        n += len(re.findall(r"^(?:theorem|lemma)\s",
-                            f.read_text(encoding="utf-8"), re.M))
+        blanked = _blank_comments_and_strings(f.read_text(encoding="utf-8"))
+        n += len(re.findall(
+            r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s",
+            blanked, re.M))
     return n
 
 
 def count_tests(root: Path) -> int:
     n = 0
     for f in (root / "tests").glob("test_*.py"):
-        n += len(re.findall(r"^\s+def test_",
+        n += len(re.findall(r"^\s*(?:async\s+)?def test_",
                             f.read_text(encoding="utf-8"), re.M))
     return n
 
@@ -63,9 +82,10 @@ def audit_repo(root: Path) -> dict:
         if not rep.ok:
             failures.append(f"lean audit failed: {f.name}: {rep.summary()}")
 
-    version = (root / "VERSION").read_text(encoding="utf-8").strip()
+    version = _read_text(root / "VERSION", failures, "VERSION").strip()
     try:
-        pyproj = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+        pyproj = tomllib.loads(_read_text(root / "pyproject.toml", failures,
+                                          "pyproject.toml"))
         if pyproj["project"]["version"] != version:
             failures.append(
                 f"version mismatch: VERSION={version} pyproject={pyproj['project']['version']}")
@@ -73,18 +93,28 @@ def audit_repo(root: Path) -> dict:
         failures.append(f"pyproject unreadable: {e}")
 
     theorems, tests = count_theorems(root), count_tests(root)
-    readme = (root / "README.md").read_text(encoding="utf-8")
+    readme = _read_text(root / "README.md", failures, "README.md")
     m = re.search(r"declarations-(\d+)-blueviolet", readme)
     if not m or int(m.group(1)) != theorems:
         failures.append(f"README theorem badge != recount {theorems}")
     m = re.search(r"Tests-(\d+)%20passing", readme)
     if not m or int(m.group(1)) != tests:
         failures.append(f"README test badge != recount {tests}")
-    data = json.loads((root / "web/data.json").read_text(encoding="utf-8"))
+    try:
+        data = json.loads(_read_text(root / "web/data.json", failures,
+                                     "web/data.json") or "{}")
+    except json.JSONDecodeError as e:
+        failures.append(f"web/data.json invalid JSON: {e}")
+        data = {}
     if data.get("theorems_total") != theorems or data.get("test_methods") != tests:
         failures.append("web/data.json totals stale vs recount")
 
-    names = json.loads((root / "web/py/modules.json").read_text(encoding="utf-8"))
+    try:
+        names = json.loads(_read_text(root / "web/py/modules.json", failures,
+                                      "web/py/modules.json") or "null")
+    except json.JSONDecodeError as e:
+        failures.append(f"web/py/modules.json invalid JSON: {e}")
+        names = None
     src_names = sorted(p.name for p in (root / "src/hcsmath").glob("*.py"))
     if names != src_names:
         failures.append("web/py/modules.json drift vs src/hcsmath")
@@ -95,24 +125,37 @@ def audit_repo(root: Path) -> dict:
                 failures.append(f"web copy drift: {name}")
                 break
 
-    for wf in sorted((root / ".github/workflows").glob("*.yml")):
-        text = wf.read_text(encoding="utf-8")
-        if "permissions:" not in text:
-            failures.append(f"workflow without permissions block: {wf.name}")
-        for mm in UNPINNED.finditer(text):
-            warnings.append(f"unpinned action (mutable tag): {mm.group(1)} in {wf.name}")
+    wf_files = sorted((root / ".github/workflows").glob("*.yml")) + \
+        sorted((root / ".github/workflows").glob("*.yaml"))
+    for wf in wf_files:
+        text = _read_text(wf, failures, wf.name)
+        perm = re.search(r"^permissions:[ \t]*(\S*)", text, re.M)
+        if not perm:
+            failures.append(
+                f"workflow without TOP-LEVEL permissions: {wf.name}")
+        elif perm.group(1) == "write-all":
+            failures.append(f"workflow with write-all permissions: {wf.name}")
+        for mm in USES_RE.finditer(text):
+            ref = mm.group(1)
+            if ref.startswith("./"):
+                continue  # local action
+            tail = ref.rsplit("@", 1)[-1] if "@" in ref else ""
+            if not SHA_RE.fullmatch(tail):
+                warnings.append(
+                    f"unpinned action ref (not full SHA): {ref} in {wf.name}")
 
     scanned = 0
     for p in root.rglob("*"):
         if not p.is_file() or any(part in SKIP_DIRS for part in p.parts):
             continue
-        if p.suffix not in {".py", ".md", ".yml", ".yaml", ".toml", ".lean",
-                            ".html", ".json", ".ps1", ".iss", ".txt"}:
+        if p.suffix and p.suffix not in SCAN_SUFFIXES:
             continue
         scanned += 1
         try:
             text = p.read_text(encoding="utf-8")
         except UnicodeDecodeError:
+            failures.append(
+                f"undecodable file in secret scan: {p.relative_to(root)}")
             continue
         for pat in SECRET_PATTERNS:
             if pat.search(text):
