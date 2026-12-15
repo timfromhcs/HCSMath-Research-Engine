@@ -8,6 +8,16 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.15 — 2026-12-15
+
+- Imo2010P4 bridge completed to the normalization proposition:
+  `Imo2010P4BridgeInterior` proved (strict barycentric positivity
+  via perturbation + uniqueness) and `Imo2010P4BridgeNormalization`
+  assembled — 7 new kernel-checked theorems, axioms clean
+  (CI 49640989099 + independent local rebuild). Corpus: 208.
+  The final implication to the Euclidean IMO conclusion remains
+  the next slice; IMO 2010 Problem 4 is NOT claimed solved.
+
 ## v0.6.14 — 2026-12-15
 
 - F-H8 fix (Helper hunt round 4): top-level exists without an

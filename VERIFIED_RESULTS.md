@@ -462,3 +462,26 @@ at the end of the file is recorded here.
   stated but NOT proved. The Euclidean `Imo2010P4Statement` and
   IMO 2010 Problem 4 itself remain unproved.
 - Corpus total: 201 formally verified declarations.
+
+## Imo2010P4 bridge interior + normalization proved (Helper, reviewed by Lead)
+- 7 new theorems in lean/HCSMath/Imo2010P4Bridge.lean:
+  `imo2010P4_affineIndependent_of_not_collinear`,
+  `imo2010P4_barycentric_unique`,
+  `imo2010P4_barycentric_nonneg_of_mem_convexHull`,
+  `imo2010P4_barycentric_pos_of_mem_interior` (strict positivity via
+  perturbation + uniqueness),
+  `imo2010P4_normalize_affine_combination`,
+  `imo2010P4_bridge_interior` (proves the named proposition
+  `Imo2010P4BridgeInterior`), and `imo2010P4_bridge_normalization`
+  (proves `Imo2010P4BridgeNormalization` by composition with the
+  conditional assembly). Kernel-checked by CI run 49640989099
+  (Lean 4.36.0, lake build success); `#print axioms` readout from
+  the CI log: all 7 depend only on
+  [propext, Classical.choice, Quot.sound], no `sorryAx`.
+  Independently re-built locally by Lead 2026-12-15 with the same
+  clean axiom readout.
+- Scope EXACTLY: the bridge normalization proposition. The final
+  implication (Euclidean IMO 2010 Problem 4 conclusion from the
+  complex theorem via the normalization) is the NEXT slice and is
+  NOT proved here; IMO 2010 Problem 4 itself remains unsolved.
+- Corpus total: 208 formally verified declarations.
