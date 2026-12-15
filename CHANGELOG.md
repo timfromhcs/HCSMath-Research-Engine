@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.23 — 2026-12-15
+
+- REPL residuals (auditor A5-4/A5-5): EOF sentinel no longer blocks
+  forever on a full queue after the session broke; close() reaps
+  the process after kill.
+
 ## v0.6.22 — 2026-12-15
 
 - Auditor round-6 fixes (Helper report 7751078222): hunt attempt
