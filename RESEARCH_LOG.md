@@ -127,3 +127,12 @@ Int mul_comm/sub_add_cancel), axiom audit clean
 (propext/Quot.sound or none), corpus 123 total;
 artifact HCSMATH-2026-0009; VERSION unchanged 0.1.3.
 Python 69/69. No failures.
+
+## 2026-12-15T12:28:07Z — Wave 13
+Wave13 +12 kernel-checked core theorems (le_of_lt,
+add_lt_add_right, lt_add_one, max_le, gcd_dvd_right, Bool
+or_true/and_comm, List length_singleton, Option
+getD_none/isNone_none, Int add_assoc/mul_one), axiom audit clean
+(propext/Quot.sound or none), corpus 135 total;
+artifact HCSMATH-2026-0010; VERSION unchanged 0.1.3.
+Python 69/69. No failures.

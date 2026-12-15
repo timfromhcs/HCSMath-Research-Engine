@@ -155,3 +155,10 @@ Next checkpoint: after first CI run.
 - VERSION unchanged 0.1.3 (no release spam); Wave11 CI
   49538940014 was in_progress at slice start, v0.1.3 auto-release
   pending its green CI. Wave10 CI 49538318996 success.
+
+## Wave 13 2026-12-15T12:28:07Z
+- Wave13: +12 core theorems kernel-checked (131 core, 135 total
+  formally verified), Python 69/69, artifact HCSMATH-2026-0010.
+- VERSION unchanged 0.1.3 (no release spam); v0.1.3 auto-release
+  published 2026-12-15T12:24:08Z after Wave11 CI success.
+  Wave12 CI 49539635011 was in_progress at slice start.
