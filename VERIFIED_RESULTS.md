@@ -440,3 +440,23 @@ at the end of the file is recorded here.
   NOT prove the Euclidean Imo2010P4Statement, the bridge between
   them, or IMO 2010 Problem 4 itself.
 - Corpus total: 190 formally verified declarations.
+
+## Imo2010P4 bridge normalization slice 1 (Helper, reviewed by Lead)
+- 11 theorems in lean/HCSMath/Imo2010P4Bridge.lean:
+  `imo2010P4_norm_toComplex_sub`, `imo2010P4_normalize_sub`,
+  `imo2010P4_norm_normalize_sub`,
+  `imo2010P4_dist_eq_mul_norm_normalize_sub`,
+  `imo2010P4_norm_normalize_of_dist_eq`,
+  `imo2010P4_normalize_ne_of_ne`,
+  `imo2010P4_collinear_normalize_param`, `imo2010P4_bridge_tangent`,
+  `imo2010P4_ne_of_not_collinear`, `imo2010P4_radius_pos`, and the
+  conditional assembly `imo2010P4_bridge_normalization_of_interior`.
+  Kernel-checked by CI run 49587253656 (Lean 4.36.0, lake build
+  success on head 74e4684); in-file `#print axioms` audits present
+  for each proved lemma (standard axioms only expected per footer).
+- Exact scope: transport lemmas + assembly **modulo** the single
+  remaining sub-lemma `Imo2010P4BridgeInterior` (strict interior =
+  strict barycentric coordinates after normalization), which is
+  stated but NOT proved. The Euclidean `Imo2010P4Statement` and
+  IMO 2010 Problem 4 itself remain unproved.
+- Corpus total: 201 formally verified declarations.
