@@ -19,7 +19,7 @@ from .ui import render_index_html
 
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
          "counterexample_search", "counterexample_search_z3",
-         "kernel_check", "axiom_audit", "repl_probe")
+         "kernel_check", "axiom_audit", "repl_probe", "llm_propose")
 
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
@@ -72,6 +72,13 @@ def _repl_probe(params: dict, db: TheoremDB) -> dict:
                           timeout_s=float(params.get("timeout_s", 60)))
     except ReplError as e:
         raise ValueError(str(e)) from e
+
+
+def _llm_propose(params: dict, db: TheoremDB) -> dict:
+    from .proposer import propose
+    return propose(params.get("statement", ""),
+                   mode=params.get("mode", "tactics"),
+                   timeout_s=float(params.get("timeout_s", 30)))
 
 
 def _kernel_check(params: dict, db: TheoremDB) -> dict:
@@ -161,6 +168,13 @@ TOOL_REGISTRY = {
                                               "items": {"type": "string"}},
                                 "timeout_s": {"type": "number"}},
                                ("commands",))},
+    "llm_propose": {
+        "handler": _llm_propose, "read_only": False,
+        "description": "Ask a LOCAL loopback LLM endpoint for tactic/counterexample proposals. Untrusted: returned as proposal_unverified, never a proof.",
+        "inputSchema": _schema({"statement": _STR,
+                                "mode": {"enum": ["tactics", "counterexample"]},
+                                "timeout_s": {"type": "number"}},
+                               ("statement",))},
     "axiom_audit": {
         "handler": _axiom_audit, "read_only": False,
         "description": "Kernel-check plus #print axioms parse for one theorem; evidence only.",
