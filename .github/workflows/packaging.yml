@@ -38,6 +38,42 @@ jobs:
           name: hcsmath-wheel
           path: dist-test/
 
+  repl-smoke:
+    name: Build pinned Lean REPL and smoke probe
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: leanprover-community/repl
+          ref: 1b9fdf8ab81e52ba8651207c07e405129de2ffbe
+          path: third_party/repl
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install elan with the pinned toolchain
+        run: |
+          TOOLCHAIN="$(cat lean/lean-toolchain)"
+          if [ ! -x "$HOME/.elan/bin/elan" ]; then
+            curl -sSf https://elan.lean-lang.org/elan-init.sh \
+              | sh -s -- -y --default-toolchain "$TOOLCHAIN"
+          fi
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify REPL toolchain pin matches this repo
+        run: |
+          REPL_TC="$(cat third_party/repl/lean-toolchain)"
+          OUR_TC="$(cat lean/lean-toolchain)"
+          echo "repl=$REPL_TC ours=$OUR_TC"
+          test "$REPL_TC" = "$OUR_TC"
+      - name: Build REPL
+        working-directory: third_party/repl
+        run: lake build
+      - name: Run REPL smoke probe through the adapter
+        env:
+          PYTHONPATH: src
+          HCSMATH_REPL_CMD: ${{ github.workspace }}/third_party/repl/.lake/build/bin/repl
+        run: python3 scripts/repl_smoke.py
+
   windows-exe:
     name: Build Windows EXE and installer
     runs-on: windows-latest

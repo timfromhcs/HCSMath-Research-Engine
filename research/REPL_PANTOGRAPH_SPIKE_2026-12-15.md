@@ -42,6 +42,16 @@
 - Fit: attractive if we later do learning-based search; heaviest
   dependency surface today. Not pinned/evaluated further in this spike.
 
+## Pin update (same day, Lead)
+
+Upstream `master` has since moved to v4.37.0-rc2. The commit whose
+`lean-toolchain` is exactly our `leanprover/lean4:v4.36.0` is
+`1b9fdf8ab81e52ba8651207c07e405129de2ffbe` ("chore: bump toolchain
+to v4.36.0 (#179)", verified by fetching `lean-toolchain` at that
+SHA on 2026-12-15). CI (`packaging.yml` job `repl-smoke`) checks out
+that commit, verifies toolchain equality with this repo, builds it,
+and runs `scripts/repl_smoke.py` through `hcsmath.repl_adapter`.
+
 ## Recommendation (staged, no adoption yet)
 
 1. **Keep the current subprocess `lake env lean` kernel gate as the
