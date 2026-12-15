@@ -1,0 +1,25 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "hcsmath"
+version = "0.2.0"  # keep in sync with VERSION
+description = "Autonomous mathematical research engine: Lean 4 + Mathlib kernel verification, statement fidelity, counterexample search, MCP tools"
+readme = "README.md"
+requires-python = ">=3.11"
+license = { text = "MIT" }
+authors = [{ name = "TimFromHCS" }, { name = "HCSMEDIA" }]
+keywords = ["lean4", "mathlib", "formal-verification", "theorem-proving", "mcp"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+    "Topic :: Scientific/Engineering :: Mathematics",
+]
+
+[project.scripts]
+hcsmath = "hcsmath.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
