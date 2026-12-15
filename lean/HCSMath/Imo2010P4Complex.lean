@@ -237,10 +237,14 @@ theorem imo2010P4_second_intersection_formula :
   have hden : d ≠ 0 := by
     rw [hden_eq]
     apply mul_ne_zero ha0
-    simp [sub_ne_zero, Ne.symm hpa]
+    rw [map_sub, sub_ne_zero]
+    intro h
+    apply hpa
+    have h2 := congrArg (starRingEnd ℂ) h
+    simpa using h2.symm
   have hnorm_den : ‖d‖ = ‖p - a‖ := by
-    rw [hden_eq]
-    simp [norm_mul, ha, norm_sub_rev]
+    rw [hden_eq, norm_mul, ha, one_mul, norm_sub_rev p a]
+    simp
   have hk : (p - a) / d * d = p - a := div_mul_cancel₀ _ hden
   show ‖(p - a) / d‖ = 1 ∧
     p + a * ((p - a) / d) * (starRingEnd ℂ p) = a + (p - a) / d ∧
