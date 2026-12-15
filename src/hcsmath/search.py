@@ -27,7 +27,8 @@ def _outcome(resp: dict) -> tuple[str, int]:
 
 def tactic_search(theorem_cmd: str, ladder=DEFAULT_LADDER, max_depth: int = 2,
                   budget: int = 32, session_factory=None,
-                  timeout_s: float = 120) -> dict:
+                  timeout_s: float = 120, attempt_log=None,
+                  source: str = "ladder") -> dict:
     """Try ladder tactics (depth <= max_depth) on one REPL goal.
 
     ``theorem_cmd`` must contain a placeholder proof so the REPL
@@ -43,6 +44,16 @@ def tactic_search(theorem_cmd: str, ladder=DEFAULT_LADDER, max_depth: int = 2,
             return ev
         session_factory = lambda: LeanReplSession(cmd, timeout_s=timeout_s)  # noqa: E731
     attempts = ev["attempts"]
+
+    def _log(entry: dict) -> None:
+        if attempt_log is None:
+            return
+        from .attempts import AttemptRecord, append_attempts, statement_hash
+        append_attempts(attempt_log, [AttemptRecord(
+            statement_hash=statement_hash(theorem_cmd),
+            tactic=entry["tactics"][-1], outcome=entry["outcome"],
+            depth=len(entry["tactics"]), source=source)])
+
     try:
         with session_factory() as s:
             opened = s.command(theorem_cmd)
@@ -62,14 +73,17 @@ def tactic_search(theorem_cmd: str, ladder=DEFAULT_LADDER, max_depth: int = 2,
                         try:
                             resp = s.tactic(tac, state)
                         except ReplError as e:
-                            attempts.append({"tactics": prefix + [tac],
-                                             "outcome": "error", "detail": str(e)})
+                            entry = {"tactics": prefix + [tac],
+                                     "outcome": "error", "detail": str(e)}
+                            attempts.append(entry)
+                            _log(entry)
                             continue
                         outcome, ngoals = _outcome(resp)
                         entry = {"tactics": prefix + [tac], "outcome": outcome}
                         if ngoals >= 0:
                             entry["goals"] = ngoals
                         attempts.append(entry)
+                        _log(entry)
                         if outcome == "closed":
                             ev["found"] = prefix + [tac]
                             ev["note"] = ("Candidate tactic script found by "

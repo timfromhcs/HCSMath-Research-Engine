@@ -5,6 +5,7 @@
   "agents.py",
   "api.py",
   "ast_nodes.py",
+  "attempts.py",
   "audit.py",
   "counterexample.py",
   "db.py",
