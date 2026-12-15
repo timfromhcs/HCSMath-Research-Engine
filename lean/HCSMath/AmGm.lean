@@ -326,7 +326,8 @@ theorem geom_mean_eq_arith_iff {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
       _ = Real.sqrt b ^ 2 := by rw [hroots]
       _ = b := hsqb
   · intro h
-    rw [h, Real.sqrt_mul_self ha]
+    subst h
+    rw [Real.sqrt_mul_self ha]
     ring
 
 end HCSMath
