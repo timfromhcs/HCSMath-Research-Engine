@@ -13,6 +13,7 @@
   "kernel.py",
   "mcp_server.py",
   "mutations.py",
+  "proposer.py",
   "repl_adapter.py",
   "translator.py",
   "ui.py",
