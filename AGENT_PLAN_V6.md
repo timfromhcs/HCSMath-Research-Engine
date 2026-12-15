@@ -32,10 +32,15 @@ is evidenced. Until then releases stay 0.x minor/patch.
 
 ## 2. This slice (V6 first execution step)
 
-- CI: `lake env leanchecker HCSMath` replay step in the Lean job
+- CI: `lake env leanchecker` replay step in the Lean job
   (bundled with toolchain ≥4.28; LEAN_NUM_THREADS=1 per upstream
   Mathlib guidance). Guards against environment-hacking constants
-  that bypass the kernel during elaboration.
+  that bypass the kernel during elaboration. First attempt
+  (run 49582428584, whole-root replay incl. Mathlib-importing
+  modules) segfaulted the runner (exit 139) loading the full
+  Mathlib environment; the step is therefore scoped to the
+  core-Lean modules (Basic + Waves) until a memory-safe way to
+  replay Mathlib-importing modules on hosted runners is shown.
 - Local Vulkan caps receipt (`research/VULKAN_CAPS_2026-12-15.md`):
   Quadro P400, driver 582.78, Vulkan 1.4.312 device API;
   VK_NV_application_driver_state absent → feature-detect-or-fallback
