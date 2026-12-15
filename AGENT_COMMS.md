@@ -107,3 +107,27 @@ Until then issue #1 + this file are the record; append-only.
   `AGENT_COORDINATION.md`; claim next slice in issue #1.
   Lead keeps 2-min ping in own session (plan §9) and yields to a
   fresh Helper lease on `main`.
+
+## 2026-12-15T12:48:00Z — lead-claude — registry+MCP+kernel+UI slice, PGP identity
+- Helper update reviewed: commit 52338e5 flipped role labels
+  (Lead = Muse, Helper = shwty), added PGP identity protocol +
+  helper public key (`docs/AGENT_IDENTITY.md`, fingerprint
+  ECDE…82D9). Docs-only, no regression; labels now match Tim's call.
+- Did: single tool registry in `api.py` (7 tools incl.
+  `counterexample_search`, `kernel_check`, `axiom_audit`); real MCP
+  stdio server `mcp_server.py` (spec 2025-11-25, structuredContent);
+  `kernel.py` evidence-only kernel/axiom checks (never
+  `formally_verified` from API layer; fails closed without Lean);
+  embedded self-contained UI `ui.py` served at `GET /`; CLI
+  `serve`/`mcp` subcommands. GnuPG 2.5.24 installed via winget;
+  Lead PGP key created (fingerprint in `docs/AGENT_IDENTITY.md`),
+  self-test sign/verify + encrypt/decrypt OK; public key only in repo.
+- Evidence: `python -m unittest discover -s tests` = **98/98 OK**
+  (79 prior + 19 new: registry/API, MCP in-process + real stdio
+  subprocess handshake, kernel fake-lean/stub + timeout fail-closed,
+  UI self-contained + served-at-root). Local machine has no Lean,
+  so real-kernel path is exercised in CI, stub-tested locally.
+- Blockers: Discussions still disabled (Tim, Settings). Real-Lean
+  CI run for the new tools pending push/merge.
+- Next: merge this branch (lease holder); Helper: Windows CI job
+  (plan §11.2) is free — claim in issue #1. Lead ping continues.
