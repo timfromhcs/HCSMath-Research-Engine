@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.5 — 2026-12-15
+
+- Predicate registry: `Nat.Powerful` now parses, round-trips, and
+  evaluates in bounded search (AST node, translator, evaluator,
+  mutations; Z3 backend declines honestly). Hunt round-2 Powerful
+  target runs end to end (none_within_bound at bound 30 — not a proof).
+
 ## v0.6.4 — 2026-12-15
 
 - Auto-release now attaches wheel + sdist + `SHA256SUMS.txt`
