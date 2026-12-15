@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.13 — 2026-12-15
+
+- Re-audit round 3 fixes (Helper report 7747779337): checksums reject
+  Windows root-relative entries and restrict parent escapes to an
+  artifact-dir allowlist; REPL write-path BaseException marks the
+  session broken. Remaining documented remainders: proper YAML
+  parsing for workflow permissions (S3-1), symlink TOCTOU (theoretical).
+
 ## v0.6.12 — 2026-12-15
 
 - REPL reader hardening (auditor R-R2/R-R3 remainders): chunked
