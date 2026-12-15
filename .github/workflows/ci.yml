@@ -87,6 +87,11 @@ jobs:
       - name: Axiom audit (core theorems)
         working-directory: lean
         run: lake env lean HCSMath/AxiomAudit.lean
+      - name: Replay oleans through leanchecker (toolchain kernel replay)
+        working-directory: lean
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: lake env leanchecker HCSMath
 
   audit:
     name: sorry/admit audit
