@@ -19,4 +19,5 @@ import HCSMath.Wave7
 import HCSMath.Wave8
 import HCSMath.Wave9
 import HCSMath.Wave10
+import HCSMath.Wave11
 import HCSMath.MathlibExamples

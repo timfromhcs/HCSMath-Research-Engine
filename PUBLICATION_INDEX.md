@@ -64,3 +64,6 @@ GitHub repo created 2026-12-15: https://github.com/timfromhcs/HCSMath-Research-E
 
 | HCSMATH-2026-0007 | 2026-12-15T12:17:28Z | Wave10 checkpoint | formally_verified (12 Wave10 theorems) | publication/2026-12-15-wave10-checkpoint.md |
 - VERSION unchanged 0.1.2; no new release in this slice.
+
+| HCSMATH-2026-0008 | 2026-12-15T12:20:50Z | Wave11 checkpoint, corpus 111 | formally_verified (12 Wave11 theorems) | publication/2026-12-15-wave11-checkpoint.md |
+- VERSION 0.1.3 milestone; auto-release after CI green.

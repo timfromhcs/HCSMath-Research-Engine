@@ -140,3 +140,11 @@ Next checkpoint: after first CI run.
   formally verified), Python 69/69, artifact HCSMATH-2026-0007.
 - VERSION unchanged 0.1.2 (no release spam); Wave9 CI
   49537563843 was in_progress at slice start.
+
+## Wave 11 2026-12-15T12:20:50Z
+- Wave11: +12 core theorems kernel-checked (107 core, 111 total
+  formally verified, 100-corpus milestone), Python 69/69,
+  artifact HCSMATH-2026-0008, VERSION 0.1.3 (milestone release
+  via auto-release after CI green).
+- Wave9 CI 49537563843 success; Wave10 CI 49538318996 was
+  in_progress at slice start.

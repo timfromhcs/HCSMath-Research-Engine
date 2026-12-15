@@ -145,3 +145,12 @@ at the end of the file is recorded here.
   Prior art: standard Nat/List/Bool/Int lemmas; no novelty claimed.
 - Corpus total: 95 core theorems (83+12) + 4 Mathlib =
   99 formally verified exact propositions.
+
+## Wave 11 (2026-12-15T12:20:50Z)
+
+- Wave11: 12 core-Lean theorems in `lean/HCSMath/Wave11.lean`
+  kernel-checked locally, Lean 4.36.0, exit 0, axiom audit clean
+  (only propext/Quot.sound or none, no placeholder axiom).
+  Prior art: standard Nat/Bool/Int/Option/Prod lemmas; no novelty claimed.
+- Corpus total: 107 core theorems (95+12) + 4 Mathlib =
+  111 formally verified exact propositions.

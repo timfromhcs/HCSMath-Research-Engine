@@ -110,3 +110,11 @@ le_antisymm, lt_irrefl, succ_add/add_succ, list map_id/append_nil,
 Bool and_true, Int neg_neg, dvd_add), axiom audit clean, corpus
 99 total; artifact HCSMATH-2026-0007; VERSION unchanged 0.1.2.
 No failures.
+
+## 2026-12-15T12:20:50Z — Wave 11
+Wave11 +12 kernel-checked core theorems (eq_zero_of_not_pos,
+pos_of_ne_zero, add_lt_add_left, min/max/gcd comm, Bool not_not/
+and_self, Option map_id/map_some, Prod fst_snd, Int add_comm),
+axiom audit clean (propext/Quot.sound or none), corpus 111 total
+(100 milestone); artifact HCSMATH-2026-0008; VERSION 0.1.3.
+Python 69/69. No failures.
