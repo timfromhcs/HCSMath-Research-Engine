@@ -13,7 +13,7 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from hcsmath.repl_adapter import repl_probe  # noqa: E402
+from hcsmath.repl_adapter import LeanReplSession, find_repl_cmd, repl_probe  # noqa: E402
 
 COMMANDS = [
     "def smokeProbeNat : Nat := 41",
@@ -31,6 +31,25 @@ def main() -> int:
     if ev["errors"] or ev["sorries"] or ev["responses"] != len(COMMANDS):
         print("REPL smoke: FAILED (errors/sorries/incomplete)")
         return 1
+    # Tactic-mode roundtrip (upstream experimental): open a goal at a
+    # placeholder proof, then close it with `exact trivial`.
+    cmd = find_repl_cmd()
+    if not cmd:
+        print("REPL smoke: no REPL command found for tactic section")
+        return 1
+    with LeanReplSession(cmd, timeout_s=120) as s:
+        opened = s.command("theorem smoke_tactic_true : True := by sorry")
+        sorries = opened.get("sorries") or []
+        if not sorries or "proofState" not in sorries[0]:
+            print(f"REPL smoke tactic: no proofState in response: {opened}")
+            return 1
+        after = s.tactic("exact trivial", sorries[0]["proofState"])
+    goals = after.get("goals")
+    print(f"tactic response: {after}")
+    if goals != []:
+        print("REPL smoke tactic: FAILED (expected empty goals)")
+        return 1
+    print("REPL smoke tactic: OK")
     print("REPL smoke: OK")
     return 0
 

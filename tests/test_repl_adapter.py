@@ -19,6 +19,10 @@ FAKE_REPL = textwrap.dedent("""
             if not buf.strip():
                 continue
             req = json.loads(buf); buf = ""
+            if "tactic" in req:
+                sys.stdout.write(json.dumps({"proofState": 99, "goals": []}) + "\\n")
+                sys.stdout.flush()
+                continue
             env += 1
             cmd = req.get("cmd", "")
             resp = {"env": env, "messages": []}
@@ -56,6 +60,15 @@ class TestReplAdapter(unittest.TestCase):
             r2 = s.command("theorem t : True := by sorry")
             self.assertEqual(r2["env"], 2)
             self.assertEqual(len(r2["sorries"]), 1)
+
+    def test_tactic_mode_roundtrip(self):
+        td, cmd = _fake_cmd()
+        self.addCleanup(td.cleanup)
+        with LeanReplSession(cmd, timeout_s=10) as s:
+            opened = s.command("theorem t : True := by sorry")
+            ps = opened["sorries"][0]["proofState"]
+            after = s.tactic("exact trivial", ps)
+            self.assertEqual(after["goals"], [])
 
     def test_probe_evidence_never_verified(self):
         td, cmd = _fake_cmd()
