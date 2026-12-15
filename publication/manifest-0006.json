@@ -1,0 +1,15 @@
+{
+  "files": {
+    "CHANGELOG.md": "e07201ff3a6d51bdba8886dac47fe3a4842b5147ea17e882d662f51adce07547",
+    "PUBLICATION_INDEX.md": "f4d4e276a18f02177889bfb801ccfe1e6ffba234b85b8b47ca9f269cdf0f2fc9",
+    "RESEARCH_LOG.md": "1a1e6fabfafdd1cb7d49f36e34eb78f7b59c628d74bca71969b3ff68d177178c",
+    "STATUS.md": "5b6f196cd592fce9a877eb4d97a9f577989cd11497741ee2028846f799314ede",
+    "VERIFIED_RESULTS.md": "d4d7c7c52d29fd77b4799086c61a3e8d6653f67ae893f88c3edfd531f99338db",
+    "VERSION": "297b50f08386d3521f8fdaf2f78eb8d9d0acdf452d2e61596905fba37208c792",
+    "lean/HCSMath.lean": "5fc94d7a8d2ec09ea871c085f5956abff295b6424259932d0b8cd5d8b3bffe59",
+    "lean/HCSMath/Wave9.lean": "98b4ab12e2ec75e518e5f5dea569399698bc2031c01fef8e27de107ecaec2a76",
+    "publication/2026-12-15-wave9-checkpoint.md": "d115f54cd7f327d603620bcfc17f5b1f4244b251bf48ce7227ea716408c33178"
+  },
+  "id": "HCSMATH-2026-0006",
+  "utc": "2026-12-15T12:13:02Z"
+}

@@ -127,3 +127,12 @@ at the end of the file is recorded here.
   75 formally verified exact propositions.
 - Wave7 CI run 49536186078 success; v0.1.1 auto-released
   2026-12-15T12:08:17Z.
+
+## Wave 9 (2026-12-15T12:13:02Z)
+
+- Wave9: 12 core-Lean theorems in `lean/HCSMath/Wave9.lean`
+  kernel-checked locally, Lean 4.36.0, exit 0, axiom audit clean
+  (only propext/Quot.sound or none, no placeholder axiom).
+  Prior art: standard Nat/List/Bool/Int lemmas; no novelty claimed.
+- Corpus total: 83 core theorems (71+12) + 4 Mathlib =
+  87 formally verified exact propositions.

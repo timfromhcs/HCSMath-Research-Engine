@@ -58,3 +58,6 @@ GitHub repo created 2026-12-15: https://github.com/timfromhcs/HCSMath-Research-E
 
 | HCSMATH-2026-0005 | 2026-12-15T12:10:14Z | Wave8 checkpoint | formally_verified (12 Wave8 theorems) | publication/2026-12-15-wave8-checkpoint.md |
 - Release v0.1.1: https://github.com/timfromhcs/HCSMath-Research-Engine/releases/tag/v0.1.1 (published 2026-12-15T12:08:17Z)
+
+| HCSMATH-2026-0006 | 2026-12-15T12:13:02Z | Wave9 checkpoint | formally_verified (12 Wave9 theorems) | publication/2026-12-15-wave9-checkpoint.md |
+- VERSION unchanged 0.1.2; no new release in this slice.
