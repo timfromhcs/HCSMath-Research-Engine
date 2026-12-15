@@ -77,6 +77,16 @@ class TestPackaging(unittest.TestCase):
         std = (ROOT / "docs/PROOF_DOCUMENTATION.md").read_text(encoding="utf-8")
         self.assertIn("Mathlib", std)
 
+    def test_repl_smoke_job_pins_toolchain_matching_repl(self):
+        wf = (ROOT / ".github/workflows/packaging.yml").read_text(
+            encoding="utf-8")
+        self.assertIn("repl-smoke", wf)
+        self.assertIn("1b9fdf8ab81e52ba8651207c07e405129de2ffbe", wf)
+        self.assertIn("scripts/repl_smoke.py", wf)
+        smoke = (ROOT / "scripts/repl_smoke.py").read_text(encoding="utf-8")
+        self.assertIn("repl_probe", smoke)
+        self.assertIn("formally verified", smoke)  # honesty note present
+
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")
         self.assertIn("kein Lean-Kernel", page)

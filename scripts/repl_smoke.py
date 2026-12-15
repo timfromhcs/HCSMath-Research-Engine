@@ -1,0 +1,39 @@
+#!/usr/bin/env python3
+"""Smoke-test a real Lean REPL binary through hcsmath.repl_adapter.
+
+Expected: a REPL built against this repo's pinned toolchain
+(leanprover/lean4:v4.36.0), e.g. leanprover-community/repl at commit
+1b9fdf8ab81e52ba8651207c07e405129de2ffbe ("bump toolchain to v4.36.0").
+Discovery follows repl_adapter.find_repl_cmd (HCSMATH_REPL_CMD env,
+PATH, or lean/.lake/build/bin/repl). Exit 0 iff the probe ran with
+zero errors and zero placeholder proofs. Exploration evidence only -
+this never marks anything formally verified.
+"""
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from hcsmath.repl_adapter import repl_probe  # noqa: E402
+
+COMMANDS = [
+    "def smokeProbeNat : Nat := 41",
+    "theorem smoke_true : True := trivial",
+    "example : smokeProbeNat + 1 = 42 := rfl",
+]
+
+
+def main() -> int:
+    ev = repl_probe(COMMANDS, timeout_s=120)
+    print(ev)
+    if not ev["repl_available"]:
+        print("REPL smoke: REPL not found (build pinned REPL first)")
+        return 1
+    if ev["errors"] or ev["sorries"] or ev["responses"] != len(COMMANDS):
+        print("REPL smoke: FAILED (errors/sorries/incomplete)")
+        return 1
+    print("REPL smoke: OK")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
