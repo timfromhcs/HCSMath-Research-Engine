@@ -74,6 +74,7 @@ class TestPackaging(unittest.TestCase):
                        "theorem sq_div_add_sq_div_add_sq_div_ge",
                        "theorem nesbitt",
                        "theorem geom_mean_le_arith_mean_two",
+                       "theorem harmonic_mean_le_geom_mean_two",
                        "Titu's lemma (Engel form), two terms",
                        "Nesbitt's inequality",
                        "#print axioms HCSMath.four_mul_le_add_sq"]:
