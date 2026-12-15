@@ -122,6 +122,23 @@ def audit_repo(root: Path) -> dict:
                              verified_text):
                 failures.append(f"AmGm theorem not in VERIFIED_RESULTS.md: {name}")
 
+    # Corpus freeze (PLAN V6 gate): inventoried theorems must not be
+    # removed or renamed; additions are allowed.
+    freeze = root / "research/CORPUS_FREEZE_2026-12-15.txt"
+    if freeze.is_file():
+        frozen = {ln.strip() for ln in
+                  _read_text(freeze, failures, "CORPUS_FREEZE").splitlines()
+                  if ln.strip() and not ln.startswith("#")}
+        current: set[str] = set()
+        for f in (root / "lean/HCSMath").glob("*.lean"):
+            blanked = _blank_comments_and_strings(_safe_read(f))
+            for nm in re.findall(
+                    r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+(\S+)",
+                    blanked, re.M):
+                current.add(f"{f.name}:{nm}")
+        for name in sorted(frozen - current):
+            failures.append(f"frozen corpus theorem missing/renamed: {name}")
+
     theorems, tests = count_theorems(root), count_tests(root)
     readme = _read_text(root / "README.md", failures, "README.md")
     badges = re.findall(r"declarations-(\d+)-blueviolet", readme)
