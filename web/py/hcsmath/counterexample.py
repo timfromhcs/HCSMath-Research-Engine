@@ -98,6 +98,22 @@ def _has_nested_quantifier(node, depth: int = 0) -> bool:
     return False
 
 
+def _exists_without_forall(node, under_forall: bool = False) -> bool:
+    """F-H8: an Exists not enclosed by any ForAll has no searched outer
+    variable, so witnesses above the bound are invisible; a reported
+    counterexample of {} then means 'no witness within bound', not
+    falsity of the statement."""
+    if isinstance(node, Exists):
+        return not under_forall
+    if isinstance(node, ForAll):
+        return _exists_without_forall(node.body, True)
+    for attr in ("left", "right", "body", "expr", "lower", "upper"):
+        child = getattr(node, attr, None)
+        if child is not None and _exists_without_forall(child, under_forall):
+            return True
+    return False
+
+
 def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     """Search assignments (values 0..bound inclusive) to free variables --
     and, for a top-level ``forall``, to its bound variable -- that falsify
@@ -113,6 +129,11 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                    "witnesses above the bound are invisible and inner "
                    "ranges coupled to the bound can manufacture spurious "
                    "counterexamples (F-H7)")
+    elif _exists_without_forall(stmt):
+        warning = ("top-level exists without an enclosing forall: "
+                   "witnesses above the bound are invisible; an empty "
+                   "{} counterexample means no witness within bound, "
+                   "not falsity (F-H8)")
     checked = 0
     for values in itertools.product(range(bound + 1), repeat=len(names)):
         env = dict(zip(names, values)); checked += 1
