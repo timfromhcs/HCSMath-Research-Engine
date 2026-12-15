@@ -36,7 +36,7 @@ jobs:
       - name: Generate SHA256SUMS for wheel artifacts
         run: |
           python3 scripts/checksums.py dist-test/*.whl dist-test/*.tar.gz --out dist-test/SHA256SUMS.txt
-          python3 scripts/checksums.py --verify dist-test/SHA256SUMS.txt
+          python3 scripts/checksums.py --verify dist-test/SHA256SUMS.txt --strict
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: hcsmath-wheel
@@ -139,7 +139,7 @@ jobs:
         shell: pwsh
         run: |
           python scripts/checksums.py dist-exe/HCSMath.exe dist-installer/HCSMath-Setup.exe --out dist-installer/SHA256SUMS.txt
-          python scripts/checksums.py --verify dist-installer/SHA256SUMS.txt
+          python scripts/checksums.py --verify dist-installer/SHA256SUMS.txt --strict
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: hcsmath-windows
