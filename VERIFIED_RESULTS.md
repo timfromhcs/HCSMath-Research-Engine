@@ -266,3 +266,13 @@ at the end of the file is recorded here.
 - Source in RESEARCH_LOG.md addendum 5 (Brilliant AM-GM page,
   checked 2026-12-15). No novelty claimed.
 - Corpus total: 170 formally verified declarations.
+
+## Harmonic-geometric mean inequality (Lead, 2026-12-15T14:05Z)
+- `HCSMath.harmonic_mean_le_geom_mean_two` in
+  lean/HCSMath/AmGm.lean: 2ab/(a+b) <= sqrt(ab) for positive
+  reals, completing the HM-GM-AM chain with
+  geom_mean_le_arith_mean_two. Kernel-checked by CI run
+  49558228518 (Lean 4.36.0, lake build exit 0, first attempt),
+  axiom audit clean: [propext, Classical.choice, Quot.sound].
+- Classical inequality, no novelty claimed.
+- Corpus total: 171 formally verified declarations.

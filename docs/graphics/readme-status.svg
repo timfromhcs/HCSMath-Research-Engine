@@ -5,9 +5,9 @@
 <rect x="184" y="48" width="57" height="18" rx="4" fill="#7ea6e0"/>
 <text x="249" y="63" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">15</text>
 <text x="18" y="91" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">test_methods</text>
-<rect x="184" y="74" width="535" height="18" rx="4" fill="#7ea6e0"/>
-<text x="727" y="89" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">140</text>
+<rect x="184" y="74" width="532" height="18" rx="4" fill="#7ea6e0"/>
+<text x="724" y="89" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">140</text>
 <text x="18" y="117" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">theorems_total</text>
 <rect x="184" y="100" width="650" height="18" rx="4" fill="#7ea6e0"/>
-<text x="842" y="115" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">170</text>
+<text x="842" y="115" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">171</text>
 </svg>

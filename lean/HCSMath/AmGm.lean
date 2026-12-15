@@ -47,6 +47,9 @@ No novelty is claimed; these are classical textbook inequalities.
 - `HCSMath.geom_mean_le_arith_mean_two`: the classical two-variable
   AM-GM itself: for nonnegative reals `a`, `b`,
   `Real.sqrt (a * b) ≤ (a + b) / 2`.
+- `HCSMath.harmonic_mean_le_geom_mean_two`: the left half of the
+  harmonic-geometric-arithmetic chain: for positive reals `a`, `b`,
+  `2 * a * b / (a + b) ≤ Real.sqrt (a * b)`.
 
 ## Implementation notes
 
@@ -239,6 +242,27 @@ theorem geom_mean_le_arith_mean_two {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
   rw [Real.sqrt_mul ha]
   nlinarith [h, hsqa, hsqb]
 
+/-- **Harmonic-geometric mean inequality, two variables.** For
+positive real numbers `a` and `b`,
+`2 * a * b / (a + b) ≤ Real.sqrt (a * b)`.
+
+Together with `geom_mean_le_arith_mean_two` this pins the classical
+chain harmonic mean ≤ geometric mean ≤ arithmetic mean for two
+positive numbers. Proof idea: clearing the denominator reduces the
+claim to `2 * (a * b) ≤ Real.sqrt (a * b) * (a + b)`; writing
+`a * b` as `Real.sqrt (a * b) ^ 2` and using AM-GM for the
+nonnegative factor `(a + b) - 2 * Real.sqrt (a * b)` closes it. -/
+theorem harmonic_mean_le_geom_mean_two {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    2 * a * b / (a + b) ≤ Real.sqrt (a * b) := by
+  have hsum : (0 : ℝ) < a + b := add_pos ha hb
+  have hgm := geom_mean_le_arith_mean_two ha.le hb.le
+  have hsq : Real.sqrt (a * b) ^ 2 = a * b :=
+    Real.sq_sqrt (mul_pos ha hb).le
+  have hfactor : (0 : ℝ) ≤ Real.sqrt (a * b) * ((a + b) - 2 * Real.sqrt (a * b)) :=
+    mul_nonneg (Real.sqrt_nonneg _) (by linarith)
+  rw [div_le_iff₀ hsum]
+  nlinarith [hfactor, hsq]
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -253,3 +277,4 @@ end HCSMath
 #print axioms HCSMath.sq_div_add_sq_div_add_sq_div_ge
 #print axioms HCSMath.nesbitt
 #print axioms HCSMath.geom_mean_le_arith_mean_two
+#print axioms HCSMath.harmonic_mean_le_geom_mean_two
