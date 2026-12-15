@@ -9,12 +9,14 @@ import Mathlib
 # IMO 2010 Problem 4 — complex unit-circle model
 
 Status: **the IMO statement below is NOT formally verified.**
-`Imo2010P4ComplexStatement` is defined, not proved. The one proved
-result in this file is the power-of-the-point identity
+`Imo2010P4ComplexStatement` is defined, not proved. The proved
+results in this file are the power-of-the-point identity
 `imo2010P4_power_of_point` (exact proposition
-`Imo2010P4PowerOfPoint`), and only that identity may be cited as
-kernel-checked, subject to the axiom audit printed at the end of
-this file. It does not prove the IMO conclusion.
+`Imo2010P4PowerOfPoint`) and the second-intersection formula
+`imo2010P4_second_intersection_formula` (exact proposition
+`Imo2010P4SecondIntersectionFormula`), and only those may be cited
+as kernel-checked, subject to the axiom audits printed at the end
+of this file. Neither proves the IMO conclusion.
 
 Context: `HCSMath.Imo2010P4Statement` (in `HCSMath/Imo2010P4.lean`)
 formalizes the official statement in Euclidean terms. Per the
@@ -25,8 +27,9 @@ rational functions of `P` and the conclusion becomes an algebraic
 identity, with configuration cases handled algebraically instead
 of by directed-angle case splits. This file is step 1 of that
 route: the complex-model statement, with the same fidelity
-discipline, plus step 1 of the algebraic skeleton (the
-power-of-the-point identity, proved below). **Equivalence with the Euclidean statement is not
+discipline, plus the algebraic skeleton steps proved below (the
+power-of-the-point identity and the rational second-intersection
+formula). **Equivalence with the Euclidean statement is not
 claimed here** — that bridge (unit-circle normalization of a
 general triangle, interior = strict barycentric coordinates,
 tangent characterization) is its own lemma for a later slice.
@@ -75,15 +78,30 @@ coordinate expansions; the proof below does exactly that
 `linear_combination` with the three unit-circle equations and the
 tangency equation).
 
-Step 2 (later): with `‖s - c‖ = ‖s - p‖`, the identity pins `p`
-to a real-algebraic curve; substituting the rational expressions
-for `k, l, m` as second intersections (for a chord through `a`
-and `p`, `k` is determined by `k + a * conj k`-style relations
-from `‖k‖ = 1` and real collinearity) should reduce
-`‖m - k‖ = ‖m - l‖` to an identity in `a, b, c, p` and their
-conjugates with `conj a = a⁻¹` etc. on the unit circle. Whether
-that computation stays tractable is the open risk the Lead named;
-directed angles are the fallback.
+Step 2 is the rational second-intersection formula, stated below
+as `Imo2010P4SecondIntersectionFormula` and proved as
+`imo2010P4_second_intersection_formula` (Lead's signed decision,
+Issue #1 comment 7737491290): for a vertex `a` on the unit circle
+and `p ≠ a`, the point `k = (p - a) / (1 - a * conj p)` lies on
+the unit circle, satisfies the chord equation
+`p + a * k * conj p = a + k` (the line through `a` and `k`, in
+complex form), and is the unique point satisfying that equation.
+Applied cyclically with `a := b` and `a := c` this gives the
+rational expressions for `l` and `m`; no separate copies are
+formalized. Note `k ≠ a` is NOT claimed: for `p` on the tangent
+line at `a` (e.g. `a = 1`, `p = 1 + i`) the formula gives `k = a`,
+the double intersection; distinctness needs the interior
+hypothesis and belongs to a later slice, as does converting the
+chord equation to the real-parameter collinearity used in
+`Imo2010P4ComplexStatement`.
+
+Step 3 (later): with `‖s - c‖ = ‖s - p‖`, the power identity pins
+`p` to a real-algebraic curve; substituting the rational
+expressions for `k, l, m` should reduce `‖m - k‖ = ‖m - l‖` to an
+identity in `a, b, c, p` and their conjugates with
+`conj a = a⁻¹` etc. on the unit circle. Whether that computation
+stays tractable is the open risk the Lead named; directed angles
+are the fallback.
 
 Made with love by HCSMEDIA and TimFromHCS.
 -/
@@ -168,9 +186,80 @@ theorem imo2010P4_power_of_point : Imo2010P4PowerOfPoint := by
   rw [hs_re, hs_im]
   linear_combination (1 - t) * ha' + t * hb' - hc' - 2 * htang'
 
+/-- **Second-intersection formula.** For `a` on the unit circle and
+`p ≠ a`, the rational expression `k = (p - a) / (1 - a * conj p)`
+lies on the unit circle, satisfies the chord equation
+`p + a * k * conj p = a + k`, and is the unique point satisfying
+that equation. Cyclically this gives `l` (with `a := b`) and `m`
+(with `a := c`). Distinctness `k ≠ a` is not claimed (tangent
+case `k = a` occurs for `p` on the tangent line at `a`).
+Proved as `imo2010P4_second_intersection_formula` below. -/
+def Imo2010P4SecondIntersectionFormula : Prop :=
+  ∀ (a p : ℂ), ‖a‖ = 1 → p ≠ a →
+    let k := (p - a) / (1 - a * (starRingEnd ℂ p))
+    ‖k‖ = 1 ∧
+    p + a * k * (starRingEnd ℂ p) = a + k ∧
+    ∀ k' : ℂ, p + a * k' * (starRingEnd ℂ p) = a + k' → k' = k
+
+/-- **Second-intersection formula, proved.** Exact proposition
+`Imo2010P4SecondIntersectionFormula`, nothing stronger; in
+particular this does not prove `Imo2010P4ComplexStatement` or the
+IMO 2010 Problem 4 conclusion.
+
+Proof: write `d = 1 - a * conj p`. From `‖a‖ = 1`,
+`a * conj a = 1` (coordinate expansion), so
+`d = a * conj (a - p)`, hence `d ≠ 0` when `p ≠ a` and
+`‖d‖ = ‖p - a‖`, which gives `‖k‖ = 1` for `k = (p - a) / d`.
+The chord equation and uniqueness are then the single algebraic
+identity `k' * d = p - a` rearranged (`linear_combination`). -/
+theorem imo2010P4_second_intersection_formula :
+    Imo2010P4SecondIntersectionFormula := by
+  intro a p ha hpa
+  set d := 1 - a * (starRingEnd ℂ p) with hd
+  have ha' : a.re ^ 2 + a.im ^ 2 = 1 := by
+    have hsq : ‖a‖ ^ 2 = a.re ^ 2 + a.im ^ 2 := by
+      rw [Complex.sq_norm, Complex.normSq_apply]
+      ring
+    rw [← hsq, ha]
+    norm_num
+  have haa : a * (starRingEnd ℂ a) = 1 := by
+    apply Complex.ext <;>
+      simp only [Complex.mul_re, Complex.mul_im, Complex.conj_re,
+        Complex.conj_im, Complex.one_re, Complex.one_im]
+    · linear_combination ha'
+    · ring
+  have hden_eq : d = a * (starRingEnd ℂ (a - p)) := by
+    rw [hd, map_sub, mul_sub, haa]
+  have ha0 : a ≠ 0 := by
+    intro h
+    rw [h] at ha
+    simp at ha
+  have hden : d ≠ 0 := by
+    rw [hden_eq]
+    apply mul_ne_zero ha0
+    simp [sub_ne_zero, Ne.symm hpa]
+  have hnorm_den : ‖d‖ = ‖p - a‖ := by
+    rw [hden_eq]
+    simp [norm_mul, ha, norm_sub_rev]
+  have hk : (p - a) / d * d = p - a := div_mul_cancel₀ _ hden
+  show ‖(p - a) / d‖ = 1 ∧
+    p + a * ((p - a) / d) * (starRingEnd ℂ p) = a + (p - a) / d ∧
+    ∀ k' : ℂ, p + a * k' * (starRingEnd ℂ p) = a + k' →
+      k' = (p - a) / d
+  refine ⟨?_, ?_, ?_⟩
+  · rw [norm_div, hnorm_den]
+    exact div_self (norm_ne_zero_iff.mpr (sub_ne_zero.mpr hpa))
+  · apply mul_right_cancel₀ hden
+    linear_combination
+      (a * (starRingEnd ℂ p) - 1) * hk + (p - a) * hd
+  · intro k' hk'
+    rw [eq_div_iff hden]
+    linear_combination -hk' + k' * hd
+
 end HCSMath
 
--- Axiom audit for the one proved result above. Output is printed
+-- Axiom audits for the proved results above. Output is printed
 -- during `lake build`; expected: only the standard axioms
 -- (propext, Classical.choice, Quot.sound) or none.
 #print axioms HCSMath.imo2010P4_power_of_point
+#print axioms HCSMath.imo2010P4_second_intersection_formula
