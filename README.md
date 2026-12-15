@@ -14,7 +14,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-173%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-174%20passing-success)
 ![Lean declarations](https://img.shields.io/badge/Lean%20declarations-190-blueviolet)
 
 </div>
@@ -113,7 +113,7 @@ distinction mechanical:
 ## Current status — honest numbers
 
 Version **0.6.0** (latest release). Corpus: **190** Lean declarations.
-Tests: **173** automated Python tests (1 skipped when the optional Z3
+Tests: **174** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
@@ -227,7 +227,7 @@ pip install -r requirements-dev.txt
 ## Quickstart
 
 ```bash
-# Python engine + full test suite (173 tests, 1 may skip without Z3)
+# Python engine + full test suite (174 tests, 1 may skip without Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
 # Core Lean check (no Mathlib needed): exit 0 = kernel accepted

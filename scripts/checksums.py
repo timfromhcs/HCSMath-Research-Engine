@@ -52,7 +52,12 @@ def verify_checksums(manifest: Path) -> list[str]:
             failures.append(f"malformed line: {line!r}")
             continue
         expected, rel = parts[0].lower(), parts[1].lstrip("*")
+        # Entries may be relative to the manifest dir OR to the cwd from
+        # which the manifest was generated (packaging CI writes e.g.
+        # dist-installer/SHA256SUMS.txt listing dist-exe/HCSMath.exe).
         target = base / rel
+        if not target.is_file() and (Path.cwd() / rel).is_file():
+            target = Path.cwd() / rel
         if not target.is_file():
             failures.append(f"missing file: {rel}")
         elif sha256_file(target) != expected:

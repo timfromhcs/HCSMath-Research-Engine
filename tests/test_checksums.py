@@ -31,6 +31,27 @@ class TestChecksums(unittest.TestCase):
             failures = mod.verify_checksums(manifest)
             self.assertTrue(any("b.exe" in f for f in failures))
 
+    def test_verify_resolves_cwd_relative_entries(self):
+        # Manifest in a subdir listing cwd-relative paths (packaging CI).
+        mod = _load()
+        import os
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            (base / "exe").mkdir()
+            target = base / "exe" / "app.exe"
+            target.write_bytes(b"exe")
+            sub = base / "installer"
+            sub.mkdir()
+            manifest = sub / "SHA256SUMS.txt"
+            digest = mod.sha256_file(target)
+            manifest.write_text(f"{digest}  exe/app.exe\n", encoding="utf-8")
+            old = os.getcwd()
+            try:
+                os.chdir(base)
+                self.assertEqual(mod.verify_checksums(manifest), [])
+            finally:
+                os.chdir(old)
+
     def test_missing_file_reported(self):
         mod = _load()
         with tempfile.TemporaryDirectory() as td:
