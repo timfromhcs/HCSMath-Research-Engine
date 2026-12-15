@@ -17,7 +17,7 @@ green; no release spam per commit.
 
 ## v0.6.17 — 2026-12-15
 
-- Auditor round-4 fixes (Helper report 7747779337): hunt attempt
+- Auditor round-4 fixes (Helper report 7749688398): hunt attempt
   log no longer records bound-coupled counterexamples as closed;
   corpus-freeze file is mandatory in self-audit with a 201-entry
   count guard. Hunt round 5 merged with Lead runner receipt
