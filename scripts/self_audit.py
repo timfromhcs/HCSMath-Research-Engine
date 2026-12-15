@@ -129,7 +129,7 @@ def audit_repo(root: Path) -> dict:
     # frozen set itself cannot be substituted silently. (Gutting a
     # statement while keeping its name is NOT detected by this -
     # statement-hash pinning remains future work, recorded honestly.)
-    _FREEZE_SHA256 = "c6b8c085de70320e66653274f26c5e292fd44028a09dc867241888c4b85d148e"
+    _FREEZE_SHA256 = "9268f2414738c973820f142d1f51d0785427dd54ac4840542c8435517447477c"
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.
@@ -148,22 +148,39 @@ def audit_repo(root: Path) -> dict:
         failures.append("corpus freeze inventory missing: "
                         "research/CORPUS_FREEZE_2026-12-15.txt")
     if freeze.is_file():
-        frozen = {ln.strip() for ln in
-                  _read_text(freeze, failures, "CORPUS_FREEZE").splitlines()
-                  if ln.strip() and not ln.startswith("#")}
-        current: set[str] = set()
+        # v2 format: file:name:sha256(normalized statement text).
+        frozen: dict[str, str] = {}
+        for ln in _read_text(freeze, failures, "CORPUS_FREEZE").splitlines():
+            ln = ln.strip()
+            if not ln or ln.startswith("#"):
+                continue
+            parts = ln.rsplit(":", 1)
+            if len(parts) != 2 or len(parts[1]) != 64:
+                failures.append(f"malformed freeze entry: {ln[:80]!r}")
+                continue
+            frozen[parts[0]] = parts[1]
+        current: dict[str, str] = {}
         for f in (root / "lean/HCSMath").glob("*.lean"):
             blanked = _blank_comments_and_strings(_safe_read(f))
-            for nm in re.findall(
+            for mm in re.finditer(
                     r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+(\S+)",
                     blanked, re.M):
-                current.add(f"{f.name}:{nm}")
+                end = blanked.find(":=", mm.start())
+                seg = blanked[mm.start():end if end > 0 else mm.end()]
+                norm = " ".join(seg.split())
+                import hashlib as _hl2
+                current[f"{f.name}:{mm.group(1)}"] = \
+                    _hl2.sha256(norm.encode("utf-8")).hexdigest()
         if len(frozen) != 201:
             failures.append(
                 f"corpus freeze inventory entry count {len(frozen)} != 201 "
                 "(frozen set itself must not shrink silently)")
-        for name in sorted(frozen - current):
+        for name in sorted(set(frozen) - set(current)):
             failures.append(f"frozen corpus theorem missing/renamed: {name}")
+        for name in sorted(set(frozen) & set(current)):
+            if frozen[name] != current[name]:
+                failures.append(
+                    f"frozen corpus theorem statement changed: {name}")
 
     theorems, tests = count_theorems(root), count_tests(root)
     readme = _read_text(root / "README.md", failures, "README.md")

@@ -28,23 +28,33 @@ class TestSelfAudit(unittest.TestCase):
         mod = _load()
         freeze = ROOT / "research/CORPUS_FREEZE_2026-12-15.txt"
         self.assertTrue(freeze.is_file())
-        frozen = {ln.strip() for ln in
-                  freeze.read_text(encoding="utf-8").splitlines()
-                  if ln.strip() and not ln.startswith("#")}
+        frozen = {}
+        for ln in freeze.read_text(encoding="utf-8").splitlines():
+            ln = ln.strip()
+            if ln and not ln.startswith("#"):
+                key, _, h = ln.rpartition(":")
+                frozen[key] = h
         self.assertEqual(len(frozen), 201)
+        import hashlib as _hl
         from hcsmath.audit import _blank_comments_and_strings
-        current = set()
+        current = {}
         for f in (ROOT / "lean/HCSMath").glob("*.lean"):
             blanked = _blank_comments_and_strings(
                 f.read_text(encoding="utf-8"))
-            for nm in _re.findall(
+            for mm in _re.finditer(
                     r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+(\S+)",
                     blanked, _re.M):
-                current.add(f"{f.name}:{nm}")
-        # Freeze rule: no removals/renames (frozen ⊆ current);
-        # additions after the freeze are allowed and expected.
-        self.assertTrue(frozen <= current,
-                        f"frozen theorems missing/renamed: {sorted(frozen - current)}")
+                end = blanked.find(":=", mm.start())
+                seg = blanked[mm.start():end if end > 0 else mm.end()]
+                norm = " ".join(seg.split())
+                current[f"{f.name}:{mm.group(1)}"] = \
+                    _hl.sha256(norm.encode("utf-8")).hexdigest()
+        # Freeze rule: no removals/renames/statement changes for frozen
+        # entries; additions after the freeze are allowed and expected.
+        self.assertTrue(set(frozen) <= set(current),
+                        f"frozen theorems missing/renamed: {sorted(set(frozen) - set(current))}")
+        for k, h in frozen.items():
+            self.assertEqual(current[k], h, f"statement changed: {k}")
 
     def test_counts_match_live_recount(self):
         mod = _load()
