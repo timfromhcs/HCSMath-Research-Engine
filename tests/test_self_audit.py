@@ -41,7 +41,10 @@ class TestSelfAudit(unittest.TestCase):
                     r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+(\S+)",
                     blanked, _re.M):
                 current.add(f"{f.name}:{nm}")
-        self.assertEqual(frozen, current)
+        # Freeze rule: no removals/renames (frozen ⊆ current);
+        # additions after the freeze are allowed and expected.
+        self.assertTrue(frozen <= current,
+                        f"frozen theorems missing/renamed: {sorted(frozen - current)}")
 
     def test_counts_match_live_recount(self):
         mod = _load()

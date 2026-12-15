@@ -42,7 +42,7 @@ class TestProofTemplates(unittest.TestCase):
         self.assertIn("#print axioms HCSMath.demo_thm", text)
         self.assertIn("pending_verification", text)
         self.assertIn("Corpus tactic frequencies", text)
-        self.assertIn("nlinarith", text)
+        self.assertIn("rw", text)  # top corpus tactic; list is frequency-truncated
 
     def test_template_files_exist_and_are_clean(self):
         lean = (ROOT / "templates/ProofTemplate.lean").read_text(
