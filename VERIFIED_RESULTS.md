@@ -452,8 +452,10 @@ at the end of the file is recorded here.
   `imo2010P4_ne_of_not_collinear`, `imo2010P4_radius_pos`, and the
   conditional assembly `imo2010P4_bridge_normalization_of_interior`.
   Kernel-checked by CI run 49587253656 (Lean 4.36.0, lake build
-  success on head 74e4684); in-file `#print axioms` audits present
-  for each proved lemma (standard axioms only expected per footer).
+  success on head 74e4684); additionally re-built locally by Lead
+  2026-12-15 (`lake build HCSMath.Imo2010P4Bridge`, 18255 jobs,
+  success) with `#print axioms` readout for all 11 lemmas:
+  [propext, Classical.choice, Quot.sound] each, no `sorryAx`.
 - Exact scope: transport lemmas + assembly **modulo** the single
   remaining sub-lemma `Imo2010P4BridgeInterior` (strict interior =
   strict barycentric coordinates after normalization), which is
