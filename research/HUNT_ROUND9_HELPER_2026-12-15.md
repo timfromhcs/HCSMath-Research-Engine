@@ -182,3 +182,24 @@ F-H9 wording polarity remains open. Hashes/fidelity pending
 Runner.
 
 Made with love by HCSMEDIA and TimFromHCS.
+
+## Lead Runner receipt (2026-12-15, executed by Lead)
+
+Helper static-traced only (env limit stated in file); Lead ran the
+five exact commands at bound 50 with an attempt log:
+
+1. `∃∀` largest-natural: none_within_bound (bound artefact accepts
+   at n=bound), attempt goals with `detail` prefix
+   `none_within_bound:` + F-H7 text — as predicted.
+2. `∃∃ m=n+100`: counterexample_found, attempt goals with
+   `counterexample_found:` + F-H7 text (nested depth wins over
+   F-H8 via elif order) — as predicted.
+3. Prime bound `n ≤ 50`: none_within_bound unwarned, attempt
+   goals with empty detail — inherent bounded-search limit,
+   as predicted.
+4. Euler polynomial: counterexample_found unwarned, attempt
+   closed with empty detail — genuine CE preserved, as predicted.
+5. Triangular sum: none_within_bound unwarned, attempt goals
+   empty detail — as predicted.
+
+All hunt reports only; formally_verified=false everywhere.
