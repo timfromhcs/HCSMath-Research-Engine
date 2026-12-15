@@ -121,3 +121,10 @@ Next checkpoint: after first CI run.
   +4 Mathlib = 63 formally verified. Python 69/69.
 - Translator >=/> canonicalisation. VERSION 0.1.1, artifact
   HCSMATH-2026-0004. Endless loop every 3 minutes.
+
+## Wave 8 2026-12-15T12:10:14Z
+- Wave7 CI 49536186078 success, auto-release v0.1.1 published
+  2026-12-15T12:08:17Z.
+- Wave8: +12 core theorems kernel-checked (71 core, 75 total
+  formally verified), Python 69/69, artifact HCSMATH-2026-0005,
+  VERSION 0.1.2.
