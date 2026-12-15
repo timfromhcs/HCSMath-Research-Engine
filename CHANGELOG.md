@@ -8,6 +8,17 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.1 — 2026-12-15
+
+- Provenance: packaging CI generates `SHA256SUMS.txt` for wheel/EXE/
+  installer artifacts (`scripts/checksums.py`, verified in CI and locally).
+- Translator fixes from hypothesis-hunt round 1: multi-binder quantifiers,
+  `≠` relation, clear unsupported-predicate errors.
+- README completely rewritten per GitHub best practices (proof corpus,
+  honest limits, quickstart, architecture).
+- Research notes merged: Beal fidelity audit, Erdős #595 independent
+  re-check, problem hunt round 1.
+
 ## v0.6.0 — 2026-12-15
 
 - AGENT_PLAN_V6: path to v1.0 stable with explicit gate checklist
