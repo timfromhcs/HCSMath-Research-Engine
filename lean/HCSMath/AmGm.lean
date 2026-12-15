@@ -8,18 +8,25 @@ import Mathlib
 /-!
 # Two-variable AM-GM corollaries
 
-This file formalizes two elementary corollaries of the two-variable
-arithmetic-geometric mean inequality over the real numbers, together
-with the squared form of AM-GM itself. The verbatim source statement
-for the ratio corollary is recorded in `RESEARCH_LOG.md`
-(2026-12-15): "Let a and b be positive real numbers. Show that
-a / b + b / a ≥ 2." The squared form is the cross-multiplied core of
-the same classical inequality.
+This file formalizes a family of classical inequalities over the
+real numbers around the two-variable arithmetic-geometric mean
+inequality: the squared form, the ratio/product/reciprocal forms,
+the harmonic-geometric-arithmetic chain, Titu's lemma (Engel form)
+for two and three terms, Nesbitt's inequality, Cauchy-Schwarz for
+two and three terms, the AM-GM equality case, quadratic-mean
+domination, and the two-term triangle inequality. Verbatim source
+statements are recorded in `RESEARCH_LOG.md` (2026-12-15; Brilliant
+AM-GM, Titu's Lemma and Cauchy-Schwarz pages). Positivity
+hypotheses are load-bearing where stated (an independent auditor
+pass on 2026-12-15 found explicit sign counterexamples for the
+ratio, reciprocal, product, Titu, Nesbitt and sqrt forms if
+positivity is dropped — see
+`research/HELPER_AUDIT_AMGM_BRIDGE_2026-12-15.md`).
 
-Status: formally verified for the exact statements below. CI run
-49548076915 (2026-12-15) kernel-checked this file (`lake build`,
-exit 0); both theorems depend only on the standard axioms
-(propext, Classical.choice, Quot.sound) — see `VERIFIED_RESULTS.md`.
+Status: formally verified for the exact statements below. Each was
+kernel-checked by CI (`lake build`, exit 0; per-theorem run ids in
+`VERIFIED_RESULTS.md`), and every theorem depends only on the
+standard axioms (propext, Classical.choice, Quot.sound).
 No novelty is claimed; these are classical textbook inequalities.
 
 ## Main statements
@@ -68,10 +75,15 @@ No novelty is claimed; these are classical textbook inequalities.
 
 ## Implementation notes
 
-Both proofs reduce to the single fact that a square is nonnegative:
-`(a + b) ^ 2 - 4 * a * b = (a - b) ^ 2`. The ratio form clears the
-denominators with `field_simp` (using positivity to get
-non-vanishing hypotheses) and then applies the same square fact.
+Most proofs reduce to a single fact: a square is nonnegative, via
+an explicit sum-of-squares identity ((a - b) ^ 2 for AM-GM,
+(a * d - b * c) ^ 2 for two-term Cauchy-Schwarz, the pairwise
+Lagrange sum for three terms, (a * y - b * x) ^ 2 for Titu).
+Forms with denominators clear them with `field_simp` (using
+positivity to get non-vanishing hypotheses) and finish by the
+same square fact. Harmonic-mean positivity is classical (not
+sharp in Lean's totalized sqrt semantics, per the auditor note
+above); it is kept to match the classical statement.
 
 ## References
 
