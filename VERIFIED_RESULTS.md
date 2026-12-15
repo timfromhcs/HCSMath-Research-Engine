@@ -232,3 +232,13 @@ at the end of the file is recorded here.
 - General n-term statement recorded in RESEARCH_LOG.md addendum 3
   (Brilliant, checked 2026-12-15) but NOT claimed/formalized.
 - Corpus total: 166 formally verified declarations.
+
+## Titu three-term + Nesbitt (Lead, 2026-12-15T13:48Z)
+- `HCSMath.sq_div_add_sq_div_add_sq_div_ge` and `HCSMath.nesbitt`
+  in lean/HCSMath/AmGm.lean, kernel-checked by CI run 49554698812
+  (Lean 4.36.0, lake build exit 0, first attempt), axiom audit
+  clean for both: [propext, Classical.choice, Quot.sound].
+- Sources verbatim in RESEARCH_LOG.md addendum 4 (Brilliant
+  Titu's Lemma page incl. Nesbitt section, checked 2026-12-15).
+  No novelty claimed.
+- Corpus total: 168 formally verified declarations.

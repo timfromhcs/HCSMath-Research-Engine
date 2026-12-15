@@ -40,6 +40,10 @@ No novelty is claimed; these are classical textbook inequalities.
 - `HCSMath.sq_div_add_sq_div_ge`: Titu's lemma (Engel form of
   Cauchy-Schwarz) for two terms: for reals `a`, `b` and positive
   reals `x`, `y`, `(a + b) ^ 2 / (x + y) ≤ a ^ 2 / x + b ^ 2 / y`.
+- `HCSMath.sq_div_add_sq_div_add_sq_div_ge`: the three-term form,
+  by applying the two-term form twice.
+- `HCSMath.nesbitt`: **Nesbitt's inequality.** For positive reals
+  `a`, `b`, `c`, `3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
 
 ## Implementation notes
 
@@ -170,6 +174,51 @@ theorem sq_div_add_sq_div_ge {a b x y : ℝ} (hx : 0 < x) (hy : 0 < y) :
     exact div_nonneg (sq_nonneg _) hxy.le
   linarith
 
+/-- **Titu's lemma (Engel form), three terms.** For real numbers
+`a`, `b`, `c` and positive real numbers `x`, `y`, `z`,
+`(a + b + c) ^ 2 / (x + y + z) ≤ a ^ 2 / x + b ^ 2 / y + c ^ 2 / z`.
+
+Proof idea: apply the two-term lemma to the first two terms, then
+again to the combined fraction and the third term. -/
+theorem sq_div_add_sq_div_add_sq_div_ge {a b c x y z : ℝ}
+    (hx : 0 < x) (hy : 0 < y) (hz : 0 < z) :
+    (a + b + c) ^ 2 / (x + y + z) ≤ a ^ 2 / x + b ^ 2 / y + c ^ 2 / z := by
+  have h1 := sq_div_add_sq_div_ge (a := a) (b := b) (x := x) (y := y) hx hy
+  have h2 := sq_div_add_sq_div_ge (a := a + b) (b := c) (x := x + y)
+    (y := z) (add_pos hx hy) hz
+  linarith
+
+/-- **Nesbitt's inequality.** For positive real numbers `a`, `b`, `c`,
+`3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
+
+Proof idea: write each term as a square over a product,
+`a / (b + c) = a ^ 2 / (a * (b + c))`, apply the three-term Engel
+form, and finish with
+`(a + b + c) ^ 2 ≥ 3 * (a * b + b * c + c * a)`, whose difference is
+half the sum of the three squared pairwise differences. -/
+theorem nesbitt {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
+    (3 : ℝ) / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b) := by
+  have h1 : (0 : ℝ) < a * (b + c) := mul_pos ha (add_pos hb hc)
+  have h2 : (0 : ℝ) < b * (c + a) := mul_pos hb (add_pos hc ha)
+  have h3 : (0 : ℝ) < c * (a + b) := mul_pos hc (add_pos ha hb)
+  have ht := sq_div_add_sq_div_add_sq_div_ge (a := a) (b := b) (c := c)
+    (x := a * (b + c)) (y := b * (c + a)) (z := c * (a + b)) h1 h2 h3
+  have e1 : a ^ 2 / (a * (b + c)) = a / (b + c) := by
+    field_simp
+  have e2 : b ^ 2 / (b * (c + a)) = b / (c + a) := by
+    field_simp
+  have e3 : c ^ 2 / (c * (a + b)) = c / (a + b) := by
+    field_simp
+  have hden : a * (b + c) + b * (c + a) + c * (a + b)
+      = 2 * (a * b + b * c + c * a) := by ring
+  have hpos : (0 : ℝ) < 2 * (a * b + b * c + c * a) := by
+    positivity
+  have h3half : (3 : ℝ) / 2 ≤ (a + b + c) ^ 2 / (2 * (a * b + b * c + c * a)) := by
+    rw [le_div_iff₀ hpos]
+    nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+  rw [hden, e1, e2, e3] at ht
+  linarith
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -181,3 +230,5 @@ end HCSMath
 #print axioms HCSMath.eight_mul_le_prod_add
 #print axioms HCSMath.add_sq_le_one_add_sq_mul
 #print axioms HCSMath.sq_div_add_sq_div_ge
+#print axioms HCSMath.sq_div_add_sq_div_add_sq_div_ge
+#print axioms HCSMath.nesbitt

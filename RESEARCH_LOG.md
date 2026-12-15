@@ -188,6 +188,15 @@ sq_div_add_sq_div_ge in AmGm.lean (a,b real; x,y positive).
 The general n-term statement is NOT claimed. Source:
 https://brilliant.org/wiki/titus-lemma/
 
+Addendum 4 (same day): Nesbitt's inequality, verbatim from the same
+Brilliant Titu's Lemma page (checked 2026-12-15): "Let a,b,c in R+.
+Show that a/(b+c) + b/(a+c) + c/(b+a) >= 3/2." Formalized as
+nesbitt in AmGm.lean (denominator order b+c, c+a, a+b — same terms).
+Proof route on that page: Engel form on a^2/(a(b+c)) etc., then
+(a+b+c)^2 >= 3(ab+bc+ca) via pairwise squared differences.
+The three-term Engel form sq_div_add_sq_div_add_sq_div_ge is proved
+by applying the two-term form twice (no n-term claim).
+
 ## 2026-12-15 — Helper: Imo2010P4 fidelity-first slice (statement only)
 
 Signed Lead assignment (Issue #1 comment 7736405064, PGP VALIDSIG
