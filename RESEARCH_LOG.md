@@ -226,6 +226,14 @@ AM-GM/Cauchy-Schwarz context checked 2026-12-15); proof by the
 squared comparison ((a+b)/2)^2 <= (a^2+b^2)/2 via (a-b)^2 >= 0.
 Derived here directly, not presented as a verbatim quote.
 
+Addendum 9 (same day): triangle inequality for two-term vectors,
+from the Brilliant Cauchy-Schwarz page checked 2026-12-15, which
+states the general form sqrt(sum a_i^2) + sqrt(sum b_i^2) >=
+sqrt(sum (a_i+b_i)^2) and notes squaring reduces it to
+Cauchy-Schwarz. Formalized as sqrt_add_sqrt_ge_sqrt_add_two
+(n=2 specialization) in AmGm.lean using cauchy_schwarz_two.
+General inner-product form NOT claimed.
+
 ## 2026-12-15 — Helper: Imo2010P4 fidelity-first slice (statement only)
 
 Signed Lead assignment (Issue #1 comment 7736405064, PGP VALIDSIG

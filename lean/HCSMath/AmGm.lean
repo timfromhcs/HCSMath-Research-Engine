@@ -62,6 +62,9 @@ No novelty is claimed; these are classical textbook inequalities.
 - `HCSMath.arith_le_quadratic_mean_two`: quadratic mean dominates
   arithmetic mean for all reals:
   `(a + b) / 2 ≤ Real.sqrt ((a ^ 2 + b ^ 2) / 2)`.
+- `HCSMath.sqrt_add_sqrt_ge_sqrt_add_two`: triangle inequality for
+  two-term vectors: `Real.sqrt ((a + c) ^ 2 + (b + d) ^ 2)
+  ≤ Real.sqrt (a ^ 2 + b ^ 2) + Real.sqrt (c ^ 2 + d ^ 2)`.
 
 ## Implementation notes
 
@@ -349,6 +352,43 @@ theorem arith_le_quadratic_mean_two (a b : ℝ) :
   rw [Real.sqrt_sq_eq_abs] at h2
   exact (le_abs_self _).trans h2
 
+/-- **Triangle inequality, two terms.** For all real numbers
+`a`, `b`, `c`, `d`,
+`Real.sqrt ((a + c) ^ 2 + (b + d) ^ 2)
+  ≤ Real.sqrt (a ^ 2 + b ^ 2) + Real.sqrt (c ^ 2 + d ^ 2)`.
+
+Proof idea: square both sides (both are nonnegative). With
+`X = Real.sqrt (a ^ 2 + b ^ 2)` and `Y = Real.sqrt (c ^ 2 + d ^ 2)`,
+the squared claim expands to `2 * (a * c + b * d) ≤ 2 * (X * Y)`,
+and `a * c + b * d ≤ X * Y` is the two-term Cauchy-Schwarz
+inequality `cauchy_schwarz_two` after taking square roots
+(`abs_le_of_sq_le_sq`). This is the `n = 2` case of the classical
+triangle inequality for vectors; the general inner-product-space
+form is not claimed here. -/
+theorem sqrt_add_sqrt_ge_sqrt_add_two (a b c d : ℝ) :
+    Real.sqrt ((a + c) ^ 2 + (b + d) ^ 2)
+      ≤ Real.sqrt (a ^ 2 + b ^ 2) + Real.sqrt (c ^ 2 + d ^ 2) := by
+  have hX2 : Real.sqrt (a ^ 2 + b ^ 2) ^ 2 = a ^ 2 + b ^ 2 :=
+    Real.sq_sqrt (by positivity)
+  have hY2 : Real.sqrt (c ^ 2 + d ^ 2) ^ 2 = c ^ 2 + d ^ 2 :=
+    Real.sq_sqrt (by positivity)
+  have hcs := cauchy_schwarz_two a b c d
+  have hXY : a * c + b * d
+      ≤ Real.sqrt (a ^ 2 + b ^ 2) * Real.sqrt (c ^ 2 + d ^ 2) := by
+    have hsq : (a * c + b * d) ^ 2
+        ≤ (Real.sqrt (a ^ 2 + b ^ 2) * Real.sqrt (c ^ 2 + d ^ 2)) ^ 2 := by
+      rw [mul_pow, hX2, hY2]
+      exact hcs
+    exact (le_abs_self _).trans
+      (abs_le_of_sq_le_sq hsq (mul_nonneg (Real.sqrt_nonneg _)
+        (Real.sqrt_nonneg _)))
+  have hsum : (a + c) ^ 2 + (b + d) ^ 2
+      ≤ (Real.sqrt (a ^ 2 + b ^ 2) + Real.sqrt (c ^ 2 + d ^ 2)) ^ 2 := by
+    nlinarith [hXY, hX2, hY2]
+  have hle := Real.sqrt_le_sqrt hsum
+  rwa [Real.sqrt_sq (add_nonneg (Real.sqrt_nonneg _) (Real.sqrt_nonneg _))]
+    at hle
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -368,3 +408,4 @@ end HCSMath
 #print axioms HCSMath.cauchy_schwarz_three
 #print axioms HCSMath.geom_mean_eq_arith_iff
 #print axioms HCSMath.arith_le_quadratic_mean_two
+#print axioms HCSMath.sqrt_add_sqrt_ge_sqrt_add_two
