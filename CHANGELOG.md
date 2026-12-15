@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.9 — 2026-12-15
+
+- Corpus freeze operationalized (PLAN V6 gate): frozen inventory of
+  all 201 theorem names (`research/CORPUS_FREEZE_2026-12-15.txt`)
+  enforced by self-audit — removals/renames fail CI, additions fine.
+
 ## v0.6.8 — 2026-12-15
 
 - SLSA build-provenance attestation for wheel/sdist in packaging CI
