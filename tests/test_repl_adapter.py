@@ -86,6 +86,35 @@ class TestReplAdapter(unittest.TestCase):
         self.assertEqual(ev["sorries"], 0)
         self.assertFalse(ev["formally_verified"])
 
+    def test_timeout_desyncs_session(self):
+        # Stub that answers slowly: first send times out, session must
+        # refuse reuse instead of misreading the late reply as the
+        # answer to the next command (helper auditor finding).
+        slow = textwrap.dedent("""
+            import json, sys, time
+            buf = ""
+            for line in sys.stdin:
+                if line.strip() == "":
+                    if not buf.strip():
+                        continue
+                    buf = ""
+                    time.sleep(2)
+                    sys.stdout.write(json.dumps({"env": 1}) + "\\n")
+                    sys.stdout.flush()
+                else:
+                    buf += line
+        """)
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        p = Path(td.name) / "slow_repl.py"
+        p.write_text(slow, encoding="utf-8")
+        from hcsmath.repl_adapter import LeanReplSession, ReplError
+        with LeanReplSession([sys.executable, str(p)], timeout_s=0.3) as s:
+            with self.assertRaises(ReplError):
+                s.command("def slow := 1")
+            with self.assertRaisesRegex(ReplError, "desynced"):
+                s.command("def other := 2")
+
     def test_probe_evidence_never_verified(self):
         td, cmd = _fake_cmd()
         self.addCleanup(td.cleanup)

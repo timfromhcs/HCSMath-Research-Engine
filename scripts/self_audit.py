@@ -92,6 +92,17 @@ def audit_repo(root: Path) -> dict:
     except Exception as e:  # noqa: BLE001 - reported as finding
         failures.append(f"pyproject unreadable: {e}")
 
+    # Coverage: every AmGm theorem must be cited in VERIFIED_RESULTS.md
+    verified_text = _read_text(root / "VERIFIED_RESULTS.md", failures,
+                               "VERIFIED_RESULTS.md")
+    amgm_path = root / "lean/HCSMath/AmGm.lean"
+    if amgm_path.is_file():
+        names = re.findall(r"^theorem\s+(\w+)",
+                           amgm_path.read_text(encoding="utf-8"), re.M)
+        for name in names:
+            if name not in verified_text:
+                failures.append(f"AmGm theorem not in VERIFIED_RESULTS.md: {name}")
+
     theorems, tests = count_theorems(root), count_tests(root)
     readme = _read_text(root / "README.md", failures, "README.md")
     m = re.search(r"declarations-(\d+)-blueviolet", readme)
