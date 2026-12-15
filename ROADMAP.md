@@ -17,7 +17,7 @@ not when its files exist. Status vocabulary per [AGENTS.md](AGENTS.md).
 | 8 | Publication & timestamping: artifact template, SHA256 manifests, external timestamping decision | First real artifact published with human approval | Scaffolding only (Wave 2) |
 | 9 | Prize tracker monitoring: scheduled re-checks of prize/open-problem status from primary sources | Dated re-check log; stale entries flagged | Data only (Wave 1) |
 | 10 | Self-healing loop hardening: CI failure triage, pin updates, stale-status detection, regression corpus | Loop runs unattended within approved boundaries; failures become blockers, never fake green | Not started |
-| 11 | Public release: license finalized, repo public, release notes, contribution intake | Human approval; tagged release; CI green on the tag | Not started — gated on TimFromHCS |
+| 11 | Public release: license finalized, repo public, release notes, contribution intake | Human approval; tagged release; CI green on the tag | Done v0.1.0 2026-12-15, auto-release active |
 
 ## Non-goals
 
