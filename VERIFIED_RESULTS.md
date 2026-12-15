@@ -396,3 +396,11 @@ at the end of the file is recorded here.
   49570670164 (Lean 4.36.0, lake build exit 0, first attempt),
   axiom audit clean: [propext, Classical.choice, Quot.sound].
 - Corpus total: 185 formally verified declarations.
+
+## Squared arithmetic mean (Lead, 2026-12-15T15:23Z)
+- `HCSMath.sq_arith_mean_le_mean_sq_two` in lean/HCSMath/AmGm.lean:
+  ((a+b)/2)^2 <= (a^2+b^2)/2 for all reals, kernel-checked by
+  CI run 49574690371 (Lean 4.36.0, lake build exit 0, first
+  attempt), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
+- Corpus total: 186 formally verified declarations.
