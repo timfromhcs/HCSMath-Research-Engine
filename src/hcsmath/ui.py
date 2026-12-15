@@ -55,6 +55,7 @@ button { padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
      <span class="badge b-info">i pending_verification = unverified until kernel evidence exists</span></p>
   <nav aria-label="Sections">
     <a href="#dashboard">Dashboard</a><a href="#theorems">Theorems</a>
+    <a href="#campaign">Campaign</a>
     <a href="#statement">Statement check</a><a href="#audit">Audit / kernel</a>
     <a href="#counter">Counter-prover</a>
   </nav>
@@ -72,6 +73,16 @@ button { padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
     <input id="q" type="search" placeholder="e.g. add">
     <button id="search" type="button">Search</button>
     <div id="theorem-list" aria-live="polite">Loading…</div>
+  </section>
+
+  <section id="campaign" aria-labelledby="campaign-h">
+    <h2 id="campaign-h">Campaign (attempt log — measurement, not proof)</h2>
+    <div id="campaign-summary" aria-live="polite">Loading…</div>
+    <div id="campaign-list" aria-live="polite"></div>
+    <div id="campaign-history" aria-live="polite"></div>
+    <p><small>Closed = REPL reported zero goals during search. Candidate only —
+       not formally verified until kernel check + axiom audit pass. Rates are
+       measurements on logged data; always shown as closed/attempts.</small></p>
   </section>
 
   <section id="statement" aria-labelledby="statement-h">
@@ -121,6 +132,13 @@ function badge(status) {
   const m = map[status] || ["b-info", esc(status)];
   return '<span class="badge ' + m[0] + '">' + m[1] + "</span>";
 }
+function outcomeBadge(o) {
+  const map = { closed: ["b-info", "closed (candidate, unverified)"],
+    goals: ["b-info", "goals remain"], error: ["b-warn", "error"],
+    unknown: ["b-warn", "unknown"] };
+  const m = map[o] || ["b-info", esc(o)];
+  return '<span class="badge ' + m[0] + '">' + m[1] + "</span>";
+}
 async function post(path, body) {
   const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
     body: JSON.stringify(body)});
@@ -163,7 +181,49 @@ $("kernel").addEventListener("click", async () =>
 $("counter-search").addEventListener("click", async () =>
   show("counter-out", await post("/counterexample_search",
     {statement: $("cstmt").value, bound: Number($("bound").value)})));
-loadHealth(); loadTheorems();
+async function loadCampaignHistory(hash) {
+  const r = await fetch("/attempts/records?statement_hash=" + encodeURIComponent(hash) + "&limit=100");
+  const d = await r.json();
+  let h = "<h3>History (file order)</h3><table><thead><tr><th>#</th><th>Tactic</th><th>Outcome</th><th>Depth</th><th>Source</th></tr></thead><tbody>";
+  (d.records || []).forEach((rec, i) => {
+    h += "<tr><td>" + (i + 1) + "</td><td><code>" + esc(rec.tactic) + "</code></td><td>" +
+      outcomeBadge(rec.outcome) + "</td><td>" + esc(rec.depth) + "</td><td>" + esc(rec.source) + "</td></tr>";
+  });
+  $("campaign-history").innerHTML = h + "</tbody></table>";
+}
+async function loadCampaign() {
+  try {
+    const s = await (await fetch("/attempts/summary")).json();
+    const corrupt = s.corrupt_lines > 0
+      ? ' <span class="badge b-warn">! ' + esc(s.corrupt_lines) + " corrupt lines skipped</span>" : "";
+    if (!s.log_present) {
+      $("campaign-summary").innerHTML = "<p>No attempt log yet. Attempts are recorded when a search runs with an attempt log configured.</p>" + corrupt;
+      $("campaign-list").textContent = ""; return;
+    }
+    const bo = s.by_outcome || {};
+    $("campaign-summary").innerHTML =
+      "<p>Total attempts: <strong>" + esc(s.total) + "</strong> · Statements: " + esc(s.statements) +
+      " · Closed: " + esc(s.closed) + "/" + esc(s.total) + " (" + esc(Math.round((s.close_rate_overall || 0) * 100)) + "%)" +
+      " · goals: " + esc(bo.goals || 0) + " · error: " + esc(bo.error || 0) +
+      " · unknown: " + esc(bo.unknown || 0) + corrupt + "</p>";
+    const d = await (await fetch("/attempts/statements?limit=50")).json();
+    let h = "<table><thead><tr><th>Statement (command-text hash)</th><th>Attempts</th><th>Closed</th><th>Close rate</th><th>Errors</th><th>Sources</th><th>Tactics tried</th><th>Max depth</th><th></th></tr></thead><tbody>";
+    for (const row of (d.rows || [])) {
+      const srcs = Object.entries(row.sources || {}).map(([k, v]) => esc(k) + ": " + esc(v)).join(", ");
+      h += '<tr><td class="hash" title="' + esc(row.statement_hash) + '">' + esc(String(row.statement_hash).slice(0, 12)) +
+        "…</td><td>" + esc(row.attempts) + "</td><td>" + esc(row.closed) + "</td><td>" + esc(row.closed) + "/" +
+        esc(row.attempts) + " (" + esc(Math.round((row.close_rate || 0) * 100)) + "%)</td><td>" + esc(row.error) +
+        "</td><td>" + srcs + "</td><td>" + esc(row.tactics_tried) + "</td><td>" + esc(row.last_depth_max) +
+        '</td><td><button type="button" data-hash="' + esc(row.statement_hash) + '">History</button></td></tr>';
+    }
+    $("campaign-list").innerHTML = h + "</tbody></table>";
+    document.querySelectorAll("#campaign-list button[data-hash]").forEach(b =>
+      b.addEventListener("click", () => loadCampaignHistory(b.getAttribute("data-hash"))));
+  } catch (e) {
+    $("campaign-summary").textContent = "Campaign log unreachable.";
+  }
+}
+loadHealth(); loadTheorems(); loadCampaign();
 </script>
 </body>
 </html>
