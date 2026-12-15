@@ -8,6 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.19 — 2026-12-15
+
+- Auditor round-5 fixes (Helper reports 7750344688/7750440068):
+  hunt attempt records carry bound-coupling detail (warned CEs
+  no longer indistinguishable); corpus-freeze inventory pinned by
+  LF-normalized SHA256 in self-audit (substitution fails);
+  STATUS checkpoint wording no longer names a latest release
+  (structural S5-1 fix); CHANGELOG citation corrected (S5-2).
+
 ## v0.6.18 — 2026-12-15
 
 - Documentation drift fixes from Helper delta sweep (7749846786):
