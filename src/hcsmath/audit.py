@@ -16,7 +16,7 @@ from pathlib import Path
 
 @dataclass
 class Finding:
-    kind: str          # sorry | admit | axiom | unsafe | native_decide
+    kind: str          # sorry | admit | sorryAx | axiom | unsafe | native_decide
     line: int          # 1-based
     text: str
     severity: str      # error | trust_boundary
@@ -34,7 +34,7 @@ class AuditReport:
         return any(f.kind in ("sorry", "admit") for f in self.findings)
     def summary(self) -> str:
         if self.ok:
-            return f"{self.source_name}: no sorry/admit/axiom/unsafe/native_decide found"
+            return f"{self.source_name}: no sorry/admit/sorryAx/axiom/unsafe/native_decide found"
         parts = [f"{f.kind} at line {f.line}" for f in self.findings]
         return f"{self.source_name}: " + "; ".join(parts)
 
@@ -55,6 +55,15 @@ def _blank_comments_and_strings(src: str) -> str:
                 elif src.startswith("-/", j): depth -= 1; j += 2
                 else: j += 1
             blank(i, j); i = j
+        elif src[i] == "'" and not (i and (src[i-1].isalnum() or src[i-1] in "_'")):
+            # Lean char literal ('a', '"', '\\'', '\\n'); a prime directly
+            # after an identifier char (x') is part of the identifier, not
+            # a char literal, and must not blank following code.
+            m = re.match(r"'(?:\\.|[^'\\])'", src[i:])
+            if m:
+                blank(i, i + m.end()); i += m.end()
+            else:
+                i += 1
         elif src[i] == '"':
             j = i + 1
             while j < n and src[j] != '"':
@@ -65,9 +74,10 @@ def _blank_comments_and_strings(src: str) -> str:
     return "".join(out)
 
 _PATTERNS = [
+    ("sorryAx", re.compile(r"\bsorryAx\b"), "error"),
     ("sorry", re.compile(r"\bsorry\b"), "error"),
     ("admit", re.compile(r"\badmit\b"), "error"),
-    ("axiom", re.compile(r"(?m)^\s*(?:private\s+|protected\s+)?axiom\s+\S+"), "trust_boundary"),
+    ("axiom", re.compile(r"(?m)^\s*(?:(?:@\[[^\]]*\]|private|protected)\s+)*axiom\s+\S+"), "trust_boundary"),
     ("unsafe", re.compile(r"\bunsafe\b"), "trust_boundary"),
     ("native_decide", re.compile(r"\bnative_decide\b"), "trust_boundary"),
 ]

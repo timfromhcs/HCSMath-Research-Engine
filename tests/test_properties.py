@@ -18,7 +18,9 @@ from hcsmath.counterexample import evaluate, search_counterexample
 from hcsmath.db import Status, TheoremDB
 from hcsmath.translator import parse_lean, to_lean
 
-SETTINGS = settings(max_examples=60, deadline=None)
+# derandomize=True: reproducible example generation (pinned seed as
+# evidence); a failure still shrinks and gets pinned as a regression test.
+SETTINGS = settings(max_examples=60, deadline=None, derandomize=True)
 VARS = st.sampled_from(["n", "m", "k"])
 OPS = st.sampled_from(["+", "*", "-", "^"])
 LITS = st.integers(min_value=0, max_value=9)
