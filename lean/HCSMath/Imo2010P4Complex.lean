@@ -8,8 +8,9 @@ import Mathlib
 /-!
 # IMO 2010 Problem 4 — complex unit-circle model
 
-Status: **the IMO statement below is NOT formally verified.**
-`Imo2010P4ComplexStatement` is defined, not proved. The proved
+Status: **the complex-model statement below is proved**
+(`imo2010P4_complex_statement`); equivalence with the Euclidean
+official statement is NOT claimed (bridge lemma outstanding). The proved
 results in this file are the power-of-the-point identity
 `imo2010P4_power_of_point` (exact proposition
 `Imo2010P4PowerOfPoint`), the second-intersection formula
@@ -686,6 +687,119 @@ theorem imo2010P4_norm_identity_from_condition :
   linear_combination
     (‖1 - p * (starRingEnd ℂ p)‖ * ‖p - c‖) * hcross
 
+/-- **Interior point is not a vertex.** For `a, b, c` on the unit
+circle with `a ≠ b`, `a ≠ c`, a strict barycentric interior point
+`p = α•a + β•b + γ•c` (`α, β, γ > 0`, `α + β + γ = 1`) satisfies
+`p ≠ a`. Cyclically (permute the barycentric coordinates) this
+gives `p ≠ b` and `p ≠ c`, which is exactly the denominator
+nonvanishing input `imo2010P4_norm_identity_from_condition`
+needs. Proved as `imo2010P4_interior_ne_vertex` below (Lead's
+signed assignment, Issue #1 comment 7740598014). -/
+def Imo2010P4InteriorNeVertex : Prop :=
+  ∀ (a b c p : ℂ),
+    ‖a‖ = 1 → ‖b‖ = 1 → ‖c‖ = 1 → a ≠ b → a ≠ c →
+    (∃ α β γ : ℝ, 0 < α ∧ 0 < β ∧ 0 < γ ∧ α + β + γ = 1 ∧
+      p = (α : ℂ) * a + (β : ℂ) * b + (γ : ℂ) * c) →
+    p ≠ a
+
+/-- **Interior point is not a vertex, proved.** Exact proposition
+`Imo2010P4InteriorNeVertex`, nothing stronger.
+
+Proof: for a unit point `z ≠ a`, the real dot product
+`a.re * z.re + a.im * z.im = 1 - ‖a - z‖ ^ 2 / 2 < 1`. Dotting
+the barycentric expansion of `p` with `a` gives
+`α + β * (a·b) + γ * (a·c) < α + β + γ = 1`, while `p = a`
+would give `a·p = ‖a‖ ^ 2 = 1`, contradiction. -/
+theorem imo2010P4_interior_ne_vertex : Imo2010P4InteriorNeVertex := by
+  intro a b c p ha hb hc hab hac hinterior
+  obtain ⟨α, β, γ, hα, hβ, hγ, hsum, hp⟩ := hinterior
+  have hsq : ∀ z : ℂ, ‖z‖ ^ 2 = z.re ^ 2 + z.im ^ 2 := by
+    intro z
+    rw [Complex.sq_norm, Complex.normSq_apply]
+    ring
+  have ha' : a.re ^ 2 + a.im ^ 2 = 1 := by
+    rw [← hsq a, ha]
+    norm_num
+  have hdot : ∀ z : ℂ, ‖z‖ = 1 → a ≠ z →
+      a.re * z.re + a.im * z.im < 1 := by
+    intro z hz haz
+    have hz' : z.re ^ 2 + z.im ^ 2 = 1 := by
+      rw [← hsq z, hz]
+      norm_num
+    have hpos : 0 < (a.re - z.re) ^ 2 + (a.im - z.im) ^ 2 := by
+      have h1 : 0 < ‖a - z‖ ^ 2 :=
+        pow_pos (norm_pos_iff.mpr (sub_ne_zero.mpr haz)) 2
+      rw [hsq (a - z)] at h1
+      simpa using h1
+    nlinarith [hpos, ha', hz']
+  have hdot_b := hdot b hb hab
+  have hdot_c := hdot c hc hac
+  intro hpa
+  have hp_re : p.re = α * a.re + β * b.re + γ * c.re := by
+    rw [hp]
+    simp only [Complex.add_re, Complex.mul_re, Complex.ofReal_re,
+      Complex.ofReal_im]
+    ring
+  have hp_im : p.im = α * a.im + β * b.im + γ * c.im := by
+    rw [hp]
+    simp only [Complex.add_im, Complex.mul_im, Complex.ofReal_re,
+      Complex.ofReal_im]
+    ring
+  have hdot_p : a.re * p.re + a.im * p.im = 1 := by
+    rw [hpa]
+    linear_combination ha'
+  rw [hp_re, hp_im] at hdot_p
+  have hαa : α * (a.re ^ 2 + a.im ^ 2) = α := by
+    rw [ha']
+    ring
+  nlinarith [mul_lt_mul_of_pos_left hdot_b hβ,
+    mul_lt_mul_of_pos_left hdot_c hγ, hsum, hαa, hdot_p]
+
+/-- **IMO 2010 Problem 4, complex unit-circle model, proved.**
+Exact proposition `Imo2010P4ComplexStatement`: under the full
+statement hypotheses (unit circle, pairwise distinct vertices,
+strict barycentric interior `p`, second intersections `k, l, m`,
+tangent point `s` on line `AB`, `SC = SP`), the conclusion
+`‖m - k‖ = ‖m - l‖` holds. This is the assembly of the lemmas
+above (Lead's signed assignment, Issue #1 comment 7740598014):
+`imo2010P4_interior_ne_vertex` gives `p ≠ a, b, c` (denominators
+nonzero), `imo2010P4_second_intersection_unique` identifies
+`k, l, m` with their rational formulas,
+`imo2010P4_sc_sp_condition` derives the condition polynomial
+`C = 0` from the `s` hypotheses (eliminating `s` and its line
+parameter), and `imo2010P4_norm_identity_from_condition` turns
+`C = 0` into the norm identity. Equivalence with the Euclidean
+statement `Imo2010P4Statement` is still NOT claimed: that bridge
+(unit-circle normalization, interior and tangent
+characterizations in Euclidean terms) remains a separate lemma,
+so this is not yet a formal verification of the official IMO
+2010 Problem 4 statement. -/
+theorem imo2010P4_complex_statement : Imo2010P4ComplexStatement := by
+  intro a b c p k l m s ha hb hc hab hbc hac hinterior
+    hk _hka hkcol hl _hlb hlcol hm _hmc hmcol hs htang hsp
+  obtain ⟨α, β, γ, hα, hβ, hγ, hsum, hp⟩ := hinterior
+  have hpa : p ≠ a :=
+    imo2010P4_interior_ne_vertex a b c p ha hb hc hab hac
+      ⟨α, β, γ, hα, hβ, hγ, hsum, hp⟩
+  have hpb : p ≠ b :=
+    imo2010P4_interior_ne_vertex b a c p hb ha hc
+      (fun h => hab h.symm) hbc
+      ⟨β, α, γ, hβ, hα, hγ, by linarith, by rw [hp]; ring⟩
+  have hpc : p ≠ c :=
+    imo2010P4_interior_ne_vertex c a b p hc ha hb
+      (fun h => hac h.symm) (fun h => hbc h.symm)
+      ⟨γ, α, β, hγ, hα, hβ, by linarith, by rw [hp]; ring⟩
+  have hk_eq : k = (p - a) / (1 - a * (starRingEnd ℂ p)) :=
+    imo2010P4_second_intersection_unique a p k ha hk hpa hkcol
+  have hl_eq : l = (p - b) / (1 - b * (starRingEnd ℂ p)) :=
+    imo2010P4_second_intersection_unique b p l hb hl hpb hlcol
+  have hm_eq : m = (p - c) / (1 - c * (starRingEnd ℂ p)) :=
+    imo2010P4_second_intersection_unique c p m hc hm hpc hmcol
+  have hC := imo2010P4_sc_sp_condition a b c s p ha hb hc hs htang hsp
+  rw [hk_eq, hl_eq, hm_eq]
+  exact imo2010P4_norm_identity_from_condition a b c p ha hb hc
+    hpa hpb hpc hC
+
 end HCSMath
 
 -- Axiom audits for the proved results above. Output is printed
@@ -698,3 +812,5 @@ end HCSMath
 #print axioms HCSMath.imo2010P4_second_intersection_unique
 #print axioms HCSMath.imo2010P4_sc_sp_condition
 #print axioms HCSMath.imo2010P4_norm_identity_from_condition
+#print axioms HCSMath.imo2010P4_interior_ne_vertex
+#print axioms HCSMath.imo2010P4_complex_statement
