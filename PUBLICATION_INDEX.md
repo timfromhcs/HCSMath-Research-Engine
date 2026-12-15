@@ -36,3 +36,15 @@ GitHub repo created 2026-12-15: https://github.com/timfromhcs/HCSMath-Research-E
 - Snapshot push (61 files, main) approved but failed twice: `403 Resource not accessible by integration` on POST git/trees — Muse GitHub App has no write access to this new repo (not in App repository selection).
 - Side effect of initialization: remote main now has Initial commit c6e36f26a64b5d0b688a5641ddac92e516190dca with empty README.md. No snapshot files pushed, no sync record advanced.
 - Next: Tim adds HCSMath-Research-Engine to Muse GitHub App repository selection, then re-run snapshot push (README replacement intended). CI cannot run until push succeeds.
+
+## Publication push 2026-12-15T11:51:51Z — SUCCESS
+
+- Public: https://github.com/timfromhcs/HCSMath-Research-Engine
+- Snapshot commit `dc118a2e7e662828d144ac6716217328962d3d76`
+  (59 files, main), plus README `e97ff989c404c34cc0611d5f527043a887c80e87`,
+  STATUS `f9c16914444934c9f059ee828e51db87e74078da`.
+- Artifacts HCSMATH-2026-0001 and HCSMATH-2026-0002 are now public
+  in `publication/` on GitHub.
+- Not yet public: `.github/workflows/ci.yml`, `.github/workflows/release.yml`
+  (Muse GitHub App lacks `workflows` permission, 403 on git/trees).
+  CI has not run; Mathlib remains `pending_verification`.

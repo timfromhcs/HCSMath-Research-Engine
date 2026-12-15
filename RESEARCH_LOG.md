@@ -61,3 +61,16 @@ approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 - Snapshot push (61 files, main) approved but failed twice: `403 Resource not accessible by integration` on POST git/trees — Muse GitHub App has no write access to this new repo (not in App repository selection).
 - Side effect of initialization: remote main now has Initial commit c6e36f26a64b5d0b688a5641ddac92e516190dca with empty README.md. No snapshot files pushed, no sync record advanced.
 - Next: Tim adds HCSMath-Research-Engine to Muse GitHub App repository selection, then re-run snapshot push (README replacement intended). CI cannot run until push succeeds.
+
+## 2026-12-15T11:51:51Z — Snapshot push SUCCESS
+
+- TimFromHCS confirmed App access to all repos. Push diagnosis:
+  single-file write OK, full 61-file snapshot 403, 59-file snapshot
+  without `.github/workflows/*` OK — App lacks `workflows` permission.
+- Remote main: `dc118a2e7e662828d144ac6716217328962d3d76` (59 files),
+  README `e97ff98`, STATUS `f9c1691`, initial `c6e36f2`.
+  Verified by reading back README.md, VERIFIED_RESULTS.md,
+  lean/HCSMath/Wave5.lean from GitHub.
+- CI: no runs (workflows not on remote). Next: TimFromHCS adds the
+  two workflow files via web UI or grants workflows permission;
+  then CI validates Mathlib pin.
