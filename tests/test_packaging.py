@@ -53,6 +53,8 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("upload-artifact", wf)
         self.assertIn("PyInstaller", wf)
         self.assertIn("ISCC", wf)
+        self.assertIn("SHA256SUMS", wf)
+        self.assertIn("scripts/checksums.py", wf)
         # artifact-only by design: no credential use, no publishing steps
         self.assertNotIn("secrets.", wf)
         self.assertNotIn("pypa/gh-action-pypi-publish", wf)

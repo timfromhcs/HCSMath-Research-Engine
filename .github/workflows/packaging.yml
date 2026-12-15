@@ -33,6 +33,10 @@ jobs:
           python -m pip install dist-test/*.whl
           python -c "import hcsmath; print(hcsmath.__name__)"
           hcsmath loop-once | head -1
+      - name: Generate SHA256SUMS for wheel artifacts
+        run: |
+          python3 scripts/checksums.py dist-test/*.whl dist-test/*.tar.gz --out dist-test/SHA256SUMS.txt
+          python3 scripts/checksums.py --verify dist-test/SHA256SUMS.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: hcsmath-wheel
@@ -131,9 +135,15 @@ jobs:
           if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
           if (-not (Test-Path $iscc)) { throw "ISCC.exe not found on runner" }
           & $iscc packaging/hcsmath.iss
+      - name: Generate SHA256SUMS for Windows artifacts
+        shell: pwsh
+        run: |
+          python scripts/checksums.py dist-exe/HCSMath.exe dist-installer/HCSMath-Setup.exe --out dist-installer/SHA256SUMS.txt
+          python scripts/checksums.py --verify dist-installer/SHA256SUMS.txt
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: hcsmath-windows
           path: |
             dist-exe/HCSMath.exe
             dist-installer/HCSMath-Setup.exe
+            dist-installer/SHA256SUMS.txt
