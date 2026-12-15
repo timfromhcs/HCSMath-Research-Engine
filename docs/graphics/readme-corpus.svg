@@ -1,43 +1,46 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 400" role="img" aria-label="Lean theorems/lemmas by file — total 159">
-<rect width="880" height="400" rx="10" fill="#1b2a4a"/>
-<text x="18" y="34" fill="#f2f5fb" font-size="19" font-family="system-ui,sans-serif" font-weight="600">Lean theorems/lemmas by file — total 159</text>
-<text x="18" y="65" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Basic</text>
-<rect x="184" y="48" width="422" height="18" rx="4" fill="#7ea6e0"/>
-<text x="614" y="63" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">13</text>
-<text x="18" y="91" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">MathlibExamples</text>
-<rect x="184" y="74" width="130" height="18" rx="4" fill="#7ea6e0"/>
-<text x="322" y="89" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">4</text>
-<text x="18" y="117" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave10</text>
-<rect x="184" y="100" width="390" height="18" rx="4" fill="#7ea6e0"/>
-<text x="582" y="115" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
-<text x="18" y="143" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave11</text>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 426" role="img" aria-label="Lean theorems/lemmas by file — total 161">
+<rect width="880" height="426" rx="10" fill="#1b2a4a"/>
+<text x="18" y="34" fill="#f2f5fb" font-size="19" font-family="system-ui,sans-serif" font-weight="600">Lean theorems/lemmas by file — total 161</text>
+<text x="18" y="65" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">AmGm</text>
+<rect x="184" y="48" width="65" height="18" rx="4" fill="#7ea6e0"/>
+<text x="257" y="63" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">2</text>
+<text x="18" y="91" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Basic</text>
+<rect x="184" y="74" width="422" height="18" rx="4" fill="#7ea6e0"/>
+<text x="614" y="89" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">13</text>
+<text x="18" y="117" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">MathlibExamples</text>
+<rect x="184" y="100" width="130" height="18" rx="4" fill="#7ea6e0"/>
+<text x="322" y="115" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">4</text>
+<text x="18" y="143" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave10</text>
 <rect x="184" y="126" width="390" height="18" rx="4" fill="#7ea6e0"/>
 <text x="582" y="141" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
-<text x="18" y="169" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave12</text>
+<text x="18" y="169" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave11</text>
 <rect x="184" y="152" width="390" height="18" rx="4" fill="#7ea6e0"/>
 <text x="582" y="167" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
-<text x="18" y="195" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave13</text>
+<text x="18" y="195" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave12</text>
 <rect x="184" y="178" width="390" height="18" rx="4" fill="#7ea6e0"/>
 <text x="582" y="193" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
-<text x="18" y="221" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave14</text>
+<text x="18" y="221" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave13</text>
 <rect x="184" y="204" width="390" height="18" rx="4" fill="#7ea6e0"/>
 <text x="582" y="219" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
-<text x="18" y="247" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave15</text>
+<text x="18" y="247" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave14</text>
 <rect x="184" y="230" width="390" height="18" rx="4" fill="#7ea6e0"/>
 <text x="582" y="245" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
-<text x="18" y="273" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave5</text>
-<rect x="184" y="256" width="650" height="18" rx="4" fill="#7ea6e0"/>
-<text x="842" y="271" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">20</text>
-<text x="18" y="299" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave6</text>
-<rect x="184" y="282" width="390" height="18" rx="4" fill="#7ea6e0"/>
-<text x="582" y="297" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
-<text x="18" y="325" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave7</text>
-<rect x="184" y="308" width="455" height="18" rx="4" fill="#7ea6e0"/>
-<text x="647" y="323" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">14</text>
-<text x="18" y="351" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave8</text>
-<rect x="184" y="334" width="390" height="18" rx="4" fill="#7ea6e0"/>
-<text x="582" y="349" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
-<text x="18" y="377" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave9</text>
+<text x="18" y="273" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave15</text>
+<rect x="184" y="256" width="390" height="18" rx="4" fill="#7ea6e0"/>
+<text x="582" y="271" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
+<text x="18" y="299" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave5</text>
+<rect x="184" y="282" width="650" height="18" rx="4" fill="#7ea6e0"/>
+<text x="842" y="297" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">20</text>
+<text x="18" y="325" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave6</text>
+<rect x="184" y="308" width="390" height="18" rx="4" fill="#7ea6e0"/>
+<text x="582" y="323" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
+<text x="18" y="351" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave7</text>
+<rect x="184" y="334" width="455" height="18" rx="4" fill="#7ea6e0"/>
+<text x="647" y="349" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">14</text>
+<text x="18" y="377" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave8</text>
 <rect x="184" y="360" width="390" height="18" rx="4" fill="#7ea6e0"/>
 <text x="582" y="375" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
+<text x="18" y="403" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Wave9</text>
+<rect x="184" y="386" width="390" height="18" rx="4" fill="#7ea6e0"/>
+<text x="582" y="401" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
 </svg>
