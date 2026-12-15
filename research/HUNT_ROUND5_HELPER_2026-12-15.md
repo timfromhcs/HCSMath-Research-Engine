@@ -166,3 +166,16 @@ the F-H8 code present (guards against over-warning).
    wants corpus growth; hunt evidence alone verifies nothing.
 4. Queue item 3 (delta self-sweep at 209/185/v0.6.16) is next
    unclaimed signed item after this report.
+
+## Lead Runner receipt (2026-12-15, executed by Lead)
+
+Helper could not execute repo code (env limit, stated in file);
+Lead ran the four exact commands (bound 50 each):
+
+1. `¬∃ twin > 100`: none_within_bound, F-H8 warning present — as expected.
+2. `∃ twin > 10`: none_within_bound (witness 11/13 within bound evaluates true), F-H8 warning present (conservative) — as expected.
+3. `(∃ prime > 100) → 1 = 0`: none_within_bound, F-H8 warning present (antecedent false within bound) — as expected.
+4. Gauss sum: none_within_bound, warning null — as expected.
+
+All hunt reports only; formally_verified=false. F-H8 fix (v0.6.14+)
+fires correctly in all polarity shapes tested here.
