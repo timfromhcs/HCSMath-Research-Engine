@@ -417,3 +417,15 @@ at the end of the file is recorded here.
   norm(m-k)=norm(m-l), Imo2010P4ComplexStatement, the bridge and
   IMO 2010 Problem 4 remain unproved.
 - Corpus total: 187 formally verified declarations.
+
+## Imo2010P4 norm identity from C=0 (Helper, reviewed by Lead)
+- `HCSMath.imo2010P4_norm_identity_from_condition` in
+  lean/HCSMath/Imo2010P4Complex.lean: the norm identity
+  ||m-k|| = ||m-l|| reduced to the C=0 condition, kernel-checked
+  by CI run 49578294361 Lean job (Lean 4.36.0, lake build
+  success), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
+- Exact intermediate step only; deriving C=0 from the full
+  complex hypotheses, the Euclidean bridge, and IMO 2010
+  Problem 4 itself remain unproved.
+- Corpus total: 188 formally verified declarations.
