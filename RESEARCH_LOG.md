@@ -171,3 +171,11 @@ Problem 2: "Let a, b and c be positive real numbers. Show that
 1/a + 1/b >= 4/(a+b)." Formalized in AmGm.lean as
 four_mul_le_one_add_sq_mul (all reals, stronger) and
 four_div_le_inv_add_inv (positive reals). Translation choices as above.
+
+Addendum 2 (same day): three-variable product form
+(a+b)(b+c)(c+a) >= 8abc for positive reals and
+(1+a^2)(1+b^2) >= (a+b)^2 for all reals, formalized as
+eight_mul_le_prod_add and add_sq_le_one_add_sq_mul in AmGm.lean.
+Same Brilliant AM-GM page is the source context (pairwise AM-GM
+multiplied cyclically); the second follows from the square
+(a*b-1)^2 identity. No novelty claimed.
