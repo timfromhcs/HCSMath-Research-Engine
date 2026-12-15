@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.12 — 2026-12-15
+
+- REPL reader hardening (auditor R-R2/R-R3 remainders): chunked
+  stdout/stderr reads with errors="replace" (no unbounded line
+  buffering, no thread death on invalid UTF-8), parse_responses
+  rejects non-object JSON, null-safe sorries/messages handling.
+
 ## v0.6.11 — 2026-12-15
 
 - Re-audit hardening round 2 (Helper report 7746882721): checksums
