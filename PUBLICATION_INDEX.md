@@ -50,3 +50,4 @@ GitHub repo created 2026-12-15: https://github.com/timfromhcs/HCSMath-Research-E
   CI has not run; Mathlib remains `pending_verification`.
 
 | HCSMATH-2026-0003 | 2026-12-15T12:00:00Z | Wave6 + auto-release | formally_verified (12 Wave6 theorems) | publication/2026-12-15-wave6-auto-release.md |
+- Release v0.1.0: https://github.com/timfromhcs/HCSMath-Research-Engine/releases/tag/v0.1.0 (auto-release workflow, 2026-12-15)
