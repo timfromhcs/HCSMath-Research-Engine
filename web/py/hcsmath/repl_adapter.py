@@ -99,7 +99,19 @@ class LeanReplSession:
         self._lines: queue.Queue[str | None] = queue.Queue()
         self._reader = threading.Thread(target=self._pump, daemon=True)
         self._reader.start()
+        # Drain stderr continuously (bounded ring) so a chatty REPL
+        # can never deadlock on a full pipe; kept for diagnostics.
+        from collections import deque
+        self.stderr_tail: deque[str] = deque(maxlen=50)
+        self._err_reader = threading.Thread(target=self._pump_err, daemon=True)
+        self._err_reader.start()
         self.env: int | None = None
+        # After a timeout the late response would be misread as the
+        # next command's answer (classic LSP desync). The session is
+        # therefore marked broken and refuses further sends; callers
+        # must start a fresh session. (Helper auditor finding via the
+        # proof-finder packet: timeout-desync + stderr handling.)
+        self._broken = False
 
     def _pump(self) -> None:
         assert self._proc.stdout is not None
@@ -107,8 +119,17 @@ class LeanReplSession:
             self._lines.put(line)
         self._lines.put(None)
 
+    def _pump_err(self) -> None:
+        assert self._proc.stderr is not None
+        for line in self._proc.stderr:
+            self.stderr_tail.append(line.rstrip("\n"))
+
     def send(self, payload: dict, timeout_s: float | None = None) -> dict:
         """Send one command, return its parsed JSON response."""
+        if self._broken:
+            raise ReplError(
+                "REPL session desynced after an earlier timeout; "
+                "start a fresh session instead of reusing this one")
         assert self._proc.stdin is not None
         try:
             self._proc.stdin.write(encode_command(payload))
@@ -122,9 +143,11 @@ class LeanReplSession:
             try:
                 item = self._lines.get(timeout=timeout)
             except queue.Empty as e:
+                self._broken = True
                 raise ReplError(
                     f"REPL timeout after {timeout}s awaiting response") from e
             if item is None:
+                self._broken = True
                 raise ReplError("REPL stdout closed (process exited?)")
             deadline_lines.append(item)
             buf += item

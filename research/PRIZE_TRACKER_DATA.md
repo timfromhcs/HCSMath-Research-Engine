@@ -45,3 +45,27 @@ Sources: https://www.claymath.org/millennium-problems/rules/ ; https://www.claym
 ## No-prize formalization targets (for calibration)
 
 Compfiles (IMO/olympiad Lean formalizations), Mathlib missing undergraduate theorems, and Putnam/IMO formalization carry **no cash reward found** — value is verified, publishable formalization. See OPEN_PROBLEMS_DATA.md. Sources: https://reservoir.lean-lang.org/@dwrensha/compfiles ; https://leanprover-community.github.io/lean3/undergrad_todo.html
+
+## Erdős #595 (added 2026-12-15, Lead; helper packet 7740553214)
+
+- Claim taxonomy (adopted 2026-12-15, applies repo-wide):
+  `claimed_unbuilt` (artifact exists, no kernel evidence seen) /
+  `built_kernel_checked` (Lean kernel accepts the exact Formal
+  Conjectures statement, standard axioms only) /
+  `refereed` (independent human review) / `prize_eligible`
+  (sponsor process satisfied). Never merge these stages.
+- Erdős #595 ($250 listed): K4-free graph not coverable by countably
+  many triangle-free graphs. Two independent Lean proofs reported
+  (Epoch FrontierMath commit bc034f9; toktatop 7739bad, 2280 lines
+  core-only), standard axioms only, extra kernel checks reported
+  (leanchecker --fresh, nanoda 0.4.17), negative controls reported.
+  Formal Conjectures still lists research open (secondary, via
+  helper packet). No human referee yet; the ZFC-status link rests
+  on hand-unchecked paper sections. **Status for HCSMath:
+  built_kernel_checked (as claimed by authors; not independently
+  re-built here) / NOT refereed / NOT a solved target for us.**
+  Lead web check 2026-12-15: erdosproblems.com #595 still listed
+  OPEN with prize $250 — consistent with not-refereed.
+- Sources: https://erdosproblemaday.com/day/595-k4-free-graph-not-countably-triangle-free-lean-proofs-rebuilt ;
+  https://www.erdosproblems.com/595 ;
+  https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/595.lean
