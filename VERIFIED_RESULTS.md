@@ -388,3 +388,11 @@ at the end of the file is recorded here.
 - Chord-uniqueness bridge step only; Imo2010P4ComplexStatement,
   the Euclidean bridge, and IMO 2010 Problem 4 remain unproved.
 - Corpus total: 184 formally verified declarations.
+
+## AM-GM three cubes (Lead, 2026-12-15T15:05Z)
+- `HCSMath.three_mul_le_sum_cubes` in lean/HCSMath/AmGm.lean:
+  3abc <= a^3+b^3+c^3 for nonnegative reals, via the factorization
+  (a+b+c)(a^2+b^2+c^2-ab-bc-ca) >= 0. Kernel-checked by CI run
+  49570670164 (Lean 4.36.0, lake build exit 0, first attempt),
+  axiom audit clean: [propext, Classical.choice, Quot.sound].
+- Corpus total: 185 formally verified declarations.
