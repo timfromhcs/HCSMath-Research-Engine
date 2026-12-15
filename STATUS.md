@@ -1,7 +1,7 @@
 # STATUS.md
 
 Checkpoint: **2026-12-15T14:20:00Z** (v0.3.0 released; Lead expansion
-merged: GUI/API/MCP, packaging, web demo, AM-GM family; corpus 175).
+merged: GUI/API/MCP, packaging, web demo, AM-GM family; corpus 183).
 Next checkpoint: after Imo2010P4 complex-model proof slice + Vercel
 deploy decision.
 
@@ -16,7 +16,7 @@ deploy decision.
 | 3+ | See [ROADMAP.md](ROADMAP.md) | Not started |
 
 Note (2026-12-15T14:20Z): the table above is the Wave-2 snapshot.
-Current evidence (v0.3.0, corpus 175, CI green since run
+Current evidence (v0.3.0, corpus 183, CI green since run
 49534107621, blockers) is in the "Lead expansion + v0.3.0" section
 at the end of this file.
 
@@ -202,11 +202,11 @@ at the end of this file.
 - AM-GM family in lean/HCSMath/AmGm.lean, all kernel-verified with
   clean axiom audits: squared/ratio/product/reciprocal AM-GM,
   HM-GM-AM chain, Titu n=2/n=3, Nesbitt, Cauchy-Schwarz n=2/n=3,
-  AM-GM equality case, RMS-AM. Corpus total 175 declarations.
+  AM-GM equality case, RMS-AM. Corpus total 183 declarations.
 - Helper (shwty): power-of-point identity proved+merged;
   k,l,m formula slice in progress on agent/helper-imo2010p4-formulas
   (one unsolved goal at last CI, author fixing).
-- Python tests: 140 methods (unittest + Hypothesis + mutations +
+- Python tests: 146 methods (unittest + Hypothesis + mutations +
   MCP/UI/packaging contracts), green on Ubuntu and Windows CI.
 - Blockers:
   1. Vercel deploy: needs Tim's account/approval (web/ is ready).
