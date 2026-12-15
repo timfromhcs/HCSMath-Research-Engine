@@ -1,0 +1,267 @@
+"""API foundation/stub (honestly labelled): stdlib ``http.server`` routes
+plus a pure JSON-RPC/MCP-style ``handle_request(dict) -> dict`` that is
+testable without network. This is a foundation stub, not a production
+service: no auth, no TLS, in-memory DB by default. ``verify_statement``
+checks statement fidelity/parseability only -- it never proves anything
+and never marks a statement formally verified."""
+from __future__ import annotations
+import json
+from dataclasses import asdict
+from http.server import BaseHTTPRequestHandler, HTTPServer
+from .audit import audit_lean_source, trust_boundary_report
+from .ast_nodes import proposition_hash
+from .counterexample import search_counterexample
+from .db import TheoremDB
+from .fidelity import check_fidelity
+from .kernel import axiom_audit, kernel_check
+from .translator import parse_lean, parse_natural_language, to_lean
+from .ui import render_index_html
+
+TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
+         "counterexample_search", "counterexample_search_z3",
+         "kernel_check", "axiom_audit", "repl_probe")
+
+# Bounds for the adversarial counterexample tool: keep calls finite and
+# honestly labelled (absence within bound is never a proof).
+MAX_COUNTEREXAMPLE_BOUND = 200
+
+
+def _parse_statement(params: dict):
+    text = params.get("statement", "")
+    fmt = params.get("format", "natural_language")
+    parser = {"natural_language": parse_natural_language, "lean": parse_lean}.get(fmt)
+    if parser is None:
+        raise ValueError(f"unsupported format {fmt!r}")
+    return parser(text)
+
+
+def _counterexample_search(params: dict, db: TheoremDB) -> dict:
+    bound = int(params.get("bound", 10))
+    if not 0 <= bound <= MAX_COUNTEREXAMPLE_BOUND:
+        raise ValueError(f"bound must be 0..{MAX_COUNTEREXAMPLE_BOUND}")
+    result = search_counterexample(_parse_statement(params), bound=bound)
+    return {**asdict(result),
+            "note": "Bounded search only; none_within_bound is NOT a proof."}
+
+
+def _counterexample_search_z3(params: dict, db: TheoremDB) -> dict:
+    from .z3backend import MAX_BOUND, z3_counterexample_search
+    bound = int(params.get("bound", 50))
+    if not 0 <= bound <= MAX_BOUND:
+        raise ValueError(f"bound must be 0..{MAX_BOUND}")
+    try:
+        result = z3_counterexample_search(
+            _parse_statement(params), bound=bound,
+            seed=int(params.get("seed", 0)),
+            timeout_ms=int(params.get("timeout_ms", 10000)))
+    except ImportError as e:
+        raise ValueError(str(e)) from e
+    return {**asdict(result),
+            "note": "Z3 proposer backend; models re-verified by the Python "
+                    "evaluator. none_within_bound is NOT a proof."}
+
+
+def _repl_probe(params: dict, db: TheoremDB) -> dict:
+    from .repl_adapter import ReplError, repl_probe
+    commands = params.get("commands") or []
+    if not isinstance(commands, list) or not all(
+            isinstance(c, str) for c in commands):
+        raise ValueError("commands must be a list of strings")
+    try:
+        return repl_probe(commands,
+                          timeout_s=float(params.get("timeout_s", 60)))
+    except ReplError as e:
+        raise ValueError(str(e)) from e
+
+
+def _kernel_check(params: dict, db: TheoremDB) -> dict:
+    return kernel_check(params.get("source", ""),
+                        timeout_s=float(params.get("timeout_s", 60)))
+
+
+def _axiom_audit(params: dict, db: TheoremDB) -> dict:
+    return axiom_audit(params.get("source", ""),
+                       params.get("theorem_name", ""),
+                       timeout_s=float(params.get("timeout_s", 60)))
+
+
+def _list_theorems(params: dict, db: TheoremDB) -> dict:
+    return {"theorems": [r.to_dict() for r in db.list()]}
+
+
+def _search_problems(params: dict, db: TheoremDB) -> dict:
+    return {"theorems": [r.to_dict() for r in db.search(params.get("query", ""))]}
+
+
+def _audit_lean(params: dict, db: TheoremDB) -> dict:
+    report = audit_lean_source(params.get("source", ""))
+    return {"ok": report.ok, "summary": report.summary(),
+            "trust_boundary": trust_boundary_report([report])}
+
+
+def _verify_tool(params: dict, db: TheoremDB) -> dict:
+    return _verify_statement(params)
+
+
+def _schema(properties: dict, required: tuple = ()) -> dict:
+    return {"type": "object", "properties": properties,
+            "required": list(required), "additionalProperties": False}
+
+
+_STR = {"type": "string"}
+# Single registry shared by HTTP JSON-RPC, CLI and the MCP stdio server
+# (src/hcsmath/mcp_server.py). read_only=False tools spawn subprocesses.
+TOOL_REGISTRY = {
+    "list_theorems": {
+        "handler": _list_theorems, "read_only": True,
+        "description": "List theorem records (statuses are evidence-derived).",
+        "inputSchema": _schema({})},
+    "verify_statement": {
+        "handler": _verify_tool, "read_only": True,
+        "description": "Parse a statement and check fidelity hash. Never proves anything.",
+        "inputSchema": _schema({"statement": _STR,
+                                "format": {"enum": ["natural_language", "lean"]}},
+                               ("statement",))},
+    "audit_lean": {
+        "handler": _audit_lean, "read_only": True,
+        "description": "Textual trust-boundary audit of Lean source (sorry/admit/axiom/unsafe/native_decide).",
+        "inputSchema": _schema({"source": _STR}, ("source",))},
+    "search_problems": {
+        "handler": _search_problems, "read_only": True,
+        "description": "Search theorem records by title substring.",
+        "inputSchema": _schema({"query": _STR})},
+    "counterexample_search": {
+        "handler": _counterexample_search, "read_only": True,
+        "description": "Bounded brute-force counterexample search over Nat ranges. Absence within bound is not a proof.",
+        "inputSchema": _schema({"statement": _STR,
+                                "format": {"enum": ["natural_language", "lean"]},
+                                "bound": {"type": "integer", "minimum": 0,
+                                          "maximum": MAX_COUNTEREXAMPLE_BOUND}},
+                               ("statement",))},
+    "counterexample_search_z3": {
+        "handler": _counterexample_search_z3, "read_only": True,
+        "description": "Optional Z3 backend counterexample search (bounded, seeded). Models re-verified by Python evaluator; absence within bound is not a proof.",
+        "inputSchema": _schema({"statement": _STR,
+                                "format": {"enum": ["natural_language", "lean"]},
+                                "bound": {"type": "integer", "minimum": 0,
+                                          "maximum": 1000},
+                                "seed": {"type": "integer"},
+                                "timeout_ms": {"type": "integer"}},
+                               ("statement",))},
+    "kernel_check": {
+        "handler": _kernel_check, "read_only": False,
+        "description": "Run the Lean kernel on candidate source; returns evidence only, never formally_verified.",
+        "inputSchema": _schema({"source": _STR,
+                                "timeout_s": {"type": "number"}},
+                               ("source",))},
+    "repl_probe": {
+        "handler": _repl_probe, "read_only": False,
+        "description": "Exploratory Lean REPL command-mode probe (evidence only; never formally_verified). Requires a REPL built against this toolchain.",
+        "inputSchema": _schema({"commands": {"type": "array",
+                                              "items": {"type": "string"}},
+                                "timeout_s": {"type": "number"}},
+                               ("commands",))},
+    "axiom_audit": {
+        "handler": _axiom_audit, "read_only": False,
+        "description": "Kernel-check plus #print axioms parse for one theorem; evidence only.",
+        "inputSchema": _schema({"source": _STR, "theorem_name": _STR,
+                                "timeout_s": {"type": "number"}},
+                               ("source", "theorem_name"))},
+}
+
+
+def tool_definitions() -> list[dict]:
+    """MCP/JSON-RPC tool definitions derived from the single registry."""
+    return [{"name": name, "description": meta["description"],
+             "inputSchema": meta["inputSchema"],
+             "annotations": {"readOnlyHint": meta["read_only"],
+                             "destructiveHint": False}}
+            for name, meta in TOOL_REGISTRY.items()]
+
+
+def call_tool(name: str, params: dict, db: TheoremDB) -> dict:
+    """Dispatch one tool by name; raises ValueError on unknown/bad input."""
+    meta = TOOL_REGISTRY.get(name) or (_ for _ in ()).throw(
+        ValueError(f"unknown tool {name!r}"))
+    return meta["handler"](params or {}, db)
+
+def _verify_statement(params: dict) -> dict:
+    text = params.get("statement", "")
+    fmt = params.get("format", "natural_language")
+    parser = {"natural_language": parse_natural_language, "lean": parse_lean}.get(fmt)
+    if parser is None:
+        raise ValueError(f"unsupported format {fmt!r}")
+    ast = parser(text)
+    lean = to_lean(ast)
+    fid = check_fidelity(ast, lean)
+    return {"parsed": True, "lean_statement": lean,
+            "proposition_hash": proposition_hash(ast),
+            "fidelity_ok": fid.ok, "formally_verified": False,
+            "note": "Parse/fidelity check only; not a proof, not kernel-checked."}
+
+def handle_request(request: dict, db: TheoremDB | None = None) -> dict:
+    """JSON-RPC 2.0 style dispatch. Methods: the tool names in TOOLS,
+    ``tools/list``, and ``tools/call`` with params {name, arguments}."""
+    db = db or TheoremDB()
+    rid = request.get("id")
+    try:
+        method, params = request.get("method", ""), request.get("params") or {}
+        if method == "tools/list":
+            result = {"tools": tool_definitions()}
+        else:
+            if method == "tools/call":
+                method, params = params.get("name", ""), params.get("arguments") or {}
+            if method not in TOOL_REGISTRY:
+                return {"jsonrpc": "2.0", "id": rid,
+                        "error": {"code": -32601, "message": f"unknown method {method!r}"}}
+            result = call_tool(method, params, db)
+        return {"jsonrpc": "2.0", "id": rid, "result": result}
+    except (ValueError, KeyError) as e:
+        return {"jsonrpc": "2.0", "id": rid,
+                "error": {"code": -32602, "message": str(e)}}
+
+def make_handler(db: TheoremDB | None = None):
+    db = db or TheoremDB()
+    class Handler(BaseHTTPRequestHandler):
+        def _send(self, code: int, obj: dict):
+            body = json.dumps(obj).encode()
+            self.send_response(code)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body)
+        def _send_html(self, code: int, html: str):
+            body = html.encode("utf-8")
+            self.send_response(code)
+            self.send_header("Content-Type", "text/html; charset=utf-8")
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers(); self.wfile.write(body)
+        def do_GET(self):
+            if self.path == "/":
+                self._send_html(200, render_index_html())
+            elif self.path == "/health":
+                self._send(200, {"status": "ok", "service": "hcsmath-api-stub"})
+            elif self.path == "/theorems":
+                self._send(200, {"theorems": [r.to_dict() for r in db.list()]})
+            else:
+                self._send(404, {"error": "not found"})
+        def do_POST(self):
+            length = int(self.headers.get("Content-Length", 0))
+            try:
+                payload = json.loads(self.rfile.read(length) or b"{}")
+            except json.JSONDecodeError as e:
+                return self._send(400, {"error": str(e)})
+            routes = {"/verify_statement": "verify_statement",
+                      "/audit_lean": "audit_lean",
+                      "/counterexample_search": "counterexample_search",
+                      "/kernel_check": "kernel_check",
+                      "/axiom_audit": "axiom_audit"}
+            if self.path not in routes:
+                return self._send(404, {"error": "not found"})
+            resp = handle_request({"method": routes[self.path], "params": payload}, db)
+            self._send(400 if "error" in resp else 200, resp.get("result", resp))
+        def log_message(self, *args):  # keep stub quiet
+            pass
+    return Handler
+
+def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:  # pragma: no cover
+    HTTPServer((host, port), make_handler()).serve_forever()

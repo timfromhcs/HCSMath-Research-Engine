@@ -1,0 +1,324 @@
+"""Bidirectional translation for a documented, deliberately small subset.
+
+Supported (anything else raises ``ValueError`` -- never guessed):
+- Expressions: variables, non-negative integer literals, ``+ - * ^``
+  (``^`` right-associative, binds tightest; then ``*``; then ``+ -``),
+  parentheses. Subtraction is Lean ``Nat`` truncated subtraction.
+- Expressions also include bounded sums (inclusive bounds, body extends
+  as far right as possible -- parenthesise a sum embedded in a larger
+  expression): Lean ``∑ i ∈ Finset.Icc (lo) (hi), body``, symbolic
+  ``sum i = lo to hi, body`` / ``∑_{i=lo}^{hi} body``, LaTeX
+  ``\\sum_{i=lo}^{hi} body``, NL "the sum of body for i from lo to hi".
+  Other sum domains (e.g. ``Finset.range``) raise ``ValueError``.
+  ``sum`` is a reserved word in expressions.
+- Statements: ``=``, ``<=``/``≤``, ``<``, ``>=``/``≥``, ``>`` (canonicalised by
+  swapping sides to ``≤``/``<``), ``|``/``∣`` (divides),
+  ``Prime(e)`` / ``Nat.Prime e``, ``forall``/``∀ x : Nat, S``,
+  ``exists``/``∃ x : Nat, S``, ``->``/``→``, ``and``/``∧``, ``or``/``∨``,
+  ``not``/``¬``, parentheses. Precedence: not > and > or > implies
+  (implies right-associative).
+- Natural-language templates: "for all natural n, S",
+  "there exists a natural n such that S", "a divides b", "a is prime",
+  "a equals b" / "a is equal to b", "a is less than or equal to b",
+  "a is less than b", "a is greater than or equal to b",
+  "a is greater than b", "S implies S", "not S", plus symbolic expressions.
+  Ambiguous unparenthesised "and"/"or" in NL is NOT accepted.
+- LaTeX subset: ``\\forall \\exists \\in \\mathbb{N} \\le \\leq \\lt \\mid
+  \\cdot \\times \\implies \\Rightarrow \\land \\lor \\lnot \\neg
+  \\operatorname{Prime}`` and ``^``.
+- Lean 4 output: ``∀ n : Nat, ...`` with ``Nat.Prime`` for primality.
+  Note: ``Nat.Prime`` requires Mathlib; generated text is a statement
+  string only, not a checked proof.
+"""
+from __future__ import annotations
+import re
+from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies, Le,
+                        Lt, NatLit, Not, Or, Prime, Stmt, Sum, Var)
+
+_TOKEN_RE = re.compile(r"""
+    \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|
+    (?P<sym>∀|∃|∑|∈|≤|≥|∣|→|∧|∨|¬|<=|>=|->|[=+*^<>|(),:\-{}]))""", re.VERBOSE)
+
+def _tokenize(text: str) -> list[str]:
+    toks, pos = [], 0
+    while pos < len(text):
+        if text[pos].isspace():
+            pos += 1; continue
+        m = _TOKEN_RE.match(text, pos)
+        if not m or m.end() == pos:
+            raise ValueError(f"unsupported character at {pos}: {text[pos:pos+10]!r}")
+        toks.append(m.group(m.lastgroup)); pos = m.end()
+    return toks
+
+class _Parser:
+    def __init__(self, toks): self.toks, self.i = toks, 0
+    def peek(self): return self.toks[self.i] if self.i < len(self.toks) else None
+    def next(self):
+        t = self.peek()
+        if t is None: raise ValueError("unexpected end of input")
+        self.i += 1; return t
+    def expect(self, t):
+        got = self.next()
+        if got != t: raise ValueError(f"expected {t!r}, got {got!r}")
+
+    def stmt(self):  # implies, right-assoc
+        left = self.or_stmt()
+        if self.peek() in ("->", "→", "implies"):
+            self.next(); return Implies(left, self.stmt())
+        return left
+    def or_stmt(self):
+        left = self.and_stmt()
+        while self.peek() in ("or", "∨"):
+            self.next(); left = Or(left, self.and_stmt())
+        return left
+    def and_stmt(self):
+        left = self.unary_stmt()
+        while self.peek() in ("and", "∧"):
+            self.next(); left = And(left, self.unary_stmt())
+        return left
+    def unary_stmt(self):
+        t = self.peek()
+        if t in ("not", "¬"):
+            self.next(); return Not(self.unary_stmt())
+        if t in ("forall", "∀", "exists", "∃"):
+            self.next(); var = self.next()
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var):
+                raise ValueError(f"invalid bound variable {var!r}")
+            domain = "Nat"
+            if self.peek() == ":":
+                self.next(); domain = self.next()
+                if domain != "Nat":
+                    raise ValueError(f"unsupported domain {domain!r} (only Nat)")
+            self.expect(",")
+            body = self.stmt()
+            return (ForAll if t in ("forall", "∀") else Exists)(var, body, domain)
+        return self.atom_stmt()
+    def atom_stmt(self):
+        if self.peek() == "(":
+            # Ambiguous: parenthesised statement or expression-led relation.
+            save = self.i
+            try:
+                self.next(); s = self.stmt(); self.expect(")")
+                if self.peek() in ("=", "<=", "≤", "<", ">=", "≥", ">", "|", "∣"):
+                    raise ValueError("relation after parenthesised statement")
+                return s
+            except ValueError:
+                self.i = save
+        if self.peek() in ("Prime", "Nat.Prime"):
+            self.next()
+            if self.peek() == "(":
+                self.next(); e = self.expr(); self.expect(")")
+            else:
+                e = self.expr_atom()
+            return Prime(e)
+        left = self.expr()
+        op = self.next()
+        if op in (">=", "≥", ">"):  # canonicalise: a >= b  <=>  b <= a
+            return (Le if op in (">=", "≥") else Lt)(self.expr(), left)
+        cls = {"=": Eq, "<=": Le, "≤": Le, "<": Lt, "|": Divides, "∣": Divides}.get(op)
+        if cls is None:
+            raise ValueError(f"expected relation (=, <=, <, >=, >, |), got {op!r}")
+        return cls(left, self.expr())
+    def expr(self):
+        left = self.term()
+        while self.peek() in ("+", "-"):
+            op = self.next(); left = BinOp(op, left, self.term())
+        return left
+    def term(self):
+        left = self.factor()
+        while self.peek() == "*":
+            self.next(); left = BinOp("*", left, self.factor())
+        return left
+    def factor(self):
+        base = self.expr_atom()
+        if self.peek() == "^":
+            self.next(); return BinOp("^", base, self.factor())
+        return base
+    def _sum_body(self):
+        """Parse a bounded sum after ``∑``/``sum`` (see module docstring)."""
+        def bound_var(tok):
+            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", tok or ""):
+                raise ValueError(f"invalid sum variable {tok!r}")
+            return tok
+        if self.peek() == "_":  # ∑_{i=lo}^{hi} body
+            self.next(); self.expect("{")
+            var = bound_var(self.next()); self.expect("=")
+            lower = self.expr(); self.expect("}")
+            self.expect("^"); self.expect("{")
+            upper = self.expr(); self.expect("}")
+            return Sum(var, lower, upper, self.expr())
+        var = bound_var(self.next())
+        if self.peek() in ("∈", "in"):  # ∑ i ∈ Finset.Icc (lo) (hi), body
+            self.next()
+            domain = self.next()
+            if domain != "Finset.Icc":
+                raise ValueError(
+                    f"unsupported sum domain {domain!r} (only Finset.Icc)")
+            lower, upper = self.expr_atom(), self.expr_atom()
+            self.expect(",")
+            return Sum(var, lower, upper, self.expr())
+        self.expect("=")  # sum i = lo to hi, body
+        lower = self.expr()
+        self.expect("to")
+        upper = self.expr()
+        self.expect(",")
+        return Sum(var, lower, upper, self.expr())
+
+    def expr_atom(self):
+        t = self.next()
+        if t in ("∑", "sum"):
+            return self._sum_body()
+
+        if t.isdigit(): return NatLit(int(t))
+        if t == "(":
+            e = self.expr(); self.expect(")"); return e
+        if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", t): return Var(t)
+        raise ValueError(f"unsupported expression atom {t!r}")
+
+def _parse_symbolic(text: str) -> Stmt:
+    if not text or not text.strip():
+        raise ValueError("empty statement")
+    p = _Parser(_tokenize(text))
+    s = p.stmt()
+    if p.peek() is not None:
+        raise ValueError(f"trailing unsupported input: {p.peek()!r}")
+    return s
+
+def parse_lean(text: str) -> Stmt:
+    """Parse the documented Lean-4 statement subset (see module docstring)."""
+    return _parse_symbolic(text.strip().rstrip("."))
+
+def parse_natural_language(text: str) -> Stmt:
+    """Parse documented NL templates; unsupported phrasing raises ValueError."""
+    s = " " + text.strip().rstrip(".").strip() + " "
+    # Fixed relation phrases containing "or" are unambiguous; fold them
+    # to symbols before the connective guard below.
+    s = re.sub(r"(?i)\bis greater than or equal to\b", ">=", s)
+    s = re.sub(r"(?i)\bis less than or equal to\b", "<=", s)
+    # Reject ambiguous NL connectives rather than guessing precedence.
+    low = s.lower()
+    if re.search(r"\b(and|or)\b", low):
+        raise ValueError("NL 'and'/'or' unsupported (ambiguous); use symbolic form")
+    s = re.sub(r"(?i)\bfor all natural(?: numbers)?\s+([A-Za-z_]\w*)\s*,",
+               r"forall \1 : Nat,", s)
+    s = re.sub(r"(?i)\bfor every natural(?: number)?\s+([A-Za-z_]\w*)\s*,",
+               r"forall \1 : Nat,", s)
+    s = re.sub(r"(?i)\bthere exists (?:a )?natural(?: number)?\s+([A-Za-z_]\w*)\s+such that\b",
+               r"exists \1 : Nat,", s)
+    s = re.sub(
+        r"(?i)\bthe sum of (.+?) for ([A-Za-z_]\w*) from (.+?) to (.+?)"
+        r"(?=\s*(?:=|<=|<|\||\)|,|\bequals\b|\bis\b|\bdivides\b"
+        r"|\bimplies\b|$))",
+        lambda m: (f"sum {m.group(2)} = {m.group(3).strip()} to "
+                   f"{m.group(4).strip()}, ({m.group(1).strip()})"), s)
+    s = re.sub(r"(?i)\bis greater than or equal to\b", ">=", s)
+    s = re.sub(r"(?i)\bis greater than\b", ">", s)
+    s = re.sub(r"(?i)\bis less than or equal to\b", "<=", s)
+    s = re.sub(r"(?i)\bis less than\b", "<", s)
+    s = re.sub(r"(?i)\bis equal to\b", "=", s)
+    s = re.sub(r"(?i)\bequals\b", "=", s)
+    s = re.sub(r"(?i)\bdivides\b", "|", s)
+    # "EXPR is prime" -> Prime(EXPR); only simple exprs (no relation inside).
+    # A quantifier prefix ("forall n : Nat, n is prime") is preserved.
+    stripped = s.strip()
+    m = re.search(r"(?i)(.+?)\s+is prime\s*$", stripped)
+    if m:
+        head, expr = "", m.group(1).strip()
+        if "," in expr:  # quantifier prefix before last comma
+            head, expr = expr.rsplit(",", 1)
+            head, expr = head.strip() + ", ", expr.strip()
+        if expr and not re.search(r"[=<>|]|forall|exists", expr):
+            s = f"{head}Prime({expr})"
+        else:
+            raise ValueError("'is prime' only supported as trailing predicate of a simple expression")
+    elif re.search(r"(?i)\bis prime\b", s):
+        raise ValueError("'is prime' only supported as trailing predicate of a simple expression")
+    if re.search(r"(?i)\b(the|a|an|natural|number|such|that|is)\b", s):
+        raise ValueError(f"unsupported natural-language phrasing: {text!r}")
+    return _parse_symbolic(s)
+
+_LATEX = [(r"\\operatorname\{Prime\}", "Prime"), (r"\\geq?\b", ">="), (r"\\gt\b", ">"), (r"\\mathbb\{N\}", "Nat"),
+          (r"\\forall", "forall"), (r"\\exists", "exists"), (r"\\in", ":"),
+          (r"\\leq?\b", "<="), (r"\\lt\b", "<"), (r"\\mid", "|"),
+          (r"\\cdot|\\times", "*"), (r"\\implies|\\Rightarrow|\\rightarrow", "->"),
+          (r"\\land|\\wedge", "and"), (r"\\lor|\\vee", "or"),
+          (r"\\lnot|\\neg", "not"), (r"\\,", " "), (r"\$", "")]
+
+def parse_latex(text: str) -> Stmt:
+    s = text.strip()
+    s = re.sub(r"\\sum_\{\s*([A-Za-z_]\w*)\s*=\s*([^{}]+?)\s*\}"
+               r"\^\{\s*([^{}]+?)\s*\}",
+               lambda m: (f"∑ {m.group(1)} ∈ Finset.Icc ({m.group(2)}) "
+                          f"({m.group(3)}),"), s)
+    for pat, rep in _LATEX:
+        s = re.sub(pat, rep, s)
+    if "\\" in s or "{" in s or "}" in s:
+        raise ValueError(f"unsupported LaTeX in: {text!r}")
+    # "\forall n : Nat" without comma -> add comma after domain.
+    s = re.sub(r"\b(forall|exists)\s+([A-Za-z_]\w*)\s*:\s*Nat(?!\s*,)", r"\1 \2 : Nat,", s)
+    s = re.sub(r"\b(forall|exists)\s+([A-Za-z_]\w*)(?!\s*[:,\w])", r"\1 \2 : Nat,", s)
+    return _parse_symbolic(s)
+
+# ---- generation -----------------------------------------------------------
+_PREC = {"+": 1, "-": 1, "*": 2, "^": 3}
+def _expr_str(e, style: str, parent_prec: int = 0) -> str:
+    if isinstance(e, Var): return e.name
+    if isinstance(e, NatLit): return str(e.value)
+    if isinstance(e, Sum):
+        lo, hi, body = (_expr_str(e.lower, style), _expr_str(e.upper, style),
+                        _expr_str(e.body, style))
+        s = {"lean": f"∑ {e.var} ∈ Finset.Icc ({lo}) ({hi}), {body}",
+             "latex": rf"\sum_{{{e.var}={lo}}}^{{{hi}}} {body}",
+             "nl": f"the sum of {body} for {e.var} from {lo} to {hi}"}[style]
+        # Body extends right; parenthesise when embedded in a BinOp.
+        return f"({s})" if parent_prec else s
+    if isinstance(e, BinOp):
+        prec = _PREC[e.op]
+        op = {"*": {"lean": "*", "latex": r"\cdot", "nl": "*"}[style]}.get(e.op, e.op)
+        # Right operand of - and left operand of ^ need parens at equal prec.
+        l = _expr_str(e.left, style, prec + (1 if e.op == "^" else 0))
+        r = _expr_str(e.right, style, prec + (1 if e.op in ("-",) else 0))
+        s = f"{l} {op} {r}" if e.op != "^" else f"{l}^{r}" if style == "latex" else f"{l} ^ {r}"
+        return f"({s})" if prec < parent_prec else s
+    raise TypeError(f"not an expression: {e!r}")
+
+def _stmt_str(s, style: str) -> str:
+    rel = {Eq: "=", Le: {"lean": "≤", "latex": r"\le", "nl": "is less than or equal to"}[style],
+           Lt: "<", Divides: {"lean": "∣", "latex": r"\mid", "nl": "divides"}[style]}
+    if type(s) in (Eq, Le, Lt, Divides):
+        return f"{_expr_str(s.left, style)} {rel[type(s)]} {_expr_str(s.right, style)}"
+    if isinstance(s, Prime):
+        e = _expr_str(s.expr, style)
+        return {"lean": f"Nat.Prime ({e})", "latex": rf"\operatorname{{Prime}}({e})",
+                "nl": f"{e} is prime"}[style]
+    if isinstance(s, (ForAll, Exists)):
+        body = _stmt_str(s.body, style)
+        if style == "lean":
+            return f"{'∀' if isinstance(s, ForAll) else '∃'} {s.var} : {s.domain}, {body}"
+        if style == "latex":
+            q = r"\forall" if isinstance(s, ForAll) else r"\exists"
+            return rf"{q} {s.var} \in \mathbb{{N}}, {body}"
+        if isinstance(s, ForAll): return f"for all natural {s.var}, {body}"
+        return f"there exists a natural {s.var} such that {body}"
+    if isinstance(s, Implies):
+        op = {"lean": "→", "latex": r"\implies", "nl": "implies"}[style]
+        return f"({_stmt_str(s.left, style)}) {op} ({_stmt_str(s.right, style)})"
+    if isinstance(s, (And, Or)):
+        op = {"lean": "∧" if isinstance(s, And) else "∨",
+              "latex": r"\land" if isinstance(s, And) else r"\lor",
+              "nl": "and" if isinstance(s, And) else "or"}[style]
+        return f"({_stmt_str(s.left, style)}) {op} ({_stmt_str(s.right, style)})"
+    if isinstance(s, Not):
+        op = {"lean": "¬", "latex": r"\lnot", "nl": "not"}[style]
+        return f"{op} ({_stmt_str(s.body, style)})"
+    raise TypeError(f"not a statement: {s!r}")
+
+def to_lean(stmt: Stmt) -> str:
+    """AST -> Lean 4 statement string (statement only, not a proof)."""
+    return _stmt_str(stmt, "lean")
+
+def to_latex(stmt: Stmt) -> str:
+    return _stmt_str(stmt, "latex")
+
+def to_natural_language(stmt: Stmt) -> str:
+    return _stmt_str(stmt, "nl")

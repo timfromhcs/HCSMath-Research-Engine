@@ -90,8 +90,20 @@ class TestPackaging(unittest.TestCase):
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")
         self.assertIn("kein Lean-Kernel", page)
-        self.assertIn("not a proof", page)
+        self.assertIn("NOT a proof", page)
         self.assertIn("data.json", page)
+        self.assertIn("pyodide/v314.0.8", page)
+        self.assertIn("py/modules.json", page)
+
+    def test_web_engine_copies_match_src(self):
+        names = json.loads((ROOT / "web/py/modules.json").read_text(
+            encoding="utf-8"))
+        src_names = sorted(p.name for p in (ROOT / "src/hcsmath").glob("*.py"))
+        self.assertEqual(names, src_names)
+        for name in names:
+            self.assertEqual(
+                (ROOT / "web/py/hcsmath" / name).read_bytes(),
+                (ROOT / "src/hcsmath" / name).read_bytes(), name)
         self.assertTrue((ROOT / "web/vercel.json").is_file())
         self.assertTrue((ROOT / "web/favicon.svg").is_file())
 

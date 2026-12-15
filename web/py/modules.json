@@ -1,0 +1,20 @@
+[
+  "__init__.py",
+  "__main__.py",
+  "adversarial.py",
+  "agents.py",
+  "api.py",
+  "ast_nodes.py",
+  "audit.py",
+  "counterexample.py",
+  "db.py",
+  "experiments.py",
+  "fidelity.py",
+  "kernel.py",
+  "mcp_server.py",
+  "mutations.py",
+  "repl_adapter.py",
+  "translator.py",
+  "ui.py",
+  "z3backend.py"
+]
