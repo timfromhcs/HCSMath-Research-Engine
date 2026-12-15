@@ -78,6 +78,18 @@ class TestChecksums(unittest.TestCase):
             failures = mod.verify_checksums(escape, strict=True)
             self.assertTrue(failures)
 
+    def test_windows_drive_relative_rejected(self):
+        # Auditor C-R1: "C:foo" must not bypass the absolute check.
+        mod = _load()
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            (base / "a.txt").write_text("hello", encoding="utf-8")
+            digest = mod.sha256_file(base / "a.txt")
+            m = base / "S.txt"
+            m.write_text(f"{digest}  C:secret.txt\n", encoding="utf-8")
+            failures = mod.verify_checksums(m)
+            self.assertTrue(any("absolute" in f for f in failures))
+
     def test_missing_file_reported(self):
         mod = _load()
         with tempfile.TemporaryDirectory() as td:

@@ -98,7 +98,10 @@ def verify_checksums(manifest: Path, strict: bool = False,
             failures.append(f"malformed digest for {rel!r}")
             continue
         rel_path = Path(rel)
-        if rel_path.is_absolute():
+        # Auditor C-R1: Windows drive-relative "C:foo" is not is_absolute()
+        # on POSIX paths but escapes on Windows - reject any drive part.
+        from pathlib import PureWindowsPath
+        if rel_path.is_absolute() or PureWindowsPath(rel).drive:
             failures.append(f"absolute path entry rejected: {rel}")
             continue
         target = base / rel_path
@@ -106,6 +109,10 @@ def verify_checksums(manifest: Path, strict: bool = False,
         if not target.is_file():
             cwd_target = Path.cwd() / rel_path
             if cwd_target.is_file() and not strict:
+                # Auditor C-R2: cwd-fallback must also be contained.
+                if not _contained(cwd_target, Path.cwd()):
+                    failures.append(f"cwd-fallback path escapes cwd: {rel}")
+                    continue
                 target, via = cwd_target, "cwd-fallback"
             else:
                 failures.append(f"missing file: {rel}")

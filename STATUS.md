@@ -1,7 +1,7 @@
 # STATUS.md
 
-Checkpoint: **2026-12-15T18:10:00Z** (v0.6.8 released with full release
-assets + SLSA attestations; corpus 201 declarations, 180 tests; web
+Checkpoint: **2026-12-15T19:30:00Z** (v0.6.10 released with full release
+assets + SLSA attestations; corpus 201 declarations, 182 tests; web
 demo LIVE on Vercel; Imo2010P4 bridge slice 1 merged, interior open).
 Next checkpoint: after bridge-interior slice or v1.0.0 gate review
 (AGENT_PLAN_V6.md §1).
@@ -218,7 +218,7 @@ Current evidence is the checkpoint at the top of this file and the
   4. Imo2010P4 full proof open (complex route in progress);
      statement-only formalizations are NOT verified results.
 
-## Checkpoint 2026-12-15T16:50Z — v0.6.3, Vercel live, release assets complete
+## Checkpoint 2026-12-15T16:50Z — v0.6.3, Vercel live, release assets complete — HISTORICAL (superseded by the top-of-file checkpoint; counts below describe v0.6.3-era state)
 
 - Released: v0.6.1 (16:26Z), v0.6.2 (16:38Z), v0.6.3 (16:49Z), each
   auto-release after green main CI; v0.6.2/v0.6.3 verified with full
