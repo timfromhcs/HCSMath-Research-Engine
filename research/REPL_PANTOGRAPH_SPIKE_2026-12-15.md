@@ -52,6 +52,25 @@ SHA on 2026-12-15). CI (`packaging.yml` job `repl-smoke`) checks out
 that commit, verifies toolchain equality with this repo, builds it,
 and runs `scripts/repl_smoke.py` through `hcsmath.repl_adapter`.
 
+## Pantograph toolchain check (2026-12-15, later same day)
+
+Checked every default-branch lineage via the GitHub API
+(`commits?path=lean-toolchain`) and raw `lean-toolchain` fetches:
+
+- `master`: `leanprover/lean4:v4.35.0` (last toolchain bump
+  `4e4e360e5c`, 2026-10-20, "Update Lean to v4.35.0").
+- `dev` (recent merge target, e.g. #350/#351, 2026-11-15): same era,
+  no v4.36.0 bump in history.
+- `main`: stale `v4.18.0` (not the active line).
+
+**Conclusion: no Pantograph build exists for our pinned
+`v4.36.0`.** Adopting it now would require carrying a fork/port
+across Lean versions — explicitly out of scope. Pantograph is
+therefore **deferred** until upstream ships a v4.36.0 (or newer
+matching) toolchain bump; re-check `lean-toolchain` history before
+revisiting. The official REPL (pinned at `1b9fdf8`, CI smoke green)
+remains the interactive path.
+
 ## Recommendation (staged, no adoption yet)
 
 1. **Keep the current subprocess `lake env lean` kernel gate as the
@@ -62,10 +81,12 @@ and runs `scripts/repl_smoke.py` through `hcsmath.repl_adapter`.
    step from today's subprocess runs (same toolchain pin, JSON in/out,
    env reuse for multi-declaration files). Tactic mode only for
    goal-state experiments, given its documented completion limit.
-3. **Second candidate: Pantograph FFI** if/when tactic-level search
-   (many short tries per goal) becomes the bottleneck; Apache-2.0 is
+3. **Second candidate: Pantograph FFI — DEFERRED** (see toolchain
+   check above: no v4.36.0 build exists upstream). Revisit only
+   after an upstream bump to our pinned toolchain; Apache-2.0 is
    compatible with our MIT repo as an external tool dependency
-   (not vendored code). Budget time for LEAN_PATH/build plumbing.
+   (not vendored code). Budget time for LEAN_PATH/build plumbing
+   at that point.
 4. **LeanDojo-v2: defer** until a learning-based proposer exists;
    re-evaluate pins then.
 
