@@ -256,3 +256,13 @@ at the end of the file is recorded here.
   It does NOT prove Imo2010P4Statement, Imo2010P4ComplexStatement,
   or IMO 2010 Problem 4. No novelty claimed.
 - Corpus total: 169 formally verified declarations.
+
+## AM-GM sqrt form (Lead, 2026-12-15T13:54Z)
+- `HCSMath.geom_mean_le_arith_mean_two` in lean/HCSMath/AmGm.lean:
+  classical two-variable AM-GM sqrt(a*b) <= (a+b)/2 for a,b >= 0,
+  kernel-checked by CI run 49555818177 (Lean 4.36.0, lake build
+  exit 0, first attempt), axiom audit clean:
+  [propext, Classical.choice, Quot.sound], no placeholder axiom.
+- Source in RESEARCH_LOG.md addendum 5 (Brilliant AM-GM page,
+  checked 2026-12-15). No novelty claimed.
+- Corpus total: 170 formally verified declarations.
