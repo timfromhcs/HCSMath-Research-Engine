@@ -58,6 +58,21 @@ class TestPackaging(unittest.TestCase):
         self.assertNotIn("pypa/gh-action-pypi-publish", wf)
         self.assertNotIn("softprops/action-gh-release", wf)
 
+    def test_amgm_file_follows_proof_doc_standard(self):
+        from hcsmath.audit import audit_lean_source
+        src = (ROOT / "lean/HCSMath/AmGm.lean").read_text(encoding="utf-8")
+        self.assertTrue(audit_lean_source(src).ok)
+        for needle in ["# Two-variable AM-GM corollaries", "## Main statements",
+                       "## References", "## Tags", "/-- **AM-GM, squared form.**",
+                       "theorem four_mul_le_add_sq",
+                       "theorem ratio_add_ratio_ge_two",
+                       "#print axioms HCSMath.four_mul_le_add_sq"]:
+            self.assertIn(needle, src)
+        log = (ROOT / "RESEARCH_LOG.md").read_text(encoding="utf-8")
+        self.assertIn("Show that a/b + b/a >= 2", log)
+        std = (ROOT / "docs/PROOF_DOCUMENTATION.md").read_text(encoding="utf-8")
+        self.assertIn("Mathlib", std)
+
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")
         self.assertIn("kein Lean-Kernel", page)
