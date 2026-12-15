@@ -66,6 +66,22 @@ lake build
 lake env lean HCSMath/AxiomAudit.lean
 ```
 
+## Local UI, API and MCP (loopback only)
+
+```bash
+PYTHONPATH=src python3 -m hcsmath serve 8765   # UI at http://127.0.0.1:8765/
+PYTHONPATH=src python3 -m hcsmath mcp          # MCP server on stdio (2025-11-25)
+```
+
+MCP client config (stdio): command `python`, args `["-m", "hcsmath.mcp_server"]`,
+env `PYTHONPATH=<repo>/src`. Tools: `list_theorems`, `verify_statement`,
+`audit_lean`, `search_problems`, `counterexample_search`, `kernel_check`,
+`axiom_audit`. All return evidence objects; no tool marks anything
+`formally_verified` — only the Lean kernel + axiom audit + DB hash guard do.
+Agent coordination: [AGENT_COMMS.md](AGENT_COMMS.md) ·
+[docs/AGENT_COORDINATION.md](docs/AGENT_COORDINATION.md) · plan:
+[docs/PLAN_GUI_UI_UX_API_MCP_PROVER_2026-12-15.md](docs/PLAN_GUI_UI_UX_API_MCP_PROVER_2026-12-15.md).
+
 ## Repository map
 
 | Path | Contents |
