@@ -44,6 +44,9 @@ No novelty is claimed; these are classical textbook inequalities.
   by applying the two-term form twice.
 - `HCSMath.nesbitt`: **Nesbitt's inequality.** For positive reals
   `a`, `b`, `c`, `3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
+- `HCSMath.geom_mean_le_arith_mean_two`: the classical two-variable
+  AM-GM itself: for nonnegative reals `a`, `b`,
+  `Real.sqrt (a * b) ≤ (a + b) / 2`.
 
 ## Implementation notes
 
@@ -219,6 +222,23 @@ theorem nesbitt {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
   rw [hden, e1, e2, e3] at ht
   linarith
 
+/-- **AM-GM inequality, two variables.** For nonnegative real
+numbers `a` and `b`, the geometric mean does not exceed the
+arithmetic mean: `Real.sqrt (a * b) ≤ (a + b) / 2`.
+
+Proof idea: apply the squared form `four_mul_le_add_sq` to
+`Real.sqrt a` and `Real.sqrt b`. With `Real.sqrt_mul` and
+`Real.sq_sqrt` this gives
+`4 * Real.sqrt (a * b) ≤ a + b + 2 * Real.sqrt (a * b)`, and the
+claim follows by rearranging. -/
+theorem geom_mean_le_arith_mean_two {a b : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) :
+    Real.sqrt (a * b) ≤ (a + b) / 2 := by
+  have h := four_mul_le_add_sq (Real.sqrt a) (Real.sqrt b)
+  have hsqa : Real.sqrt a ^ 2 = a := Real.sq_sqrt ha
+  have hsqb : Real.sqrt b ^ 2 = b := Real.sq_sqrt hb
+  rw [Real.sqrt_mul ha]
+  nlinarith [h, hsqa, hsqb]
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -232,3 +252,4 @@ end HCSMath
 #print axioms HCSMath.sq_div_add_sq_div_ge
 #print axioms HCSMath.sq_div_add_sq_div_add_sq_div_ge
 #print axioms HCSMath.nesbitt
+#print axioms HCSMath.geom_mean_le_arith_mean_two

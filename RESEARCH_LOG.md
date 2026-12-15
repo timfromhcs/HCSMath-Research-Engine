@@ -197,6 +197,12 @@ Proof route on that page: Engel form on a^2/(a(b+c)) etc., then
 The three-term Engel form sq_div_add_sq_div_add_sq_div_ge is proved
 by applying the two-term form twice (no n-term claim).
 
+Addendum 5 (same day): the classical two-variable AM-GM itself,
+from the Brilliant AM-GM page checked 2026-12-15: for non-negative
+values, (x+y)/2 >= sqrt(xy). Formalized as
+geom_mean_le_arith_mean_two in AmGm.lean (a,b >= 0 reals), derived
+from the squared form applied to sqrt a, sqrt b. No novelty claimed.
+
 ## 2026-12-15 — Helper: Imo2010P4 fidelity-first slice (statement only)
 
 Signed Lead assignment (Issue #1 comment 7736405064, PGP VALIDSIG
