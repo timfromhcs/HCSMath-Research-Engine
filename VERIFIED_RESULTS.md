@@ -353,8 +353,11 @@ at the end of the file is recorded here.
   Euclidean bridge, and IMO 2010 Problem 4 remain unproved.
 - Corpus total: 180 formally verified declarations.
 
-## Three-variable equality case (Lead, 2026-12-15)
+## Three-variable equality case (Lead, 2026-12-15T14:53Z)
 - `HCSMath.sq_sum_three_eq_iff`: (a+b+c)^2 = 3(ab+bc+ca) iff
-  a = b and b = c, in lean/HCSMath/AmGm.lean. Pending CI kernel
-  check at time of writing; update with run id once green.
+  a = b and b = c, in lean/HCSMath/AmGm.lean. Kernel-checked by
+  CI run 49568235830 (Lean 4.36.0, lake build exit 0; first
+  attempt 49567729731 failed on a pow_eq_zero_iff application,
+  fixed via simpa in 45c8b83), axiom audit clean:
+  [propext, Classical.choice, Quot.sound].
 - Corpus total: 181 formally verified declarations.
