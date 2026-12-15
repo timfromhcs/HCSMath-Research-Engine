@@ -37,6 +37,7 @@ build-exe/
 build/
 packaging/*.spec
 .hypothesis/
+node_modules/
 
 # Local secrets / environment (never commit)
 .env

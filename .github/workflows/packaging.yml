@@ -74,6 +74,19 @@ jobs:
           HCSMATH_REPL_CMD: ${{ github.workspace }}/third_party/repl/.lake/build/bin/repl
         run: python3 scripts/repl_smoke.py
 
+  web-smoke:
+    name: Pyodide web demo smoke
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Pyodide
+        run: npm install pyodide@314.0.8
+      - name: Run web demo smoke against committed bundle
+        run: node web/smoke.mjs
+
   windows-exe:
     name: Build Windows EXE and installer
     runs-on: windows-latest

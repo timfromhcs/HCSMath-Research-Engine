@@ -99,6 +99,14 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("repl_probe", smoke)
         self.assertIn("formally verified", smoke)  # honesty note present
 
+    def test_web_smoke_job_runs_committed_bundle(self):
+        wf = (ROOT / ".github/workflows/packaging.yml").read_text(
+            encoding="utf-8")
+        self.assertIn("web-smoke", wf)
+        self.assertIn("pyodide@314.0.8", wf)
+        self.assertIn("node web/smoke.mjs", wf)
+        self.assertTrue((ROOT / "web/smoke.mjs").is_file())
+
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")
         self.assertIn("kein Lean-Kernel", page)
