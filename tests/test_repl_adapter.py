@@ -115,6 +115,59 @@ class TestReplAdapter(unittest.TestCase):
             with self.assertRaisesRegex(ReplError, "desynced"):
                 s.command("def other := 2")
 
+    def test_slow_drip_hits_total_deadline(self):
+        # Auditor R1: lines arriving drip-by-drip must not reset timeout.
+        import time as _time
+        drip = textwrap.dedent("""
+            import json, sys, time
+            buf = ""
+            for line in sys.stdin:
+                if line.strip() == "":
+                    if not buf.strip():
+                        continue
+                    buf = ""
+                    for frag in ['{"env":', ' 1', ', "messages": []}\\n']:
+                        sys.stdout.write(frag); sys.stdout.flush()
+                        time.sleep(0.3)
+                else:
+                    buf += line
+        """)
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        p = Path(td.name) / "drip_repl.py"
+        p.write_text(drip, encoding="utf-8")
+        from hcsmath.repl_adapter import LeanReplSession, ReplError
+        with LeanReplSession([sys.executable, str(p)], timeout_s=0.5) as s:
+            t0 = _time.monotonic()
+            with self.assertRaises(ReplError):
+                s.command("def drip := 1")
+            self.assertLess(_time.monotonic() - t0, 1.2)
+
+    def test_non_object_response_breaks_session(self):
+        # Auditor R2: a bare JSON number reply must fail closed + break.
+        weird = textwrap.dedent("""
+            import json, sys
+            buf = ""
+            for line in sys.stdin:
+                if line.strip() == "":
+                    if not buf.strip():
+                        continue
+                    buf = ""
+                    sys.stdout.write("123\\n"); sys.stdout.flush()
+                else:
+                    buf += line
+        """)
+        td = tempfile.TemporaryDirectory()
+        self.addCleanup(td.cleanup)
+        p = Path(td.name) / "weird_repl.py"
+        p.write_text(weird, encoding="utf-8")
+        from hcsmath.repl_adapter import LeanReplSession, ReplError
+        with LeanReplSession([sys.executable, str(p)], timeout_s=5) as s:
+            with self.assertRaises(ReplError):
+                s.command("def w := 1")
+            with self.assertRaisesRegex(ReplError, "desynced"):
+                s.command("def w2 := 2")
+
     def test_probe_evidence_never_verified(self):
         td, cmd = _fake_cmd()
         self.addCleanup(td.cleanup)

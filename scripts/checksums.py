@@ -2,20 +2,32 @@
 """SHA-256 provenance manifests for build artifacts (PLAN V6 S3).
 
 Generate:  python scripts/checksums.py FILE... --out SHA256SUMS.txt
-           (entries are paths relative to the manifest's directory)
-Verify:    python scripts/checksums.py --verify SHA256SUMS.txt
-           (exit 1 and a failure list if any digest mismatches)
+           (entries stored relative to the manifest's directory)
+Verify:    python scripts/checksums.py --verify SHA256SUMS.txt [--strict]
+           (exit 1, 2 on IO errors, and a failure list on mismatch)
 
 Manifest format is the classic "<sha256>  <path>" per line, so plain
 `sha256sum -c` works too. A manifest proves integrity against the
 recorded digest at generation time; it is not a signature.
+
+Fail-closed rules (Helper auditor findings C1-C5, 2026-12-15):
+empty/comment-only manifests fail verification; absolute or
+escaping paths are rejected; malformed digests are reported as such;
+IO/UTF-8 errors become failures, never tracebacks. `--strict` also
+rejects cwd-fallback resolution (entries must resolve relative to
+the manifest directory, allowing one level up for sibling artifact
+dirs such as dist-exe/ listed from dist-installer/).
 """
 from __future__ import annotations
 
 import argparse
 import hashlib
+import os
+import re
 import sys
 from pathlib import Path
+
+_HEX64 = re.compile(r"^[0-9a-f]{64}$")
 
 
 def sha256_file(path: Path) -> str:
@@ -28,40 +40,88 @@ def sha256_file(path: Path) -> str:
 
 def write_checksums(files, out: Path) -> Path:
     out = Path(out)
-    base = out.parent
+    base = out.resolve().parent
     lines = []
     for f in files:
         p = Path(f)
-        rel = p.relative_to(base) if p.is_absolute() else p
-        lines.append(f"{sha256_file(p)}  {rel.as_posix()}")
+        if not p.is_file():
+            raise FileNotFoundError(f"artifact not found: {p}")
+        if "\n" in p.name or "\r" in p.name:
+            raise ValueError(f"filename contains newline, refusing: {p!r}")
+        rel = os.path.relpath(p.resolve(), base)
+        lines.append(f"{sha256_file(p)}  {Path(rel).as_posix()}")
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text("\n".join(lines) + "\n", encoding="utf-8")
     return out
 
 
-def verify_checksums(manifest: Path) -> list[str]:
+def _contained(target: Path, base: Path) -> bool:
+    """True if target (resolved) is base or under base or base.parent."""
+    try:
+        target.resolve().relative_to(base.resolve())
+        return True
+    except ValueError:
+        pass
+    try:
+        target.resolve().relative_to(base.resolve().parent)
+        return True
+    except ValueError:
+        return False
+
+
+def verify_checksums(manifest: Path, strict: bool = False,
+                     allow_empty: bool = False) -> list[str]:
     manifest = Path(manifest)
     failures: list[str] = []
-    base = manifest.parent
-    for line in manifest.read_text(encoding="utf-8").splitlines():
-        line = line.strip()
+    base = manifest.resolve().parent
+    try:
+        text = manifest.read_text(encoding="utf-8-sig")
+    except OSError as e:
+        return [f"unreadable manifest: {e}"]
+    except UnicodeDecodeError as e:
+        return [f"manifest is not valid UTF-8: {e}"]
+    entries = 0
+    for raw in text.splitlines():
+        line = raw.strip()
         if not line or line.startswith("#"):
             continue
+        entries += 1
         parts = line.split(None, 1)
         if len(parts) != 2:
             failures.append(f"malformed line: {line!r}")
             continue
-        expected, rel = parts[0].lower(), parts[1].lstrip("*")
-        # Entries may be relative to the manifest dir OR to the cwd from
-        # which the manifest was generated (packaging CI writes e.g.
-        # dist-installer/SHA256SUMS.txt listing dist-exe/HCSMath.exe).
-        target = base / rel
-        if not target.is_file() and (Path.cwd() / rel).is_file():
-            target = Path.cwd() / rel
+        expected = parts[0].lower()
+        rel = parts[1]
+        if rel.startswith("*"):
+            rel = rel[1:]  # sha256sum binary marker, strip exactly one
+        if not _HEX64.match(expected):
+            failures.append(f"malformed digest for {rel!r}")
+            continue
+        rel_path = Path(rel)
+        if rel_path.is_absolute():
+            failures.append(f"absolute path entry rejected: {rel}")
+            continue
+        target = base / rel_path
+        via = "manifest"
         if not target.is_file():
-            failures.append(f"missing file: {rel}")
-        elif sha256_file(target) != expected:
+            cwd_target = Path.cwd() / rel_path
+            if cwd_target.is_file() and not strict:
+                target, via = cwd_target, "cwd-fallback"
+            else:
+                failures.append(f"missing file: {rel}")
+                continue
+        if via == "manifest" and not _contained(target, base):
+            failures.append(f"path escapes artifact roots: {rel}")
+            continue
+        try:
+            digest = sha256_file(target)
+        except OSError as e:
+            failures.append(f"unreadable file {rel}: {e}")
+            continue
+        if digest != expected:
             failures.append(f"digest mismatch: {rel}")
+    if entries == 0 and not allow_empty:
+        failures.append("empty manifest (no entries) - refusing to pass")
     return failures
 
 
@@ -70,16 +130,25 @@ def main(argv=None) -> int:
     ap.add_argument("files", nargs="*", help="artifact files to hash")
     ap.add_argument("--out", default="SHA256SUMS.txt")
     ap.add_argument("--verify", default=None, help="manifest to verify")
+    ap.add_argument("--strict", action="store_true",
+                    help="verify: entries must resolve manifest-relative")
+    ap.add_argument("--allow-empty", action="store_true",
+                    help="verify: allow a manifest with zero entries")
     a = ap.parse_args(argv)
-    if a.verify:
-        failures = verify_checksums(Path(a.verify))
-        for f in failures:
-            print(f"FAIL {f}")
-        print("CHECKSUMS OK" if not failures else f"{len(failures)} failure(s)")
-        return 1 if failures else 0
-    if not a.files:
-        ap.error("give artifact files or --verify MANIFEST")
-    out = write_checksums(a.files, Path(a.out))
+    try:
+        if a.verify:
+            failures = verify_checksums(Path(a.verify), strict=a.strict,
+                                         allow_empty=a.allow_empty)
+            for f in failures:
+                print(f"FAIL {f}")
+            print("CHECKSUMS OK" if not failures else f"{len(failures)} failure(s)")
+            return 1 if failures else 0
+        if not a.files:
+            ap.error("give artifact files or --verify MANIFEST")
+        out = write_checksums(a.files, Path(a.out))
+    except (OSError, ValueError) as e:
+        print(f"FAIL {e}", file=sys.stderr)
+        return 2
     print(out)
     return 0
 

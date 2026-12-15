@@ -17,9 +17,9 @@ Next checkpoint: after bridge-interior slice or v1.0.0 gate review
 | 3+ | See [ROADMAP.md](ROADMAP.md) | Not started |
 
 Note (2026-12-15T14:20Z): the table above is the Wave-2 snapshot.
-Current evidence (v0.3.0, corpus 190, CI green since run
-49534107621, blockers) is in the "Lead expansion + v0.3.0" section
-at the end of this file.
+Current evidence is the checkpoint at the top of this file and the
+"Checkpoint 2026-12-15T16:50Z" section at the end (v0.6.3+, corpus
+201). The "Lead expansion + v0.3.0" section below is historical.
 
 ## Verified so far
 
@@ -189,7 +189,7 @@ at the end of this file.
   graphics corpus W15=159, docs/proofs/WAVE15_EXPLAINED.md.
 - Artifact HCSMATH-2026-0012. VERSION unchanged 0.2.0 (no release spam).
 
-## Lead expansion + v0.3.0 (2026-12-15, merged to main)
+## Lead expansion + v0.3.0 (2026-12-15, merged to main) — HISTORICAL, superseded by the 16:50Z v0.6.3+ checkpoint above (present-tense statements below describe v0.3.0-era state, NOT current state)
 - v0.3.0 released 2026-12-15T13:06:21Z (auto-release after green CI
   49546546596; tag+release verified via API).
 - Surfaces: embedded GUI (GET /), versioned tool registry behind

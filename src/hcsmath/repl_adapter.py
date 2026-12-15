@@ -28,6 +28,7 @@ import shlex
 import shutil
 import subprocess
 import threading
+import time
 from pathlib import Path
 
 
@@ -96,7 +97,7 @@ class LeanReplSession:
         self._proc = subprocess.Popen(
             self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, cwd=str(cwd) if cwd else None)
-        self._lines: queue.Queue[str | None] = queue.Queue()
+        self._lines: queue.Queue[str | None] = queue.Queue(maxsize=1000)
         self._reader = threading.Thread(target=self._pump, daemon=True)
         self._reader.start()
         # Drain stderr continuously (bounded ring) so a chatty REPL
@@ -136,12 +137,19 @@ class LeanReplSession:
             self._proc.stdin.flush()
         except (BrokenPipeError, OSError) as e:
             raise ReplError(f"REPL stdin closed: {e}") from e
-        deadline_lines: list[str] = []
         buf = ""
         timeout = self.timeout_s if timeout_s is None else float(timeout_s)
+        # Total deadline across all lines (auditor R1: a slow-dripping
+        # REPL must not reset the timeout per line).
+        end = time.monotonic() + timeout
         while True:
+            remaining = end - time.monotonic()
+            if remaining <= 0:
+                self._broken = True
+                raise ReplError(
+                    f"REPL timeout after {timeout}s awaiting response")
             try:
-                item = self._lines.get(timeout=timeout)
+                item = self._lines.get(timeout=remaining)
             except queue.Empty as e:
                 self._broken = True
                 raise ReplError(
@@ -149,13 +157,22 @@ class LeanReplSession:
             if item is None:
                 self._broken = True
                 raise ReplError("REPL stdout closed (process exited?)")
-            deadline_lines.append(item)
             buf += item
+            if len(buf) > 10_000_000:
+                self._broken = True
+                raise ReplError("REPL response exceeded 10MB cap")
             try:
                 resp = json.loads(buf.strip())
             except json.JSONDecodeError:
                 continue
-            if isinstance(resp.get("env"), int):
+            if not isinstance(resp, dict):
+                # Auditor R2: a non-object JSON reply (e.g. "123") used to
+                # crash with AttributeError and leave the session usable,
+                # desyncing the next command. Fail closed instead.
+                self._broken = True
+                raise ReplError(
+                    f"REPL response is not a JSON object: {type(resp).__name__}")
+            if type(resp.get("env")) is int:
                 self.env = resp["env"]
             return resp
 
@@ -216,7 +233,7 @@ def repl_probe(commands: list[str], timeout_s: float = 60,
 
 def _summarize(responses: list[dict], sorries: list) -> dict:
     errors = [m for r in responses for m in r.get("messages", [])
-              if m.get("severity") == "error"]
+              if isinstance(m, dict) and m.get("severity") == "error"]
     return {"status": "pending_verification", "formally_verified": False,
             "repl_available": True, "responses": len(responses),
             "sorries": len(sorries), "errors": len(errors),

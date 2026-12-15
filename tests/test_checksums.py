@@ -52,6 +52,32 @@ class TestChecksums(unittest.TestCase):
             finally:
                 os.chdir(old)
 
+    def test_empty_and_absolute_and_malformed_fail_closed(self):
+        # Helper auditor C1/C2/C5: these must never verify OK.
+        mod = _load()
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            empty = base / "SHA256SUMS.txt"
+            empty.write_text("# only a comment\n", encoding="utf-8")
+            self.assertTrue(mod.verify_checksums(empty))
+            self.assertEqual(
+                mod.verify_checksums(empty, allow_empty=True), [])
+            (base / "a.txt").write_text("hello", encoding="utf-8")
+            digest = mod.sha256_file(base / "a.txt")
+            abs_manifest = base / "ABS.txt"
+            abs_manifest.write_text(
+                f"{digest}  {(base / 'a.txt').as_posix()}\n", encoding="utf-8")
+            failures = mod.verify_checksums(abs_manifest)
+            self.assertTrue(any("absolute" in f for f in failures))
+            bad = base / "BAD.txt"
+            bad.write_text("xyzzy  a.txt\n", encoding="utf-8")
+            failures = mod.verify_checksums(bad)
+            self.assertTrue(any("malformed digest" in f for f in failures))
+            escape = base / "ESC.txt"
+            escape.write_text(f"{digest}  ../outside.txt\n", encoding="utf-8")
+            failures = mod.verify_checksums(escape, strict=True)
+            self.assertTrue(failures)
+
     def test_missing_file_reported(self):
         mod = _load()
         with tempfile.TemporaryDirectory() as td:

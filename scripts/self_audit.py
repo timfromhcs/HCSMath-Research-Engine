@@ -54,10 +54,17 @@ def _read_text(path: Path, failures: list[str], label: str) -> str:
         return ""
 
 
+def _safe_read(path: Path) -> str:
+    try:
+        return path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError):
+        return ""
+
+
 def count_theorems(root: Path) -> int:
     n = 0
     for f in (root / "lean/HCSMath").glob("*.lean"):
-        blanked = _blank_comments_and_strings(f.read_text(encoding="utf-8"))
+        blanked = _blank_comments_and_strings(_safe_read(f))
         n += len(re.findall(
             r"^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s",
             blanked, re.M))
@@ -65,10 +72,21 @@ def count_theorems(root: Path) -> int:
 
 
 def count_tests(root: Path) -> int:
+    # AST-based (auditor S3): a "def test_" inside a string literal in a
+    # test file must not inflate the recount.
+    import ast
     n = 0
     for f in (root / "tests").glob("test_*.py"):
-        n += len(re.findall(r"^\s*(?:async\s+)?def test_",
-                            f.read_text(encoding="utf-8"), re.M))
+        text = _safe_read(f)
+        try:
+            tree = ast.parse(text)
+        except SyntaxError:
+            n += len(re.findall(r"^\s*(?:async\s+)?def test_",
+                                text, re.M))
+            continue
+        n += sum(1 for node in ast.walk(tree)
+                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+                 and node.name.startswith("test_"))
     return n
 
 
@@ -78,7 +96,7 @@ def audit_repo(root: Path) -> dict:
     warnings: list[str] = []
 
     for f in sorted((root / "lean/HCSMath").glob("*.lean")):
-        rep = audit_lean_source(f.read_text(encoding="utf-8"), f.name)
+        rep = audit_lean_source(_read_text(f, failures, f.name), f.name)
         if not rep.ok:
             failures.append(f"lean audit failed: {f.name}: {rep.summary()}")
 
@@ -98,18 +116,19 @@ def audit_repo(root: Path) -> dict:
     amgm_path = root / "lean/HCSMath/AmGm.lean"
     if amgm_path.is_file():
         names = re.findall(r"^theorem\s+(\w+)",
-                           amgm_path.read_text(encoding="utf-8"), re.M)
+                           _read_text(amgm_path, failures, "AmGm.lean"), re.M)
         for name in names:
-            if name not in verified_text:
+            if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])",
+                             verified_text):
                 failures.append(f"AmGm theorem not in VERIFIED_RESULTS.md: {name}")
 
     theorems, tests = count_theorems(root), count_tests(root)
     readme = _read_text(root / "README.md", failures, "README.md")
-    m = re.search(r"declarations-(\d+)-blueviolet", readme)
-    if not m or int(m.group(1)) != theorems:
+    badges = re.findall(r"declarations-(\d+)-blueviolet", readme)
+    if not badges or any(int(b) != theorems for b in badges):
         failures.append(f"README theorem badge != recount {theorems}")
-    m = re.search(r"Tests-(\d+)%20passing", readme)
-    if not m or int(m.group(1)) != tests:
+    badges = re.findall(r"Tests-(\d+)%20passing", readme)
+    if not badges or any(int(b) != tests for b in badges):
         failures.append(f"README test badge != recount {tests}")
     try:
         data = json.loads(_read_text(root / "web/data.json", failures,
@@ -144,8 +163,13 @@ def audit_repo(root: Path) -> dict:
         if not perm:
             failures.append(
                 f"workflow without TOP-LEVEL permissions: {wf.name}")
-        elif perm.group(1) == "write-all":
-            failures.append(f"workflow with write-all permissions: {wf.name}")
+        # Auditor S2: check EVERY permissions line at any indent (YAML
+        # last-wins + job-level grants), values quote-stripped.
+        for pm in re.finditer(r"permissions:[ \t]*(\S*)", text):
+            if pm.group(1).strip("\"'") == "write-all":
+                failures.append(
+                    f"workflow with write-all permissions: {wf.name}")
+                break
         for mm in USES_RE.finditer(text):
             ref = mm.group(1)
             if ref.startswith("./"):
@@ -157,20 +181,35 @@ def audit_repo(root: Path) -> dict:
 
     scanned = 0
     for p in root.rglob("*"):
-        if not p.is_file() or any(part in SKIP_DIRS for part in p.parts):
+        if not p.is_file():
             continue
-        if p.suffix and p.suffix not in SCAN_SUFFIXES:
+        try:
+            rel_parts = p.relative_to(root).parts
+        except ValueError:
             continue
-        scanned += 1
+        # Auditor S1: SKIP_DIRS match relative to root only (a root path
+        # containing e.g. "build" must not silently scan zero files).
+        if any(part in SKIP_DIRS for part in rel_parts[:-1]):
+            continue
+        suffix = p.suffix.lower()
+        known = suffix in SCAN_SUFFIXES or suffix == ""
         try:
             text = p.read_text(encoding="utf-8")
         except UnicodeDecodeError:
-            failures.append(
-                f"undecodable file in secret scan: {p.relative_to(root)}")
+            if known:
+                failures.append(
+                    f"undecodable file in secret scan: {p.relative_to(root)}")
             continue
+        except OSError:
+            continue
+        if not known and ("�" in text[:200] or "\x00" in text[:200]):
+            continue  # binary-looking unknown-suffix file: not text
+        scanned += 1
         for pat in SECRET_PATTERNS:
             if pat.search(text):
                 failures.append(f"credential-shaped string in {p.relative_to(root)}")
+    if scanned == 0:
+        failures.append("secret scan scanned 0 files (refusing silent pass)")
 
     return {"ok": not failures, "failures": failures, "warnings": warnings,
             "counts": {"theorems": theorems, "tests": tests,
