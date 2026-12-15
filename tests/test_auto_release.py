@@ -3,7 +3,16 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
 import auto_release
 
+ROOT = Path(__file__).resolve().parent.parent
+
 class TestAutoRelease(unittest.TestCase):
+    def test_auto_release_attaches_wheel_and_checksums(self):
+        wf = (ROOT / ".github/workflows/auto-release.yml").read_text(
+            encoding="utf-8")
+        self.assertIn("python3 -m build --outdir dist-release", wf)
+        self.assertIn("scripts/checksums.py", wf)
+        self.assertIn("gh release upload", wf)
+
     def test_bump_patch(self):
         self.assertEqual(auto_release.bump("0.1.0", "patch"), "0.1.1")
     def test_bump_minor(self):
