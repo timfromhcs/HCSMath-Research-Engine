@@ -377,3 +377,14 @@ at the end of the file is recorded here.
   exit 0, first attempt), axiom audit clean:
   [propext, Classical.choice, Quot.sound].
 - Corpus total: 183 formally verified declarations.
+
+## Imo2010P4 chord uniqueness (Helper, reviewed by Lead)
+- `HCSMath.imo2010P4_second_intersection_unique` in
+  lean/HCSMath/Imo2010P4Complex.lean, kernel-checked by CI run
+  49569617451 Lean job (Lean 4.36.0, lake build success), axiom
+  audit clean: [propext, Classical.choice, Quot.sound].
+  Python jobs of that run failed only on the stale recount on the
+  helper branch base, fixed by this merge recount (184).
+- Chord-uniqueness bridge step only; Imo2010P4ComplexStatement,
+  the Euclidean bridge, and IMO 2010 Problem 4 remain unproved.
+- Corpus total: 184 formally verified declarations.
