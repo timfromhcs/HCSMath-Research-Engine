@@ -48,3 +48,5 @@ GitHub repo created 2026-12-15: https://github.com/timfromhcs/HCSMath-Research-E
 - Not yet public: `.github/workflows/ci.yml`, `.github/workflows/release.yml`
   (Muse GitHub App lacks `workflows` permission, 403 on git/trees).
   CI has not run; Mathlib remains `pending_verification`.
+
+| HCSMATH-2026-0003 | 2026-12-15T12:00:00Z | Wave6 + auto-release | formally_verified (12 Wave6 theorems) | publication/2026-12-15-wave6-auto-release.md |
