@@ -71,6 +71,10 @@ class Divides:
 class Prime:
     expr: "Expr"
 @dataclass(frozen=True)
+class Powerful:
+    """Mathlib ``Nat.Powerful``: every prime divisor p of n has p*p | n."""
+    expr: "Expr"
+@dataclass(frozen=True)
 class ForAll:
     var: str; body: "Stmt"; domain: str = "Nat"
 @dataclass(frozen=True)
@@ -90,12 +94,12 @@ class Not:
     body: "Stmt"
 
 Expr = Union[Var, NatLit, IntLit, BinOp, Sum]
-Stmt = Union[Eq, Le, Lt, Divides, Prime, ForAll, Exists, Implies, And, Or, Not]
+Stmt = Union[Eq, Le, Lt, Divides, Prime, Powerful, ForAll, Exists, Implies, And, Or, Not]
 Node = Union[Expr, Stmt]
 
 _CLASSES = {c.__name__: c for c in
             (Var, NatLit, IntLit, BinOp, Sum, Eq, Le, Lt, Divides, Prime,
-             ForAll, Exists, Implies, And, Or, Not)}
+             Powerful, ForAll, Exists, Implies, And, Or, Not)}
 
 def to_dict(node: Node) -> dict[str, Any]:
     t = type(node).__name__
@@ -108,7 +112,7 @@ def to_dict(node: Node) -> dict[str, Any]:
     if isinstance(node, Sum):
         return {"type": t, "var": node.var, "lower": to_dict(node.lower),
                 "upper": to_dict(node.upper), "body": to_dict(node.body)}
-    if isinstance(node, Prime): return {"type": t, "expr": to_dict(node.expr)}
+    if isinstance(node, (Prime, Powerful)): return {"type": t, "expr": to_dict(node.expr)}
     if isinstance(node, (ForAll, Exists)):
         return {"type": t, "var": node.var, "domain": node.domain, "body": to_dict(node.body)}
     if isinstance(node, Not): return {"type": t, "body": to_dict(node.body)}
@@ -128,7 +132,7 @@ def from_dict(data: dict[str, Any]) -> Node:
         if t == "Sum":
             return Sum(data["var"], from_dict(data["lower"]),
                        from_dict(data["upper"]), from_dict(data["body"]))
-        if t == "Prime": return Prime(from_dict(data["expr"]))
+        if t in ("Prime", "Powerful"): return _CLASSES[t](from_dict(data["expr"]))
         if t in ("ForAll", "Exists"):
             return _CLASSES[t](data["var"], from_dict(data["body"]), data.get("domain", "Nat"))
         if t == "Not": return Not(from_dict(data["body"]))
@@ -155,6 +159,7 @@ def canonical_string(node: Node) -> str:
         return (f"(sum {node.var} {canonical_string(node.lower)} "
                 f"{canonical_string(node.upper)} {canonical_string(node.body)})")
     if isinstance(node, Prime): return f"(prime {canonical_string(node.expr)})"
+    if isinstance(node, Powerful): return f"(powerful {canonical_string(node.expr)})"
     if isinstance(node, ForAll):
         return f"(forall {node.var}:{node.domain} {canonical_string(node.body)})"
     if isinstance(node, Exists):
@@ -175,7 +180,7 @@ def free_variables(node: Node, bound: frozenset = frozenset()) -> set[str]:
         return (free_variables(node.lower, bound)
                 | free_variables(node.upper, bound)
                 | free_variables(node.body, bound | {node.var}))
-    if isinstance(node, Prime): return free_variables(node.expr, bound)
+    if isinstance(node, (Prime, Powerful)): return free_variables(node.expr, bound)
     if isinstance(node, (ForAll, Exists)):
         return free_variables(node.body, bound | {node.var})
     if isinstance(node, Not): return free_variables(node.body, bound)

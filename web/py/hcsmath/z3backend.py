@@ -14,7 +14,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
-                        IntLit, Le, Lt, NatLit, Node, Not, Or, Prime, Sum,
+                        IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum,
                         Var, free_variables)
 from .counterexample import CounterexampleResult, evaluate
 
@@ -87,7 +87,7 @@ def _encode(z3, node, env: dict, bound: int, bound_vars: set):
 
 
 def _check_supported(node: Node, top_forall_var: str | None = None) -> None:
-    if isinstance(node, (Prime, Sum)):
+    if isinstance(node, (Prime, Powerful, Sum)):
         raise ValueError(f"unsupported node for Z3 backend: {type(node).__name__}")
     if isinstance(node, (ForAll, Exists)) and node.var != top_forall_var:
         raise ValueError("nested quantifiers unsupported by Z3 backend")

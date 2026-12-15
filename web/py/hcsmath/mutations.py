@@ -12,7 +12,7 @@ from __future__ import annotations
 from dataclasses import fields, replace
 
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
-                        Le, Lt, NatLit, Node, Not, Or, Prime, Var)
+                        Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Var)
 
 _SWAPS = [
     (Lt, lambda n: Le(n.left, n.right), "Lt->Le"),
@@ -28,6 +28,7 @@ _SWAPS = [
     (Divides, lambda n: Divides(n.right, n.left), "Divides-operands-swap"),
     (Implies, lambda n: Implies(n.right, n.left), "Implies-operands-swap"),
     (Prime, lambda n: Prime(BinOp("+", n.expr, NatLit(1))), "Prime-arg+1"),
+    (Powerful, lambda n: Powerful(BinOp("+", n.expr, NatLit(1))), "Powerful-arg+1"),
     (Var, lambda n: Var(n.name + "_mut"), "Var-rename"),
     (ForAll, lambda n: ForAll(n.var, n.body,
                               "Int" if n.domain == "Nat" else "Nat"),
@@ -64,7 +65,7 @@ def mutate(node: Node) -> list[tuple[str, Node]]:
     # negation insertion at this node (statement-position heuristic:
     # only for statement-like nodes, i.e. not literals/vars/expressions)
     if isinstance(node, (Eq, Le, Lt, And, Or, ForAll, Exists, Not,
-                              Divides, Prime, Implies)):
+                              Divides, Prime, Powerful, Implies)):
         if not isinstance(node, Not):
             out.append(("Not-insert", Not(node)))
     # recurse into child nodes, one mutation at a time

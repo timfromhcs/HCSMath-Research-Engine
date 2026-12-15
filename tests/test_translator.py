@@ -47,10 +47,24 @@ class TestTranslator(unittest.TestCase):
         ast2 = parse_lean("∀ d : Nat, d ≠ 2 → d ≤ d + 1")
         self.assertEqual(parse_lean(to_lean(ast2)), ast2)
 
+    def test_powerful_predicate_registry(self):
+        # F-H3 registry entry: Powerful n parses, round-trips, evaluates.
+        from hcsmath.counterexample import evaluate, search_counterexample
+        from hcsmath.ast_nodes import Powerful, NatLit
+        ast = parse_lean("∀ n : Nat, Powerful n")
+        self.assertEqual(parse_lean(to_lean(ast)), ast)
+        ast2 = parse_lean("¬ ∃ n : Nat, Powerful n ∧ Powerful (n + 1) ∧ Powerful (n + 2)")
+        self.assertEqual(parse_lean(to_lean(ast2)), ast2)
+        self.assertTrue(evaluate(Powerful(NatLit(36)), {}))
+        self.assertFalse(evaluate(Powerful(NatLit(12)), {}))
+        self.assertTrue(evaluate(Powerful(NatLit(1)), {}))
+        res = search_counterexample(ast2, bound=30)
+        self.assertIn(res.status, ("none_within_bound", "counterexample_found"))
+
     def test_unknown_predicate_error_is_clear(self):
         # F-H3: defined predicates must not yield misleading relation errors.
         with self.assertRaises(ValueError) as ctx:
-            parse_lean("∀ n : Nat, Nat.Prime n ∧ Powerful n")
+            parse_lean("∀ n : Nat, Nat.Prime n ∧ Blah n")
         self.assertIn("unsupported predicate", str(ctx.exception))
 
     def test_unsupported_raises(self):

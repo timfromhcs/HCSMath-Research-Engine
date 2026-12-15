@@ -10,7 +10,7 @@ from __future__ import annotations
 import itertools, math
 from dataclasses import dataclass, field
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
-                        IntLit, Le, Lt, NatLit, Node, Not, Or, Prime, Sum, Var,
+                        IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum, Var,
                         free_variables)
 
 @dataclass
@@ -25,6 +25,22 @@ class CounterexampleResult:
 def _is_prime(n: int) -> bool:
     if n < 2: return False
     return all(n % d for d in range(2, math.isqrt(n) + 1))
+
+def _is_powerful(n: int) -> bool:
+    """Nat.Powerful n: every prime p with p | n satisfies p*p | n.
+    n in {0, 1} vacuously true (no prime divisor obstruction)."""
+    if n < 2: return True
+    m = n
+    p = 2
+    while p * p <= m:
+        if m % p == 0:
+            exp = 0
+            while m % p == 0:
+                m //= p; exp += 1
+            if exp < 2: return False
+        p += 1 if p == 2 else 2
+    # Any remainder m > 1 is a prime factor with exponent exactly 1.
+    return m == 1
 
 def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
     if isinstance(node, Var):
@@ -50,6 +66,7 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
         a, b = evaluate(node.left, env, bound), evaluate(node.right, env, bound)
         return b == 0 if a == 0 else b % a == 0
     if isinstance(node, Prime): return _is_prime(int(evaluate(node.expr, env, bound)))
+    if isinstance(node, Powerful): return _is_powerful(int(evaluate(node.expr, env, bound)))
     if isinstance(node, ForAll):
         return all(evaluate(node.body, {**env, node.var: v}, bound)
                    for v in range(bound + 1))
