@@ -116,3 +116,14 @@ at the end of the file is recorded here.
 - Corpus total: 59 core theorems (13+20+12+14) + 4 Mathlib =
   63 formally verified exact propositions.
 - Python: 69/69 tests (translator >=/> canonicalisation +5).
+
+## Wave 8 (2026-12-15T12:10:14Z)
+
+- Wave8: 12 core-Lean theorems in `lean/HCSMath/Wave8.lean`
+  kernel-checked locally, Lean 4.36.0, exit 0, axiom audit clean
+  (only propext/Quot.sound or none, no placeholder axiom).
+  Prior art: standard Nat/List/Bool/Int lemmas; no novelty claimed.
+- Corpus total: 71 core theorems (59+12) + 4 Mathlib =
+  75 formally verified exact propositions.
+- Wave7 CI run 49536186078 success; v0.1.1 auto-released
+  2026-12-15T12:08:17Z.
