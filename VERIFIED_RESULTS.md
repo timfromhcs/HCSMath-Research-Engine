@@ -191,3 +191,12 @@ at the end of the file is recorded here.
   adversarial traps 91/221. Exact sub-statements only; no big
   problem solved, no novelty claimed.
 - Corpus total: 155 core + 4 Mathlib = 159 formally verified.
+
+## AM-GM two-variable (Lead, 2026-12-15T13:14Z)
+- `HCSMath.four_mul_le_add_sq` and `HCSMath.ratio_add_ratio_ge_two`
+  in lean/HCSMath/AmGm.lean, kernel-checked by CI run 49548076915
+  (Lean 4.36.0, `lake build` exit 0), axiom audit clean for both:
+  [propext, Classical.choice, Quot.sound], no placeholder axiom.
+- Classical textbook inequalities (AM-GM corollaries), source
+  fidelity recorded in RESEARCH_LOG.md 2026-12-15. No novelty.
+- Corpus total: 161 formally verified declarations.

@@ -144,3 +144,23 @@ neutral adversarial profile without oracle, Wave14 +12 kernel-checked
 partial lemmas, corpus 147, Python 77/77, VERSION 0.2.0,
 artifact HCSMATH-2026-0011. Wave13/0010 had been completed by the
 3-minute cron first; not overwritten.
+
+## 2026-12-15 — Lead: AM-GM two-variable formalization target
+
+Source statement (verbatim, checked 2026-12-15):
+"Let a and b be positive real numbers. Show that a/b + b/a >= 2."
+Source: Brilliant.org wiki, "Applying the Arithmetic Mean Geometric
+Mean Inequality",
+https://brilliant.org/wiki/applying-the-arithmetic-mean-geometric-mean/
+(Direct Application section; proof there sets x=a/b, y=b/a in AM-GM).
+
+Second statement (same page, cross-multiplied core): for a, b positive
+reals, (a+b)^2 >= 4ab. Formalized over all reals (stronger), since the
+proof via (a-b)^2 >= 0 needs no positivity.
+
+Translation choices: reals as `Real` (ℝ) with strict positivity
+hypotheses 0 < a, 0 < b for the ratio form (division definedness);
+squared form stated for all reals. Formalized in
+lean/HCSMath/AmGm.lean following docs/PROOF_DOCUMENTATION.md.
+Status at writing: pending_verification until CI kernel check;
+no novelty claimed (classical textbook inequalities).
