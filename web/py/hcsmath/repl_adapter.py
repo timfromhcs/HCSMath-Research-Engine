@@ -1,0 +1,194 @@
+"""Adapter for the official Lean 4 REPL (leanprover-community/repl).
+
+Prototype behind the same no-oracle discipline as `kernel.py`:
+the REPL *proposes* (explores commands/tactics, reports goal states
+and placeholder proofs); acceptance still requires the clean kernel
+run + axiom audit in `kernel.py`. This module never returns
+``formally_verified=True``.
+
+Protocol (upstream README, checked 2026-12-15): JSON on stdin/stdout,
+commands separated by blank lines. Command mode sends declarations
+``{"cmd": ..., "env": <previous env id>}``; responses carry ``env``,
+``messages`` and ``sorries`` (with goal states). Tactic mode is
+experimental upstream (completed proof states cannot yet be turned
+back into environments), so this adapter exposes it only as an
+exploration primitive, clearly labelled.
+
+Discovery is deliberately conservative: explicit env override,
+a `repl` binary on PATH, or a prebuilt binary under
+`lean/.lake/build/bin/`. It does NOT fall back to `lake exe repl`
+(which would trigger builds/downloads as a side effect of a probe).
+"""
+from __future__ import annotations
+
+import json
+import os
+import queue
+import shlex
+import shutil
+import subprocess
+import threading
+from pathlib import Path
+
+
+class ReplError(RuntimeError):
+    pass
+
+
+def lean_dir(root: str | Path | None = None) -> Path:
+    root = Path(root) if root else Path(__file__).resolve().parents[2]
+    return root / "lean"
+
+
+def find_repl_cmd(root: str | Path | None = None) -> list[str] | None:
+    """Locate a runnable REPL command prefix, or None (fail closed)."""
+    override = os.environ.get("HCSMATH_REPL_CMD")
+    if override:
+        return shlex.split(override)
+    exe = shutil.which("repl")
+    if exe:
+        return [exe]
+    bindir = lean_dir(root) / ".lake" / "build" / "bin"
+    for name in ("repl", "repl.exe"):
+        cand = bindir / name
+        if cand.is_file():
+            return [str(cand)]
+    return None
+
+
+def encode_command(payload: dict) -> str:
+    """One REPL command on the wire: JSON plus blank-line separator."""
+    return json.dumps(payload) + "\n\n"
+
+
+def parse_responses(lines) -> list[dict]:
+    """Parse every complete JSON object from an iterable of text lines."""
+    out: list[dict] = []
+    buf = ""
+    for line in lines:
+        buf += line
+        text = buf.strip()
+        if not text:
+            buf = ""
+            continue
+        try:
+            out.append(json.loads(text))
+            buf = ""
+        except json.JSONDecodeError:
+            continue  # partial object: keep accumulating
+    if buf.strip():
+        raise ReplError(f"trailing unparseable REPL output: {buf.strip()[:200]!r}")
+    return out
+
+
+class LeanReplSession:
+    """One REPL subprocess with timeout-bounded request/response."""
+
+    def __init__(self, cmd: list[str] | None = None,
+                 cwd: str | Path | None = None, timeout_s: float = 60,
+                 root: str | Path | None = None):
+        self.cmd = cmd or find_repl_cmd(root)
+        if not self.cmd:
+            raise ReplError(
+                "lean REPL not found (build leanprover-community/repl "
+                "against this toolchain or set HCSMATH_REPL_CMD)")
+        self.timeout_s = float(timeout_s)
+        self._proc = subprocess.Popen(
+            self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE, text=True, cwd=str(cwd) if cwd else None)
+        self._lines: queue.Queue[str | None] = queue.Queue()
+        self._reader = threading.Thread(target=self._pump, daemon=True)
+        self._reader.start()
+        self.env: int | None = None
+
+    def _pump(self) -> None:
+        assert self._proc.stdout is not None
+        for line in self._proc.stdout:
+            self._lines.put(line)
+        self._lines.put(None)
+
+    def send(self, payload: dict, timeout_s: float | None = None) -> dict:
+        """Send one command, return its parsed JSON response."""
+        assert self._proc.stdin is not None
+        try:
+            self._proc.stdin.write(encode_command(payload))
+            self._proc.stdin.flush()
+        except (BrokenPipeError, OSError) as e:
+            raise ReplError(f"REPL stdin closed: {e}") from e
+        deadline_lines: list[str] = []
+        buf = ""
+        timeout = self.timeout_s if timeout_s is None else float(timeout_s)
+        while True:
+            try:
+                item = self._lines.get(timeout=timeout)
+            except queue.Empty as e:
+                raise ReplError(
+                    f"REPL timeout after {timeout}s awaiting response") from e
+            if item is None:
+                raise ReplError("REPL stdout closed (process exited?)")
+            deadline_lines.append(item)
+            buf += item
+            try:
+                resp = json.loads(buf.strip())
+            except json.JSONDecodeError:
+                continue
+            if isinstance(resp.get("env"), int):
+                self.env = resp["env"]
+            return resp
+
+    def command(self, cmd: str, env: int | None = None) -> dict:
+        payload: dict[str, object] = {"cmd": cmd}
+        use_env = self.env if env is None else env
+        if use_env is not None:
+            payload["env"] = use_env
+        return self.send(payload)
+
+    def tactic(self, tactic: str, proof_state: int) -> dict:
+        """Experimental tactic mode (exploration only, see module doc)."""
+        return self.send({"tactic": tactic, "proofState": proof_state})
+
+    def close(self) -> None:
+        try:
+            if self._proc.stdin:
+                self._proc.stdin.close()
+            self._proc.wait(timeout=5)
+        except Exception:
+            self._proc.kill()
+        for stream in (self._proc.stdout, self._proc.stderr):
+            try:
+                if stream:
+                    stream.close()
+            except Exception:
+                pass
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+        return False
+
+
+def repl_probe(commands: list[str], timeout_s: float = 60,
+               repl_cmd: list[str] | None = None,
+               root: str | Path | None = None) -> dict:
+    """Run commands in command mode; evidence dict, never a verdict."""
+    cmd = repl_cmd or find_repl_cmd(root)
+    if not cmd:
+        return {"status": "pending_verification", "formally_verified": False,
+                "repl_available": False,
+                "note": "lean REPL not found; build it against this "
+                        "toolchain or set HCSMATH_REPL_CMD"}
+    responses = []
+    with LeanReplSession(cmd, cwd=lean_dir(root), timeout_s=timeout_s) as s:
+        for c in commands:
+            responses.append(s.command(c))
+    sorries = [so for r in responses for so in r.get("sorries", [])]
+    errors = [m for r in responses for m in r.get("messages", [])
+              if m.get("severity") == "error"]
+    return {"status": "pending_verification", "formally_verified": False,
+            "repl_available": True, "responses": len(responses),
+            "sorries": len(sorries), "errors": len(errors),
+            "final_env": responses[-1].get("env") if responses else None,
+            "note": "REPL exploration evidence only; acceptance requires "
+                    "kernel_check + axiom_audit in kernel.py"}
