@@ -14,7 +14,7 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-146%20passing-success)
-![Theorems](https://img.shields.io/badge/Lean%20declarations-185-blueviolet)
+![Theorems](https://img.shields.io/badge/Lean%20declarations-186-blueviolet)
 
 </div>
 
@@ -53,7 +53,7 @@ plain English above the code.
 <td width="50%">
 
 ### Corpus
-**185** Lean declarations
+**186** Lean declarations
 <br><sub>14 files · Waves 5–15 + AM-GM · recount-verified</sub>
 
 </td>
@@ -120,6 +120,30 @@ its complex unit-circle model in `Imo2010P4Complex.lean`, where the
 power-of-point identity and the second-intersection formulas are
 already proven steps. The full problem is **not** claimed solved.
 
+## Big problems & AI proposers (honest status)
+
+The famous open problems — P vs NP, Riemann hypothesis, Navier–Stokes,
+Yang–Mills, Hodge, Birch–Swinnerton-Dyer, Beal — are **open**: 2026
+AI-assisted proof claims exist for several of them and are treated
+here as `claimed / unverified` until the Clay/AMS process or an
+independent kernel audit settles them. Our job on those fronts is
+statement fidelity, barrier/definition notes, bounded checks, and
+auditing artifacts proposition-by-proposition — never headlines.
+Tracked, sourced, and dated in `research/PRIZE_TRACKER_DATA.md` and
+`research/BIG_PROBLEMS_2026-12-15.md`; the full current plan is
+[PLAN V3](docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md).
+
+Local AI, honestly scoped: a **proposer adapter** (`llm_propose`,
+MCP/HTTP) can ask a *loopback* OpenAI-compatible model (Ollama /
+llama.cpp / LM Studio serving e.g. a Qwen-class GGUF) for tactic or
+counterexample suggestions. Every suggestion is labelled
+`proposal_unverified` and must still pass the Lean kernel or the
+independent evaluator. No model is bundled, nothing leaves the
+machine by default, and no proof is ever accepted from a model.
+Configuration: `HCSMATH_LLM_URL` (default `http://127.0.0.1:11434`),
+`HCSMATH_LLM_MODEL`. There is no diffusion-model component (image
+models do not prove theorems) and no GPU training claim.
+
 ## What it does
 
 | Stage | Tooling | Output |
@@ -169,7 +193,7 @@ flowchart LR
 </tr>
 <tr>
 <td><b>Python package</b></td>
-<td>pure-Python wheel <code>hcsmath-0.3.0</code> + <code>hcsmath</code> CLI</td>
+<td>pure-Python wheel <code>hcsmath-0.4.0</code> + <code>hcsmath</code> CLI</td>
 <td><code>python -m build --wheel</code></td>
 </tr>
 <tr>
