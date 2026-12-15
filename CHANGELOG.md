@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.25 — 2026-12-15
+
+- Corpus freeze v2: per-theorem statement hashes pinned in the
+  inventory (LF-normalized inventory hash in self-audit) —
+  statement gutting/renaming/substitution of frozen theorems now
+  fails CI. REPL session timeout validated at construction.
+  STATUS checkpoint refreshed (S7-1).
+
 ## v0.6.24 — 2026-12-15
 
 - Hunt round 8 merged with Lead runner receipt: A6-1 attempt
