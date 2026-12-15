@@ -40,6 +40,19 @@ class TestTranslator(unittest.TestCase):
         ast = parse_natural_language("for all natural n, n + 0 = n")
         self.assertEqual(parse_natural_language(to_natural_language(ast)), ast)
 
+    def test_multibinder_and_not_equal_roundtrip(self):
+        # F-H2 (helper hunt round 1): multi-binder quantifiers.
+        ast = parse_lean("∀ n i j : Nat, 2 ≤ i → i < j → 2 ^ i ≤ n")
+        self.assertEqual(parse_lean(to_lean(ast)), ast)
+        ast2 = parse_lean("∀ d : Nat, d ≠ 2 → d ≤ d + 1")
+        self.assertEqual(parse_lean(to_lean(ast2)), ast2)
+
+    def test_unknown_predicate_error_is_clear(self):
+        # F-H3: defined predicates must not yield misleading relation errors.
+        with self.assertRaises(ValueError) as ctx:
+            parse_lean("∀ n : Nat, Nat.Prime n ∧ Powerful n")
+        self.assertIn("unsupported predicate", str(ctx.exception))
+
     def test_unsupported_raises(self):
         for bad in ["the Riemann hypothesis is true", "for all real x, x = x",
                     "n + = n", "", "for all natural n, n = n and n = n"]:

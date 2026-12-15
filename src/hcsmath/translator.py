@@ -37,7 +37,7 @@ from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies, Le,
 
 _TOKEN_RE = re.compile(r"""
     \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|
-    (?P<sym>∀|∃|∑|∈|≤|≥|∣|→|∧|∨|¬|<=|>=|->|[=+*^<>|(),:\-{}]))""", re.VERBOSE)
+    (?P<sym>∀|∃|∑|∈|≤|≥|∣|→|∧|∨|¬|≠|<=|>=|->|[=+*^<>|(),:\-{}]))""", re.VERBOSE)
 
 def _tokenize(text: str) -> list[str]:
     toks, pos = [], 0
@@ -81,17 +81,28 @@ class _Parser:
         if t in ("not", "¬"):
             self.next(); return Not(self.unary_stmt())
         if t in ("forall", "∀", "exists", "∃"):
-            self.next(); var = self.next()
-            if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var):
-                raise ValueError(f"invalid bound variable {var!r}")
+            self.next()
+            cls = ForAll if t in ("forall", "∀") else Exists
             domain = "Nat"
-            if self.peek() == ":":
-                self.next(); domain = self.next()
-                if domain != "Nat":
-                    raise ValueError(f"unsupported domain {domain!r} (only Nat)")
+            vars_: list[str] = []  # multi-binder: ∀ n i j : Nat, P
+            while True:
+                var = self.next()
+                if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", var):
+                    raise ValueError(f"invalid bound variable {var!r}")
+                vars_.append(var)
+                if self.peek() == ":":
+                    self.next(); domain = self.next()
+                    if domain != "Nat":
+                        raise ValueError(f"unsupported domain {domain!r} (only Nat)")
+                    break
+                if self.peek() == ",":
+                    break
+                # otherwise another binder name follows (multi-binder)
             self.expect(",")
             body = self.stmt()
-            return (ForAll if t in ("forall", "∀") else Exists)(var, body, domain)
+            for v in reversed(vars_):
+                body = cls(v, body, domain)
+            return body
         return self.atom_stmt()
     def atom_stmt(self):
         if self.peek() == "(":
@@ -113,10 +124,17 @@ class _Parser:
             return Prime(e)
         left = self.expr()
         op = self.next()
+        if op == "≠":  # a ≠ b  <=>  ¬ (a = b)
+            return Not(Eq(left, self.expr()))
         if op in (">=", "≥", ">"):  # canonicalise: a >= b  <=>  b <= a
             return (Le if op in (">=", "≥") else Lt)(self.expr(), left)
         cls = {"=": Eq, "<=": Le, "≤": Le, "<": Lt, "|": Divides, "∣": Divides}.get(op)
         if cls is None:
+            if isinstance(left, Var):
+                raise ValueError(
+                    f"unsupported predicate/function application involving "
+                    f"{left.name!r}: defined predicates need a registry "
+                    f"entry with a decidable evaluator (see PLAN V5 F-H3)")
             raise ValueError(f"expected relation (=, <=, <, >=, >, |), got {op!r}")
         return cls(left, self.expr())
     def expr(self):
