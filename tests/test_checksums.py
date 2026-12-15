@@ -90,6 +90,33 @@ class TestChecksums(unittest.TestCase):
             failures = mod.verify_checksums(m)
             self.assertTrue(any("absolute" in f for f in failures))
 
+    def test_root_relative_and_parent_escape_rejected(self):
+        # Auditor C3-1/C3-2: root-relative Windows paths and non-allowlisted
+        # parent escapes must fail; allowlisted sibling dirs still pass.
+        mod = _load()
+        with tempfile.TemporaryDirectory() as td:
+            base = Path(td)
+            (base / "a.txt").write_text("hello", encoding="utf-8")
+            digest = mod.sha256_file(base / "a.txt")
+            m = base / "S.txt"
+            m.write_text(f"{digest}  \\secret.txt\n", encoding="utf-8")
+            self.assertTrue(any("absolute" in f
+                                for f in mod.verify_checksums(m)))
+            sub = base / "dist-installer"
+            sub.mkdir()
+            sib = base / "dist-exe"
+            sib.mkdir()
+            (sib / "app.exe").write_bytes(b"x")
+            d2 = mod.sha256_file(sib / "app.exe")
+            m2 = sub / "S2.txt"
+            m2.write_text(f"{d2}  ../dist-exe/app.exe\n", encoding="utf-8")
+            self.assertEqual(mod.verify_checksums(m2, strict=True), [])
+            (base / "other.txt").write_text("y", encoding="utf-8")
+            d3 = mod.sha256_file(base / "other.txt")
+            m3 = sub / "S3.txt"
+            m3.write_text(f"{d3}  ../other.txt\n", encoding="utf-8")
+            self.assertTrue(mod.verify_checksums(m3, strict=True))
+
     def test_missing_file_reported(self):
         mod = _load()
         with tempfile.TemporaryDirectory() as td:

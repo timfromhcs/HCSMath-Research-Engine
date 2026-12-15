@@ -55,18 +55,25 @@ def write_checksums(files, out: Path) -> Path:
     return out
 
 
+_PARENT_ALLOWLIST = {"dist-exe", "dist-test", "dist-installer"}
+
+
 def _contained(target: Path, base: Path) -> bool:
-    """True if target (resolved) is base or under base or base.parent."""
+    """True if target is under base, or under base.parent via an
+    allowlisted sibling artifact dir (auditor C3-2: the parent allowance
+    is not the whole tree)."""
+    base_r = base.resolve()
+    t = target.resolve()
     try:
-        target.resolve().relative_to(base.resolve())
+        t.relative_to(base_r)
         return True
     except ValueError:
         pass
     try:
-        target.resolve().relative_to(base.resolve().parent)
-        return True
+        rel = t.relative_to(base_r.parent)
     except ValueError:
         return False
+    return bool(rel.parts) and rel.parts[0] in _PARENT_ALLOWLIST
 
 
 def verify_checksums(manifest: Path, strict: bool = False,
@@ -101,7 +108,8 @@ def verify_checksums(manifest: Path, strict: bool = False,
         # Auditor C-R1: Windows drive-relative "C:foo" is not is_absolute()
         # on POSIX paths but escapes on Windows - reject any drive part.
         from pathlib import PureWindowsPath
-        if rel_path.is_absolute() or PureWindowsPath(rel).drive:
+        _pw = PureWindowsPath(rel)
+        if rel_path.is_absolute() or _pw.drive or _pw.root:
             failures.append(f"absolute path entry rejected: {rel}")
             continue
         target = base / rel_path
