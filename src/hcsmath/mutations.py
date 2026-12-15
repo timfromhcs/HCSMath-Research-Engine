@@ -11,8 +11,8 @@ from __future__ import annotations
 
 from dataclasses import fields, replace
 
-from .ast_nodes import (And, BinOp, Eq, Exists, ForAll, Le, Lt, NatLit,
-                        Node, Not, Or)
+from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
+                        Le, Lt, NatLit, Node, Not, Or, Prime, Var)
 
 _SWAPS = [
     (Lt, lambda n: Le(n.left, n.right), "Lt->Le"),
@@ -25,6 +25,16 @@ _SWAPS = [
     (BinOp, lambda n: BinOp("*" if n.op == "+" else "+", n.left, n.right),
      "BinOp-swap"),
     (Not, lambda n: n.body, "Not-remove"),
+    (Divides, lambda n: Divides(n.right, n.left), "Divides-operands-swap"),
+    (Implies, lambda n: Implies(n.right, n.left), "Implies-operands-swap"),
+    (Prime, lambda n: Prime(BinOp("+", n.expr, NatLit(1))), "Prime-arg+1"),
+    (Var, lambda n: Var(n.name + "_mut"), "Var-rename"),
+    (ForAll, lambda n: ForAll(n.var, n.body,
+                              "Int" if n.domain == "Nat" else "Nat"),
+     "ForAll-domain-change"),
+    (Exists, lambda n: Exists(n.var, n.body,
+                              "Int" if n.domain == "Nat" else "Nat"),
+     "Exists-domain-change"),
 ]
 
 
@@ -53,7 +63,8 @@ def mutate(node: Node) -> list[tuple[str, Node]]:
         out.append(("NatLit+1", NatLit(node.value + 1)))
     # negation insertion at this node (statement-position heuristic:
     # only for statement-like nodes, i.e. not literals/vars/expressions)
-    if isinstance(node, (Eq, Le, Lt, And, Or, ForAll, Exists, Not)):
+    if isinstance(node, (Eq, Le, Lt, And, Or, ForAll, Exists, Not,
+                              Divides, Prime, Implies)):
         if not isinstance(node, Not):
             out.append(("Not-insert", Not(node)))
     # recurse into child nodes, one mutation at a time
@@ -62,4 +73,6 @@ def mutate(node: Node) -> list[tuple[str, Node]]:
         for label, mutated_child in mutate(child):
             new_children = children[:i] + [mutated_child] + children[i + 1:]
             out.append((label, _rebuild(node, new_children)))
-    return out
+    # Identity mutants (e.g. Eq-operands-swap on symmetric "n = n") are
+    # not mutations: same AST, same hash, no gate can or should catch them.
+    return [(label, m) for label, m in out if m != node]

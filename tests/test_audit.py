@@ -24,6 +24,25 @@ class TestAudit(unittest.TestCase):
     def test_word_boundary(self):
         self.assertTrue(audit_lean_source("def sorryFree := 1\n").ok)
 
+    def test_attribute_axiom_and_sorryAx_flagged(self):
+        # Auditor bypasses (Lead fix slice): attribute prefix, sorryAx term
+        for src in ("@[simp] axiom sneaky : True\n",
+                    "@[simp] private axiom sneaky : True\n",
+                    "theorem t : True := sorryAx\n"):
+            r = audit_lean_source(src)
+            self.assertFalse(r.ok, src)
+        kinds = {f.kind for f in audit_lean_source(
+            "theorem t : True := sorryAx\n").findings}
+        self.assertEqual(kinds, {"sorryAx"})
+
+    def test_char_literal_does_not_hide_sorry(self):
+        src = "def c := '\"'\ntheorem t : True := by sorry\n"
+        self.assertIn("sorry", {f.kind for f in audit_lean_source(src).findings})
+        # char literals themselves are clean, identifier primes are not literals
+        self.assertTrue(audit_lean_source("def c := 'a'\ndef d := '\\''\n").ok)
+        src2 = "def x' := 1\ntheorem t : True := by sorry\n"
+        self.assertIn("sorry", {f.kind for f in audit_lean_source(src2).findings})
+
     def test_template_and_report(self):
         self.assertIn("#print axioms my_thm", print_axioms_template("my_thm"))
         with self.assertRaises(ValueError):

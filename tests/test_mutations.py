@@ -21,6 +21,7 @@ STATEMENTS = [
     "for all natural n, n < n + 1",
     "for all natural n, n <= n + 1",
     "there exists a natural n such that n = 0",
+    "for all natural n, n = n",  # symmetric Eq: identity mutant regression
 ]
 
 
@@ -41,6 +42,28 @@ class TestFidelityCatchesMutants(unittest.TestCase):
                     report.ok,
                     f"{text} mutant {label} slipped through fidelity")
         self.assertGreater(total, 20)  # suite must actually be exercising
+
+
+class TestNewMutantKinds(unittest.TestCase):
+    def test_identity_mutants_skipped(self):
+        from hcsmath.ast_nodes import Eq, Var
+        node = Eq(Var("n"), Var("n"))
+        labels = [label for label, m in mutate(node) if m == node]
+        self.assertEqual(labels, [])
+        self.assertNotIn("Eq-operands-swap",
+                         [label for label, _ in mutate(node)])
+
+    def test_prime_divides_var_domain_mutants_exist(self):
+        from hcsmath.ast_nodes import Divides, ForAll, NatLit, Prime, Var
+        prime_labels = {label for label, _ in mutate(Prime(Var("n")))}
+        self.assertIn("Prime-arg+1", prime_labels)
+        self.assertIn("Var-rename", prime_labels)
+        div_labels = {label for label, _ in
+                      mutate(Divides(NatLit(2), Var("n")))}
+        self.assertIn("Divides-operands-swap", div_labels)
+        fa_labels = {label for label, _ in mutate(
+            ForAll("n", Prime(Var("n")), "Nat"))}
+        self.assertIn("ForAll-domain-change", fa_labels)
 
 
 class TestAuditCatchesMutants(unittest.TestCase):
