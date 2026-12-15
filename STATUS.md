@@ -1,9 +1,10 @@
 # STATUS.md
 
-Checkpoint: **2026-12-15T14:20:00Z** (v0.3.0 released; Lead expansion
-merged: GUI/API/MCP, packaging, web demo, AM-GM family; corpus 190).
-Next checkpoint: after Imo2010P4 complex-model proof slice + Vercel
-deploy decision.
+Checkpoint: **2026-12-15T16:50:00Z** (v0.6.3 released with full release
+assets; corpus 201 declarations, 175 tests; web demo LIVE on Vercel;
+Imo2010P4 bridge slice 1 merged, interior sub-lemma open).
+Next checkpoint: after bridge-interior slice or v1.0.0 gate review
+(AGENT_PLAN_V6.md §1).
 
 ## Wave status
 
@@ -216,3 +217,33 @@ at the end of this file.
      (max v4.35.0) — see research/REPL_PANTOGRAPH_SPIKE_2026-12-15.md.
   4. Imo2010P4 full proof open (complex route in progress);
      statement-only formalizations are NOT verified results.
+
+## Checkpoint 2026-12-15T16:50Z — v0.6.3, Vercel live, release assets complete
+
+- Released: v0.6.1 (16:26Z), v0.6.2 (16:38Z), v0.6.3 (16:49Z), each
+  auto-release after green main CI; v0.6.2/v0.6.3 verified with full
+  assets (wheel, sdist, HCSMath.exe, HCSMath-Setup.exe,
+  SHA256SUMS-wheel/windows) built locally, EXE smoke exit 0,
+  checksums verified offline (`scripts/checksums.py --verify`).
+- Corpus: 201 kernel-checked declarations (bridge slice 1: +11 in
+  Imo2010P4Bridge.lean, conditional assembly modulo the open
+  Imo2010P4BridgeInterior sub-lemma — NOT proved). Tests: 175 green.
+- Web demo DEPLOYED on Vercel (project hcsmediacorp/web, production;
+  static config web/vercel.json; live data.json = 201/175/v0.6.3,
+  HTTP 200 verified 2026-12-15). Browser has no kernel: demo can
+  explore/search, never verify.
+- Local Lead machine: elan + Lean/Mathlib v4.36.0 cache installed
+  (9117 oleans), Vulkan SDK 1.4.363 + vulkaninfo (Quadro P400,
+  driver 582.78; receipt research/VULKAN_CAPS_2026-12-15.md),
+  PyInstaller/build/Inno Setup 6.7.3, Vercel CLI 69.2.0 (timfromhcs).
+- Helper backlog items 3-9 delivered/merged (hunt round 1 + Lead
+  translator fixes F-H1..H3, Beal audit, Erdos #595 re-check,
+  comparator evaluation, Local-AI gates, GUI campaign spec built).
+  Helper next: bridge interior (priority), hunt round 2, auditor
+  pass incl. checksums.py, self-sweep (signed report 7742343282).
+- v1.0.0 gate (PLAN V6 §1): Mathlib CI green, self-audit green,
+  leanchecker core replay, artifact checksums, web deploy — done.
+  Open: corpus-stability window, Imo2010P4 bridge decision
+  (proved via interior+final implication, or explicitly descoped).
+- Blockers unchanged: GitHub Discussions disabled (Tim, Settings);
+  Pantograph no v4.36.0 build upstream.
