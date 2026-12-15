@@ -13,7 +13,7 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-129%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-133%20passing-success)
 ![Theorems](https://img.shields.io/badge/Lean%20declarations-163-blueviolet)
 
 </div>
@@ -47,7 +47,7 @@ Everything that is not kernel-checked is labelled as what it is — never upgrad
 <td>
 
 ### Test suite
-**129 tests green**
+**133 tests green**
 <br><sub>unit + property-based + mutation + MCP contract</sub>
 
 </td>
@@ -157,7 +157,7 @@ The kernel tools return *evidence* — they never mark anything verified.
 
 ```bash
 pip install -r requirements-dev.txt
-PYTHONPATH=src python3 -m unittest discover -s tests -v   # 129 tests
+PYTHONPATH=src python3 -m unittest discover -s tests -v   # 133 tests
 
 export PATH="$HOME/.elan/bin:$PATH"
 lean lean/HCSMath/Basic.lean        # core check, no Mathlib: exit 0 = accepted
