@@ -200,3 +200,15 @@ at the end of the file is recorded here.
 - Classical textbook inequalities (AM-GM corollaries), source
   fidelity recorded in RESEARCH_LOG.md 2026-12-15. No novelty.
 - Corpus total: 161 formally verified declarations.
+
+## AM-GM product + reciprocal forms (Lead, 2026-12-15T13:21Z)
+- `HCSMath.four_mul_le_one_add_sq_mul` and
+  `HCSMath.four_div_le_inv_add_inv` in lean/HCSMath/AmGm.lean,
+  kernel-checked by CI run 49549398377 (Lean 4.36.0, lake build
+  exit 0), axiom audit clean for both:
+  [propext, Classical.choice, Quot.sound], no placeholder axiom.
+  (First attempt 49548966943 failed: heq needed ring after
+  field_simp — recorded, fixed in faa6109.)
+- Sources verbatim in RESEARCH_LOG.md addendum (Brilliant wiki,
+  checked 2026-12-15). No novelty claimed.
+- Corpus total: 163 formally verified declarations.

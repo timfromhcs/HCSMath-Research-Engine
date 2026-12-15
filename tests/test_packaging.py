@@ -66,6 +66,8 @@ class TestPackaging(unittest.TestCase):
                        "## References", "## Tags", "/-- **AM-GM, squared form.**",
                        "theorem four_mul_le_add_sq",
                        "theorem ratio_add_ratio_ge_two",
+                       "theorem four_mul_le_one_add_sq_mul",
+                       "theorem four_div_le_inv_add_inv",
                        "#print axioms HCSMath.four_mul_le_add_sq"]:
             self.assertIn(needle, src)
         log = (ROOT / "RESEARCH_LOG.md").read_text(encoding="utf-8")

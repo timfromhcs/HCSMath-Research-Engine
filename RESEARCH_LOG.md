@@ -164,3 +164,10 @@ squared form stated for all reals. Formalized in
 lean/HCSMath/AmGm.lean following docs/PROOF_DOCUMENTATION.md.
 Status at writing: pending_verification until CI kernel check;
 no novelty claimed (classical textbook inequalities).
+
+Addendum same day, same Brilliant page (verbatim, checked 2026-12-15):
+"Show that (1+a2)(1+b2) >= 4ab for positive reals a,b" and Additional
+Problem 2: "Let a, b and c be positive real numbers. Show that
+1/a + 1/b >= 4/(a+b)." Formalized in AmGm.lean as
+four_mul_le_one_add_sq_mul (all reals, stronger) and
+four_div_le_inv_add_inv (positive reals). Translation choices as above.
