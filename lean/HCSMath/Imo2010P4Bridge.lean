@@ -10,8 +10,10 @@ import HCSMath.Imo2010P4Complex
 /-!
 # IMO 2010 Problem 4 — bridge normalization, slice (1)
 
-Status: **statement + transport lemmas; the full normalization
-proposition is NOT proved yet.** Per the Lead's signed assignment
+Status: **transport lemmas + interior sub-lemma; the full
+normalization proposition is proved at the end of this file**
+(`imo2010P4_bridge_normalization`, interior slice added under the
+Lead's signed reassignment, Issue #1 comment 7748155431). Per the Lead's signed assignment
 (Issue #1 comment 7740850892, 2026-12-15) this file is slice (1) of
 the bridge between the Euclidean statement
 `HCSMath.Imo2010P4Statement` and the proved complex unit-circle
@@ -33,10 +35,14 @@ distance/norm scaling, unit circle from equidistance, distinctness
 transport, collinearity to real-parameter form, tangent Pythagoras
 to `((s - c) * conj c).re = 0`, and the conditional assembly
 `imo2010P4_bridge_normalization_of_interior`: normalization modulo
-the single remaining sub-lemma `Imo2010P4BridgeInterior`
-(strict interior of the triangle = strict barycentric coordinates
-after normalization), which is stated but NOT proved in this slice.
-Nothing here proves `Imo2010P4Statement` or IMO 2010 Problem 4.
+the sub-lemma `Imo2010P4BridgeInterior` (strict interior of the
+triangle = strict barycentric coordinates after normalization),
+which is proved below (`imo2010P4_bridge_interior`: S1 affine
+independence, S2 strict barycentric coordinates by perturbation +
+uniqueness, S3 normalization is affine), giving
+`imo2010P4_bridge_normalization` unconditionally. Nothing here
+proves `Imo2010P4Statement` or IMO 2010 Problem 4; the final
+implication back to the Euclidean conclusion is the next slice.
 
 Made with love by HCSMEDIA and TimFromHCS.
 -/
@@ -52,15 +58,15 @@ scale by `1 / R` (the similarity `(X - O) / R`). -/
 noncomputable def imo2010P4Normalize (O X : EuclideanSpace ℝ (Fin 2)) (R : ℝ) : ℂ :=
   ((R⁻¹ : ℝ) : ℂ) * (imo2010P4ToComplex X - imo2010P4ToComplex O)
 
-/-- **Bridge normalization, slice (1), statement only.** From the
+/-- **Bridge normalization, slice (1).** From the
 Euclidean hypotheses of `Imo2010P4Statement`, produce `R > 0` and
 complex points satisfying every hypothesis of
 `Imo2010P4ComplexStatement` (including transported `SC = SP`),
 together with the two distance identities
 `dist M K = R * ‖m - k‖` and `dist M L = R * ‖m - l‖` so the next
-slice is one rewrite. Defined, not proved: the
-interior-to-barycentric step is outstanding (see
-`Imo2010P4BridgeInterior`). -/
+slice is one rewrite. Proved below as
+`imo2010P4_bridge_normalization` via the interior sub-lemma
+`Imo2010P4BridgeInterior`. -/
 def Imo2010P4BridgeNormalization : Prop :=
   ∀ (A B C P K L M S O : EuclideanSpace ℝ (Fin 2)),
     ¬ Collinear ℝ {A, B, C} →
@@ -88,11 +94,10 @@ def Imo2010P4BridgeNormalization : Prop :=
       dist M K = R * ‖m - k‖ ∧
       dist M L = R * ‖m - l‖
 
-/-- **Remaining sub-lemma, statement only (not proved):** strict
-interior of the triangle becomes strict barycentric coordinates
-after normalization. This is the hardest transport step and gets
-its own sub-slice; everything else in slice (1) is proved below
-and assembled conditionally on this proposition. -/
+/-- **Interior sub-lemma:** strict interior of the triangle
+becomes strict barycentric coordinates after normalization.
+Stated here, proved below as `imo2010P4_bridge_interior`
+(S1+S2+S3 at the end of this file). -/
 def Imo2010P4BridgeInterior : Prop :=
   ∀ (A B C P O : EuclideanSpace ℝ (Fin 2)),
     ¬ Collinear ℝ {A, B, C} →
@@ -329,14 +334,202 @@ theorem imo2010P4_bridge_normalization_of_interior
   · rw [imo2010P4_norm_normalize_sub O S C hR,
       imo2010P4_norm_normalize_sub O S P hR, hSCSP]
 
+/-- **S1 (interior slice):** non-collinearity of the three vertices
+is affine independence of the ordered triple. -/
+theorem imo2010P4_affineIndependent_of_not_collinear
+    {A B C : EuclideanSpace ℝ (Fin 2)}
+    (h : ¬ Collinear ℝ {A, B, C}) :
+    AffineIndependent ℝ ![A, B, C] :=
+  affineIndependent_iff_not_collinear_set.mpr h
+
+/-- Barycentric coordinates with respect to a non-collinear triple
+are unique: two weight triples summing to `1` that give the same
+point are equal. Proof via linear independence of `B - A`, `C - A`
+(the differences from the first vertex, S1). -/
+theorem imo2010P4_barycentric_unique
+    {A B C : EuclideanSpace ℝ (Fin 2)}
+    (hcol : ¬ Collinear ℝ {A, B, C})
+    {α β γ α' β' γ' : ℝ}
+    (hsum : α + β + γ = 1) (hsum' : α' + β' + γ' = 1)
+    (heq : α • A + β • B + γ • C = α' • A + β' • B + γ' • C) :
+    α = α' ∧ β = β' ∧ γ = γ' := by
+  have hli : LinearIndependent ℝ ![B - A, C - A] := by
+    have h := (affineIndependent_iff_linearIndependent_vsub ℝ
+      ![A, B, C] 0).mp
+      (imo2010P4_affineIndependent_of_not_collinear hcol)
+    have hcomp := h.comp ![⟨1, by decide⟩, ⟨2, by decide⟩]
+      (by
+        intro i j hij
+        fin_cases i <;> fin_cases j <;> simp_all)
+    convert hcomp using 1
+    funext i
+    fin_cases i <;> simp [vsub_eq_sub]
+  have hkey : (β - β') • (B - A) + (γ - γ') • (C - A) = 0 := by
+    have hα : α = 1 - β - γ := by linarith
+    have hα' : α' = 1 - β' - γ' := by linarith
+    have hexp : (β - β') • (B - A) + (γ - γ') • (C - A) =
+        (α • A + β • B + γ • C) - (α' • A + β' • B + γ' • C) := by
+      rw [hα, hα']
+      simp [smul_sub, sub_smul, add_smul]
+      abel
+    rw [hexp, heq, sub_self]
+  obtain ⟨hβ, hγ⟩ := (LinearIndependent.pair_iffₛ.mp hli)
+    (β - β') (γ - γ') 0 0 (by simpa using hkey)
+  exact ⟨by linarith, by linarith, by linarith⟩
+
+/-- **S2, non-strict part:** a point of the convex hull of a
+non-collinear triple has barycentric coordinates `≥ 0` summing
+to `1`. -/
+theorem imo2010P4_barycentric_nonneg_of_mem_convexHull
+    {A B C P : EuclideanSpace ℝ (Fin 2)}
+    (hcol : ¬ Collinear ℝ {A, B, C})
+    (hP : P ∈ convexHull ℝ {A, B, C}) :
+    ∃ α β γ : ℝ, 0 ≤ α ∧ 0 ≤ β ∧ 0 ≤ γ ∧ α + β + γ = 1 ∧
+      P = α • A + β • B + γ • C := by
+  obtain ⟨hAB, hBC, hAC⟩ := imo2010P4_ne_of_not_collinear hcol
+  have hP' : P ∈ convexHull ℝ (({A, B, C} : Finset _) : Set _) := by
+    simpa using hP
+  obtain ⟨w, hw0, hwsum, hwP⟩ := Finset.mem_convexHull'.mp hP'
+  have hsum : w A + w B + w C = 1 := by
+    have h := hwsum
+    rw [Finset.sum_insert (by simp [hAB, hAC]),
+      Finset.sum_insert (by simp [hBC]), Finset.sum_singleton] at h
+    linarith
+  refine ⟨w A, w B, w C, hw0 A (by simp), hw0 B (by simp),
+    hw0 C (by simp), hsum, ?_⟩
+  have hsumP : w A • A + w B • B + w C • C = P := by
+    have h := hwP
+    rw [Finset.sum_insert (by simp [hAB, hAC]),
+      Finset.sum_insert (by simp [hBC]), Finset.sum_singleton] at h
+    rwa [← add_assoc] at h
+  exact hsumP.symm
+
+/-- **S2, strict part:** a point in the *interior* of the convex
+hull of a non-collinear triple has strictly positive barycentric
+coordinates. Strictness is by perturbation: if the first weight
+were `0`, moving a little away from the first vertex stays in the
+hull (interior) but forces a negative first weight, contradicting
+uniqueness of barycentric coordinates. The other two weights are
+the same argument applied to the cyclically permuted triple. -/
+theorem imo2010P4_barycentric_pos_of_mem_interior
+    {A B C P : EuclideanSpace ℝ (Fin 2)}
+    (hcol : ¬ Collinear ℝ {A, B, C})
+    (hP : P ∈ interior (convexHull ℝ {A, B, C})) :
+    ∃ α β γ : ℝ, 0 < α ∧ 0 < β ∧ 0 < γ ∧ α + β + γ = 1 ∧
+      P = α • A + β • B + γ • C := by
+  obtain ⟨α, β, γ, hα, hβ, hγ, hsum, hPeq⟩ :=
+    imo2010P4_barycentric_nonneg_of_mem_convexHull hcol
+      (interior_subset hP)
+  have aux : ∀ (X Y Z : EuclideanSpace ℝ (Fin 2)) (a b c : ℝ),
+      ¬ Collinear ℝ {X, Y, Z} →
+      P ∈ interior (convexHull ℝ {X, Y, Z}) →
+      0 ≤ a → 0 ≤ b → 0 ≤ c → a + b + c = 1 →
+      P = a • X + b • Y + c • Z → 0 < a := by
+    intro X Y Z a b c hcolXYZ hPXYZ ha hb hc hsumabc hPeqXYZ
+    refine lt_of_le_of_ne ha (Ne.symm ?_)
+    intro ha0
+    have hcont : Continuous fun t : ℝ => P + t • (P - X) :=
+      continuous_const.add (continuous_id.smul continuous_const)
+    have hnhds : (fun t : ℝ => P + t • (P - X)) ⁻¹'
+        interior (convexHull ℝ {X, Y, Z}) ∈ nhds 0 := by
+      have h := hcont.tendsto 0 (interior_mem_nhds.mpr hPXYZ)
+      simpa using h
+    obtain ⟨δ, hδ, hδball⟩ := Metric.mem_nhds_iff.mp hnhds
+    have ht : (0 : ℝ) < δ / 2 := by linarith
+    have hQint : P + (δ / 2) • (P - X) ∈
+        interior (convexHull ℝ {X, Y, Z}) := by
+      apply hδball
+      simp only [Metric.mem_ball, dist_zero_right, Real.norm_eq_abs,
+        abs_of_pos ht]
+      linarith
+    obtain ⟨a', b', c', ha', hb', hc', hsum', hQeq⟩ :=
+      imo2010P4_barycentric_nonneg_of_mem_convexHull hcolXYZ
+        (interior_subset hQint)
+    have hQeq2 : P + (δ / 2) • (P - X) =
+        (-(δ / 2)) • X + ((1 + δ / 2) * b) • Y +
+          ((1 + δ / 2) * c) • Z := by
+      rw [hPeqXYZ, ha0]
+      simp [smul_sub, sub_smul, add_smul, mul_smul]
+      abel
+    have hsum2 : (-(δ / 2)) + (1 + δ / 2) * b + (1 + δ / 2) * c = 1 := by
+      have hbc : b + c = 1 := by linarith
+      linarith [hbc]
+    obtain ⟨haeq, -, -⟩ := imo2010P4_barycentric_unique hcolXYZ
+      hsum' hsum2 (hQeq.symm.trans hQeq2)
+    linarith
+  have hperm1 : ({B, C, A} : Set (EuclideanSpace ℝ (Fin 2))) =
+      {A, B, C} := by
+    ext x
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    tauto
+  have hperm2 : ({C, A, B} : Set (EuclideanSpace ℝ (Fin 2))) =
+      {A, B, C} := by
+    ext x
+    simp only [Set.mem_insert_iff, Set.mem_singleton_iff]
+    tauto
+  refine ⟨α, β, γ, aux A B C α β γ hcol hP hα hβ hγ hsum hPeq,
+    aux B C A β γ α (by rwa [hperm1]) (by rwa [hperm1])
+      hβ hγ hα (by linarith) (by rw [hPeq]; abel),
+    aux C A B γ α β (by rwa [hperm2]) (by rwa [hperm2])
+      hγ hα hβ (by linarith) (by rw [hPeq]; abel),
+    hsum, hPeq⟩
+
+/-- **S3:** normalization is affine: it maps a barycentric
+combination with weights summing to `1` to the combination of the
+normalized points with the same real weights cast to `ℂ`. -/
+theorem imo2010P4_normalize_affine_combination
+    (O A B C P : EuclideanSpace ℝ (Fin 2)) (R : ℝ)
+    {α β γ : ℝ} (hsum : α + β + γ = 1)
+    (hP : P = α • A + β • B + γ • C) :
+    imo2010P4Normalize O P R =
+      (α : ℂ) * imo2010P4Normalize O A R +
+        (β : ℂ) * imo2010P4Normalize O B R +
+        (γ : ℂ) * imo2010P4Normalize O C R := by
+  have hcoord : ∀ i : Fin 2, P i = α * A i + β * B i + γ * C i := by
+    intro i
+    have h := congrArg (fun X : EuclideanSpace ℝ (Fin 2) => X i) hP
+    simpa using h
+  have hto : imo2010P4ToComplex P =
+      (α : ℂ) * imo2010P4ToComplex A +
+        (β : ℂ) * imo2010P4ToComplex B +
+        (γ : ℂ) * imo2010P4ToComplex C := by
+    apply Complex.ext <;>
+      simp [imo2010P4ToComplex, hcoord 0, hcoord 1]
+  have hc2 : (α : ℂ) + (β : ℂ) + (γ : ℂ) = 1 := by
+    exact_mod_cast hsum
+  simp only [imo2010P4Normalize]
+  rw [hto]
+  linear_combination (((R⁻¹ : ℝ) : ℂ) * imo2010P4ToComplex O) * hc2
+
+/-- **The interior sub-lemma, proved** (signed reassignment,
+Issue #1 comment 7748155431): strict interior of the triangle
+becomes strict barycentric coordinates after normalization.
+Composition of S2 (strict barycentric coordinates in Euclidean
+space) with S3 (normalization is affine); the equidistant
+hypotheses are not needed for this identity. This does not prove
+`Imo2010P4Statement` or IMO 2010 Problem 4. -/
+theorem imo2010P4_bridge_interior : Imo2010P4BridgeInterior := by
+  intro A B C P O hcol hP _ _
+  obtain ⟨α, β, γ, hα, hβ, hγ, hsum, hPeq⟩ :=
+    imo2010P4_barycentric_pos_of_mem_interior hcol hP
+  exact ⟨α, β, γ, hα, hβ, hγ, hsum,
+    imo2010P4_normalize_affine_combination O A B C P _ hsum hPeq⟩
+
+/-- **Bridge normalization, slice (1), proved:** the conditional
+assembly fed with the proved interior sub-lemma. This is the
+normalization proposition only; the final implication back to the
+Euclidean statement, `Imo2010P4Statement`, and IMO 2010 Problem 4
+itself remain unproved. -/
+theorem imo2010P4_bridge_normalization :
+    Imo2010P4BridgeNormalization :=
+  imo2010P4_bridge_normalization_of_interior
+    imo2010P4_bridge_interior
+
 end HCSMath
 
 -- Axiom audits for the proved transport lemmas above. Output is
 -- printed during `lake build`; expected: only the standard axioms
--- (propext, Classical.choice, Quot.sound) or none. The two named
--- propositions `Imo2010P4BridgeNormalization` and
--- `Imo2010P4BridgeInterior` are statements only and are not audited
--- as results.
+-- (propext, Classical.choice, Quot.sound) or none.
 #print axioms HCSMath.imo2010P4_norm_toComplex_sub
 #print axioms HCSMath.imo2010P4_normalize_sub
 #print axioms HCSMath.imo2010P4_norm_normalize_sub
@@ -348,3 +541,10 @@ end HCSMath
 #print axioms HCSMath.imo2010P4_ne_of_not_collinear
 #print axioms HCSMath.imo2010P4_radius_pos
 #print axioms HCSMath.imo2010P4_bridge_normalization_of_interior
+#print axioms HCSMath.imo2010P4_affineIndependent_of_not_collinear
+#print axioms HCSMath.imo2010P4_barycentric_unique
+#print axioms HCSMath.imo2010P4_barycentric_nonneg_of_mem_convexHull
+#print axioms HCSMath.imo2010P4_barycentric_pos_of_mem_interior
+#print axioms HCSMath.imo2010P4_normalize_affine_combination
+#print axioms HCSMath.imo2010P4_bridge_interior
+#print axioms HCSMath.imo2010P4_bridge_normalization
