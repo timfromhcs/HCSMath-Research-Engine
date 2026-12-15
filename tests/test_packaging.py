@@ -43,9 +43,20 @@ class TestPackaging(unittest.TestCase):
 
     def test_readme_is_honest_about_missing_pieces(self):
         readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        for needle in ["not yet", "**no** Vulkan", "no prize problem is solved",
-                       "not on PyPI yet", "deploy is **not done yet**"]:
+        for needle in ["release yet", "no Vulkan/CUDA backend", "0 claimed solved",
+                       "no PyPI release yet", "deploy pending"]:
             self.assertIn(needle, readme)
+
+    def test_packaging_workflow_builds_artifacts_only(self):
+        wf = (ROOT / ".github/workflows/packaging.yml").read_text(
+            encoding="utf-8")
+        self.assertIn("upload-artifact", wf)
+        self.assertIn("PyInstaller", wf)
+        self.assertIn("ISCC", wf)
+        # artifact-only by design: no credential use, no publishing steps
+        self.assertNotIn("secrets.", wf)
+        self.assertNotIn("pypa/gh-action-pypi-publish", wf)
+        self.assertNotIn("softprops/action-gh-release", wf)
 
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")
