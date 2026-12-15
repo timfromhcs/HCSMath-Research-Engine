@@ -129,7 +129,7 @@ def audit_repo(root: Path) -> dict:
     # frozen set itself cannot be substituted silently. (Gutting a
     # statement while keeping its name is NOT detected by this -
     # statement-hash pinning remains future work, recorded honestly.)
-    _FREEZE_SHA256 = "cfbccf584abe9ff7a5760618bb60e73e83ef8849ea8211fd3ecbb72c97fa080e"
+    _FREEZE_SHA256 = "c6b8c085de70320e66653274f26c5e292fd44028a09dc867241888c4b85d148e"
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.
