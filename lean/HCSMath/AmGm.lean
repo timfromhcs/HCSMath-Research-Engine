@@ -16,8 +16,10 @@ for the ratio corollary is recorded in `RESEARCH_LOG.md`
 a / b + b / a ≥ 2." The squared form is the cross-multiplied core of
 the same classical inequality.
 
-Status: `pending_verification` until CI kernel-checks this exact file
-and the axiom audit below is recorded in `VERIFIED_RESULTS.md`.
+Status: formally verified for the exact statements below. CI run
+49548076915 (2026-12-15) kernel-checked this file (`lake build`,
+exit 0); both theorems depend only on the standard axioms
+(propext, Classical.choice, Quot.sound) — see `VERIFIED_RESULTS.md`.
 No novelty is claimed; these are classical textbook inequalities.
 
 ## Main statements
