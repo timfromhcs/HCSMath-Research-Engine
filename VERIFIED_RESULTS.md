@@ -242,3 +242,17 @@ at the end of the file is recorded here.
   Titu's Lemma page incl. Nesbitt section, checked 2026-12-15).
   No novelty claimed.
 - Corpus total: 168 formally verified declarations.
+
+## Imo2010P4 power of point (Helper shwty, reviewed by Lead, 2026-12-15)
+- `HCSMath.imo2010P4_power_of_point` in
+  lean/HCSMath/Imo2010P4Complex.lean: exact proposition
+  `Imo2010P4PowerOfPoint` (tangent-secant power identity in the
+  complex unit-circle model), kernel-checked by CI run 49554979408
+  Lean build job (exit 0), axiom audit:
+  [propext, Classical.choice, Quot.sound], no placeholder axiom.
+  Python jobs of that branch run failed only on a stale theorem
+  recount (165 vs 166, fixed by the merge recount below).
+- This proves ONE algebraic step of the complex-model route.
+  It does NOT prove Imo2010P4Statement, Imo2010P4ComplexStatement,
+  or IMO 2010 Problem 4. No novelty claimed.
+- Corpus total: 169 formally verified declarations.
