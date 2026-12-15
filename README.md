@@ -15,7 +15,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-174%20passing-success)
-![Lean declarations](https://img.shields.io/badge/Lean%20declarations-190-blueviolet)
+![Lean declarations](https://img.shields.io/badge/Lean%20declarations-201-blueviolet)
 
 </div>
 
@@ -82,7 +82,7 @@ distinction mechanical:
 
 ## Features
 
-- **Kernel-verified Lean corpus** — 190 theorem/lemma declarations in
+- **Kernel-verified Lean corpus** — 201 theorem/lemma declarations in
   pinned Lean v4.36.0 / Mathlib v4.36.0, each recorded proposition-by-proposition
   in [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md).
 - **Second kernel replay in CI** — core modules are additionally replayed
@@ -112,16 +112,16 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.1** (latest release). Corpus: **190** Lean declarations.
+Version **0.6.1** (latest release). Corpus: **201** Lean declarations.
 Tests: **174** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
 How to read these numbers:
 
-- **190 declarations** counts every `theorem`/`lemma` line. Most are
+- **201 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
-  works. They are not 190 discoveries, and none solves a prize problem.
+  works. They are not 201 discoveries, and none solves a prize problem.
 - **173 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
@@ -146,7 +146,7 @@ these are well-known results formalized to prove the pipeline end to end.
 |---|---|
 | `Basic.lean` | Nat arithmetic: commutativity/associativity, `∀ a b, a + b = b + a`, divisibility reflexivity, order lemmas |
 | `Wave5.lean` | Sum formulas (`2·Σ = n(n+1)`), odd-sum squares, factorial positivity, power laws, `Nat.gcd` divisibility, list length/sum under append–reverse–map |
-| `Wave6.lean`–`Wave15.lean` | Elementary Nat/Int/List/Finset-style lemmas: inequalities, divisibility chains, modulo cases, monotonicity — the corpus-building waves up to 190 declarations |
+| `Wave6.lean`–`Wave15.lean` | Elementary Nat/Int/List/Finset-style lemmas: inequalities, divisibility chains, modulo cases, monotonicity — the corpus-building waves up to 201 declarations |
 
 ### Mathlib examples
 
@@ -185,6 +185,7 @@ these are well-known results formalized to prove the pipeline end to end.
 |---|---|
 | IMO 2010 Problem 4 (`Imo2010P4.lean`) | Statement formalized, fidelity-checked; **not solved** |
 | IMO 2010 P4 complex model (`Imo2010P4Complex.lean`) | Power-of-point identity, second-intersection formula + uniqueness, transport and signed-similarity steps, `SC = SP` condition, norm identity — each kernel-verified separately. The Euclidean bridge back to the original geometry is the remaining step |
+| IMO 2010 P4 bridge, slice 1 (`Imo2010P4Bridge.lean`) | Normalization transport lemmas (distance/norm scaling, unit circle, collinearity, tangent form) + conditional assembly — kernel-verified modulo the single open sub-lemma `Imo2010P4BridgeInterior` (strict interior ⇔ strict barycentric coordinates), stated but **not yet proved**. The IMO problem itself remains unsolved here |
 | Erdős #595, Beal, P vs NP, Riemann, Navier–Stokes, Yang–Mills, Hodge, BSD | Tracked as `claimed / unverified` or open; statement-fidelity and audit work only — see [Big problems](#big-problems-and-ai-proposers) |
 
 ## Requirements

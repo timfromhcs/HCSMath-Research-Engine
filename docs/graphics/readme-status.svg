@@ -2,12 +2,12 @@
 <rect width="880" height="140" rx="10" fill="#1b2a4a"/>
 <text x="18" y="34" fill="#f2f5fb" font-size="19" font-family="system-ui,sans-serif" font-weight="600">Repository counts (tests=174)</text>
 <text x="18" y="65" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">lean_files</text>
-<rect x="184" y="48" width="51" height="18" rx="4" fill="#7ea6e0"/>
-<text x="243" y="63" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">15</text>
+<rect x="184" y="48" width="52" height="18" rx="4" fill="#7ea6e0"/>
+<text x="244" y="63" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">16</text>
 <text x="18" y="91" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">test_methods</text>
-<rect x="184" y="74" width="595" height="18" rx="4" fill="#7ea6e0"/>
-<text x="787" y="89" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">174</text>
+<rect x="184" y="74" width="563" height="18" rx="4" fill="#7ea6e0"/>
+<text x="755" y="89" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">174</text>
 <text x="18" y="117" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">theorems_total</text>
 <rect x="184" y="100" width="650" height="18" rx="4" fill="#7ea6e0"/>
-<text x="842" y="115" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">190</text>
+<text x="842" y="115" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">201</text>
 </svg>

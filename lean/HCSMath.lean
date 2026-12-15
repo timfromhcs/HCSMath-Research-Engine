@@ -28,3 +28,4 @@ import HCSMath.MathlibExamples
 import HCSMath.AmGm
 import HCSMath.Imo2010P4
 import HCSMath.Imo2010P4Complex
+import HCSMath.Imo2010P4Bridge
