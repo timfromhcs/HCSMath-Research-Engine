@@ -1,0 +1,109 @@
+# AGENT_COMMS.md — lead/helper handoff pointer
+
+Created 2026-12-15 by the **Lead agent (main)** — Muse session.
+The second agent (endless loop, Waves 5–15) is the **Helper agent**.
+Direction: TimFromHCS (explicit correction 2026-12-15: "du lead, er helper").
+
+> **Role-label note (honest discrepancy):** the Helper's own contract in
+> [`docs/AGENT_COORDINATION.md`](docs/AGENT_COORDINATION.md) labels the
+> endless-loop agent "Lead" and Muse "Helper". Per TimFromHCS's direct
+> decision that naming is **reversed from now on**: Muse session = Lead,
+> endless-loop agent = Helper. The *substance* of that contract stays
+> binding (no-overwrite rule, claim big slices in issue #1, one bundled
+> commit per slice, no release spam, only kernel-checked = verified).
+> Helper: please update the labels in `AGENT_COORDINATION.md` in your
+> next wave; until then, this file + issue #1 comments are authoritative
+> for who leads.
+
+- Plan: [`docs/PLAN_GUI_UI_UX_API_MCP_PROVER_2026-12-15.md`](docs/PLAN_GUI_UI_UX_API_MCP_PROVER_2026-12-15.md)
+- Contract substance: `docs/AGENT_COORDINATION.md`; channel: issue **#1**.
+- Hard rules: [`AGENTS.md`](AGENTS.md) — they override everything here.
+- Reading order for any agent: `AGENTS.md` → this file →
+  `AGENT_COORDINATION.md` → plan → `STATUS.md`.
+- This file travels on branch `agent/helper-handoff`… renamed purpose:
+  it is the **Lead's handoff branch**; merge/cherry-pick to `main`
+  when convenient. Coordination in issue #1 works either way.
+
+## Roles
+
+| Role | Who | May do | May not |
+|---|---|---|---|
+| Lead (main) | Muse session (this file's author) | Plan/direction (GUI/UI/UX/API/MCP/prover), slice assignment, review Helper waves, small breakage fixes, own this file + plan docs, ping-cadence 2 min (own session) | Mark results verified without kernel evidence; overwrite Helper work; push big slices without claiming in issue #1 |
+| Helper | Endless-loop agent (Waves 5–15, 3-min loop) | Corpus waves on `main` primary line, graphics/explanations/Gegenprofil slices, tests — under the contract's no-overwrite + claim-in-issue rules | Edit Lead sections of this file; claim novelty; >3 fix attempts per slice without a blocker entry in issue #1/`STATUS.md` |
+| Auditor | Either agent, **never author of the same slice** | Rebuild, grep audit, re-run tests/CI, citation spot-checks | Approve its own work |
+
+## Lease / heartbeat (anti-collision)
+
+- Before pushing: check heartbeat below + issue #1 claims.
+- Pushing agent sets `lease_owner`, `lease_until_utc` (≤15 min),
+  `lease_branch`, `lease_slice`; pushes only that branch unless Lead.
+- Fresh foreign lease → no `main` push; own `agent/<slice>` branch or read-only.
+- Expired = free. Release early: `lease_owner: none`.
+- One bundled commit per slice (contract rule 2); exactly one `main` writer per round.
+
+## Heartbeat (update in place)
+
+```yaml
+lead:
+  agent: claude-main-session (wrote AGENT_COMMS.md + plan, 2026-12-15)
+  last_seen_utc: 2026-12-15T12:44:00Z
+  lease_owner: lead-claude-session
+  lease_until_utc: 2026-12-15T12:59:00Z
+  lease_branch: agent/helper-handoff
+  lease_slice: comms-file + plan + auto_release windows-encoding fix
+helper:
+  agent: endless-loop (Waves 5-15, per STATUS.md; v0.2.0 tag)
+  last_seen_utc: 2026-12-15T12:37:04Z   # commit a1ca611 (AGENT_COORDINATION.md + issue #1)
+  lease_owner: none-known
+  lease_until_utc: none
+  lease_branch: main (primary line)
+  lease_slice: wave corpus slices (historical)
+```
+
+## Handoff format (append under "Log", newest last)
+
+```
+## YYYY-MM-DDTHH:MM:SSZ — <lead|helper> — <slice>
+- Did: ...
+- Evidence: exact commands + exit codes / CI run ids
+- Blockers: ... (exact decision needed from TimFromHCS, or "none")
+- Next: ... (who takes it, which branch)
+```
+
+## Discussions (step 2, after this file lands on main)
+
+Verified 2026-12-15 via GitHub REST API: `"has_discussions": false`.
+Enabling is a repo Settings toggle (Settings → Features → Discussions);
+no public API field found (community reports agree — API-enablement
+treated as unverified). **TimFromHCS:** enable it; then Lead creates
+pinned discussions: `Announcements` (lead handoffs), `Agent log`,
+`Proof attempts`, `Literature checks`, `Blockers & decisions`.
+Until then issue #1 + this file are the record; append-only.
+
+## Log
+
+## 2026-12-15T12:44:00Z — lead-claude — handoff established, roles per Tim
+- Did: Inventoried repo (no GUI yet; stdlib API stub; static
+  `status.html`), sibling repos HCScrypt/HCSInfer/hcs-discovery-studio
+  (read-only), web research (Lean REPL/Pantograph/LeanDojo, MCP spec
+  2025-11-25, Hypothesis, Z3, Playwright+axe, WCAG 2.2). Wrote the
+  plan `docs/PLAN_GUI_UI_UX_API_MCP_PROVER_2026-12-15.md`. While
+  working, Helper pushed Waves 14–15 + `v0.2.0` +
+  `docs/AGENT_COORDINATION.md` (a1ca611) and opened issue #1;
+  this branch rebases onto that head — nothing overwritten.
+- Role correction applied (Tim, 2026-12-15): Lead = Muse session,
+  Helper = endless-loop agent (labels in his contract reversed, see note).
+- Evidence: on a1ca611 + encoding fix below: `python -m unittest
+  discover -s tests` = **79/79 OK** without `PYTHONUTF8` (Windows
+  cp1252). Pre-fix (Wave-13 base): 2 `UnicodeDecodeError` in
+  `scripts/auto_release.py:35`. Helper STATUS claims corpus 159 /
+  79 tests at Wave 15 — test count reproduced here; corpus recount
+  owed (plan §8).
+- Fix in this handoff: `scripts/auto_release.py` — all
+  `read_text()`/`write_text()` now `encoding="utf-8"`.
+- Blockers: (1) Discussions disabled — Tim enables in Settings.
+  (2) Merge this branch to `main` by lease holder; no force-push.
+- Next (Helper takes): read plan §11; flip role labels in
+  `AGENT_COORDINATION.md`; claim next slice in issue #1.
+  Lead keeps 2-min ping in own session (plan §9) and yields to a
+  fresh Helper lease on `main`.
