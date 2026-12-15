@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 478" role="img" aria-label="Lean theorems/lemmas by file — total 208">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 478" role="img" aria-label="Lean theorems/lemmas by file — total 209">
 <rect width="880" height="478" rx="10" fill="#1b2a4a"/>
-<text x="18" y="34" fill="#f2f5fb" font-size="19" font-family="system-ui,sans-serif" font-weight="600">Lean theorems/lemmas by file — total 208</text>
+<text x="18" y="34" fill="#f2f5fb" font-size="19" font-family="system-ui,sans-serif" font-weight="600">Lean theorems/lemmas by file — total 209</text>
 <text x="18" y="65" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">AmGm</text>
 <rect x="184" y="48" width="650" height="18" rx="4" fill="#7ea6e0"/>
 <text x="842" y="63" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">22</text>
@@ -8,8 +8,8 @@
 <rect x="184" y="74" width="384" height="18" rx="4" fill="#7ea6e0"/>
 <text x="576" y="89" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">13</text>
 <text x="18" y="117" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Imo2010P4Bridge</text>
-<rect x="184" y="100" width="532" height="18" rx="4" fill="#7ea6e0"/>
-<text x="724" y="115" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">18</text>
+<rect x="184" y="100" width="561" height="18" rx="4" fill="#7ea6e0"/>
+<text x="753" y="115" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">19</text>
 <text x="18" y="143" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Imo2010P4Complex</text>
 <rect x="184" y="126" width="266" height="18" rx="4" fill="#7ea6e0"/>
 <text x="458" y="141" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">9</text>
