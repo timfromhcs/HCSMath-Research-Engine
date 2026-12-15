@@ -19,7 +19,8 @@ from .ui import render_index_html
 
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
          "counterexample_search", "counterexample_search_z3",
-         "kernel_check", "axiom_audit", "repl_probe", "llm_propose")
+         "kernel_check", "axiom_audit", "repl_probe", "llm_propose",
+         "repl_search")
 
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
@@ -79,6 +80,19 @@ def _llm_propose(params: dict, db: TheoremDB) -> dict:
     return propose(params.get("statement", ""),
                    mode=params.get("mode", "tactics"),
                    timeout_s=float(params.get("timeout_s", 30)))
+
+
+def _repl_search(params: dict, db: TheoremDB) -> dict:
+    from .search import DEFAULT_LADDER, tactic_search
+    ladder = params.get("ladder") or list(DEFAULT_LADDER)
+    if not isinstance(ladder, list) or not all(
+            isinstance(t, str) for t in ladder):
+        raise ValueError("ladder must be a list of tactic strings")
+    return tactic_search(params.get("theorem", ""),
+                         ladder=tuple(ladder),
+                         max_depth=int(params.get("max_depth", 2)),
+                         budget=int(params.get("budget", 32)),
+                         timeout_s=float(params.get("timeout_s", 120)))
 
 
 def _kernel_check(params: dict, db: TheoremDB) -> dict:
@@ -175,6 +189,16 @@ TOOL_REGISTRY = {
                                 "mode": {"enum": ["tactics", "counterexample"]},
                                 "timeout_s": {"type": "number"}},
                                ("statement",))},
+    "repl_search": {
+        "handler": _repl_search, "read_only": False,
+        "description": "Budgeted tactic-ladder search over a live Lean REPL (depth 1-2). Returns candidate tactics + attempt log; never formally_verified.",
+        "inputSchema": _schema({"theorem": _STR,
+                                "ladder": {"type": "array",
+                                           "items": {"type": "string"}},
+                                "max_depth": {"type": "integer"},
+                                "budget": {"type": "integer"},
+                                "timeout_s": {"type": "number"}},
+                               ("theorem",))},
     "axiom_audit": {
         "handler": _axiom_audit, "read_only": False,
         "description": "Kernel-check plus #print axioms parse for one theorem; evidence only.",
