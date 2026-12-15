@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.22 — 2026-12-15
+
+- Auditor round-6 fixes (Helper report 7751078222): hunt attempt
+  detail now prefixes the search status (warned CE vs warned
+  absence distinguishable); REPL timeouts capped at 3600s and
+  validated as 0<t<=3600 before write; freeze inventory read
+  errors become audit failures, not crashes.
+
 ## v0.6.21 — 2026-12-15
 
 - Hunt round 7 merged with Lead runner receipt: F-H7/F-H8 warning
