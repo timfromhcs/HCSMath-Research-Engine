@@ -1,0 +1,13 @@
+# ATTESTATION_VERIFY_2026-12-15 — SLSA verify receipt (Lead)
+
+Date: 2026-12-15. Artifact: `hcsmath-0.6.8-py3-none-any.whl`
+(59113 bytes) downloaded from Packaging run 49617367239
+(main fa7958b, attest step in wheel job).
+
+Command: `gh attestation verify <wheel> --repo timfromhcs/HCSMath-Research-Engine`
+Result: exit code 0 (2026-12-15, Lead machine). The wheel's build
+provenance attestation verifies against this repository.
+
+Scope: attestation covers the wheel/sdist built in the packaging
+wheel job only. It is provenance evidence, not a correctness proof;
+Lean kernel evidence remains separate.
