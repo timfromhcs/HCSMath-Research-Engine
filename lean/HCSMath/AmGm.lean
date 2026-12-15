@@ -109,6 +109,7 @@ theorem four_div_le_inv_add_inv {a b : ℝ} (ha : 0 < a) (hb : 0 < b) :
     exact hsq
   have heq : (a + b) / (a * b) = 1 / a + 1 / b := by
     field_simp
+    ring
   rwa [heq] at step1
 
 end HCSMath
