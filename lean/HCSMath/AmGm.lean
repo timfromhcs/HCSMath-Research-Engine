@@ -49,6 +49,9 @@ No novelty is claimed; these are classical textbook inequalities.
   reals `x`, `y`, `(a + b) ^ 2 / (x + y) ≤ a ^ 2 / x + b ^ 2 / y`.
 - `HCSMath.sq_div_add_sq_div_add_sq_div_ge`: the three-term form,
   by applying the two-term form twice.
+- `HCSMath.sq_sum_three_ge_three_mul_sum_prod`: for all reals
+  `a`, `b`, `c`, `3 * (a * b + b * c + c * a) ≤ (a + b + c) ^ 2`
+  (the key lemma inside Nesbitt's proof, named separately).
 - `HCSMath.nesbitt`: **Nesbitt's inequality.** For positive reals
   `a`, `b`, `c`, `3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
 - `HCSMath.geom_mean_le_arith_mean_two`: the classical two-variable
@@ -225,6 +228,18 @@ theorem sq_div_add_sq_div_add_sq_div_ge {a b c x y z : ℝ}
     (y := z) (add_pos hx hy) hz
   linarith
 
+/-- For all real numbers `a`, `b`, `c`,
+`3 * (a * b + b * c + c * a) ≤ (a + b + c) ^ 2`.
+
+Proof idea: the difference of the two sides is half the sum of
+the three squared pairwise differences
+`((a - b) ^ 2 + (b - c) ^ 2 + (c - a) ^ 2) / 2`. This is the
+elementary inequality behind the second step of Nesbitt's proof
+below, isolated as a named lemma. -/
+theorem sq_sum_three_ge_three_mul_sum_prod (a b c : ℝ) :
+    3 * (a * b + b * c + c * a) ≤ (a + b + c) ^ 2 := by
+  nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+
 /-- **Nesbitt's inequality.** For positive real numbers `a`, `b`, `c`,
 `3 / 2 ≤ a / (b + c) + b / (c + a) + c / (a + b)`.
 
@@ -252,7 +267,8 @@ theorem nesbitt {a b c : ℝ} (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) :
     positivity
   have h3half : (3 : ℝ) / 2 ≤ (a + b + c) ^ 2 / (2 * (a * b + b * c + c * a)) := by
     rw [le_div_iff₀ hpos]
-    nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+    have hle := sq_sum_three_ge_three_mul_sum_prod a b c
+    linarith [hle]
   rw [hden, e1, e2, e3] at ht
   linarith
 
@@ -413,6 +429,7 @@ end HCSMath
 #print axioms HCSMath.add_sq_le_one_add_sq_mul
 #print axioms HCSMath.sq_div_add_sq_div_ge
 #print axioms HCSMath.sq_div_add_sq_div_add_sq_div_ge
+#print axioms HCSMath.sq_sum_three_ge_three_mul_sum_prod
 #print axioms HCSMath.nesbitt
 #print axioms HCSMath.geom_mean_le_arith_mean_two
 #print axioms HCSMath.harmonic_mean_le_geom_mean_two

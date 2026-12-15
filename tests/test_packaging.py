@@ -72,6 +72,7 @@ class TestPackaging(unittest.TestCase):
                        "theorem add_sq_le_one_add_sq_mul",
                        "theorem sq_div_add_sq_div_ge",
                        "theorem sq_div_add_sq_div_add_sq_div_ge",
+                       "theorem sq_sum_three_ge_three_mul_sum_prod",
                        "theorem nesbitt",
                        "theorem geom_mean_le_arith_mean_two",
                        "theorem harmonic_mean_le_geom_mean_two",

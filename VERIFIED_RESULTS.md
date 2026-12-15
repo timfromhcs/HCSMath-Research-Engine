@@ -327,3 +327,11 @@ at the end of the file is recorded here.
 - Exact algebraic step only; IMO 2010 Problem 4 itself and the
   Euclidean equivalence bridge remain unproved.
 - Corpus total: 177 formally verified declarations.
+
+## Named Nesbitt lemma (Lead, 2026-12-15T14:44Z)
+- `HCSMath.sq_sum_three_ge_three_mul_sum_prod` extracted as named
+  lemma in lean/HCSMath/AmGm.lean; `nesbitt` refactored to use it.
+  Kernel-checked by CI run 49566319170 (Lean 4.36.0, exit 0, first
+  attempt), axiom audit clean for both:
+  [propext, Classical.choice, Quot.sound].
+- Corpus total: 178 formally verified declarations.
