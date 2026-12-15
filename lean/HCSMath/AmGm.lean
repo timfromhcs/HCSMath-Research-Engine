@@ -79,6 +79,8 @@ No novelty is claimed; these are classical textbook inequalities.
   ≤ Real.sqrt (a ^ 2 + b ^ 2) + Real.sqrt (c ^ 2 + d ^ 2)`.
 - `HCSMath.brahmagupta_fibonacci_identity`: the product-of-sums-of-
   squares identity `(a²+b²)(c²+d²) = (ac-bd)² + (ad+bc)²`.
+- `HCSMath.three_mul_le_sum_cubes`: AM-GM for three cubes,
+  `3abc ≤ a³ + b³ + c³` for nonnegative reals.
 
 ## Implementation notes
 
@@ -474,6 +476,22 @@ theorem brahmagupta_fibonacci_identity (a b c d : ℝ) :
       = (a * c - b * d) ^ 2 + (a * d + b * c) ^ 2 := by
   ring
 
+/-- **AM-GM for three cubes.** For nonnegative real numbers
+`a`, `b`, `c`, `3 * a * b * c ≤ a ^ 3 + b ^ 3 + c ^ 3`.
+
+Proof idea: the difference factors as
+`(a + b + c) * (a ^ 2 + b ^ 2 + c ^ 2 - a * b - b * c - c * a)`,
+the first factor is nonnegative by assumption and the second is
+half the sum of the three squared pairwise differences. -/
+theorem three_mul_le_sum_cubes {a b c : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b)
+    (hc : 0 ≤ c) :
+    3 * a * b * c ≤ a ^ 3 + b ^ 3 + c ^ 3 := by
+  have hfactor : (0 : ℝ) ≤ (a + b + c)
+      * (a ^ 2 + b ^ 2 + c ^ 2 - (a * b + b * c + c * a)) := by
+    apply mul_nonneg (by positivity)
+    nlinarith [sq_nonneg (a - b), sq_nonneg (b - c), sq_nonneg (c - a)]
+  nlinarith [hfactor]
+
 end HCSMath
 
 -- Axiom audit for the theorems above. Expected output: only the
@@ -490,6 +508,7 @@ end HCSMath
 #print axioms HCSMath.sq_sum_three_eq_iff
 #print axioms HCSMath.sq_sum_le_three_mul_sum_sq
 #print axioms HCSMath.brahmagupta_fibonacci_identity
+#print axioms HCSMath.three_mul_le_sum_cubes
 #print axioms HCSMath.nesbitt
 #print axioms HCSMath.geom_mean_le_arith_mean_two
 #print axioms HCSMath.harmonic_mean_le_geom_mean_two
