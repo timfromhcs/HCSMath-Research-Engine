@@ -73,10 +73,14 @@ def parse_responses(lines) -> list[dict]:
             buf = ""
             continue
         try:
-            out.append(json.loads(text))
-            buf = ""
+            parsed = json.loads(text)
         except json.JSONDecodeError:
             continue  # partial object: keep accumulating
+        if not isinstance(parsed, dict):
+            raise ReplError(
+                f"REPL response is not a JSON object: {type(parsed).__name__}")
+        out.append(parsed)
+        buf = ""
     if buf.strip():
         raise ReplError(f"trailing unparseable REPL output: {buf.strip()[:200]!r}")
     return out
@@ -96,7 +100,8 @@ class LeanReplSession:
         self.timeout_s = float(timeout_s)
         self._proc = subprocess.Popen(
             self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
-            stderr=subprocess.PIPE, text=True, cwd=str(cwd) if cwd else None)
+            stderr=subprocess.PIPE, text=True, errors="replace",
+            cwd=str(cwd) if cwd else None)
         self._lines: queue.Queue[str | None] = queue.Queue(maxsize=1000)
         self._reader = threading.Thread(target=self._pump, daemon=True)
         self._reader.start()
@@ -115,15 +120,30 @@ class LeanReplSession:
         self._broken = False
 
     def _pump(self) -> None:
+        # Chunked reads (auditor R-R2): a newline-less flood must not be
+        # buffered whole before send()'s size cap can apply. send()
+        # accumulates chunks until the JSON object parses.
         assert self._proc.stdout is not None
-        for line in self._proc.stdout:
-            self._lines.put(line)
+        try:
+            while True:
+                chunk = self._proc.stdout.readline(65536)
+                if not chunk:
+                    break
+                self._lines.put(chunk)
+        except Exception:
+            pass
         self._lines.put(None)
 
     def _pump_err(self) -> None:
         assert self._proc.stderr is not None
-        for line in self._proc.stderr:
-            self.stderr_tail.append(line.rstrip("\n"))
+        try:
+            while True:
+                chunk = self._proc.stderr.readline(4096)
+                if not chunk:
+                    break
+                self.stderr_tail.append(chunk.rstrip("\n")[:4096])
+        except Exception:
+            pass
 
     def send(self, payload: dict, timeout_s: float | None = None) -> dict:
         """Send one command, return its parsed JSON response."""
@@ -233,12 +253,12 @@ def repl_probe(commands: list[str], timeout_s: float = 60,
     with LeanReplSession(cmd, cwd=lean_dir(root), timeout_s=timeout_s) as s:
         for c in commands:
             responses.append(s.command(c))
-    sorries = [so for r in responses for so in r.get("sorries", [])]
+    sorries = [so for r in responses for so in (r.get("sorries") or [])]
     return _summarize(responses, sorries)
 
 
 def _summarize(responses: list[dict], sorries: list) -> dict:
-    errors = [m for r in responses for m in r.get("messages", [])
+    errors = [m for r in responses for m in (r.get("messages") or [])
               if isinstance(m, dict) and m.get("severity") == "error"]
     return {"status": "pending_verification", "formally_verified": False,
             "repl_available": True, "responses": len(responses),

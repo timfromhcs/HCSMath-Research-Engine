@@ -58,6 +58,12 @@ class TestReplAdapter(unittest.TestCase):
         parsed = parse_responses(['{"env": 1,\n', ' "sorries": []}\n', "\n"])
         self.assertEqual(parsed, [{"env": 1, "sorries": []}])
 
+    def test_parse_responses_rejects_non_objects(self):
+        # Auditor R-R3: a bare JSON number is not a REPL response.
+        from hcsmath.repl_adapter import ReplError
+        with self.assertRaises(ReplError):
+            parse_responses(["123\n"])
+
     def test_session_command_mode_env_chaining(self):
         td, cmd = _fake_cmd()
         self.addCleanup(td.cleanup)
