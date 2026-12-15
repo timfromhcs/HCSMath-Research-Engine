@@ -8,6 +8,11 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.20 — 2026-12-15
+
+- REPL residuals (auditor A5-4): NaN/inf/<=0 timeouts rejected
+  before any write; reader queue capped at ~10MB in flight.
+
 ## v0.6.19 — 2026-12-15
 
 - Auditor round-5 fixes (Helper reports 7750344688/7750440068):
