@@ -122,7 +122,7 @@ How to read these numbers:
 - **201 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
   works. They are not 201 discoveries, and none solves a prize problem.
-- **173 tests** check the *Python engine* (parser, checker, search, API,
+- **174 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
 - The graphics below are **regenerated from the actual files** on every
