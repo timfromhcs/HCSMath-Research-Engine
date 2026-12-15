@@ -1,0 +1,51 @@
+name: Release (manual template)
+
+# TEMPLATE ONLY. This workflow never runs automatically: it is
+# workflow_dispatch-only, requires typing RELEASE as confirmation,
+# and creates a *draft* release. A human must review and publish the
+# draft. No tag or release is created by pushes, PRs, or schedules.
+# Do not add other triggers without explicit approval by TimFromHCS.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version tag to draft, e.g. v0.1.0"
+        required: true
+        type: string
+      confirmation:
+        description: "Type RELEASE to confirm drafting a release"
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+jobs:
+  draft-release:
+    name: Draft release (manual)
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check confirmation
+        run: |
+          if [ "${{ inputs.confirmation }}" != "RELEASE" ]; then
+            echo "::error::Confirmation must be exactly RELEASE."
+            exit 1
+          fi
+      - uses: actions/checkout@v4
+      - name: Sanity checks before drafting
+        run: |
+          test -f STATUS.md
+          test -f VERIFIED_RESULTS.md
+          if grep -rnwE 'sorry|admit' lean/ --include='*.lean'; then
+            echo "::error::sorry/admit found under lean/ — refusing to draft a release."
+            exit 1
+          fi
+      - name: Create draft release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "${{ inputs.version }}" \
+            --draft \
+            --title "HCSMath Research Engine ${{ inputs.version }}" \
+            --notes "Draft release. Review STATUS.md and VERIFIED_RESULTS.md before publishing. Only kernel-checked exact propositions are formally verified; see VERIFIED_RESULTS.md."
