@@ -72,3 +72,25 @@ def neutral_profile(statement: str, lean_text: str,
     else:
         profile.verdict = "unverified_pending_kernel_check"
     return profile
+
+
+@dataclass
+class BoundedSearch:
+    checked: int
+    counterexample: object = None
+    note: str = ("absence of a counterexample in the bounded domain "
+                 "is not a proof of the general statement")
+
+
+def bounded_counterexample_search(predicate, domain) -> BoundedSearch:
+    """Neutral Gegenprofil search: return the first domain element
+    where `predicate` fails, else None. The search program is an
+    untrusted proposer either way; a found counterexample must be
+    re-checked exactly (e.g. in Lean), and finding none proves
+    nothing beyond the stated finite domain."""
+    checked = 0
+    for item in domain:
+        checked += 1
+        if not predicate(item):
+            return BoundedSearch(checked=checked, counterexample=item)
+    return BoundedSearch(checked=checked)

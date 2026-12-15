@@ -6,7 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import make_graphics as g
-from hcsmath.adversarial import neutral_profile
+from hcsmath.adversarial import (bounded_counterexample_search,
+                                  neutral_profile)
 
 
 class GraphicsTests(unittest.TestCase):
@@ -25,7 +26,7 @@ class GraphicsTests(unittest.TestCase):
             self.assertIn("</svg>", svg)
 
     def test_corpus_final_value(self):
-        self.assertEqual(g.CORPUS[-1], ("W14", 147))
+        self.assertEqual(g.CORPUS[-1], ("W15", 159))
 
 
 class AdversarialTests(unittest.TestCase):
@@ -42,6 +43,21 @@ class AdversarialTests(unittest.TestCase):
     def test_oracle_phrase_rejected(self):
         p = neutral_profile("x", "the solver proved this")
         self.assertEqual(p.verdict, "rejected_trust_boundary")
+
+    def test_bounded_search_finds_counterexample(self):
+        # Goldbach-style trap: 91 looks prime, is not; search must
+        # surface the exact failing element, not a verdict.
+        r = bounded_counterexample_search(
+            lambda n: n not in (91, 221), [89, 91, 97])
+        self.assertEqual(r.counterexample, 91)
+        self.assertEqual(r.checked, 2)
+
+    def test_bounded_search_absence_is_not_proof(self):
+        r = bounded_counterexample_search(lambda n: n % 2 == 0,
+                                          [2, 4, 6])
+        self.assertIsNone(r.counterexample)
+        self.assertEqual(r.checked, 3)
+        self.assertIn("not a proof", r.note)
 
     def test_assumptions_conditional(self):
         p = neutral_profile("x", "theorem t : True := trivial", ["RH"])

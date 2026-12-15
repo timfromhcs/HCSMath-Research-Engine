@@ -16,7 +16,7 @@ OUT = ROOT / "docs" / "graphics"
 # (wave label, cumulative formally verified exact propositions)
 CORPUS = [("Basic", 17), ("W5", 37), ("W6", 49), ("W7", 63),
           ("W8", 75), ("W9", 87), ("W10", 99), ("W11", 111),
-          ("W12", 123), ("W13", 135), ("W14", 147)]
+          ("W12", 123), ("W13", 135), ("W14", 147), ("W15", 159)]
 # Basic 13 core + 4 Mathlib = 17 at foundation counting used in docs.
 
 # (name, difficulty 1-10 editorial, formalizability 1-10 editorial)
@@ -59,7 +59,7 @@ def corpus_growth_svg() -> str:
     pts = []
     body = [f'<line x1="60" y1="{base}" x2="720" y2="{base}" stroke="#889"/>']
     for i, (label, v) in enumerate(CORPUS):
-        x = 70 + i * 62
+        x = 70 + i * (640 / max(1, len(CORPUS) - 1))
         y = base - (v / max_v) * (base - top)
         pts.append(f"{x},{y:.1f}")
         body.append(f'<circle cx="{x}" cy="{y:.1f}" r="5" fill="#6cf"/>'
