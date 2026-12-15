@@ -94,3 +94,22 @@ S1+S2+S3 as separate kernel-checked theorems, then
 `Imo2010P4BridgeInterior` proved by composition and fed into the
 existing conditional assembly. IMO 2010 Problem 4 itself remains
 unproved until the final bridge implication slice after this one.
+
+## Addendum 2026-12-15 (Lead runner probe, S3 de-risked)
+
+Two scratch theorems were kernel-checked locally by Lead
+(`lake env lean`, exit 0, Lean 4.36.0; scratch file not merged —
+the interior claim 7742401897 owns the bridge file):
+
+1. `probe_toComplex_affine`: toComplex preserves real linear
+   combinations componentwise (`Complex.ext` + simp + ring).
+2. `probe_normalize_affine`: if P = a•A+b•B+c•C with a+b+c=1 then
+   normalize O P R = a*normalize O A R + b*normalize O B R +
+   c*normalize O C R. Proof: rewrite by (1), then
+   `linear_combination (((R⁻¹:ℝ):ℂ) * toComplex O) * hc2` where
+   hc2 : (a:ℂ)+(b:ℂ)+(c:ℂ)=1 by exact_mod_cast.
+   Pitfall recorded: push_cast turning ((R⁻¹:ℝ):ℂ) into (↑R)⁻¹
+   breaks the linear_combination coefficient matching.
+
+So S3 is closable; the remaining difficulty is exactly S1+S2
+(affine independence + strict barycentric positivity from interior).
