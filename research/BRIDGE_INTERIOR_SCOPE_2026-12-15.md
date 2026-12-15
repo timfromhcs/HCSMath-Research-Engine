@@ -113,3 +113,22 @@ the interior claim 7742401897 owns the bridge file):
 
 So S3 is closable; the remaining difficulty is exactly S1+S2
 (affine independence + strict barycentric positivity from interior).
+
+## Addendum 2 2026-12-15 (Lead runner probe, S1 exact hook verified)
+
+S1 is closable in one line — kernel-checked locally by Lead
+(scratch, exit 0): `affineIndependent_iff_not_collinear_set`
+(Mathlib/LinearAlgebra/AffineSpace/FiniteDimensional.lean:632,
+pinned v4.36.0) applied to ![A,B,C] gives
+`AffineIndependent ℝ ![A,B,C] ↔ ¬Collinear ℝ {A,B,C}`.
+
+S2 strictness remains the hard core: Lead grep of pinned Mathlib
+(2026-12-15) found no direct `mem_interior_convexHull ↔ coords > 0`
+iff for affine bases/simplices (only
+`exists_mem_interior_convexHull_affineBasis` — a different statement —
+and `StrictConvex.centerMass_mem_interior`, the converse direction).
+So route (b) perturbation, or an AffineBasis.coord characterization
+to be located/proved, is the real remaining work. Uniqueness of
+weights from S1 affine independence is standard
+(`AffineIndependent` injectivity of centerMass coordinates) —
+exact lemma name unverified, check before use.
