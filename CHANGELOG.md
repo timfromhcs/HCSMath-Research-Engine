@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.31 — 2026-12-16
+
+- F-H10 fix (Helper hunt round 11): forall in negative position
+  (negation or implication antecedent, polarity-tracked) now
+  reports a bound-coupling warning. Hunt round 11 merged with
+  Lead runner receipt (5/5 predictions confirmed by execution).
+
 ## v0.6.30 — 2026-12-16
 
 - F-H9 fix (Helper hunt round 10): forall under negation now
