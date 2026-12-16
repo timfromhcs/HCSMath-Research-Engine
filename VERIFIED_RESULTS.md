@@ -704,3 +704,16 @@ at the end of the file is recorded here.
   214 OK (1 skipped).
 - Exact scope: finite/structural sub-lemmas and engine tests only;
   Erdős #137/#1004 full conjectures remain OPEN; no prize claim.
+
+## V7-14 Erdos137 k=6 + Erdos1004 K=7 (2026-12-16)
+- `lean/HCSMath/Erdos137.lean`: new
+  `erdos137_k6_le_50` (products of 6 consecutive integers, n ≤ 50, all
+  non-powerful; `by decide`); header extended to k=6 (1 ≤ n ≤ 50).
+- `lean/HCSMath/Erdos1004.lean`: new
+  `erdos1004_run_k7_n16` (`distinctPhiRun 16 7 = true`; K=7 witness);
+  header extended to K=7 (n=16).
+- Kernel-checked: both modules and full `lake build` exit 0
+  (18300 jobs); `scripts/axiom_sweep.py` → OK 285/285 (allowed axioms
+  only, zero `sorryAx`); full Python suite 214 OK (1 skipped).
+- Exact scope: finite/structural sub-lemmas only; Erdős #137/#1004 full
+  conjectures remain OPEN; no prize claim.

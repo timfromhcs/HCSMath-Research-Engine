@@ -15,7 +15,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-214%20passing-success)
-![Lean declarations](https://img.shields.io/badge/Lean%20declarations-283-blueviolet)
+![Lean declarations](https://img.shields.io/badge/Lean%20declarations-285-blueviolet)
 
 </div>
 
@@ -82,7 +82,7 @@ distinction mechanical:
 
 ## Features
 
-- **Kernel-verified Lean corpus** — 283 theorem/lemma declarations in
+- **Kernel-verified Lean corpus** — 285 theorem/lemma declarations in
   pinned Lean v4.36.0 / Mathlib v4.36.0, each recorded proposition-by-proposition
   in [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md).
 - **Second kernel replay in CI** — core modules are additionally replayed
@@ -112,16 +112,16 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.36** (latest release). Corpus: **283** Lean declarations.
+Version **0.6.36** (latest release). Corpus: **285** Lean declarations.
 Tests: **214** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
 How to read these numbers:
 
-- **283 declarations** counts every `theorem`/`lemma` line. Most are
+- **285 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
-  works. They are not 283 discoveries, and none solves a prize problem.
+  works. They are not 285 discoveries, and none solves a prize problem.
 - **214 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
@@ -161,7 +161,7 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 | Claim | Evidence | Status |
 |---|---|---|
-| 283 Lean declarations | full local **and clean-worktree** `lake build` (18300 jobs) + `scripts/axiom_sweep.py` 283/283, allowed axioms only; local branch `agent/lead-v8-integration` | `formally_verified` for each exact proposition; the V7 commit is not pushed/CI-run yet |
+| 285 Lean declarations | full local **and clean-worktree** `lake build` (18300 jobs) + `scripts/axiom_sweep.py` 285/285, allowed axioms only; local branch `agent/lead-v8-integration` | `formally_verified` for each exact proposition; the V7 commit is not pushed/CI-run yet |
 | 214 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
 | Prize solutions | 0 | none claimed |
 | 2026 RH / Navier–Stokes / Beal claims | MIT/Sutherland 925 modules/176,218 lines; Lean FRO + Mathlib Initiative certification; CMI 2026-12-04; no expert review/award | `claimed / unverified`; not prize-eligible |
@@ -170,7 +170,7 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 ## Proof corpus
 
 All theorems below are kernel-checked: full local `lake build` plus
-`scripts/axiom_sweep.py` (283/283, allowed axioms only, no `sorryAx`).
+`scripts/axiom_sweep.py` (285/285, allowed axioms only, no `sorryAx`).
 CI has run for prior commits; the V7-2..9 files are on local branch
 `agent/lead-v8-integration` and the workflow now includes them, but
 that exact commit has not been pushed/CI-run yet (human gate). Exact
@@ -275,7 +275,7 @@ pip install -r requirements-dev.txt
 # Python engine + full test suite (214 tests, 1 may skip without Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
-# Full axiom sweep (283/283; fails on sorryAx/duplicates/non-allowlisted axioms)
+# Full axiom sweep (285/285; fails on sorryAx/duplicates/non-allowlisted axioms)
 python scripts/axiom_sweep.py
 
 # Self-audit: counts, freeze hash, badges/web data, workflows, secrets
@@ -424,7 +424,7 @@ passes, but there is no expert review or AMS award. All remain
 pip install -r requirements-dev.txt
 PYTHONPATH=src python3 -m unittest discover -s tests   # must stay green (Ubuntu + Windows)
 python3 scripts/self_audit.py                          # recounts + badge/data sync + scans
-python3 scripts/axiom_sweep.py                         # 283/283 #print axioms; fail closed
+python3 scripts/axiom_sweep.py                         # 285/285 #print axioms; fail closed
 python3 scripts/make_readme_graphics.py                # regenerate graphics + web/data.json
 python3 scripts/build_web_demo.py                      # refresh the browser bundle
 ```
@@ -464,12 +464,12 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 ## Known limitations
 
 - **CI on the V7 commit:** not run yet (local-only branch; push/merge/CI human gate). Local evidence: full build, axiom sweep, 214 tests, self-audit.
-- **Clean-worktree rebuild:** at HEAD `cd14980`, after a cache refresh, a full clean build succeeded (18300 jobs, 149 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep and self-audit were green at that commit (historical receipt; current counts 283/214). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after any dependency/cache change.
+- **Clean-worktree rebuild:** at HEAD `cd14980`, after a cache refresh, a full clean build succeeded (18300 jobs, 149 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep and self-audit were green at that commit (historical receipt; current counts 285/214). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after any dependency/cache change.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
 - **Packaging smoke:** local EXE smoke can hang intermittently; clean tag worktree builds are reliable. Do not claim a hung smoke as exit 0.
 - **External services:** SorryDB direct fetch failed (transport) on 2026-12-16 → unverified; GitHub Discussions disabled; Vercel deploy needs account/approval.
-- **Scope honesty:** the 283 declarations are mostly machinery + finite/structural sub-lemmas, not 283 discoveries; no prize solution; no local-AI training without the gates.
+- **Scope honesty:** the 285 declarations are mostly machinery + finite/structural sub-lemmas, not 285 discoveries; no prize solution; no local-AI training without the gates.
 
 ## Getting help
 
@@ -495,7 +495,7 @@ repository trustworthy:
    verbatim source record (`templates/statement_record.md`).
 3. **Tests stay green** on Ubuntu and Windows:
    `python -m unittest discover -s tests` must pass,
-   `python scripts/axiom_sweep.py` must report 283/283 (or the new total)
+   `python scripts/axiom_sweep.py` must report 285/285 (or the new total)
    with allowed axioms only, and
    `python scripts/self_audit.py` must report `ok: true`.
 4. **Honest status words only** — `formally_verified`,

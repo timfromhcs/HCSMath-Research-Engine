@@ -10,8 +10,8 @@
   - Status of full conjecture: OPEN (2026-12-16).
   - Scope of this file: fast O(sqrt n) powerful-number predicate,
     coprimality lemmas for consecutive integers, and exact finite
-    non-existence for k=3 (1 ≤ n ≤ 30), k=4 (1 ≤ n ≤ 12) and k=5
-    (1 ≤ n ≤ 20) ONLY. Erdős #137 is NOT solved here.
+    non-existence for k=3 (1 ≤ n ≤ 30), k=4 (1 ≤ n ≤ 12), k=5
+    (1 ≤ n ≤ 20) and k=6 (1 ≤ n ≤ 50) ONLY. Erdős #137 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos137.lean
 -/
 
@@ -92,6 +92,10 @@ theorem erdos137_k4_le_12 :
 
 theorem erdos137_k5_le_20 :
     (List.range 20).all (fun i => !isPowerfulFast ((i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5))) = true := by
+  decide
+
+theorem erdos137_k6_le_50 :
+    (List.range 50).all (fun i => !isPowerfulFast ((i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6))) = true := by
   decide
 
 end HCSMath

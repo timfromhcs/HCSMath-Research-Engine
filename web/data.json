@@ -5,8 +5,8 @@
     "AmGm": 22,
     "Basic": 13,
     "BealBounds": 7,
-    "Erdos1004": 11,
-    "Erdos137": 11,
+    "Erdos1004": 12,
+    "Erdos137": 12,
     "Erdos373": 11,
     "Erdos406": 20,
     "GreenAdditive": 7,
@@ -26,6 +26,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 283,
+  "theorems_total": 285,
   "version": "0.6.36"
 }

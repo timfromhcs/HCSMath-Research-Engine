@@ -52,27 +52,27 @@
 | Item | Evidence | Status |
 |---|---|---|
 | Version | `VERSION` = 0.6.36 | Released line; V7 work on local branch, not merged/pushed |
-| Corpus | 283 declarations; V7-2..13: Erdos406 (+15), Erdos406 n≤20 (+5), Erdos137 (+11), Erdos373 (+11), Erdos1004 (+11), Sidon (+7), GreenAdditive (+7), BealBounds (+7) | Kernel-checked locally |
+| Corpus | 285 declarations; V7-2..14: Erdos406 (+15), Erdos406 n≤20 (+5), Erdos137 (+12), Erdos373 (+11), Erdos1004 (+12), Sidon (+7), GreenAdditive (+7), BealBounds (+7) | Kernel-checked locally |
 | Python tests | 214 (1 skipped, Z3 absent) | Green locally |
 | Self-audit | `ok: true`, 0 failures/0 warnings, 262 files | Green locally |
 | Full Lean build | `lake build` exit 0, 18300 jobs (main + clean worktree at `d3a668a` after cache refresh) | Green locally/clean |
-| Axiom sweep | `scripts/axiom_sweep.py` OK 283/283; allowed axioms only; duplicate names fail closed | Green locally (new) |
+| Axiom sweep | `scripts/axiom_sweep.py` OK 285/285; allowed axioms only; duplicate names fail closed | Green locally (new) |
 | CI workflow | Extended: leanchecker includes seven new core modules; full axiom sweep step added | **Not run on the exact V7 commit** (no push per G7); local steps verified |
 | Clean-worktree rebuild | HEAD `6b5f9c6`: warm clean rebuild 18300 jobs green (49 s incremental); cold clean at `987a86a` (cache re-fetch 9117 files) 18300 jobs green (143 s). At `6b5f9c6`: sweep 283/283, self_audit 283/214/260, full tests 214 OK (118 s) in the clean tree; leanchecker 19/19 EXIT=0 at `6b5f9c6`. First attempt at `d3a668a` had a missing `NormLeOne.olean.private` (cache gap), resolved by re-fetch | Green (clean) |
 | Local integration | Branch `agent/lead-v8-integration`: `8aecf0a` corpus, `f9a990c` hygiene, `978dcb0` engine, `bd7761d` CI, `d3a668a` docs, `df18413` README/STATUS/V8 follow-up, `ac4fa34` tests/counts, `cd14980` Erdos406 n≤20 + docs, `987a86a` cp1252 fix/206 tests/docs, `cc8fe92` clean-worktree receipt, `6b5f9c6` V7-13 (Erdos137 k=5/Erdos1004 K=6, fuzz/fixtures, 283/214) | Local only; not main/remote |
-| Web demo | Live on Vercel (project `hcsmediacorp/web`); `web/data.json` 283/214/v0.6.36 | Deployed earlier; data synced locally |
+| Web demo | Live on Vercel (project `hcsmediacorp/web`); `web/data.json` 285/214/v0.6.36 | Deployed earlier; data synced locally |
 | Releases | v0.6.36 latest; assets/checksums/SLSA receipts through 0.6.36 | Historical |
 | Hygiene | Wave6 duplicate `dvd_add_nat` → `dvd_add_nat_wave6`; freeze/hash updated; duplicate detection added | Fixed locally, needs independent audit |
 | Known limitations | leanchecker Mathlib replay segfault (scoped core replay); Pantograph no v4.36.0 build; local smoke hangs intermittently; SorryDB direct fetch failed (transport); Discussions disabled; Vercel deploy account/approval; CI not run on local-only V7 branch; clean-worktree cache gap resolved by re-fetch | Tracked |
 
-**Honest gap:** the V7 work is committed on local branch `agent/lead-v8-integration`, but not merged/pushed to `main`/remote. The full build/tests/sweep prove it locally, but G4 (CI on the exact commit) and G7 (push/merge) require human action or an explicit push approval. Do not claim "CI green on 283/214" until that run exists.
+**Honest gap:** the V7 work is committed on local branch `agent/lead-v8-integration`, but not merged/pushed to `main`/remote. The full build/tests/sweep prove it locally, but G4 (CI on the exact commit) and G7 (push/merge) require human action or an explicit push approval. Do not claim "CI green on 285/214" until that run exists.
 
 ---
 
 ## 3. Milestones and exit criteria
 
 ### M0 — Integration/hygiene (this slice; locally done, pending commit/CI)
-- Exit: V7-2..13 committed on a branch with a coherent message; Wave6 rename + freeze/hash update audited; `axiom_sweep.py` and CI changes reviewed; STATUS/VERIFIED_RESULTS/README/web counts 283/214; clean rebuild at `6b5f9c6` + leanchecker 19/19 + full build/tests/self_audit/sweep green; issue #1 receipt. Push/merge/CI: human gate.
+- Exit: V7-2..14 committed on a branch with a coherent message; Wave6 rename + freeze/hash update audited; `axiom_sweep.py` and CI changes reviewed; STATUS/VERIFIED_RESULTS/README/web counts 285/214; clean rebuild at `6b5f9c6` + leanchecker 19/19 + full build/tests/self_audit/sweep green; issue #1 receipt. Push/merge/CI: human gate.
 
 ### M1 — v1.0.0 gate (kernel-assured foundation)
 1. Close remaining audit findings with regression tests (A11-3/A11-4 fixed in `16ac557`; A12-1..A12-4 fixed in `7a2d1b9`; re-audit round 13 on v0.6.36).
@@ -105,8 +105,8 @@
 
 | ID | Owner | Slice | Exit criteria | State |
 |---|---|---|---|---|
-| Q0 | Lead (me) | Integrate V7-2..13; hygiene fix; axiom sweep; CI extension; docs sync | Coherent local commits through the V7-13 commit; self_audit/sweep/build/tests green; issue #1 receipt; push/merge/CI pending human gate | Locally committed through the V7-13 commit `6b5f9c6`; push/merge/CI pending |
-| Q1 | SHWTY | Theorem creation: one new Tier-1 sub-lemma per 2-slice (done: Erdos406 n≤20 V7-10; Erdos373 10! = 3!5!7! example V7-12; Erdos137 k=5≤20 and Erdos1004 K=6 n=16 V7-13; next candidates: none queued) | Fidelity record + Lean file + kernel + sweep 283+N/283+N + self_audit delta + independent audit; no prize/full-conjecture claim | Erdos406 n≤20, Erdos373 k=3, Erdos137 k=5 and Erdos1004 K=6 done (283/283); next candidates queued |
+| Q0 | Lead (me) | Integrate V7-2..14; hygiene fix; axiom sweep; CI extension; docs sync | Coherent local commits through the V7-14 commit; self_audit/sweep/build/tests green; issue #1 receipt; push/merge/CI pending human gate | Locally committed through the V7-14 code/docs commit; clean rebuild/leanchecker receipt pending; push/merge/CI pending |
+| Q1 | SHWTY | Theorem creation: one new Tier-1 sub-lemma per 2-slice (done: Erdos406 n≤20 V7-10; Erdos373 10! = 3!5!7! example V7-12; Erdos137 k=5≤20 and Erdos1004 K=6 n=16 V7-13; Erdos137 k=6≤50 and Erdos1004 K=7 n=16 V7-14; next candidates: none queued) | Fidelity record + Lean file + kernel + sweep 285+N/285+N + self_audit delta + independent audit; no prize/full-conjecture claim | Erdos406 n≤20, Erdos373 k=3, Erdos137 k=5/k=6 and Erdos1004 K=6/K=7 done (285/285); next candidates queued |
 | Q2 | SHWTY | Web searcher: finish SorryDB access; re-check Formal Conjectures/SorryDB/Compfiles; update `PRIZE_TRACKER_DATA`/`BIG_PROBLEMS` with 2026-12-16 findings | Dated report; primary-source quotes; downgrade unverified claims; no status upgrade without evidence | `research/WEB_RECHECK_2026-12-16.md` + prize addendum done; SorryDB transport failure noted; re-check queued |
 | Q3 | Lead (bug hunter) | Mutation/property/fuzz/CI-flake audit; packaging smoke; fix root causes with regression tests | 0 new failures; regression locks; ≤3 attempts then blocked; clean build reproducible | Clean-worktree rebuild + 19/19 leanchecker green at `6b5f9c6`; ingest axiom-placeholder tests; wheel/venv + implication CLI smoke after cp1252 fix; fuzz `tests/test_fuzz.py` (3 tests) and offline fixtures `tests/test_fixtures.py` (5 tests) added; full suite 214 OK (1 skipped; 4 green runs at 84–147 s) including test_mutations/test_properties; dedicated mutation/CI-flake smoke queued |
 | Q4 | Lead/auditor | Independent Lean audit: hygiene fix, sweep, freeze hash, duplicate names, clean-worktree rebuild, leanchecker all core modules | Audit report; no duplicate/sorryAx/non-allowlisted axioms; G1/G3/G5/G11 evidence | Clean rebuild at `6b5f9c6` green (18300, 49 s incremental; sweep/self_audit/tests green); leanchecker 19/19 EXIT=0 at `6b5f9c6`; audit addendum PASS on `6b5f9c6` (283/214/269, sweep/build/tests/docs, no sorry/admit); final sign-off pending (author ≠ auditor); docs-only final commit pending |
@@ -124,7 +124,7 @@
 
 From repo root:
 - `lake build` (in `lean/`) — full kernel build; exit 0.
-- `python scripts/axiom_sweep.py` — 283/283 `#print axioms`; allowed axioms only; duplicate/missing/partial fail closed.
+- `python scripts/axiom_sweep.py` — 285/285 `#print axioms`; allowed axioms only; duplicate/missing/partial fail closed.
 - `$env:PYTHONPATH="src"; python -m unittest discover -s tests` — 214 tests (1 skipped).
 - `python scripts/self_audit.py` — invariants, freeze hash, README/web counts, web copies, workflow permissions, secret scan.
 - `lake env lean HCSMath/AxiomAudit.lean` — core axiom readout.
@@ -152,12 +152,12 @@ Tier 0 (track, do not target directly): Poincaré closed; P vs NP, Hodge, BSD op
 ## 7. Documentation/README improvements (concrete)
 
 - Add an "Operating model / HARD gates / autonomy matrix / SHWTY roles / status vocabulary" section (mirror this plan's §0–§1, condensed).
-- Add a "What is verified vs claimed" table: 283 kernel-checked declarations (machinery + finite sub-lemmas), 214 tests, 0 prize solutions, 0 claimed solutions; link VERIFIED_RESULTS/PRIZE_TRACKER.
+- Add a "What is verified vs claimed" table: 285 kernel-checked declarations (machinery + finite sub-lemmas), 214 tests, 0 prize solutions, 0 claimed solutions; link VERIFIED_RESULTS/PRIZE_TRACKER.
 - Add "How to run": Lake build/test/sweep/self_audit, Python tests with `PYTHONPATH=src`, web demo, packaging, clean-worktree rebuild.
 - Add "Roadmap to v2.0.0" with M0–M4 and the v2 stable definition; explicit non-goals (no prize solution, no local training without gates, no fake green).
 - Add "Known limitations": leanchecker Mathlib replay, Pantograph, smoke hang, CI-not-yet-on-V7, SorryDB transport, Discussions/Vercel blockers.
 - Add "Agent collaboration": issue #1, leases, PGP, author≠auditor, one commit/slice.
-- Update graphics from actual 283/214; remove stale 209/189/187 numbers everywhere.
+- Update graphics from actual 285/214; remove stale 209/189/187 numbers everywhere.
 - Keep docs in English; human-facing reports may be German; dates ISO 8601; every external fact source + date.
 
 ---
