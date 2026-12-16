@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.36 — 2026-12-16
+
+- Auditor round-12 fixes: freeze end-suffix component pop,
+  string-aware theorem detection, literal-preserving whitespace
+  normalization, collect-all bound-coupling warnings (no elif
+  masking). Hunt round 14 merged with runner receipt.
+
 ## v0.6.35 — 2026-12-16
 
 - Auditor round-11 fixes (Helper report 7768881042): freeze
