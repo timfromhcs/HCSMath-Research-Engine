@@ -717,3 +717,13 @@ at the end of the file is recorded here.
   only, zero `sorryAx`); full Python suite 214 OK (1 skipped).
 - Exact scope: finite/structural sub-lemmas only; Erdős #137/#1004 full
   conjectures remain OPEN; no prize claim.
+
+## V7-15 Offline trust/provenance badges (web-only, 2026-12-16)
+- `web/index.html`: new "Trust boundary / provenance" section with
+  data-driven badges (285 Lean declarations, 214 tests, external
+  ingestion = conjecture only, no `sorryAx`/axiom sweep). No Lean
+  change; no deploy.
+- Full suite 214 OK (1 skipped, 236 s); `self_audit` 285/214/268;
+  `axiom_sweep` OK 285 (Lean unchanged at `e1bb45f`).
+- Scope: UI badges only, explicitly not a kernel verdict; Q8 draft
+  deploy remains decision-pending (Vercel account/approval).
