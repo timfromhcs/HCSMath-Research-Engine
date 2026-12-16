@@ -116,9 +116,13 @@ def _exists_without_forall(node, under_forall: bool = False,
     if isinstance(node, Not):
         return _exists_without_forall(node.body, under_forall, not negative)
     if isinstance(node, Implies):
-        return (_exists_without_forall(node.left, under_forall, not negative)
-                or _exists_without_forall(node.right, under_forall, negative)
-                or None)
+        # Auditor A11-2: neg wins across both sides (like And/Or below);
+        # plain `or` would mask a negative artefact behind a positive hit.
+        left = _exists_without_forall(node.left, under_forall, not negative)
+        right = _exists_without_forall(node.right, under_forall, negative)
+        if "neg" in (left, right):
+            return "neg"
+        return left or right or None
     found = None
     for attr in ("left", "right", "body", "expr", "lower", "upper"):
         child = getattr(node, attr, None)

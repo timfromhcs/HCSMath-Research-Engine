@@ -108,7 +108,26 @@ def _blank_comments_only(src: str) -> str:
                 out[j] = " "
 
     while i < n:
-        if src.startswith("--", i):
+        if src[i] == '"':
+            # String literal (auditor A11-1): `--`/`/-` inside it is text.
+            i += 1
+            while i < n:
+                if src[i] == "\\":
+                    i += 2
+                    continue
+                if src[i] == '"':
+                    i += 1
+                    break
+                i += 1
+        elif src[i] == "'" and not (i and (src[i-1].isalnum() or src[i-1] in "_'")):
+            # Char literal: skip its content likewise.
+            j = i + 1
+            if j < n and src[j] == "\\":
+                j += 2
+            elif j < n:
+                j += 1
+            i = j + 1 if j < n and src[j] == "'" else i + 1
+        elif src.startswith("--", i):
             j = src.find("\n", i)
             j = n if j < 0 else j
             blank(i, j)
@@ -188,7 +207,11 @@ def _theorem_statements(blanked: str):
     stack: list[tuple[str, str]] = []
     for pos, kind, payload in events:
         if kind == "ns":
-            stack.append(("ns", payload))
+            # Dotted namespace = nested components (Lean semantics:
+            # `end Bar` closes only the inner component, auditor A10-3).
+            for part in payload.split("."):
+                if part:
+                    stack.append(("ns", part))
         elif kind == "sec":
             stack.append(("sec", payload))
         elif kind == "end":
