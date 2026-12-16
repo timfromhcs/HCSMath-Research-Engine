@@ -24,6 +24,12 @@ class TestCounterexample(unittest.TestCase):
         res4 = search_counterexample(ante, bound=10)
         self.assertIsNotNone(res4.bound_coupling_warning)
         self.assertIn("F-H9/F-H10", res4.bound_coupling_warning)
+        # F-H11 (helper hunt round 12): negated exists warns with the
+        # reversed-artefact text, distinct from positive F-H8.
+        neg_ex = parse_lean("¬ (∃ k : Nat, k = 100)")
+        res5 = search_counterexample(neg_ex, bound=10)
+        self.assertIsNotNone(res5.bound_coupling_warning)
+        self.assertIn("F-H11", res5.bound_coupling_warning)
         # F-H8: bare top-level exists must warn (helper hunt round 4).
         top = parse_lean("∃ n : Nat, Nat.Prime n ∧ Nat.Prime (n + 2) ∧ 100 < n")
         res2 = search_counterexample(top, bound=10)

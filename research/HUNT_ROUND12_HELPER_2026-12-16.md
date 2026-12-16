@@ -219,3 +219,22 @@ check with direction-correct warning text, plus collecting
 all applicable warnings. Hashes/fidelity pending Runner.
 
 Made with love by HCSMEDIA and TimFromHCS.
+
+## Lead Runner receipt (2026-12-16, executed by Lead)
+
+Helper static-traced only (env limit stated in file); Lead ran the
+five exact commands at bound 50 with an attempt log:
+
+1. `¬(∃ k=100)`: none_within_bound (spurious pass), F-H8 warning
+   fired pre-fix with positive-position text — F-H11 CONFIRMED.
+   Fixed by Lead (polarity-aware exists warning) in same merge.
+2. Compound antecedent-forall ∧ exists: counterexample_found,
+   F-H9/F-H10 warning only (elif masking residue, as recorded).
+3. Double negation `¬¬∀`: none_within_bound, warning null
+   (polarity toggle correct) — as predicted post-fix.
+4. Fermat primality: counterexample_found unwarned, attempt
+   closed with empty detail (genuine CE preserved).
+5. Sum of odds: none_within_bound unwarned, attempt goals empty
+   detail.
+
+All hunt reports only; formally_verified=false everywhere.
