@@ -1,5 +1,5 @@
-# Frozen corpus inventory v3 2026-12-15 (201 declarations, v0.6.8 names).
-# Format: file:namespace-qualified-name:sha256(statement-text-normalized).
+# Frozen corpus inventory v3.1 2026-12-15 (201 declarations, v0.6.8 names).
+# Format: file:namespace-qualified-name:sha256(statement, comments blanked only).
 # Rule: no removals/renames/namespace moves/statement changes; additions allowed.
 # Regenerate only by explicit Lead decision + VERSION bump (update pin in self_audit.py).
 AmGm.lean:HCSMath.add_sq_le_one_add_sq_mul:86d668ed8ef62b9162f274261c10c02647c58f224688474bba1ff0fba84b81ec
