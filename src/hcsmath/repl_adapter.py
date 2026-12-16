@@ -92,19 +92,18 @@ class LeanReplSession:
     def __init__(self, cmd: list[str] | None = None,
                  cwd: str | Path | None = None, timeout_s: float = 60,
                  root: str | Path | None = None):
+        # Auditor A11-4: validate type+range BEFORE resolving/spawning.
+        if isinstance(timeout_s, bool) or not isinstance(timeout_s, (int, float)):
+            raise ReplError(f"invalid REPL timeout: {timeout_s!r}")
+        _t = float(timeout_s)
+        if not (0 < _t <= 3600):
+            raise ReplError(f"invalid REPL timeout: {timeout_s!r}")
+        self.timeout_s = _t
         self.cmd = cmd or find_repl_cmd(root)
         if not self.cmd:
             raise ReplError(
                 "lean REPL not found (build leanprover-community/repl "
                 "against this toolchain or set HCSMATH_REPL_CMD)")
-        try:
-            _t = float(timeout_s)
-        except (TypeError, ValueError, OverflowError):
-            raise ReplError(f"invalid REPL timeout: {timeout_s!r}") from None
-        if isinstance(timeout_s, bool) or not (0 < _t <= 3600):
-            # Auditor A7-1/A8-5: validate before spawning anything.
-            raise ReplError(f"invalid REPL timeout: {timeout_s!r}")
-        self.timeout_s = _t
         self._proc = subprocess.Popen(
             self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, errors="replace",
@@ -169,11 +168,11 @@ class LeanReplSession:
                 "REPL session desynced after an earlier timeout; "
                 "start a fresh session instead of reusing this one")
         assert self._proc.stdin is not None
-        try:
-            timeout = self.timeout_s if timeout_s is None else float(timeout_s)
-        except (TypeError, ValueError, OverflowError):
-            raise ReplError(f"invalid REPL timeout: {timeout_s!r}") from None
-        if isinstance(timeout_s, bool) or not (0 < timeout <= 3600):
+        if timeout_s is not None and (isinstance(timeout_s, bool)
+                                      or not isinstance(timeout_s, (int, float))):
+            raise ReplError(f"invalid REPL timeout: {timeout_s!r}")
+        timeout = self.timeout_s if timeout_s is None else float(timeout_s)
+        if not (0 < timeout <= 3600):
             # Auditor A5-4: NaN/<=0/inf timeouts would disable the deadline.
             raise ReplError(f"invalid REPL timeout: {timeout!r}")
         wire = encode_command(payload)

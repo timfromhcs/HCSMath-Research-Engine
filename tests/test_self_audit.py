@@ -48,6 +48,22 @@ class TestSelfAudit(unittest.TestCase):
         for k, h in frozen.items():
             self.assertEqual(current[k], h, f"statement changed: {k}")
 
+    def test_extractor_end_suffix_and_string_literal(self):
+        # Auditor A10-3/A11-1: `end Bar` closes `namespace Foo.Bar`;
+        # `--` inside a string literal must not blank hashed text.
+        mod = _load()
+        src = (
+            "namespace Foo.Bar\n"
+            "theorem a : True := trivial\n"
+            "end Bar\n"
+            "theorem b : \"-- x\" = \"-- x\" := rfl\n"
+            "theorem c : \"-- x\" = \"-- y\" := rfl\n"
+        )
+        got = dict(mod._theorem_statements(mod._blank_comments_only(src)))
+        self.assertIn("Foo.Bar.a", got)
+        self.assertIn("Foo.b", got)
+        self.assertNotEqual(got["Foo.b"], got["Foo.c"])
+
     def test_counts_match_live_recount(self):
         mod = _load()
         self.assertEqual(mod.count_theorems(ROOT),
