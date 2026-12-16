@@ -782,12 +782,29 @@ at the end of the file is recorded here.
   runs at 84–236 s). Q3's dedicated smoke item is closed; the full
   suite and clean build/sweep/self_audit remain green.
 
-## Final clean-tree verification at final HEAD 055a295 (2026-12-16)
-- Clean worktree at `055a295` (final HEAD, docs-only): full `lake build`
-  18300 jobs green; `self_audit` 285/215/260 clean; axiom sweep
-  OK 285/285; full suite 215 OK (1 skipped, 218.9 s, exit 0).
-- Working tree at `055a295`: `self_audit` ok 285/215 (files_scanned
-  268 at the final check after the sweep-cache cleanup; 269 with the
-  full ignored build/tool artifact set; 260 clean worktree), sweep
-  OK 285; Lean unchanged since `e1bb45f`; sign-off PASS at
-  `a8c6564`; no push/CI/publish/deploy.
+## Q5 packaging gate review 2026-12-16 (no v1.0.0 claim)
+- 0.6.36 wheel `dist-test/q3-final/hcsmath-0.6.36-py3-none-any.whl`
+  (69394 B, SHA256 `35474973E9A819BB30770D80FC0A44DE3E60B4ABA145B8D9FF5E9720CC8238C6`)
+  installs in a clean venv; `python -m hcsmath translate "n equals n implies n equals 0"`
+  prints `(n = n) -> (n = 0)`, exit 0.
+- `dist-installer/HCSMath-Setup.exe` (13161576 B) and
+  `dist-exe/HCSMath.exe` (11334333 B) with SHA256SUMS;
+  `python scripts/checksums.py --strict --verify dist-installer/SHA256SUMS.txt`
+  → `CHECKSUMS OK`.
+- Remaining for v1.0.0 (human-gated): CI run/push, freeze window,
+  SLSA attestations, coverage-by-CI. Local packaging is therefore
+  partially evidenced, but v1.0.0 is not claimable.
+## Final clean-tree verification at final HEAD 8b7bbcb (2026-12-16)
+- Clean worktree at `055a295` (parent; full build/sweep/suite): full
+  `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;
+  axiom sweep OK 285/285; full suite 215 OK (1 skipped, 218.9 s,
+  exit 0).
+- Clean worktree at `8b7bbcb` (docs-only receipt): full `lake build`
+  18300 jobs green; `self_audit` 285/215/260 clean (`ok: true`,
+  0 failures/warnings); suite/sweep carry from `055a295` (docs-only
+  delta).
+- Working tree at `055a295`/`8b7bbcb`: `self_audit` ok 285/215
+  (files_scanned 268 at the final check after the sweep-cache cleanup;
+  269 with the full ignored build/tool artifact set; 260 clean
+  worktree), sweep OK 285; Lean unchanged since `e1bb45f`; sign-off
+  PASS at `a8c6564`; no push/CI/publish/deploy.
