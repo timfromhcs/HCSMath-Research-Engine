@@ -63,7 +63,7 @@
 | Web demo | Live on Vercel (project `hcsmediacorp/web`); `web/data.json` 285/215/v0.6.36 | Deployed earlier; data synced locally |
 | Releases | v0.6.36 latest; assets/checksums/SLSA receipts through 0.6.36 | Historical |
 | Hygiene | Wave6 duplicate `dvd_add_nat` → `dvd_add_nat_wave6`; freeze/hash updated; duplicate detection added | Fixed locally, needs independent audit |
-| Known limitations | leanchecker Mathlib replay segfault (scoped core replay); Pantograph no v4.36.0 build; local smoke hangs intermittently; SorryDB direct fetch failed (transport); Discussions disabled; Vercel deploy account/approval; CI not run on local-only V7 branch; clean-worktree cache gap resolved by re-fetch | Tracked |
+| Known limitations | leanchecker Mathlib replay segfault (scoped core replay); Pantograph no v4.36.0 build; local smoke hangs intermittently; SorryDB static/API reachable (60 s) and `/sorries/` verified (3139 tasks, schema captured) but live task ingestion not run → unverified; Discussions disabled; Vercel deploy account/approval; CI not run on local-only V7 branch; clean-worktree cache gap resolved by re-fetch | Tracked |
 
 **Honest gap:** the V7 work is committed on local branch `agent/lead-v8-integration`, but not merged/pushed to `main`/remote. The full build/tests/sweep prove it locally, but G4 (CI on the exact commit) and G7 (push/merge) require human action or an explicit push approval. Do not claim "CI green on 285/215" until that run exists.
 
@@ -107,7 +107,7 @@
 |---|---|---|---|---|
 | Q0 | Lead (me) | Integrate V7-2..14; hygiene fix; axiom sweep; CI extension; docs sync | Coherent local commits through the V7-14 commit; self_audit/sweep/build/tests green; issue #1 receipt; push/merge/CI pending human gate | Locally committed through the V7-14 code/docs commit; clean rebuild/leanchecker receipt pending; push/merge/CI pending |
 | Q1 | SHWTY | Theorem creation: one new Tier-1 sub-lemma per 2-slice (done: Erdos406 n≤20 V7-10; Erdos373 10! = 3!5!7! example V7-12; Erdos137 k=5≤20 and Erdos1004 K=6 n=16 V7-13; Erdos137 k=6≤50 and Erdos1004 K=7 n=16 V7-14; next candidates: none queued) | Fidelity record + Lean file + kernel + sweep 285+N/285+N + self_audit delta + independent audit; no prize/full-conjecture claim | Erdos406 n≤20, Erdos373 k=3, Erdos137 k=5/k=6 and Erdos1004 K=6/K=7 done (285/285); next candidates queued |
-| Q2 | SHWTY | Web searcher: finish SorryDB access; re-check Formal Conjectures/SorryDB/Compfiles; update `PRIZE_TRACKER_DATA`/`BIG_PROBLEMS` with 2026-12-16 findings | Dated report; primary-source quotes; downgrade unverified claims; no status upgrade without evidence | `research/WEB_RECHECK_2026-12-16.md` + prize addendum done; SorryDB transport failure noted; re-check queued |
+| Q2 | SHWTY | Web searcher: finish SorryDB access; re-check Formal Conjectures/SorryDB/Compfiles; update `PRIZE_TRACKER_DATA`/`BIG_PROBLEMS` with 2026-12-16 findings | Dated report; primary-source quotes; downgrade unverified claims; no status upgrade without evidence | `research/WEB_RECHECK_2026-12-16.md` + prize addendum done; SorryDB static/API reachable (60 s) and `/sorries/` verified (3139 tasks, schema captured); live task ingestion not run → unverified; docs updated (`d607648`) |
 | Q3 | Lead (bug hunter) | Mutation/property/fuzz/CI-flake audit; packaging smoke; fix root causes with regression tests | 0 new failures; regression locks; ≤3 attempts then blocked; clean build reproducible | Clean-worktree rebuild + 19/19 leanchecker green at `6b5f9c6`; ingest axiom-placeholder tests; wheel/venv + implication CLI smoke after cp1252 fix; fuzz `tests/test_fuzz.py` (3 tests) and offline fixtures `tests/test_fixtures.py` (5 tests) added; full suite 215 OK (1 skipped; 5 green runs at 84–236 s) including test_mutations/test_properties; dedicated mutation/CI-flake smoke queued |
 | Q4 | Lead/auditor | Independent Lean audit: hygiene fix, sweep, freeze hash, duplicate names, clean-worktree rebuild, leanchecker all core modules | Audit report; no duplicate/sorryAx/non-allowlisted axioms; G1/G3/G5/G11 evidence | Audit at fa4922d PASS with doc corrections (moving target to e1bb45f; clean 260 vs working 268/269 labeling; README/STATUS wording). At e1bb45f (V7-14): clean rebuild 18300 (294 s after cache get), sweep 285/285, self_audit 285/214/260, tests 214 OK, **leanchecker 19/19 EXIT=0 clean (lc4)**. At 707287b (V7-16): suite 215 OK, self_audit 285/215/269 working; **sign-off PASS by audit session ses_d7fc7e50dffeCT0UM0qpsureOF**, doc-only cef107d. At 10ae85d (V7-17, current HEAD): clean build 18300, sweep 285/285, self_audit 285/215/268 clean (260 clean worktree), suite 215 OK (235 s), leanchecker 19/19; formal sign-off pending this doc correction, then re-sign |
 | Q5 | Coordinator/Lead | v1.0.0 gate review: freeze window, CI, packaging, coverage, gate matrix | All M1 boxes evidenced; VERSION bump only via standing line | Local gates green (build/sweep/AxiomAudit/tests/self_audit + wheel build/venv install/implication CLI smoke after cp1252 fix); CI run/push, freeze window, packaging assets/coverage pending human gate |
@@ -169,7 +169,7 @@ Tier 0 (track, do not target directly): Poincaré closed; P vs NP, Hodge, BSD op
 - **leanchecker Mathlib replay:** prior segfault (exit 139) on full-root/Mathlib imports; core replay is the evidence. Decision needed only if a second-kernel Mathlib replay is required for v1.0.0.
 - **Pantograph:** no v4.36.0 upstream build; REPL adapter fallback stands.
 - **Smoke hang:** local EXE smoke intermittently hangs; clean tag worktree builds are the reliable route; record honestly, do not claim smoke exit 0 for a hung run.
-- **SorryDB:** direct fetch transport error 2026-12-16; treat as unverified until accessed; no adapter claim yet.
+- **SorryDB:** static/API reachable and `/sorries/` verified (3139 tasks, schema) on 2026-12-16; live task ingestion not run → treat task-level as unverified; no adapter claim yet.
 - **Vercel/Discussions:** account/settings gates; drafts only.
 - **Helper collision:** lease/claim in issue #1; one main writer; SHWTY must not overwrite V7 uncommitted work before Q0 commit.
 - **P0 blockers:** any gate failure → STATUS + issue #1 with exact decision; ≤3 attempts then blocked; loop moves on.
@@ -182,7 +182,7 @@ Tier 0 (track, do not target directly): Poincaré closed; P vs NP, Hodge, BSD op
 - Erdős: https://erdosproblems.com/406 , /137 , /373 , /1004 (accessed 2026-12-16; page last-edited dates as above).
 - CMI: https://www.claymath.org/news/millennium-prize-problems-update/ (2026-12-04).
 - Beal verification: https://math.mit.edu/~drew/beal/ (2026-12-15); Euronews 2026-12-16; tracker pages (vibemathlab, Cairn Commons) for claim-status context.
-- Formal Conjectures/SorryDB/Compfiles: official repos/sites; SorryDB direct fetch failed (transport) — unverified.
+- Formal Conjectures/SorryDB/Compfiles: official repos/sites; SorryDB static/API reachable and `/sorries/` verified (3139 tasks), live ingestion not run → unverified.
 - Lean/Mathlib: v4.36.0 / Mathlib v4.36.0 pin; `leanchecker` bundled; comparator docs (as in V4–V7).
 
 ---
