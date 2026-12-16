@@ -1,0 +1,149 @@
+/-
+  HCSMath.Erdos406 — Base-3 digit representation & finite/structural
+  sub-lemmas for Erdős Problem #406.
+
+  Statement fidelity record (per AGENTS.md rule 8 & AGENT_PLAN_V7):
+  - Source: https://erdosproblems.com/406 (checked 2026-12-16)
+  - Verbatim conjecture: "Are there only finitely many powers of 2
+    whose base 3 representation contains only the digits 0 and 1?"
+    (Known examples: 2^0 = 1, 2^2 = 4 = 11_3, 2^8 = 256 = 100111_3.)
+  - Status of full conjecture: OPEN (2026-12-16).
+  - Scope of this file: exact finite classification for n ≤ 16 and
+    structural base-3 shift lemmas ONLY. Erdős #406 is NOT solved here.
+  - Check standalone: lean lean/HCSMath/Erdos406.lean
+-/
+
+namespace HCSMath
+
+/-- Fuel-bounded base-3 digit-2 check (structurally recursive for kernel reduction). -/
+def hasDigit2Fuel : Nat → Nat → Bool
+  | 0, _ => false
+  | _ + 1, 0 => false
+  | fuel + 1, n => (n % 3 == 2) || hasDigit2Fuel fuel (n / 3)
+
+/-- True iff the base-3 expansion of `n` contains the digit `2`. -/
+def hasDigit2 (n : Nat) : Bool :=
+  hasDigit2Fuel n n
+
+theorem hasDigit2Fuel_zero_left (n : Nat) : hasDigit2Fuel 0 n = false := rfl
+
+theorem hasDigit2Fuel_zero_right (fuel : Nat) : hasDigit2Fuel fuel 0 = false := by
+  cases fuel <;> rfl
+
+theorem hasDigit2Fuel_succ_ge :
+    ∀ fuel n, n ≤ fuel → hasDigit2Fuel (fuel + 1) n = hasDigit2Fuel fuel n := by
+  intro fuel
+  induction fuel with
+  | zero =>
+    intro n hn
+    have : n = 0 := by omega
+    subst this; rfl
+  | succ fuel ih =>
+    intro n hn
+    cases n with
+    | zero => rfl
+    | succ k =>
+      simp only [hasDigit2Fuel]
+      have hdiv : (k + 1) / 3 ≤ fuel := by omega
+      rw [ih ((k + 1) / 3) hdiv]
+
+theorem hasDigit2Fuel_ge :
+    ∀ m n, n ≤ m → hasDigit2Fuel m n = hasDigit2Fuel n n := by
+  intro m n hm
+  induction m with
+  | zero =>
+    have : n = 0 := by omega
+    subst this; rfl
+  | succ m ih =>
+    by_cases hle : n ≤ m
+    · rw [hasDigit2Fuel_succ_ge m n hle, ih hle]
+    · have : m + 1 = n := by omega
+      rw [this]
+
+theorem hasDigit2_zero : hasDigit2 0 = false := rfl
+
+theorem hasDigit2_one : hasDigit2 1 = false := by
+  decide
+
+theorem hasDigit2_two : hasDigit2 2 = true := by
+  decide
+
+theorem hasDigit2_mod3_eq_two :
+    ∀ n, 0 < n → n % 3 = 2 → hasDigit2 n = true := by
+  intro n hpos hmod
+  cases n with
+  | zero => omega
+  | succ k =>
+    simp [hasDigit2, hasDigit2Fuel, hmod]
+
+theorem hasDigit2_mul_three_add_two :
+    ∀ n, hasDigit2 (3 * n + 2) = true := by
+  intro n
+  apply hasDigit2_mod3_eq_two <;> omega
+
+theorem hasDigit2_mul_three :
+    ∀ n, hasDigit2 (3 * n) = hasDigit2 n := by
+  intro n
+  cases n with
+  | zero => rfl
+  | succ k =>
+    have hmod : (3 * (k + 1) - 1 + 1) % 3 = 0 := by omega
+    have hdiv : (3 * (k + 1) - 1 + 1) / 3 = k + 1 := by omega
+    have hge : k + 1 ≤ 3 * (k + 1) - 1 := by omega
+    simp only [hasDigit2]
+    have hsucc : 3 * (k + 1) = (3 * (k + 1) - 1) + 1 := by omega
+    rw [hsucc, hasDigit2Fuel, hmod, hdiv]
+    · change (false || hasDigit2Fuel (3 * (k + 1) - 1) (k + 1)) = hasDigit2Fuel (k + 1) (k + 1)
+      rw [Bool.false_or]
+      exact hasDigit2Fuel_ge (3 * (k + 1) - 1) (k + 1) hge
+    · omega
+
+theorem hasDigit2_mul_three_add_one :
+    ∀ n, hasDigit2 (3 * n + 1) = hasDigit2 n := by
+  intro n
+  cases n with
+  | zero => rfl
+  | succ k =>
+    have hmod : (3 * (k + 1) + 1) % 3 = 1 := by omega
+    have hdiv : (3 * (k + 1) + 1) / 3 = k + 1 := by omega
+    have hge : k + 1 ≤ 3 * (k + 1) := by omega
+    simp only [hasDigit2]
+    rw [hasDigit2Fuel, hmod, hdiv]
+    · change (false || hasDigit2Fuel (3 * (k + 1)) (k + 1)) = hasDigit2Fuel (k + 1) (k + 1)
+      rw [Bool.false_or]
+      exact hasDigit2Fuel_ge (3 * (k + 1)) (k + 1) hge
+    · omega
+
+theorem pow2_0_no_digit2 : hasDigit2 (2 ^ 0) = false := by
+  decide
+
+theorem pow2_2_no_digit2 : hasDigit2 (2 ^ 2) = false := by
+  decide
+
+theorem pow2_8_no_digit2 : hasDigit2 (2 ^ 8) = false := by
+  decide
+
+theorem erdos406_le_16 :
+    ∀ n, n ≤ 16 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
+  intro n hn
+  match n with
+  | 0 => decide
+  | 1 => decide
+  | 2 => decide
+  | 3 => decide
+  | 4 => decide
+  | 5 => decide
+  | 6 => decide
+  | 7 => decide
+  | 8 => decide
+  | 9 => decide
+  | 10 => decide
+  | 11 => decide
+  | 12 => decide
+  | 13 => decide
+  | 14 => decide
+  | 15 => decide
+  | 16 => decide
+  | _ + 17 => omega
+
+end HCSMath
