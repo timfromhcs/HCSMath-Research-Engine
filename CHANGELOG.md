@@ -14,7 +14,7 @@ green; no release spam per commit.
   literal edits inside frozen statements now change their hash.
   SLSA attestation verify receipts recorded (9 wheels verified).
 
-## v0.6.28 — 2026-12-15
+## v0.6.28 — 2026-12-16
 
 - Corpus freeze v3: namespace-qualified keys + per-theorem
   statement hashes (proof terminator at first `:= by`) pinned by
