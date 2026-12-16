@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.32 — 2026-12-16
+
+- Freeze extractor hardening (auditor round 10): char-literal-aware
+  proof terminator, multi-attribute theorem lines, duplicate-key
+  detection in the freeze scan. Sweep fixes: STATUS timestamp,
+  v0.6.29 changelog date, hunt-11 receipt label.
+
 ## v0.6.31 — 2026-12-16
 
 - F-H10 fix (Helper hunt round 11): forall in negative position
