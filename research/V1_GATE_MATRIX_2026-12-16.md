@@ -47,6 +47,12 @@ Legend: ✅ locally evidenced · ◐ partial/local evidence only · ⬜ human/CI
 - `dist-installer/HCSMath-Setup.exe` + `dist-exe/HCSMath.exe` with
   SHA256SUMS; `checksums.py --strict --verify` → `CHECKSUMS OK`.
 - Clean-worktree rebuild 18300 jobs green at `814b2a5`/`9ddbd98`.
+- Clean packaging rebuild at `4cb092b` (final HEAD): `python -m build`
+  produces `hcsmath-0.6.36.tar.gz` and
+  `hcsmath-0.6.36-py3-none-any.whl`; generated SHA256SUMS verifies
+  `--strict` (`CHECKSUMS OK`; wheel `a4638d0c…56baa2`, sdist
+  `07362b2b…5bbdd0`); the wheel installs in a clean venv and the
+  implication `translate` exits 0.
 - SLSA build-provenance attestations: ⬜ not present locally; produced
   by packaging CI (not run). No attestation artifacts in the tree.
 
