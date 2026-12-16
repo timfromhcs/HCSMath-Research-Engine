@@ -87,6 +87,9 @@ jobs:
       - name: Axiom audit (core theorems)
         working-directory: lean
         run: lake env lean HCSMath/AxiomAudit.lean
+      - name: Full axiom sweep (all declarations, no sorryAx)
+        working-directory: lean
+        run: python ../scripts/axiom_sweep.py
       - name: Replay core oleans through leanchecker (toolchain kernel replay)
         working-directory: lean
         env:
@@ -96,7 +99,7 @@ jobs:
         # runner (exit 139, run 49582428584) while loading the full
         # Mathlib environment per module; see AGENT_PLAN_V6.md.
         run: |
-          for m in Basic Wave5 Wave6 Wave7 Wave8 Wave9 Wave10 Wave11 Wave12 Wave13 Wave14 Wave15; do
+          for m in Basic Wave5 Wave6 Wave7 Wave8 Wave9 Wave10 Wave11 Wave12 Wave13 Wave14 Wave15 Erdos406 Erdos137 Erdos373 Erdos1004 Sidon GreenAdditive BealBounds; do
             echo "leanchecker HCSMath.$m"
             lake env leanchecker "HCSMath.$m"
           done
