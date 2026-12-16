@@ -41,3 +41,8 @@ Seventh verification (2026-12-16): Packaging run 49779490925 wheel
 `hcsmath-0.6.33-py3-none-any.whl` downloaded and
 `gh attestation verify ... --repo timfromhcs/HCSMath-Research-Engine`
 again exit 0.
+
+Eighth verification (2026-12-16): Packaging run 49782873845 wheel
+`hcsmath-0.6.34-py3-none-any.whl` downloaded and
+`gh attestation verify ... --repo timfromhcs/HCSMath-Research-Engine`
+again exit 0.
