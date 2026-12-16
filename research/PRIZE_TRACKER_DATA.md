@@ -91,4 +91,4 @@ No new sponsor award. Full source table: [WEB_RECHECK_2026-12-16.md](WEB_RECHECK
   "claims a proof" of stronger variants are not referee solutions;
   proof claims = 0. Our files prove only the stated finite/structural
   lemmas.
-- SorryDB retry 2026-12-16: static `data/leaderboard.json` HTTP 200 (13 approaches; Aleph Prover pass@1 57.2; combined 63.2); Cloud Run API reachable with 60 s timeout (`/leaderboard?limit=5`: simp_agent 2, rfl_agent 1); 20 s client timeout insufficient; task-level endpoint not identified → task ingestion `unverified`; leaderboard static/API accessible.
+- SorryDB retry 2026-12-16: static `data/leaderboard.json` HTTP 200 (13 approaches; Aleph Prover pass@1 57.2; combined 63.2); Cloud Run API reachable with 60 s timeout (`/leaderboard?limit=5`: simp_agent 2, rfl_agent 1); 20 s client timeout insufficient; task endpoint `/sorries/` verified (total 3139; schema id/remote/branch/commit/lean_version/path/lines/goal/url/blame/inclusion_date/solved/retired_at; sample unsolved TauCetiRoadmap), `/sorries/{id}` routed; live task not ingested → task ingestion `unverified`; leaderboard/API accessible.
