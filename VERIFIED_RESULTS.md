@@ -737,5 +737,5 @@ at the end of the file is recorded here.
 - `tests/test_attempts.py`: new tracker test (3 records / 2 statements /
   1 closed, sources ladder/llm/z3, missing file).
 - Suite 215 OK (1 skipped, 317 s under concurrent load); self_audit
-  285/215/268; sweep OK 285; no Lean change; no deploy.
+  285/215/269; sweep OK 285; no Lean change; no deploy.
 - Scope: measurement on logged attempts; closed != kernel-verified.
