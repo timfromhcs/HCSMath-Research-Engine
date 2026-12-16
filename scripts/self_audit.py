@@ -193,8 +193,11 @@ def _theorem_statements(blanked: str):
             stack.append(("sec", payload))
         elif kind == "end":
             if payload:
+                # Auditor A10-3: Lean accepts `end Bar` for
+                # `namespace Foo.Bar` (verified locally 2026-12-16);
+                # match full name or dotted suffix.
                 for j in range(len(stack) - 1, -1, -1):
-                    if stack[j][1] == payload:
+                    if stack[j][1] == payload or stack[j][1].endswith("." + payload):
                         del stack[j:]
                         break
             elif stack:
