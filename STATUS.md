@@ -44,10 +44,11 @@ Current evidence is the checkpoint at the top of this file and the
 - Python 206 tests OK (1 skipped, optional Z3 absent).
 - CI workflow extended: leanchecker now includes the seven new core
   modules; a full axiom sweep step was added. Both are verified locally.
-- Clean-worktree rebuild at HEAD `cd14980` succeeded after a cache
-  refresh (18300 jobs, 149 s, including MathlibExamples/Imo2010P4/
-  Imo2010P4Complex); `scripts/axiom_sweep.py` → 280/280 and
-  `scripts/self_audit.py` → 280/206 green. The first attempt at
+- Clean-worktree rebuild at HEAD `987a86a` succeeded after a cache
+  refresh (18300 jobs, 143 s, including MathlibExamples/Imo2010P4/
+  Imo2010P4Complex); `scripts/axiom_sweep.py` → 280/280,
+  `scripts/self_audit.py` → 280/206, and the full Python suite → 206 OK
+  (135 s, 1 skipped) in the clean worktree. The first attempt at
   `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap);
   `lake exe cache get` re-fetched 9117 files and the retry passed.
   Rerun after dependency/cache changes.
