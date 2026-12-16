@@ -214,6 +214,12 @@ class LeanReplSession:
             if len(buf) > 10_000_000:
                 self._broken = True
                 raise ReplError("REPL response exceeded 10MB cap")
+            if time.monotonic() > end:
+                # Auditor A11-3: re-checked before each parse so quadratic
+                # re-parsing cannot silently overrun the total deadline.
+                self._broken = True
+                raise ReplError(
+                    f"REPL timeout after {timeout}s awaiting response")
             try:
                 resp = json.loads(buf.strip())
             except json.JSONDecodeError:
