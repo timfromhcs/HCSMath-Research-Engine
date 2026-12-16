@@ -44,6 +44,30 @@ class TestIngest(unittest.TestCase):
             self.assertEqual(rec.status, Status.CONJECTURE)
             self.assertFalse(rec.lean_kernel_checked)
 
+    def test_ingest_flags_axiom_placeholder(self):
+        src = "axiom foo : True\ntheorem t : True := foo"
+        target = ingest_lean_conjecture(
+            title="axiom placeholder",
+            lean_source=src,
+            source_url="https://example.org/axiom",
+            date_checked="2026-12-16",
+            proposition_text="True",
+        )
+        self.assertEqual(target.status, Status.CONJECTURE.value)
+        self.assertTrue(target.has_sorry)
+
+    def test_ingest_clean_source_has_no_placeholder(self):
+        src = "theorem t : True := trivial"
+        target = ingest_lean_conjecture(
+            title="clean",
+            lean_source=src,
+            source_url="https://example.org/clean",
+            date_checked="2026-12-16",
+            proposition_text="True",
+        )
+        self.assertEqual(target.status, Status.CONJECTURE.value)
+        self.assertFalse(target.has_sorry)
+
     def test_ingest_rejects_missing_provenance_or_unknown_origin(self):
         with self.assertRaises(ValueError):
             ingest_lean_conjecture(

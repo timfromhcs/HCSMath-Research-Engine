@@ -621,10 +621,10 @@ at the end of the file is recorded here.
   275 printed); only `propext`, `Classical.choice`, `Quot.sound` or none;
   zero `sorryAx`. The sweep fails on duplicate qualified names, missing
   declarations, non-allowlisted axioms, and a partial print.
-- Python: `PYTHONPATH=src python -m unittest discover -s tests` → 201 tests
+- Python: `PYTHONPATH=src python -m unittest discover -s tests` → 203 tests
   OK (1 skipped, optional Z3 absent).
 - Self-audit: `python scripts/self_audit.py` → `ok: true`, 0 failures/0
-  warnings, counts 275/201/v0.6.36, 261 files scanned.
+  warnings, counts 275/203/v0.6.36, 262 files scanned.
 - Corpus hygiene: `Wave6.lean` redeclared `HCSMath.dvd_add_nat`, shadowing
   Wave5's theorem under the same full name. Wave6's declaration was renamed
   to `HCSMath.dvd_add_nat_wave6` (statement text identical apart from the
