@@ -21,7 +21,7 @@
 **Notes / gaps:**
 - The Formal Conjectures entries for #406 (and likely #137/#373) use `sorry` for the open statements; a `sorry` is a hole, not a proof. The HCSMath files do not copy those `sorry`s.
 - The #137/#373 page notes about "formalisation claims" are important for honesty: they may refer to sorry-based Formal Conjectures statements or author claims, not referee proofs. Proof claims = 0 on the pages.
-- SorryDB (`https://www.sorrydb.org/`) direct fetch failed with a transport error on 2026-12-16. Later retry same day: `curl.exe https://sorrydb.org/` returns HTTP 200, but the page is a SPA and no task/API endpoint was identified, so task-level ingestion remains `unverified`. Do not claim a live benchmark adapter until a concrete task/API route is verified.
+- SorryDB (`https://www.sorrydb.org/`) direct fetch failed with a transport error on 2026-12-16. Later retry same day: `https://sorrydb.org/data/leaderboard.json` returns HTTP 200 with JSON (13 approaches; e.g. Aleph Prover pass@1 57.2; combined 63.2), while the Cloud Run API base (`myapi-754129481175.us-central1.run.app`) timed out and no task-level endpoint was identified. Static leaderboard access is therefore confirmed; task-level ingestion remains `unverified`. Do not claim a live task adapter until a concrete task/API route is verified.
 
 ## 2. 2026 prize / Millennium claims (checked 2026-12-16)
 

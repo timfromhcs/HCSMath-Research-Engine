@@ -91,4 +91,4 @@ No new sponsor award. Full source table: [WEB_RECHECK_2026-12-16.md](WEB_RECHECK
   "claims a proof" of stronger variants are not referee solutions;
   proof claims = 0. Our files prove only the stated finite/structural
   lemmas.
-- SorryDB direct fetch failed (transport) 2026-12-16 → unverified.
+- SorryDB retry 2026-12-16: static `data/leaderboard.json` HTTP 200 (13 approaches; Aleph Prover pass@1 57.2; combined 63.2); Cloud Run API timed out; task-level endpoint not identified → task ingestion `unverified`; leaderboard static data accessible.
