@@ -35,10 +35,9 @@ class TestSelfAudit(unittest.TestCase):
                 key, _, h = ln.rpartition(":")
                 frozen[key] = h
         self.assertEqual(len(frozen), 201)
-        from hcsmath.audit import _blank_comments_and_strings
         current = {}
         for f in (ROOT / "lean/HCSMath").glob("*.lean"):
-            blanked = _blank_comments_and_strings(
+            blanked = mod._blank_comments_only(
                 f.read_text(encoding="utf-8"))
             for qname, shash in mod._theorem_statements(blanked):
                 current[f"{f.name}:{qname}"] = shash

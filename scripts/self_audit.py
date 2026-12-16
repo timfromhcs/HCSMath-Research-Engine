@@ -93,45 +93,111 @@ def count_tests(root: Path) -> int:
     return n
 
 
+def _blank_comments_only(src: str) -> str:
+    """Blank Lean comments/docstrings only; keep string/char literals.
+
+    Freeze statement hashing uses this (auditor A8-3): changing a
+    literal inside a frozen statement must change its hash.
+    """
+    out = list(src)
+    i, n = 0, len(src)
+
+    def blank(a, b):
+        for j in range(a, min(b, n)):
+            if out[j] != "\n":
+                out[j] = " "
+
+    while i < n:
+        if src.startswith("--", i):
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            blank(i, j)
+            i = j
+        elif src.startswith("/-", i):
+            depth, j = 1, i + 2
+            while j < n and depth:
+                if src.startswith("/-", j):
+                    depth += 1
+                    j += 2
+                elif src.startswith("-/", j):
+                    depth -= 1
+                    j += 2
+                else:
+                    j += 1
+            blank(i, j)
+            i = j
+        else:
+            i += 1
+    return "".join(out)
+
+
+def _proof_terminator(text: str, start: int, limit: int) -> int:
+    """Index of the declaration `:=` at bracket depth 0 (auditor A9-2):
+    binder defaults / let-bindings inside parens do not truncate."""
+    depth = 0
+    i = start
+    in_str = False
+    while i < limit:
+        ch = text[i]
+        if in_str:
+            if ch == "\\":
+                i += 1
+            elif ch == '"':
+                in_str = False
+        elif ch == '"':
+            in_str = True
+        elif ch in "([{":
+            depth += 1
+        elif ch in ")]}":
+            depth -= 1
+        elif depth == 0 and text.startswith(":=", i):
+            return i
+        i += 1
+    return -1
+
+
 def _theorem_statements(blanked: str):
     """Yield (namespace-qualified name, statement sha256) per theorem.
 
-    Namespace stack tracked from `namespace`/`end` lines (auditor A8-1);
-    statement segment ends at the first proof terminator `:= by`
-    (falling back to the first `:=`) so let-binders inside a statement
-    do not truncate the pin (auditor A8-2). Whitespace-normalized.
+    Namespace AND section stacks tracked (auditor A9-1: `end <section>`
+    must not pop a namespace); statement segment ends at the first
+    depth-0 `:=` before the next theorem (auditor A9-2/A9-3).
+    Whitespace-normalized. Full-line `end` only (auditor A9-4).
     """
     import hashlib as _hl
     events = []
     for m in re.finditer(r"(?m)^[ \t]*namespace[ \t]+(\S+)", blanked):
         events.append((m.start(), "ns", m.group(1)))
-    for m in re.finditer(r"(?m)^[ \t]*end(?:[ \t]+(\S+))?", blanked):
+    for m in re.finditer(r"(?m)^[ \t]*section(?:[ \t]+(\S+))?[ \t]*$", blanked):
+        events.append((m.start(), "sec", m.group(1) or ""))
+    for m in re.finditer(r"(?m)^[ \t]*end(?:[ \t]+(\S+))?[ \t]*$", blanked):
         events.append((m.start(), "end", m.group(1) or ""))
-    for m in THEOREM_RE.finditer(blanked):
-        events.append((m.start(), "thm", m))
+    thms = list(THEOREM_RE.finditer(blanked))
+    for idx, m in enumerate(thms):
+        events.append((m.start(), "thm", (idx, m)))
     events.sort(key=lambda e: e[0])
-    stack: list[str] = []
+    stack: list[tuple[str, str]] = []
     for pos, kind, payload in events:
         if kind == "ns":
-            stack.append(payload)
+            stack.append(("ns", payload))
+        elif kind == "sec":
+            stack.append(("sec", payload))
         elif kind == "end":
-            if payload and payload in stack:
-                while stack and stack[-1] != payload:
-                    stack.pop()
-                if stack:
-                    stack.pop()
+            if payload:
+                for j in range(len(stack) - 1, -1, -1):
+                    if stack[j][1] == payload:
+                        del stack[j:]
+                        break
             elif stack:
                 stack.pop()
         else:
-            m = payload
-            mm = re.search(r":=\s*by\b", blanked[m.start():])
-            if mm:
-                end = m.start() + mm.start()
-            else:
-                end = blanked.find(":=", m.start())
+            idx, m = payload
+            limit = thms[idx + 1].start() if idx + 1 < len(thms) else len(blanked)
+            end = _proof_terminator(blanked, m.start(), limit)
             seg = blanked[m.start():end if end > 0 else m.end()]
             norm = " ".join(seg.split())
-            qname = ".".join(stack + [m.group(1)]) if stack else m.group(1)
+            ns = [name for kind2, name in stack if kind2 == "ns"]
+            qname = ".".join(ns + [m.group(1)]) if ns else m.group(1)
             yield qname, _hl.sha256(norm.encode("utf-8")).hexdigest()
 
 
@@ -174,9 +240,9 @@ def audit_repo(root: Path) -> dict:
     # frozen set itself cannot be substituted silently. Frozen entries
     # also carry per-theorem statement hashes (v3, namespace-qualified
     # keys, proof terminator at the first `:= by`): gutting/renaming a
-    # frozen statement fails below. Known residue (A8-3): statement
-    # string-literal content is blanked before hashing.
-    _FREEZE_SHA256 = "68286c176fb85e2ce7c9e70c9a9f49339b47eab28102b9ee4c9d1d8f314070ec"
+    # frozen statement fails below. Hashing blanks comments only
+    # (_blank_comments_only), so string/char literal edits also fail (A8-3).
+    _FREEZE_SHA256 = "00650396d63d70421dcda0cb8aeeb75b3ae7bc34748e7f1f7329baad2d1a2c94"
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.
@@ -208,7 +274,7 @@ def audit_repo(root: Path) -> dict:
             frozen[parts[0]] = parts[1]
         current: dict[str, str] = {}
         for f in (root / "lean/HCSMath").glob("*.lean"):
-            blanked = _blank_comments_and_strings(_safe_read(f))
+            blanked = _blank_comments_only(_safe_read(f))
             for qname, shash in _theorem_statements(blanked):
                 current[f"{f.name}:{qname}"] = shash
         if len(frozen) != 201:
