@@ -18,8 +18,9 @@ Legend: ✅ locally evidenced · ◐ partial/local evidence only · ⬜ human/CI
   `scripts/self_audit.py` and `src/hcsmath/counterexample.py` carry the
   logic; `tests/test_self_audit.py`, `tests/test_counterexample.py`
   cover the behaviors.
-- Re-audit round 13 on v0.6.36 recorded (`research/RE_AUDIT_ROUND11_HELPER_2026-12-16.md`,
-  later rounds in `research/`).
+- Re-audit round 11 on v0.6.36 recorded
+  (`research/RE_AUDIT_ROUND11_HELPER_2026-12-16.md`); later hunt rounds
+  (e.g. `research/HUNT_ROUND13_...`) are in `research/`.
 
 ## M1.2 Corpus stability / freeze window / coverage — ◐
 - Freeze hash stable and enforced by `scripts/self_audit.py` (removals/
