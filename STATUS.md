@@ -44,11 +44,13 @@ Current evidence is the checkpoint at the top of this file and the
 - Python 203 tests OK (1 skipped, optional Z3 absent).
 - CI workflow extended: leanchecker now includes the seven new core
   modules; a full axiom sweep step was added. Both are verified locally.
-- Clean-worktree rebuild at HEAD `d3a668a` succeeded after a cache
-  refresh (18300 jobs, including MathlibExamples/Imo2010P4/
-  Imo2010P4Complex). The first attempt hit a missing
-  `NormLeOne.olean.private` (cache gap); `lake exe cache get` re-fetched
-  9117 files and the retry passed. Rerun after dependency/cache changes.
+- Clean-worktree rebuild at HEAD `cd14980` succeeded after a cache
+  refresh (18300 jobs, 149 s, including MathlibExamples/Imo2010P4/
+  Imo2010P4Complex); `scripts/axiom_sweep.py` → 280/280 and
+  `scripts/self_audit.py` → 280/203 green. The first attempt at
+  `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap);
+  `lake exe cache get` re-fetched 9117 files and the retry passed.
+  Rerun after dependency/cache changes.
 - Not yet done: push/tag/release/publish (human gate); CI run for the
   exact V7 commit (requires push or human dispatch); v1.0.0 freeze-window
   elapsed; local-AI/observatory milestones (see AGENT_PLAN_V8.md).

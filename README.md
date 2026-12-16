@@ -464,7 +464,7 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 ## Known limitations
 
 - **CI on the V7 commit:** not run yet (local-only branch; push/merge/CI human gate). Local evidence: full build, axiom sweep, 203 tests, self-audit.
-- **Clean-worktree rebuild:** after a cache refresh (`lake exe cache get` re-decompressed 9117 files), a full clean build at HEAD `d3a668a` succeeded (18300 jobs), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`. The first attempt hit a missing `NormLeOne.olean.private` (cache gap); rerun after any dependency/cache change.
+- **Clean-worktree rebuild:** at HEAD `cd14980`, after a cache refresh, a full clean build succeeded (18300 jobs, 149 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; `scripts/axiom_sweep.py` → 280/280 and `scripts/self_audit.py` → 280/203 green. The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after any dependency/cache change.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
 - **Packaging smoke:** local EXE smoke can hang intermittently; clean tag worktree builds are reliable. Do not claim a hung smoke as exit 0.
