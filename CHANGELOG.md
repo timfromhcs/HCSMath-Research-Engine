@@ -22,7 +22,7 @@ green; no release spam per commit.
   can manufacture spurious counterexamples). Hunt round 10
   merged with Lead runner receipt (5/5 predictions confirmed).
 
-## v0.6.29 — 2026-12-15
+## v0.6.29 — 2026-12-16
 
 - Freeze hashing blanks comments only (auditor A8-3): string/char
   literal edits inside frozen statements now change their hash.

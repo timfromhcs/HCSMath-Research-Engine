@@ -62,8 +62,8 @@ def _safe_read(path: Path) -> str:
 
 
 THEOREM_RE = re.compile(
-    r"^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|public|scoped)\s+)*"
-    r"(?:theorem|lemma)\s+(\S+)", re.M)
+    r"^\s*(?:@\[[^\]]*\]\s*)*(?:(?:private|protected|noncomputable|public|scoped)\s+)*"
+    r"(?:theorem|lemma)\s+([^\s:({]+)", re.M)
 
 
 def count_theorems(root: Path) -> int:
@@ -144,8 +144,17 @@ def _proof_terminator(text: str, start: int, limit: int) -> int:
                 i += 1
             elif ch == '"':
                 in_str = False
-        elif ch == '"':
+        elif ch == '"' :
             in_str = True
+        elif ch == "'" and not (i and (text[i-1].isalnum() or text[i-1] in "_'")):
+            # Char literal ('(' etc.): skip its content (auditor A10-1).
+            j = i + 1
+            if j < limit and text[j] == "\\":
+                j += 2
+            elif j < limit:
+                j += 1
+            if j < limit and text[j] == "'":
+                i = j
         elif ch in "([{":
             depth += 1
         elif ch in ")]}":
@@ -238,8 +247,8 @@ def audit_repo(root: Path) -> dict:
     freeze = root / "research/CORPUS_FREEZE_2026-12-15.txt"
     # Auditor A5-2/A8-2: pin the freeze inventory by content hash so the
     # frozen set itself cannot be substituted silently. Frozen entries
-    # also carry per-theorem statement hashes (v3, namespace-qualified
-    # keys, proof terminator at the first `:= by`): gutting/renaming a
+    # also carry per-theorem statement hashes (v4, namespace-qualified
+    # keys, depth-0 proof terminator): gutting/renaming a
     # frozen statement fails below. Hashing blanks comments only
     # (_blank_comments_only), so string/char literal edits also fail (A8-3).
     _FREEZE_SHA256 = "00650396d63d70421dcda0cb8aeeb75b3ae7bc34748e7f1f7329baad2d1a2c94"
@@ -276,7 +285,10 @@ def audit_repo(root: Path) -> dict:
         for f in (root / "lean/HCSMath").glob("*.lean"):
             blanked = _blank_comments_only(_safe_read(f))
             for qname, shash in _theorem_statements(blanked):
-                current[f"{f.name}:{qname}"] = shash
+                key = f"{f.name}:{qname}"
+                if key in current:
+                    failures.append(f"duplicate theorem key in freeze scan: {key}")
+                current[key] = shash
         if len(frozen) != 201:
             failures.append(
                 f"corpus freeze inventory entry count {len(frozen)} != 201 "
