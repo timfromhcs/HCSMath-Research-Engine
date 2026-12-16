@@ -184,6 +184,54 @@ def _proof_terminator(text: str, start: int, limit: int) -> int:
     return -1
 
 
+def _normalize_segment(seg: str) -> str:
+    """Collapse whitespace runs OUTSIDE string/char literals only
+    (auditor A12-3: literal whitespace is statement content)."""
+    out: list[str] = []
+    i, n = 0, len(seg)
+    pending_space = False
+    while i < n:
+        ch = seg[i]
+        if ch == '"':
+            if pending_space and out:
+                out.append(" ")
+            pending_space = False
+            j = i + 1
+            while j < n:
+                if seg[j] == "\\":
+                    j += 2
+                    continue
+                if seg[j] == '"':
+                    j += 1
+                    break
+                j += 1
+            out.append(seg[i:j])
+            i = j
+        elif ch == "'" and not (i and (seg[i-1].isalnum() or seg[i-1] in "_'")):
+            if pending_space and out:
+                out.append(" ")
+            pending_space = False
+            j = i + 1
+            if j < n and seg[j] == "\\":
+                j += 2
+            elif j < n:
+                j += 1
+            if j < n and seg[j] == "'":
+                j += 1
+            out.append(seg[i:j])
+            i = j
+        elif ch.isspace():
+            pending_space = True
+            i += 1
+        else:
+            if pending_space and out:
+                out.append(" ")
+            pending_space = False
+            out.append(ch)
+            i += 1
+    return "".join(out)
+
+
 def _theorem_statements(blanked: str):
     """Yield (namespace-qualified name, statement sha256) per theorem.
 
@@ -193,14 +241,18 @@ def _theorem_statements(blanked: str):
     Whitespace-normalized. Full-line `end` only (auditor A9-4).
     """
     import hashlib as _hl
+    # Auditor A12-2: detect structure on the strings-blanked copy
+    # (offsets align: blanking preserves length/newlines); hash
+    # segments from the comments-only copy (literals preserved).
+    detect = _blank_comments_and_strings(blanked)
     events = []
-    for m in re.finditer(r"(?m)^[ \t]*namespace[ \t]+(\S+)", blanked):
+    for m in re.finditer(r"(?m)^[ \t]*namespace[ \t]+(\S+)", detect):
         events.append((m.start(), "ns", m.group(1)))
-    for m in re.finditer(r"(?m)^[ \t]*section(?:[ \t]+(\S+))?[ \t]*$", blanked):
+    for m in re.finditer(r"(?m)^[ \t]*section(?:[ \t]+(\S+))?[ \t]*$", detect):
         events.append((m.start(), "sec", m.group(1) or ""))
-    for m in re.finditer(r"(?m)^[ \t]*end(?:[ \t]+(\S+))?[ \t]*$", blanked):
+    for m in re.finditer(r"(?m)^[ \t]*end(?:[ \t]+(\S+))?[ \t]*$", detect):
         events.append((m.start(), "end", m.group(1) or ""))
-    thms = list(THEOREM_RE.finditer(blanked))
+    thms = list(THEOREM_RE.finditer(detect))
     for idx, m in enumerate(thms):
         events.append((m.start(), "thm", (idx, m)))
     events.sort(key=lambda e: e[0])
@@ -216,13 +268,22 @@ def _theorem_statements(blanked: str):
             stack.append(("sec", payload))
         elif kind == "end":
             if payload:
-                # Auditor A10-3: Lean accepts `end Bar` for
-                # `namespace Foo.Bar` (verified locally 2026-12-16);
-                # match full name or dotted suffix.
-                for j in range(len(stack) - 1, -1, -1):
-                    if stack[j][1] == payload or stack[j][1].endswith("." + payload):
+                # Auditor A10-3/A12-1: `end Bar` closes Bar inside
+                # Foo.Bar; `end Foo.Bar` closes both components -
+                # match the payload component-suffix of the stack.
+                parts = [p for p in payload.split(".") if p]
+                names = [name for _, name in stack]
+                matched = False
+                for j in range(len(stack) - len(parts), -1, -1):
+                    if names[j:j + len(parts)] == parts:
                         del stack[j:]
+                        matched = True
                         break
+                if not matched:
+                    for j in range(len(stack) - 1, -1, -1):
+                        if stack[j][1] == payload or stack[j][1].endswith("." + payload):
+                            del stack[j:]
+                            break
             elif stack:
                 stack.pop()
         else:
@@ -230,7 +291,7 @@ def _theorem_statements(blanked: str):
             limit = thms[idx + 1].start() if idx + 1 < len(thms) else len(blanked)
             end = _proof_terminator(blanked, m.start(), limit)
             seg = blanked[m.start():end if end > 0 else m.end()]
-            norm = " ".join(seg.split())
+            norm = _normalize_segment(seg)
             ns = [name for kind2, name in stack if kind2 == "ns"]
             qname = ".".join(ns + [m.group(1)]) if ns else m.group(1)
             yield qname, _hl.sha256(norm.encode("utf-8")).hexdigest()

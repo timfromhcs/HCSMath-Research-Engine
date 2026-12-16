@@ -164,30 +164,33 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     target, names = stmt, sorted(free_variables(stmt))
     if isinstance(stmt, ForAll) and not names:
         target, names = stmt.body, [stmt.var]
-    warning = None
+    # Auditor A12-4: collect ALL applicable warnings (no elif masking);
+    # downstream ingestion stays safe because warned => not "closed".
+    _warnings: list[str] = []
     if _has_nested_quantifier(stmt):
-        warning = ("nested quantifiers share the search bound: inner "
-                   "witnesses above the bound are invisible and inner "
-                   "ranges coupled to the bound can manufacture spurious "
-                   "counterexamples (F-H7)")
-    elif _forall_under_not(stmt):
-        warning = ("forall in negative position (under negation or an "
-                   "implication antecedent) is bound-coupled: the inner "
-                   "forall is evaluated only over 0..bound, so a bounded "
-                   "counterexample can be a bound artefact, not a "
-                   "falsification (F-H9/F-H10)")
-    elif _exists_polarity := _exists_without_forall(stmt):
-        if _exists_polarity == "neg":
-            warning = ("exists in negative position (under negation or "
-                       "an implication antecedent) without an enclosing "
-                       "forall: witnesses above the bound are invisible, "
-                       "so a bounded pass can be a bound artefact, not "
-                       "truth (F-H11)")
-        else:
-            warning = ("top-level exists without an enclosing forall: "
-                       "witnesses above the bound are invisible; an empty "
-                       "{} counterexample means no witness within bound, "
-                       "not falsity (F-H8)")
+        _warnings.append("nested quantifiers share the search bound: inner "
+                         "witnesses above the bound are invisible and inner "
+                         "ranges coupled to the bound can manufacture spurious "
+                         "counterexamples (F-H7)")
+    if _forall_under_not(stmt):
+        _warnings.append("forall in negative position (under negation or an "
+                         "implication antecedent) is bound-coupled: the inner "
+                         "forall is evaluated only over 0..bound, so a bounded "
+                         "counterexample can be a bound artefact, not a "
+                         "falsification (F-H9/F-H10)")
+    _pol = _exists_without_forall(stmt)
+    if _pol == "neg":
+        _warnings.append("exists in negative position (under negation or "
+                         "an implication antecedent) without an enclosing "
+                         "forall: witnesses above the bound are invisible, "
+                         "so a bounded pass can be a bound artefact, not "
+                         "truth (F-H11)")
+    elif _pol == "pos":
+        _warnings.append("top-level exists without an enclosing forall: "
+                         "witnesses above the bound are invisible; an empty "
+                         "{} counterexample means no witness within bound, "
+                         "not falsity (F-H8)")
+    warning = " | ".join(_warnings) if _warnings else None
     checked = 0
     for values in itertools.product(range(bound + 1), repeat=len(names)):
         env = dict(zip(names, values)); checked += 1
