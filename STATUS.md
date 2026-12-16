@@ -51,6 +51,7 @@ Current evidence is the checkpoint at the top of this file and the
   `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap);
   `lake exe cache get` re-fetched 9117 files and the retry passed.
   Rerun after dependency/cache changes.
+- Seeded autonomous loop: `python scripts/loop_once.py --research --bound 20` → SELECT/COUNTEREXAMPLE/VERIFY ok, exit 0 (attempt log in temp); full autonomous sprints/CI integration queued.
 - Not yet done: push/tag/release/publish (human gate); CI run for the
   exact V7 commit (requires push or human dispatch); v1.0.0 freeze-window
   elapsed; local-AI/observatory milestones (see AGENT_PLAN_V8.md).

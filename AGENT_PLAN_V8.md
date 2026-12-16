@@ -112,7 +112,7 @@
 | Q4 | Lead/auditor | Independent Lean audit: hygiene fix, sweep, freeze hash, duplicate names, clean-worktree rebuild, leanchecker all core modules | Audit report; no duplicate/sorryAx/non-allowlisted axioms; G1/G3/G5/G11 evidence | Clean-worktree rebuild green at `cd14980` (18300 jobs, 149 s); sweep 280/280; self_audit 280/203; independent audit sign-off pending (author ≠ auditor) |
 | Q5 | Coordinator/Lead | v1.0.0 gate review: freeze window, CI, packaging, coverage, gate matrix | All M1 boxes evidenced; VERSION bump only via standing line | Queued |
 | Q6 | SHWTY/Lead | V1.1 adapters: formal-conjectures/SorryDB/Compfiles read-only ingestion + offline fixtures + tests | Adapter tests; provenance hashes; no external writes; `claimed_unbuilt` default | Queued |
-| Q7 | Lead/Helper | V1.4 unified LoopRunner end-to-end on a known theorem; attempt log; circuit breaker; no fake verified | Reproducible report; failure classes; no `formally_verified` without kernel | Queued |
+| Q7 | Lead/Helper | V1.4 unified LoopRunner end-to-end on a known theorem; attempt log; circuit breaker; no fake verified | Reproducible report; failure classes; no `formally_verified` without kernel | Seeded `loop_once.py --research` pass ok (SELECT/COUNTEREXAMPLE/VERIFY, exit 0); full autonomous sprints/CI integration queued |
 | Q8 | Lead | V2 observatory: attempts/tracker/provenance UI; draft deploy (no deploy without account/approval) | Build + screenshot/HTTP 200 (or documented blocker) | Queued |
 | Q9 | Coordinator | v2.0.0 gate: M1–M4 + ≥10 sub-lemmas + ≥1 benchmark target + independent audit + assets | G1–G12; v2.0.0 definition; explicit non-claims | Queued |
 
