@@ -133,11 +133,49 @@ How to read these numbers:
 
 ![Repository counts](docs/graphics/readme-status.svg)
 
+## Operating model / HARD gates / autonomy
+
+This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is authoritative.
+
+**HARD gates (all required for a "verified / merged / released" claim):**
+- **G1 Kernel-exact** — no `sorry`/`admit`, no `sorryAx`, exact proposition only.
+- **G2 Fidelity** — verbatim source + URL + date checked + translation notes before formalization.
+- **G3 Independent audit** — author ≠ auditor; rebuild, recount, re-run, spot-check.
+- **G4 CI** — green on the exact commit (or documented local equivalent; mandatory for release).
+- **G5 Self-audit** — 0 failures/0 warnings; counts, freeze hash, badges/web data in sync.
+- **G6 No fake green** — no weakened tests, silenced audits, or invented citations.
+- **G7 Human gate** — no push/tag/release/publish, external-repo edits, credentials, or paid compute/costs without explicit human approval.
+- **G8 Taxonomy** — exact claim labels; no "essentially equivalent" claims.
+- **G9 Corpus stability** — removals/renames fail CI; additions allowed; freeze hash pinned; hygiene corrections documented and re-hashed.
+- **G10 Artifacts** — SHA256SUMS `--strict` + SLSA; clean-worktree reproducibility.
+- **G11 Second kernel** — `leanchecker`/pinned checker for core modules; Mathlib replay segfault scoped/explained, not hidden.
+- **G12 Docs sync** — STATUS/README/VERIFIED_RESULTS/web/data/graphics match reality.
+
+**Roles:** Lead (coder + Lean verifier + problem solver; integration/commits/branches/audits/plan) · SHWTY (theorem creator + web searcher + bug hunter + replicator) · Problem Former (fidelity records) · Auditor (never the author of the same slice).
+
+**Fully allowed:** local edits/builds/tests/audits, branch commits, draft artifacts, web research, issue comments. **Human-gated:** push/tag/release/publish, external repos, credentials, paid compute/costs. One main writer per round; claim in issue #1; lease/heartbeat; no overwrite; one bundled commit per slice.
+
+**Claim taxonomy:** `claimed_unbuilt` / `built_kernel_checked` / `refereed` / `prize_eligible` (or `formally_verified` / `pending_verification` / `claimed / unverified` / `conjecture` / `blocked` / `unverified`). No prize solution is claimed anywhere in this repo.
+
+## What is verified vs claimed
+
+| Claim | Evidence | Status |
+|---|---|---|
+| 275 Lean declarations | full local **and clean-worktree** `lake build` (18300 jobs) + `scripts/axiom_sweep.py` 275/275, allowed axioms only; local branch `agent/lead-v8-integration` | `formally_verified` for each exact proposition; the V7 commit is not pushed/CI-run yet |
+| 201 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
+| Prize solutions | 0 | none claimed |
+| 2026 RH / Navier–Stokes / Beal claims | MIT/Sutherland 925 modules/176,218 lines; Lean FRO + Mathlib Initiative certification; CMI 2026-12-04; no expert review/award | `claimed / unverified`; not prize-eligible |
+| Erdős #406/#137/#373/#1004 | pages OPEN; partial lemmas only in `lean/HCSMath` | OPEN; our files are finite/structural sub-results |
+
 ## Proof corpus
 
-All theorems below are kernel-checked in CI with clean axiom audits
-(exact propositions, commands, and file hashes:
-[`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md)). No novelty is claimed —
+All theorems below are kernel-checked: full local `lake build` plus
+`scripts/axiom_sweep.py` (275/275, allowed axioms only, no `sorryAx`).
+CI has run for prior commits; the V7-2..9 files are on local branch
+`agent/lead-v8-integration` and the workflow now includes them, but
+that exact commit has not been pushed/CI-run yet (human gate). Exact
+propositions, commands, and file hashes:
+[`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md). No novelty is claimed —
 these are well-known results formalized to prove the pipeline end to end.
 
 ### Core Lean (no Mathlib dependency)
@@ -146,7 +184,8 @@ these are well-known results formalized to prove the pipeline end to end.
 |---|---|
 | `Basic.lean` | Nat arithmetic: commutativity/associativity, `∀ a b, a + b = b + a`, divisibility reflexivity, order lemmas |
 | `Wave5.lean` | Sum formulas (`2·Σ = n(n+1)`), odd-sum squares, factorial positivity, power laws, `Nat.gcd` divisibility, list length/sum under append–reverse–map |
-| `Wave6.lean`–`Wave15.lean` | Elementary Nat/Int/List/Finset-style lemmas: inequalities, divisibility chains, modulo cases, monotonicity — the corpus-building waves up to 201 declarations |
+| `Wave6.lean`–`Wave15.lean` | Elementary Nat/Int/List/Finset-style lemmas: inequalities, divisibility chains, modulo cases, monotonicity — the corpus-building waves through Wave15 |
+| `Erdos406.lean` / `Erdos137.lean` / `Erdos373.lean` / `Erdos1004.lean` / `Sidon.lean` / `GreenAdditive.lean` / `BealBounds.lean` | V7-2..9 finite/structural sub-lemmas for open Erdős problems and additive-combinatorics/Beal contexts; each file states its exact scope and leaves the full conjectures open |
 
 ### Mathlib examples
 
@@ -186,6 +225,11 @@ these are well-known results formalized to prove the pipeline end to end.
 | IMO 2010 Problem 4 (`Imo2010P4.lean` + `Imo2010P4Bridge.lean`) | The formalized Euclidean statement `Imo2010P4Statement` is **proved** (`imo2010P4_statement`, kernel-checked, axioms clean) via the complex model + bridge; see VERIFIED_RESULTS.md for the exact proposition and fidelity record |
 | IMO 2010 P4 complex model (`Imo2010P4Complex.lean`) | Power-of-point identity, second-intersection formula + uniqueness, transport and signed-similarity steps, `SC = SP` condition, norm identity — each kernel-verified separately; completed by the bridge below |
 | IMO 2010 P4 bridge, slice 1 (`Imo2010P4Bridge.lean`) | Normalization transport lemmas (distance/norm scaling, unit circle, collinearity, tangent form), strict-interior barycentric coordinates (`Imo2010P4BridgeInterior`, perturbation + uniqueness) and the assembled normalization proposition — kernel-verified as exact propositions; the final implication to the Euclidean conclusion is proved in the same file (`imo2010P4_statement`) |
+| Erdős #406 (`Erdos406.lean`) | **OPEN**; base-3 digit predicate, shift lemmas, exact classification for n ≤ 16 (0, 2, 8 only) + structural lemmas. The full finitely-many-powers conjecture and the external 5.9×10²¹ computational bound are not formalized here. |
+| Erdős #137 / #373 / #1004 (`Erdos137/373/1004.lean`) | **OPEN**; powerful-product/factorial/totient-run finite or structural lemmas only (k=3 ≤ 30, k=4 ≤ 12; trivial family + known examples + no 2-factor ≤ 5; phi bounds/run witnesses K ≤ 5). Full conjectures and the Hickerson/ABC claims are not proved here. |
+| Sidon / GreenAdditive (`Sidon.lean` / `GreenAdditive.lean`) | Standalone Sidon/Schur/square-difference predicates and finite witnesses; context only, no open-problem claim. |
+| Beal (`BealBounds.lean`) | Bounded structural/non-coprime lemmas (`A,B,C ≤ 10`, exponents 3–5); Beal itself is `claimed / unverified`, not solved. |
+| 2026 prize claims (RH / Navier–Stokes / Beal) | Machine-checked/partially checked per MIT/Sutherland (925 modules/176,218 lines), Lean FRO + Mathlib Initiative, CMI 2026-12-04; no expert review/award. `claimed / unverified`; not prize-eligible. |
 | Erdős #595, Beal, P vs NP, Riemann, Navier–Stokes, Yang–Mills, Hodge, BSD | Tracked as `claimed / unverified` or open; statement-fidelity and audit work only — see [Big problems](#big-problems-and-ai-proposers) |
 
 ## Requirements
@@ -228,22 +272,36 @@ pip install -r requirements-dev.txt
 ## Quickstart
 
 ```bash
-# Python engine + full test suite (189 tests, 1 may skip without Z3)
+# Python engine + full test suite (201 tests, 1 may skip without Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
+
+# Full axiom sweep (275/275; fails on sorryAx/duplicates/non-allowlisted axioms)
+python scripts/axiom_sweep.py
+
+# Self-audit: counts, freeze hash, badges/web data, workflows, secrets
+python scripts/self_audit.py
 
 # Core Lean check (no Mathlib needed): exit 0 = kernel accepted
 export PATH="$HOME/.elan/bin:$PATH"   # after installing elan + the pinned toolchain
 lean lean/HCSMath/Basic.lean
 
-# Full Mathlib corpus
+# Full Mathlib corpus (from lean/)
 cd lean && lake exe cache get && lake build
 lake env lean HCSMath/AxiomAudit.lean
-lake env leanchecker HCSMath.Basic   # independent olean replay (core modules)
+for m in Basic Wave5 Wave6 Wave7 Wave8 Wave9 Wave10 Wave11 Wave12 Wave13 Wave14 Wave15 Erdos406 Erdos137 Erdos373 Erdos1004 Sidon GreenAdditive BealBounds; do
+  lake env leanchecker "HCSMath.$m"
+done
+
+# Clean-worktree reproducibility (after a commit/push or locally)
+git worktree add ../hcsmath-clean HEAD
+cd ../hcsmath-clean/lean && lake exe cache get && lake build
 
 # One bounded agent-loop pass, and the hunt tool (fidelity + search + log)
 PYTHONPATH=src python3 -m hcsmath loop-once
 python3 scripts/hunt.py --help
 ```
+
+PowerShell equivalent for the environment variable: `$env:PYTHONPATH="src"` (instead of `PYTHONPATH=src`).
 
 ## Usage
 
@@ -260,7 +318,8 @@ env `PYTHONPATH=<repo>/src`.
 One tool registry sits behind every surface: `list_theorems` ·
 `verify_statement` · `audit_lean` · `search_problems` ·
 `counterexample_search` · `counterexample_search_z3` · `kernel_check` ·
-`axiom_audit` · `repl_probe` · `repl_search` · `llm_propose`.
+`axiom_audit` · `repl_probe` · `repl_search` · `llm_propose` ·
+`ingest_conjecture`.
 The kernel/REPL/LLM tools return *evidence* — they never mark anything
 verified by themselves.
 
@@ -347,12 +406,25 @@ in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md) and
 claim taxonomy: `claimed_unbuilt` / `built_kernel_checked` / `refereed` /
 `prize_eligible`.
 
+2026-12-16 recheck: RH (Alpöge/Claude) is machine-checked/certified by
+the Lean FRO + Mathlib Initiative, with written accounts/preprints and a
+G.R.H. Polymath; CMI's 2026-12-04 statement calls it historically
+significant and says evaluation is unhurried — no acceptance/award.
+Navier–Stokes (Alpöge/Buckmaster, 2026-11-20) is partly checked; the key
+certificate is not released and the interval step is not formalized —
+no award. Beal (OpenAI, 2026-12-14) was rebuilt by MIT/Sutherland
+(2026-12-15) at 925 modules/176,218 lines with `leanchecker`/comparator
+passes, but there is no expert review or AMS award. All remain
+`claimed / unverified`; no sponsor award. See
+[`research/WEB_RECHECK_2026-12-16.md`](research/WEB_RECHECK_2026-12-16.md).
+
 ## Development
 
 ```bash
 pip install -r requirements-dev.txt
 PYTHONPATH=src python3 -m unittest discover -s tests   # must stay green (Ubuntu + Windows)
 python3 scripts/self_audit.py                          # recounts + badge/data sync + scans
+python3 scripts/axiom_sweep.py                         # 275/275 #print axioms; fail closed
 python3 scripts/make_readme_graphics.py                # regenerate graphics + web/data.json
 python3 scripts/build_web_demo.py                      # refresh the browser bundle
 ```
@@ -371,20 +443,33 @@ python3 scripts/proof_scaffold.py --name MyTopic --theorem my_theorem \
 
 CI (`.github/workflows/ci.yml`) runs, on every push/PR: Python tests
 (Windows + Ubuntu), the sorry/admit audit, the pinned Lean/Mathlib build,
-the axiom audit, the `leanchecker` core replay, and the self-audit.
-Packaging CI builds the wheel, REPL smoke probe, web smoke test, and the
-Windows EXE/installer — artifacts only, no publishing.
+the core axiom audit, the full `#print axioms` sweep, the `leanchecker`
+replay for core modules (now including the seven V7-2..9 files), and the
+self-audit. The V7 commit is local-only on
+`agent/lead-v8-integration` until a push/merge/CI run (human gate);
+locally the full build/sweep/tests/self-audit are green. Packaging CI
+builds the wheel, REPL smoke probe, web smoke test, and the Windows
+EXE/installer — artifacts only, no publishing.
 
-## Roadmap
+## Roadmap (v1.0.0 → v2.0.0)
 
-The path to **v1.0.0 stable** is gated, not dated — see
-[`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) §1 for the checklist: Mathlib CI
-green ✓, self-audit green ✓, `leanchecker` replay ✓ (core-scoped),
-artifact checksums ✓, corpus stability, an explicit Imo2010P4 bridge
-decision (proved or descoped), and a web-demo deploy decision.
-Until every gate is evidenced, releases stay on the 0.x line
-(current: **0.6.36**). Earlier plans: [`ROADMAP.md`](ROADMAP.md),
-[`docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md`](docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md).
+The active masterplan is [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md), with HARD gates G0–G12, milestones M0–M4, and a measurable v2.0.0 "stable" definition (no date claims).
+- **v1.0.0 gate:** all V6 §1 boxes evidenced (Mathlib CI green, self-audit 0 warnings, core `leanchecker` replay including the seven new files, artifact checksums/SLSA, corpus freeze window, coverage). Current state: local build/sweep/tests/self-audit green; the V7 commit is local-only on `agent/lead-v8-integration`, with push/merge/CI pending the human gate.
+- **v1.1–v1.3:** formal-conjectures/SorryDB/Compfiles read-only adapters, external checker evaluation, attempts analytics.
+- **v1.4–v1.7:** unified `LoopRunner`/autonomous Erdős–Green–Compfiles sprints, author ≠ auditor gate, no fake `formally_verified`.
+- **v1.8–v2.0:** human-gated local-AI training/observatory, distributed agents; v2.0.0 requires ≥10 Tier-1 sub-lemmas + ≥1 benchmark target kernel-checked, independent audit, full CI/assets, zero P0 blockers.
+
+Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGENT_PLAN_V7.md) (history), [`ROADMAP.md`](ROADMAP.md), [`docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md`](docs/PLAN_V3_SOTA_AI_PROOFS_2026-12-15.md).
+
+## Known limitations
+
+- **CI on the V7 commit:** not run yet (local-only branch; push/merge/CI human gate). Local evidence: full build, axiom sweep, 201 tests, self-audit.
+- **Clean-worktree rebuild:** after a cache refresh (`lake exe cache get` re-decompressed 9117 files), a full clean build at HEAD `d3a668a` succeeded (18300 jobs), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`. The first attempt hit a missing `NormLeOne.olean.private` (cache gap); rerun after any dependency/cache change.
+- **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
+- **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
+- **Packaging smoke:** local EXE smoke can hang intermittently; clean tag worktree builds are reliable. Do not claim a hung smoke as exit 0.
+- **External services:** SorryDB direct fetch failed (transport) on 2026-12-16 → unverified; GitHub Discussions disabled; Vercel deploy needs account/approval.
+- **Scope honesty:** the 275 declarations are mostly machinery + finite/structural sub-lemmas, not 275 discoveries; no prize solution; no local-AI training without the gates.
 
 ## Getting help
 
@@ -409,13 +494,18 @@ repository trustworthy:
 2. **Fidelity first.** New formalizations start from the template and a
    verbatim source record (`templates/statement_record.md`).
 3. **Tests stay green** on Ubuntu and Windows:
-   `python -m unittest discover -s tests` must pass, and
+   `python -m unittest discover -s tests` must pass,
+   `python scripts/axiom_sweep.py` must report 275/275 (or the new total)
+   with allowed axioms only, and
    `python scripts/self_audit.py` must report `ok: true`.
 4. **Honest status words only** — `formally_verified`,
    `pending_verification`, `claimed / unverified`, `conjecture`,
    `blocked` — per the verification policy at the top.
 5. **No invented proofs, citations, or novelty.** Unknown means
    `unverified`, with source + date checked written next to every claim.
+6. **Human gate:** no push/tag/release/publish, external-repo edits,
+   credentials, or paid compute/costs without explicit approval. Local
+   branches and draft artifacts are fine.
 
 ## License
 

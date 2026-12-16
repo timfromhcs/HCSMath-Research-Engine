@@ -51,18 +51,19 @@
 
 | Item | Evidence | Status |
 |---|---|---|
-| Version | `VERSION` = 0.6.36 | Released line; V7 work uncommitted |
+| Version | `VERSION` = 0.6.36 | Released line; V7 work on local branch, not merged/pushed |
 | Corpus | 275 declarations; V7-2..9: Erdos406 (+15), Erdos137 (+10), Erdos373 (+10), Erdos1004 (+10), Sidon (+7), GreenAdditive (+7), BealBounds (+7) | Kernel-checked locally |
 | Python tests | 201 (1 skipped, Z3 absent) | Green locally |
-| Self-audit | `ok: true`, 0 failures/0 warnings, 261 files | Green locally |
-| Full Lean build | `lake build` exit 0, 18300 jobs | Green locally |
-| Axiom sweep | `scripts/axiom_sweep.py` OK 275/275; allowed axioms only | Green locally (new) |
+| Self-audit | `ok: true`, 0 failures/0 warnings, 262 files | Green locally |
+| Full Lean build | `lake build` exit 0, 18300 jobs (main + clean worktree at `d3a668a` after cache refresh) | Green locally/clean |
+| Axiom sweep | `scripts/axiom_sweep.py` OK 275/275; allowed axioms only; duplicate names fail closed | Green locally (new) |
 | CI workflow | Extended: leanchecker includes seven new core modules; full axiom sweep step added | **Not run on the exact V7 commit** (no push per G7); local steps verified |
-| Local integration | Branch `agent/lead-v8-integration`: `8aecf0a` corpus, `f9a990c` hygiene, `978dcb0` engine, `bd7761d` CI; docs commit pending | Local only; not main/remote |
+| Clean-worktree rebuild | HEAD `d3a668a`: cache re-fetch (9117 files) then full 18300-job build green, incl. MathlibExamples/Imo2010P4/Imo2010P4Complex; first attempt had a missing `NormLeOne.olean.private` (cache gap) | Green (clean) |
+| Local integration | Branch `agent/lead-v8-integration`: `8aecf0a` corpus, `f9a990c` hygiene, `978dcb0` engine, `bd7761d` CI, `d3a668a` docs + README/STATUS/V8/web recheck; follow-up docs commit pending | Local only; not main/remote |
 | Web demo | Live on Vercel (project `hcsmediacorp/web`); `web/data.json` 275/201/v0.6.36 | Deployed earlier; data synced locally |
 | Releases | v0.6.36 latest; assets/checksums/SLSA receipts through 0.6.36 | Historical |
 | Hygiene | Wave6 duplicate `dvd_add_nat` → `dvd_add_nat_wave6`; freeze/hash updated; duplicate detection added | Fixed locally, needs independent audit |
-| Known limitations | leanchecker Mathlib replay segfault (scoped core replay); Pantograph no v4.36.0 build; local smoke hangs intermittently; SorryDB direct fetch failed (transport); Discussions disabled; Vercel deploy account/approval; CI not run on uncommitted V7 | Tracked |
+| Known limitations | leanchecker Mathlib replay segfault (scoped core replay); Pantograph no v4.36.0 build; local smoke hangs intermittently; SorryDB direct fetch failed (transport); Discussions disabled; Vercel deploy account/approval; CI not run on local-only V7 branch; clean-worktree cache gap resolved by re-fetch | Tracked |
 
 **Honest gap:** the V7 work is committed on local branch `agent/lead-v8-integration`, but not merged/pushed to `main`/remote. The full build/tests/sweep prove it locally, but G4 (CI on the exact commit) and G7 (push/merge) require human action or an explicit push approval. Do not claim "CI green on 275/201" until that run exists.
 
