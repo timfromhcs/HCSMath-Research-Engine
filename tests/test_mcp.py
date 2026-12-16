@@ -43,7 +43,8 @@ class TestMCPInProcess(unittest.TestCase):
                                  "search_problems", "counterexample_search",
                                  "counterexample_search_z3",
                                  "kernel_check", "axiom_audit",
-                                 "repl_probe", "llm_propose", "repl_search"})
+                                 "repl_probe", "llm_propose", "repl_search",
+                                 "ingest_conjecture"})
         for t in r["result"]["tools"]:
             self.assertEqual(t["inputSchema"]["type"], "object")
 

@@ -1,0 +1,83 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from hcsmath.agents import LoopRunner
+from hcsmath.attempts import read_attempts
+from hcsmath.db import Status, TheoremDB
+from hcsmath.pipeline import build_research_handlers, run_autonomous_batch
+from hcsmath.translator import parse_lean
+
+
+class TestPipeline(unittest.TestCase):
+    def test_pipeline_refutes_false_conjecture_and_logs_attempt(self):
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "attempts.jsonl"
+            with TheoremDB() as db:
+                rec = db.add(
+                    "false_succ_eq",
+                    parse_lean("∀ n : Nat, n + 1 = n"),
+                    status=Status.CONJECTURE,
+                )
+                handlers = build_research_handlers(db, bound=10, attempt_log=log_path)
+                runner = LoopRunner(handlers=handlers)
+                report = runner.loop_once(iterations=1)
+                self.assertEqual(report.failures, [])
+                updated = db.get(rec.id)
+                self.assertEqual(updated.status, Status.REFUTED)
+                rows = read_attempts(log_path)
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]["outcome"], "closed")
+
+    def test_pipeline_keeps_true_bounded_conjecture_as_conjecture(self):
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "attempts.jsonl"
+            with TheoremDB() as db:
+                rec = db.add(
+                    "add_comm",
+                    parse_lean("∀ a b : Nat, a + b = b + a"),
+                    status=Status.CONJECTURE,
+                )
+                handlers = build_research_handlers(db, bound=5, attempt_log=log_path)
+                runner = LoopRunner(handlers=handlers)
+                report = runner.loop_once(iterations=1)
+                self.assertEqual(report.failures, [])
+                updated = db.get(rec.id)
+                self.assertEqual(updated.status, Status.CONJECTURE)
+                self.assertFalse(updated.lean_kernel_checked)
+                rows = read_attempts(log_path)
+                self.assertEqual(len(rows), 1)
+                self.assertEqual(rows[0]["outcome"], "goals")
+
+    def test_loop_once_cli_research_mode(self):
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "loop_once_cli",
+            Path(__file__).resolve().parent.parent / "scripts" / "loop_once.py",
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "cli_attempts.jsonl"
+            rc = mod.run_cli(["--research", "--bound", "5", "--attempt-log", str(log_path)])
+            self.assertEqual(rc, 0)
+            rows = read_attempts(log_path)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["source"], "pipeline")
+
+    def test_run_autonomous_batch_processes_multiple_conjectures(self):
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "batch_attempts.jsonl"
+            with TheoremDB() as db:
+                db.add("true_comm", parse_lean("∀ a b : Nat, a + b = b + a"), status=Status.CONJECTURE)
+                db.add("false_succ", parse_lean("∀ n : Nat, n + 1 = n"), status=Status.CONJECTURE)
+                summary = run_autonomous_batch(db, bound=5, attempt_log=log_path, max_items=5)
+                self.assertEqual(summary["processed"], 2)
+                self.assertEqual(summary["refuted"], 1)
+                self.assertEqual(summary["remaining_conjectures"], 1)
+                self.assertEqual(summary["failures"], 0)
+                self.assertEqual(len(read_attempts(log_path)), 2)
+
+
+if __name__ == "__main__":
+    unittest.main()

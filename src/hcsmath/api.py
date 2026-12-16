@@ -22,7 +22,7 @@ from .ui import render_index_html
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
          "counterexample_search", "counterexample_search_z3",
          "kernel_check", "axiom_audit", "repl_probe", "llm_propose",
-         "repl_search")
+         "repl_search", "ingest_conjecture")
 
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
@@ -156,6 +156,22 @@ def _schema(properties: dict, required: tuple = ()) -> dict:
 
 
 _STR = {"type": "string"}
+def _ingest_conjecture_tool(params: dict, db: TheoremDB) -> dict:
+    from .ingest import ingest_lean_conjecture, store_in_db
+    target = ingest_lean_conjecture(
+        title=params.get("title", ""),
+        lean_source=params.get("lean_source", ""),
+        source_url=params.get("source_url", ""),
+        date_checked=params.get("date_checked", ""),
+        origin=params.get("origin", "formal_conjectures"),
+        proposition_text=params.get("proposition_text"),
+    )
+    rec = store_in_db(db, target) if params.get("store", True) else None
+    out = target.to_dict()
+    out["stored_id"] = None if rec is None else rec.id
+    return out
+
+
 # Single registry shared by HTTP JSON-RPC, CLI and the MCP stdio server
 # (src/hcsmath/mcp_server.py). read_only=False tools spawn subprocesses.
 TOOL_REGISTRY = {
@@ -231,6 +247,14 @@ TOOL_REGISTRY = {
         "inputSchema": _schema({"source": _STR, "theorem_name": _STR,
                                 "timeout_s": {"type": "number"}},
                                ("source", "theorem_name"))},
+    "ingest_conjecture": {
+        "handler": _ingest_conjecture_tool, "read_only": False,
+        "description": "Ingest an external Lean 4 conjecture with provenance (source_url, date_checked) as conjecture; never marks formally_verified.",
+        "inputSchema": _schema({"title": _STR, "lean_source": _STR,
+                                "source_url": _STR, "date_checked": _STR,
+                                "origin": {"enum": ["formal_conjectures", "sorrydb", "compfiles", "manual"]},
+                                "proposition_text": _STR},
+                               ("title", "lean_source", "source_url", "date_checked"))},
 }
 
 

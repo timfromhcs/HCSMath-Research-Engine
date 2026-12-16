@@ -1,0 +1,66 @@
+import unittest
+
+from hcsmath.db import Status, TheoremDB
+from hcsmath.ingest import (
+    ingest_lean_conjecture,
+    ingest_sorrydb_task,
+    store_in_db,
+)
+
+
+class TestIngest(unittest.TestCase):
+    def test_ingest_formal_conjecture_marks_sorry_and_never_verified(self):
+        src = "theorem erdos_406 : ∀ n : Nat, n = n := by sorry"
+        target = ingest_lean_conjecture(
+            title="Erdos 406",
+            lean_source=src,
+            source_url="https://erdosproblems.com/406",
+            date_checked="2026-12-16",
+            proposition_text="∀ n : Nat, n = n",
+        )
+        self.assertEqual(target.status, Status.CONJECTURE.value)
+        self.assertTrue(target.has_sorry)
+        self.assertEqual(len(target.statement_hash), 64)
+        self.assertIsNotNone(target.parsed_ast)
+        self.assertIsNotNone(target.proposition_hash)
+
+    def test_ingest_sorrydb_task_and_store_in_db(self):
+        task = {
+            "repo": "example/lean-proj",
+            "file": "Main.lean",
+            "line": 42,
+            "declaration": "theorem demo : ∀ n : Nat, 0 ≤ n := by sorry",
+            "source_url": "https://sorrydb.org/task/1",
+            "date_checked": "2026-12-16",
+            "proposition_text": "∀ n : Nat, 0 ≤ n",
+        }
+        target = ingest_sorrydb_task(task)
+        self.assertEqual(target.origin, "sorrydb")
+        self.assertEqual(target.title, "example/lean-proj:Main.lean#L42")
+        self.assertTrue(target.has_sorry)
+        with TheoremDB() as db:
+            rec = store_in_db(db, target)
+            self.assertIsNotNone(rec)
+            self.assertEqual(rec.status, Status.CONJECTURE)
+            self.assertFalse(rec.lean_kernel_checked)
+
+    def test_ingest_rejects_missing_provenance_or_unknown_origin(self):
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(
+                title="",
+                lean_source="theorem t : True := trivial",
+                source_url="https://example.org",
+                date_checked="2026-12-16",
+            )
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(
+                title="t",
+                lean_source="theorem t : True := trivial",
+                source_url="https://example.org",
+                date_checked="2026-12-16",
+                origin="unknown_origin",
+            )
+
+
+if __name__ == "__main__":
+    unittest.main()
