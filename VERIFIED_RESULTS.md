@@ -794,7 +794,7 @@ at the end of the file is recorded here.
 - Remaining for v1.0.0 (human-gated): CI run/push, freeze window,
   SLSA attestations, coverage-by-CI. Local packaging is therefore
   partially evidenced, but v1.0.0 is not claimable.
-## Final clean-tree verification (docs-only receipts through 6150548; code HEAD 10ae85d, 2026-12-16)
+## Final clean-tree verification (docs-only receipts through 5768517; final closeout 814b2a5; code HEAD 10ae85d, 2026-12-16)
 - Clean worktree at `055a295` (parent; full build/sweep/suite): full
   `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;
   axiom sweep OK 285/285; full suite 215 OK (1 skipped, 218.9 s,
@@ -806,11 +806,18 @@ at the end of the file is recorded here.
 - Clean worktree at `6a3c24d` (docs-only Q5 receipt): build/self_audit
   carry from `8b7bbcb` (docs-only delta); suite/sweep carry from
   `055a295`.
-- Working tree at `055a295`/`8b7bbcb`/`6a3c24d`/`5768517`: `self_audit` ok
-  285/215 (files_scanned 268–269 depending on the ignored build/tool
-  artifact set; 260 clean worktree), sweep OK 285; Lean unchanged
-  since `e1bb45f`; sign-off PASS at `a8c6564`; no push/CI/publish/
-  deploy.
+- Clean worktree at `5768517`/`814b2a5` (adds tracked
+  `research/V2_CANDIDATES_2026-12-16.md`): full `lake build` 18300
+  jobs green at `814b2a5`; `self_audit` 285/215/261 clean (`ok: true`,
+  0 failures/warnings; 261 includes the candidate research file,
+  260 before it). Suite 215 OK, sweep 285/285 and leanchecker 19/19
+  carry from `9ddbd98` (docs-only/research-only deltas).
+- Working tree at `055a295`/`8b7bbcb`/`6a3c24d`/`5768517`/`814b2a5`:
+  `self_audit` ok 285/215 (files_scanned 268–269 depending on the
+  ignored build/tool artifact set; 260 clean worktree before the
+  candidate research file, 261 at `814b2a5`), sweep OK 285; Lean
+  unchanged since `e1bb45f`; sign-off PASS at `a8c6564`; no
+  push/CI/publish/deploy.
 - Final clean-HEAD leanchecker replay at `9ddbd98` (clean worktree,
   LEAN_NUM_THREADS=1): **19/19 modules, FAILED: empty**;
   `5768517` adds only research/V2_CANDIDATES_2026-12-16.md (no Lean
