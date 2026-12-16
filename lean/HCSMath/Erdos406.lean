@@ -146,4 +146,43 @@ theorem erdos406_le_16 :
   | 16 => decide
   | _ + 17 => omega
 
+theorem pow2_17_has_digit2 : hasDigit2 (2 ^ 17) = true := by
+  decide
+
+theorem pow2_18_has_digit2 : hasDigit2 (2 ^ 18) = true := by
+  decide
+
+theorem pow2_19_has_digit2 : hasDigit2 (2 ^ 19) = true := by
+  decide
+
+theorem pow2_20_has_digit2 : hasDigit2 (2 ^ 20) = true := by
+  decide
+
+theorem erdos406_le_20 :
+    ∀ n, n ≤ 20 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
+  intro n hn
+  match n with
+  | 0 => decide
+  | 1 => decide
+  | 2 => decide
+  | 3 => decide
+  | 4 => decide
+  | 5 => decide
+  | 6 => decide
+  | 7 => decide
+  | 8 => decide
+  | 9 => decide
+  | 10 => decide
+  | 11 => decide
+  | 12 => decide
+  | 13 => decide
+  | 14 => decide
+  | 15 => decide
+  | 16 => decide
+  | 17 => decide
+  | 18 => decide
+  | 19 => decide
+  | 20 => decide
+  | _ + 21 => omega
+
 end HCSMath

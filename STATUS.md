@@ -1,6 +1,6 @@
 # STATUS.md
 
-Checkpoint: **2026-12-16T12:45:00Z** (local V7 continuation: [AGENT_PLAN_V7.md](AGENT_PLAN_V7.md) active; `Erdos406` (+15) + `Erdos137` (+10) + `Erdos373` (+10) + `Erdos1004` (+10) + `Sidon` (+7) + `GreenAdditive` (+7) + `BealBounds` (+7) kernel-checked → corpus **275** declarations; `ingest.py` + `pipeline.py` (`run_autonomous_batch`) + `LoopRunner` circuit-breaker → **203** Python tests; `scripts/self_audit.py` green (0 failures/0 warnings), `scripts/axiom_sweep.py` 275/275 with only standard axioms, full `lake build` 18300 jobs green; web demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved).
+Checkpoint: **2026-12-16T12:45:00Z** (local V7 continuation: [AGENT_PLAN_V7.md](AGENT_PLAN_V7.md) active; `Erdos406` (+15) + `Erdos137` (+10) + `Erdos373` (+10) + `Erdos1004` (+10) + `Sidon` (+7) + `GreenAdditive` (+7) + `BealBounds` (+7) kernel-checked → corpus **280** declarations; `ingest.py` + `pipeline.py` (`run_autonomous_batch`) + `LoopRunner` circuit-breaker → **203** Python tests; `scripts/self_audit.py` green (0 failures/0 warnings), `scripts/axiom_sweep.py` 280/280 with only standard axioms, full `lake build` 18300 jobs green; web demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved).
 Next checkpoint: v1.0.0 gate review after corpus-freeze window
 elapses (AGENT_PLAN_V6.md §1 / AGENT_PLAN_V7.md §3).
 
@@ -32,15 +32,15 @@ Current evidence is the checkpoint at the top of this file and the
 ## Integration receipt 2026-12-16 (V7-2..9 + hygiene)
 - V7-2..9 additions (Erdos406/137/373/1004, Sidon, GreenAdditive,
   BealBounds) are kernel-checked; full `lake build` 18300 jobs green;
-  corpus 275 declarations.
-- New `scripts/axiom_sweep.py` sweeps all 275 `#print axioms` entries;
+  corpus 280 declarations.
+- New `scripts/axiom_sweep.py` sweeps all 280 `#print axioms` entries;
   OK with only `propext`/`Classical.choice`/`Quot.sound` (or none), and
   now rejects duplicate qualified names, missing declarations, and
   non-allowlisted axioms.
 - `Wave6.lean` duplicate `HCSMath.dvd_add_nat` renamed
   `HCSMath.dvd_add_nat_wave6` (new statement hash; freeze entry and
   pinned freeze hash updated; old name resolves to Wave5's theorem).
-  Self-audit green: 275/203, 0 failures/0 warnings.
+  Self-audit green: 280/203, 0 failures/0 warnings.
 - Python 203 tests OK (1 skipped, optional Z3 absent).
 - CI workflow extended: leanchecker now includes the seven new core
   modules; a full axiom sweep step was added. Both are verified locally.

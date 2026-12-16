@@ -641,3 +641,18 @@ at the end of the file is recorded here.
 - Scope: verification/hygiene receipt, not a new mathematical result.
   Erdős #406/#137/#373/#1004 remain OPEN; Beal/RH/NS remain
   `claimed / unverified` (Poincaré closed) per `PRIZE_TRACKER_DATA.md`.
+
+## V7-10 Erdős #406 n≤20 extension (2026-12-16)
+- 5 new theorems in [lean/HCSMath/Erdos406.lean](lean/HCSMath/Erdos406.lean):
+  `pow2_17_has_digit2`, `pow2_18_has_digit2`, `pow2_19_has_digit2`,
+  `pow2_20_has_digit2` (all `= true`) and
+  `erdos406_le_20` (`∀ n, n ≤ 20 → (hasDigit2 (2 ^ n) = false ↔
+  n = 0 ∨ n = 2 ∨ n = 8)`).
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lake build HCSMath.Erdos406` and full `lake build` exit 0, 18300
+  jobs); `scripts/axiom_sweep.py` → OK 280/280, allowed axioms only,
+  zero `sorryAx`; self-audit green 280/203.
+- Exact scope: extends the finite classification from n ≤ 16 to n ≤ 20.
+  Erdős #406 itself remains OPEN; the external Saye bound
+  (16 ≤ n ≤ 5.9×10²¹) is not formalized.
+- Corpus total: 280 formally verified declarations.
