@@ -4,17 +4,41 @@ from .agents import LoopRunner
 from .audit import audit_lean_file, trust_boundary_report
 from .translator import parse_natural_language, to_lean
 
+_CLI_REPLACEMENTS = {
+    "→": "->", "⇒": "=>", "≤": "<=", "≥": ">=", "≠": "!=",
+    "∀": "forall", "∃": "exists", "∧": "and", "∨": "or",
+    "¬": "not", "↔": "<->", "∞": "inf", "Σ": "sum",
+}
+
+
+def _cli_safe(text: str, encoding: str | None = None) -> str:
+    """Return text encodable in the active console codec, else ASCII fallback.
+
+    Windows cp1252 cannot encode the translator's Unicode arrows/operators
+    (e.g. '→'); without this, `hcsmath translate` crashes with
+    UnicodeEncodeError. Library/API output keeps canonical Unicode.
+    """
+    encoding = encoding or (getattr(sys.stdout, "encoding", None) or "utf-8")
+    try:
+        text.encode(encoding)
+        return text
+    except UnicodeEncodeError:
+        for old, new in _CLI_REPLACEMENTS.items():
+            text = text.replace(old, new)
+        return text
+
+
 def main(argv=None) -> int:
     argv = list(sys.argv[1:] if argv is None else argv)
     if not argv:
-        print(__doc__); return 2
+        print(_cli_safe(__doc__)); return 2
     cmd, rest = argv[0], argv[1:]
     if cmd == "audit" and rest:
         reports = [audit_lean_file(p) for p in rest]
-        print(json.dumps(trust_boundary_report(reports), indent=2))
+        print(_cli_safe(json.dumps(trust_boundary_report(reports), indent=2)))
         return 0 if all(r.ok for r in reports) else 1
     if cmd == "translate" and rest:
-        print(to_lean(parse_natural_language(" ".join(rest)))); return 0
+        print(_cli_safe(to_lean(parse_natural_language(" ".join(rest))))); return 0
     if cmd == "serve":
         from .api import run_server
         run_server(port=int(rest[0]) if rest else 8765)  # pragma: no cover

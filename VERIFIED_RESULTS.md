@@ -651,8 +651,23 @@ at the end of the file is recorded here.
 - Kernel-checked locally 2026-12-16 with Lean 4.36.0
   (`lake build HCSMath.Erdos406` and full `lake build` exit 0, 18300
   jobs); `scripts/axiom_sweep.py` → OK 280/280, allowed axioms only,
-  zero `sorryAx`; self-audit green 280/203.
+  zero `sorryAx`; self-audit green 280/206.
 - Exact scope: extends the finite classification from n ≤ 16 to n ≤ 20.
   Erdős #406 itself remains OPEN; the external Saye bound
   (16 ≤ n ≤ 5.9×10²¹) is not formalized.
 - Corpus total: 280 formally verified declarations.
+
+## V7-11 Windows cp1252 CLI fix + regression tests (2026-12-16)
+- Found by packaging Q3 smoke: wheel build/install OK, but
+  `hcsmath translate` with an implication crashed under Windows cp1252
+  (`UnicodeEncodeError` on `→`, exit 1).
+- Fix: `src/hcsmath/__main__.py` adds `_cli_safe` (ASCII fallback for
+  arrows/operators/quantifiers when the stdout codec cannot encode) and
+  uses it for `translate`/`audit`/help output; library/API output keeps
+  canonical Unicode. Web copy `web/py/hcsmath/__main__.py` synced.
+- Tests: new `tests/test_cli_encoding.py` (3 tests: UTF-8 passthrough,
+  cp1252 arrow, cp1252 quantifiers/bounds). Full suite 206 OK (1 skipped).
+- Post-fix packaging smoke: rebuilt wheel, installed in clean venv,
+  `hcsmath translate "n equals n implies n equals 0"` → exit 0 with
+  ASCII fallback `(n = n) -> (n = 0)`.
+- Corpus total unchanged: 280 formally verified declarations; tests 206.

@@ -8,8 +8,9 @@
     whose base 3 representation contains only the digits 0 and 1?"
     (Known examples: 2^0 = 1, 2^2 = 4 = 11_3, 2^8 = 256 = 100111_3.)
   - Status of full conjecture: OPEN (2026-12-16).
-  - Scope of this file: exact finite classification for n ≤ 16 and
-    structural base-3 shift lemmas ONLY. Erdős #406 is NOT solved here.
+  - Scope of this file: exact finite classification for n ≤ 20
+    (0, 2, 8 only) and structural base-3 shift lemmas ONLY.
+    Erdős #406 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos406.lean
 -/
 
