@@ -794,7 +794,7 @@ at the end of the file is recorded here.
 - Remaining for v1.0.0 (human-gated): CI run/push, freeze window,
   SLSA attestations, coverage-by-CI. Local packaging is therefore
   partially evidenced, but v1.0.0 is not claimable.
-## Final clean-tree verification at final HEAD 6a3c24d (2026-12-16)
+## Final clean-tree verification (docs-only receipts through 6150548; code HEAD 10ae85d, 2026-12-16)
 - Clean worktree at `055a295` (parent; full build/sweep/suite): full
   `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;
   axiom sweep OK 285/285; full suite 215 OK (1 skipped, 218.9 s,
