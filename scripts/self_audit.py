@@ -93,6 +93,48 @@ def count_tests(root: Path) -> int:
     return n
 
 
+def _theorem_statements(blanked: str):
+    """Yield (namespace-qualified name, statement sha256) per theorem.
+
+    Namespace stack tracked from `namespace`/`end` lines (auditor A8-1);
+    statement segment ends at the first proof terminator `:= by`
+    (falling back to the first `:=`) so let-binders inside a statement
+    do not truncate the pin (auditor A8-2). Whitespace-normalized.
+    """
+    import hashlib as _hl
+    events = []
+    for m in re.finditer(r"(?m)^[ \t]*namespace[ \t]+(\S+)", blanked):
+        events.append((m.start(), "ns", m.group(1)))
+    for m in re.finditer(r"(?m)^[ \t]*end(?:[ \t]+(\S+))?", blanked):
+        events.append((m.start(), "end", m.group(1) or ""))
+    for m in THEOREM_RE.finditer(blanked):
+        events.append((m.start(), "thm", m))
+    events.sort(key=lambda e: e[0])
+    stack: list[str] = []
+    for pos, kind, payload in events:
+        if kind == "ns":
+            stack.append(payload)
+        elif kind == "end":
+            if payload and payload in stack:
+                while stack and stack[-1] != payload:
+                    stack.pop()
+                if stack:
+                    stack.pop()
+            elif stack:
+                stack.pop()
+        else:
+            m = payload
+            mm = re.search(r":=\s*by\b", blanked[m.start():])
+            if mm:
+                end = m.start() + mm.start()
+            else:
+                end = blanked.find(":=", m.start())
+            seg = blanked[m.start():end if end > 0 else m.end()]
+            norm = " ".join(seg.split())
+            qname = ".".join(stack + [m.group(1)]) if stack else m.group(1)
+            yield qname, _hl.sha256(norm.encode("utf-8")).hexdigest()
+
+
 def audit_repo(root: Path) -> dict:
     root = Path(root)
     failures: list[str] = []
@@ -128,11 +170,13 @@ def audit_repo(root: Path) -> dict:
     # Corpus freeze (PLAN V6 gate): inventoried theorems must not be
     # removed or renamed; additions are allowed.
     freeze = root / "research/CORPUS_FREEZE_2026-12-15.txt"
-    # Auditor A5-2: pin the freeze inventory by content hash so the
-    # frozen set itself cannot be substituted silently. (Gutting a
-    # statement while keeping its name is NOT detected by this -
-    # statement-hash pinning remains future work, recorded honestly.)
-    _FREEZE_SHA256 = "9268f2414738c973820f142d1f51d0785427dd54ac4840542c8435517447477c"
+    # Auditor A5-2/A8-2: pin the freeze inventory by content hash so the
+    # frozen set itself cannot be substituted silently. Frozen entries
+    # also carry per-theorem statement hashes (v3, namespace-qualified
+    # keys, proof terminator at the first `:= by`): gutting/renaming a
+    # frozen statement fails below. Known residue (A8-3): statement
+    # string-literal content is blanked before hashing.
+    _FREEZE_SHA256 = "68286c176fb85e2ce7c9e70c9a9f49339b47eab28102b9ee4c9d1d8f314070ec"
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.
@@ -165,13 +209,8 @@ def audit_repo(root: Path) -> dict:
         current: dict[str, str] = {}
         for f in (root / "lean/HCSMath").glob("*.lean"):
             blanked = _blank_comments_and_strings(_safe_read(f))
-            for mm in THEOREM_RE.finditer(blanked):
-                end = blanked.find(":=", mm.start())
-                seg = blanked[mm.start():end if end > 0 else mm.end()]
-                norm = " ".join(seg.split())
-                import hashlib as _hl2
-                current[f"{f.name}:{mm.group(1)}"] = \
-                    _hl2.sha256(norm.encode("utf-8")).hexdigest()
+            for qname, shash in _theorem_statements(blanked):
+                current[f"{f.name}:{qname}"] = shash
         if len(frozen) != 201:
             failures.append(
                 f"corpus freeze inventory entry count {len(frozen)} != 201 "
