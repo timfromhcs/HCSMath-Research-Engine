@@ -97,10 +97,14 @@ class LeanReplSession:
             raise ReplError(
                 "lean REPL not found (build leanprover-community/repl "
                 "against this toolchain or set HCSMATH_REPL_CMD)")
-        if isinstance(timeout_s, bool) or not (0 < float(timeout_s) <= 3600):
-            # Auditor A7-1: validate before spawning anything.
+        try:
+            _t = float(timeout_s)
+        except (TypeError, ValueError, OverflowError):
+            raise ReplError(f"invalid REPL timeout: {timeout_s!r}") from None
+        if isinstance(timeout_s, bool) or not (0 < _t <= 3600):
+            # Auditor A7-1/A8-5: validate before spawning anything.
             raise ReplError(f"invalid REPL timeout: {timeout_s!r}")
-        self.timeout_s = float(timeout_s)
+        self.timeout_s = _t
         self._proc = subprocess.Popen(
             self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, errors="replace",
@@ -165,8 +169,11 @@ class LeanReplSession:
                 "REPL session desynced after an earlier timeout; "
                 "start a fresh session instead of reusing this one")
         assert self._proc.stdin is not None
-        timeout = self.timeout_s if timeout_s is None else float(timeout_s)
-        if not (0 < timeout <= 3600):
+        try:
+            timeout = self.timeout_s if timeout_s is None else float(timeout_s)
+        except (TypeError, ValueError, OverflowError):
+            raise ReplError(f"invalid REPL timeout: {timeout_s!r}") from None
+        if isinstance(timeout_s, bool) or not (0 < timeout <= 3600):
             # Auditor A5-4: NaN/<=0/inf timeouts would disable the deadline.
             raise ReplError(f"invalid REPL timeout: {timeout!r}")
         wire = encode_command(payload)

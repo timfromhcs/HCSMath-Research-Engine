@@ -35,21 +35,13 @@ class TestSelfAudit(unittest.TestCase):
                 key, _, h = ln.rpartition(":")
                 frozen[key] = h
         self.assertEqual(len(frozen), 201)
-        import hashlib as _hl
         from hcsmath.audit import _blank_comments_and_strings
         current = {}
         for f in (ROOT / "lean/HCSMath").glob("*.lean"):
             blanked = _blank_comments_and_strings(
                 f.read_text(encoding="utf-8"))
-            for mm in _re.finditer(
-                    r"^\s*(?:@\[[^\]]*\]\s*)?(?:(?:private|protected|noncomputable|public|scoped)\s+)*"
-                    r"(?:theorem|lemma)\s+(\S+)",
-                    blanked, _re.M):
-                end = blanked.find(":=", mm.start())
-                seg = blanked[mm.start():end if end > 0 else mm.end()]
-                norm = " ".join(seg.split())
-                current[f"{f.name}:{mm.group(1)}"] = \
-                    _hl.sha256(norm.encode("utf-8")).hexdigest()
+            for qname, shash in mod._theorem_statements(blanked):
+                current[f"{f.name}:{qname}"] = shash
         # Freeze rule: no removals/renames/statement changes for frozen
         # entries; additions after the freeze are allowed and expected.
         self.assertTrue(set(frozen) <= set(current),
