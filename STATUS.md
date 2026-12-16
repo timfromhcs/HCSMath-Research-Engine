@@ -1,8 +1,6 @@
 # STATUS.md
 
-Checkpoint: **2026-12-16T21:05:00Z** (local V7 continuation: [AGENT_PLAN_V7.md](AGENT_PLAN_V7.md) active; `Erdos406` (+15) + `Erdos137` (+12) + `Erdos373` (+11) + `Erdos1004` (+12) + `Sidon` (+7) + `GreenAdditive` (+7) + `BealBounds` (+7) kernel-checked → corpus **285** declarations; `ingest.py` + `pipeline.py` (`run_autonomous_batch`) + `LoopRunner` circuit-breaker + `/attempts/tracker` → **215** Python tests; `scripts/self_audit.py` green (0 failures/0 warnings), `scripts/axiom_sweep.py` 285/285 with only standard axioms, full `lake build` 18300 jobs green; web demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved).
-Next checkpoint: v1.0.0 gate review after corpus-freeze window
-elapses (AGENT_PLAN_V6.md §1 / AGENT_PLAN_V7.md §3).
+Checkpoint: **2026-12-16 (final V8 checkpoint)** — V8 masterplan ([AGENT_PLAN_V8.md](AGENT_PLAN_V8.md)) complete and signed off. Code HEAD `10ae85d` (V7-17 tracker UI; Lean `e1bb45f`, corpus **285** declarations, **215** Python tests, 1 skipped); docs-only final HEAD `5582916` (final code HEAD `10ae85d`). Independent sign-off PASS at `a8c6564` (docs-only; audit session `ses_d7f972fffffeivl91YC9QzUemD`). Clean-tree verification at `5582916`: full build 18300 jobs green, sweep 285/285, `self_audit` 285/215/260, full suite 215 OK (1 skipped, 223 s). SorryDB final: static/API reachable, `/sorries/` verified (3139 tasks); live task ingestion not run → `unverified`. No push/CI/publish/deploy; human-gated Q5 (push/merge + one CI run), Q8 (draft deploy vs. offline-only), Q9 (v2.0.0 gate), SorryDB live ingestion/mapping or `unverified`. No v1.0.0/v2.0.0/prize claims.
 
 ## Wave status
 
@@ -93,8 +91,10 @@ Current evidence is the checkpoint at the top of this file and the
 
 - Confirm CI result / Mathlib pin after first run.
 - Confirm Wave 3 target selection from [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md).
-- Authorize push/merge + one CI run on final local HEAD `10ae85d` (Q5/G4/G7).
+- Authorize push/merge + one CI run on final local HEAD `10ae85d` (Q5/G4/G7); sign-off at `a8c6564` (docs-only) is PASS, final clean-tree suite at `5582916` is 215 OK (223 s).
 - Choose Q8: Vercel account/approval for draft deploy, or confirm offline-only badges (already added; no deploy).
+- Decide Q9: authorize a v2.0.0 wave (≥10 Tier-1 sub-lemmas, benchmark target, audit, assets) or leave it queued.
+- Decide SorryDB: perform live task ingestion/mapping, or keep task-level `unverified` (endpoint/schema verified).
 
 ## Publication attempt 2026-12-15 (Wave 4)
 

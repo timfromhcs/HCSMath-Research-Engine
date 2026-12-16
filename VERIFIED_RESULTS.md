@@ -749,3 +749,24 @@ at the end of the file is recorded here.
   web demo page. No Lean change, no deploy.
 - Suite 215 OK (1 skipped, 209 s); self_audit 285/215/269 working (268 clean archive, 260 clean worktree); sweep OK 285.
 - Scope: UI for the local measurement endpoint; not a kernel verdict.
+
+## Final V8 receipts 2026-12-16 (docs-only; no code/Lean change)
+- Independent final sign-off: PASS at `a8c6564` (docs-only on top of
+  `10ae85d`); code HEAD `10ae85d` (V7-17 tracker UI; Lean `e1bb45f`,
+  285 declarations / 215 tests, 1 skipped). Audit session
+  `ses_d7f972fffffeivl91YC9QzUemD`; author != auditor.
+- Final clean-tree verification at `5582916` (docs-only Q2 addendum):
+  full `lake build` 18300 jobs green; sweep 285/285; `self_audit`
+  285/215/260 clean; full suite 215 OK (1 skipped, 223 s).
+- Q2 final: SorryDB static `data/leaderboard.json` HTTP 200 (13
+  approaches; Aleph Prover pass@1 57.2; combined 63.2) and Cloud Run
+  API reachable with a 60 s timeout (`/leaderboard?limit=5`); task
+  endpoint `/sorries/` verified (total 3139; schema captured,
+  `/sorries/{id}` routed). No live task ingested (goal -> declaration
+  mapping not performed), so task ingestion remains `unverified`.
+- Docs addenda (research-only, no code/Lean): `f12cade` (root HTTP
+  200), `0ee4aa0` (static leaderboard), `f4c7562` (API 60 s),
+  `d607648` (`/sorries/` schema), `5582916` (plan/STATUS/Q2 final).
+- No push/CI/publish/deploy; no v1.0.0/v2.0.0/prize claims.
+  Remaining human-gated: Q5 (push/merge + one CI run), Q8 (draft
+  deploy vs. offline-only), Q9 (v2.0.0 gate), SorryDB live ingestion.
