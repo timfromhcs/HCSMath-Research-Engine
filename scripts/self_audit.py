@@ -236,6 +236,36 @@ def _theorem_statements(blanked: str):
             yield qname, _hl.sha256(norm.encode("utf-8")).hexdigest()
 
 
+def _yaml_permissions(text: str):
+    """(top_level_present, [all permissions values]) via real YAML parse.
+
+    Returns None when PyYAML is unavailable (caller falls back to the
+    regex scan). Recursive walk catches quoted keys, flow maps,
+    anchors/aliases and job-level grants uniformly (auditor S3-1).
+    Raises ValueError on YAML syntax errors.
+    """
+    try:
+        import yaml
+    except ImportError:
+        return None
+    doc = yaml.safe_load(text)
+    values: list[str] = []
+
+    def walk(node):
+        if isinstance(node, dict):
+            for k, v in node.items():
+                if k == "permissions" and isinstance(v, str):
+                    values.append(v)
+                walk(v)
+        elif isinstance(node, list):
+            for item in node:
+                walk(item)
+
+    walk(doc)
+    top = isinstance(doc, dict) and "permissions" in doc
+    return top, values
+
+
 def audit_repo(root: Path) -> dict:
     root = Path(root)
     failures: list[str] = []
@@ -363,20 +393,32 @@ def audit_repo(root: Path) -> dict:
         sorted((root / ".github/workflows").glob("*.yaml"))
     for wf in wf_files:
         text = _read_text(wf, failures, wf.name)
-        perm = re.search(r"^permissions:[ \t]*(\S*)", text, re.M)
-        if not perm:
-            failures.append(
-                f"workflow without TOP-LEVEL permissions: {wf.name}")
-        # Auditor S2/R2/S3-1: scan every permissions grant in block,
-        # flow ({permissions: write-all}), quoted-key ('permissions':)
-        # and tagged (!!str write-all) forms; comment lines ignored.
-        for pm in re.finditer(
-                r"(?m)(?:^[ \t]*|[{,][ \t]*)['\"]?permissions['\"]?[ \t]*:[ \t]*"
-                r"(?:!!\w+[ \t]+)?(\S*)", text):
-            if pm.group(1).strip("\"'") == "write-all":
+        try:
+            parsed = _yaml_permissions(text)
+        except Exception as e:  # YAML syntax error: fail closed, recorded
+            failures.append(f"workflow YAML unparseable: {wf.name}: {e}")
+            parsed = (True, [])
+        if parsed is not None:
+            top_present, perm_values = parsed
+            if not top_present:
+                failures.append(
+                    f"workflow without TOP-LEVEL permissions: {wf.name}")
+            if any(v == "write-all" for v in perm_values):
                 failures.append(
                     f"workflow with write-all permissions: {wf.name}")
-                break
+        else:
+            # Fallback regex scan (no PyYAML): block/flow/quoted/tagged.
+            perm = re.search(r"^permissions:[ \t]*(\S*)", text, re.M)
+            if not perm:
+                failures.append(
+                    f"workflow without TOP-LEVEL permissions: {wf.name}")
+            for pm in re.finditer(
+                    r"(?m)(?:^[ \t]*|[{,][ \t]*)['\"]?permissions['\"]?[ \t]*:[ \t]*"
+                    r"(?:!!\w+[ \t]+)?(\S*)", text):
+                if pm.group(1).strip("\"'") == "write-all":
+                    failures.append(
+                        f"workflow with write-all permissions: {wf.name}")
+                    break
         for mm in USES_RE.finditer(text):
             ref = mm.group(1)
             if ref.startswith("./"):

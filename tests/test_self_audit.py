@@ -64,6 +64,23 @@ class TestSelfAudit(unittest.TestCase):
         self.assertIn("Foo.b", got)
         self.assertNotEqual(got["Foo.b"], got["Foo.c"])
 
+    def test_yaml_permissions_all_forms(self):
+        # Auditor S3-1: quoted/flow/anchored grants must be detected.
+        mod = _load()
+        cases = [
+            ("permissions: read-all\n", True, ["read-all"]),
+            ("permissions: {}\njobs:\n  build:\n    permissions: write-all\n",
+             True, ["write-all"]),
+            ("'permissions': write-all\n", True, ["write-all"]),
+            ("permissions: &all write-all\njobs: {}\n", True, ["write-all"]),
+            ("jobs: {permissions: write-all}\n", False, ["write-all"]),
+        ]
+        for text, top, vals in cases:
+            got = mod._yaml_permissions(text)
+            if got is None:
+                self.skipTest("PyYAML unavailable")
+            self.assertEqual(got, (top, vals), text)
+
     def test_counts_match_live_recount(self):
         mod = _load()
         self.assertEqual(mod.count_theorems(ROOT),
