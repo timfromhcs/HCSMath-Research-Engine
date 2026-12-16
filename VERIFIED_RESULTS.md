@@ -739,3 +739,13 @@ at the end of the file is recorded here.
 - Suite 215 OK (1 skipped, 317 s under concurrent load); self_audit
   285/215/269; sweep OK 285; no Lean change; no deploy.
 - Scope: measurement on logged attempts; closed != kernel-verified.
+
+## V7-17 Attempts tracker UI in web demo (web-only, 2026-12-16)
+- `web/index.html`: new "Attempts tracker (local API)" section with a
+  button that fetches `/attempts/tracker` and renders the JSON; graceful
+  fallback message to start `python -m hcsmath serve`. The tracker note
+  states closed != kernel-verified.
+- `tests/test_packaging.py`: assertion for `/attempts/tracker` in the
+  web demo page. No Lean change, no deploy.
+- Suite 215 OK (1 skipped, 209 s); self_audit 285/215/269; sweep OK 285.
+- Scope: UI for the local measurement endpoint; not a kernel verdict.

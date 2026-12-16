@@ -48,6 +48,13 @@ table { border-collapse:collapse; width:100%; } th,td { border-bottom:1px solid 
     <p><small>Editorial badges from <code>data.json</code> and the trust-boundary rules — not a Lean kernel verdict. External ingestion is always <code>CONJECTURE</code> with provenance and is never marked <code>formally_verified</code>; the axiom sweep must stay allow-listed with no <code>sorryAx</code>.</small></p>
   </section>
 
+  <section aria-labelledby="tracker-h">
+    <h2 id="tracker-h">Attempts tracker (local API)</h2>
+    <p>Start the local API (<code>python -m hcsmath serve</code>) and reload; this static demo otherwise has no attempt log. The tracker is a measurement over logged attempts — <em>closed ≠ kernel-verified</em>.</p>
+    <button id="tracker-run" type="button">Load tracker</button>
+    <pre id="tracker-out" aria-live="polite">Not loaded…</pre>
+  </section>
+
   <section aria-labelledby="fid-h">
     <h2 id="fid-h">Statement fidelity (real engine, in-browser)</h2>
     <label for="stmt">Statement</label>
@@ -106,6 +113,16 @@ fetch("data.json").then(r => r.json()).then(d => {
     '<span class="badge b-warn">external ingestion = conjecture only</span> ' +
     '<span class="badge b-ok">no sorryAx (axiom sweep)</span>';
 }).catch(() => { $("counts").textContent = "data.json could not be loaded."; });
+
+$("tracker-run").addEventListener("click", async () => {
+  try {
+    const r = await fetch("/attempts/tracker");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    $("tracker-out").textContent = JSON.stringify(await r.json(), null, 2);
+  } catch (e) {
+    $("tracker-out").textContent = "local API not reachable: start `python -m hcsmath serve` and reload (" + e.message + ")";
+  }
+});
 
 async function initEngine() {
   try {
