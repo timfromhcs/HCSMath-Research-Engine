@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.29 — 2026-12-15
+
+- Freeze hashing blanks comments only (auditor A8-3): string/char
+  literal edits inside frozen statements now change their hash.
+  SLSA attestation verify receipts recorded (9 wheels verified).
+
 ## v0.6.28 — 2026-12-15
 
 - Corpus freeze v3: namespace-qualified keys + per-theorem
