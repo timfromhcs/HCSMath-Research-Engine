@@ -230,3 +230,24 @@ F-H11 antecedent form (test coverage currently `Not`-only),
 target 4 records exists parity. Hashes/fidelity pending Runner.
 
 Made with love by HCSMEDIA and TimFromHCS.
+
+## Lead Runner receipt (2026-12-16, executed by Lead)
+
+Helper static-traced only (env limit stated in file); Lead ran the
+six exact commands at bound 50 with an attempt log:
+
+1. Antecedent exists `(∃ k=100) → 0=1`: none_within_bound, F-H11
+   negative-position warning (attempt goals + detail prefix).
+2. `(¬∃) → (¬∃)`: none_within_bound, F-H8 positive-position text
+   (double polarity flip; warning present, text residue as
+   predicted by the masking analysis).
+3. Compound `(∃) ∧ (¬∃)`: counterexample_found, F-H11 text wins
+   (single-warning elif residue confirmed), attempt goals.
+4. Double negation `¬¬∃`: counterexample_found, F-H8 warning
+   (parity toggles back to positive — correct).
+5. Fermat primality: counterexample_found unwarned, attempt
+   closed with empty detail (genuine CE preserved).
+6. Triangular sum: none_within_bound unwarned, attempt goals
+   empty detail.
+
+All hunt reports only; formally_verified=false everywhere.
