@@ -794,7 +794,7 @@ at the end of the file is recorded here.
 - Remaining for v1.0.0 (human-gated): CI run/push, freeze window,
   SLSA attestations, coverage-by-CI. Local packaging is therefore
   partially evidenced, but v1.0.0 is not claimable.
-## Final clean-tree verification at final HEAD 8b7bbcb (2026-12-16)
+## Final clean-tree verification at final HEAD 6a3c24d (2026-12-16)
 - Clean worktree at `055a295` (parent; full build/sweep/suite): full
   `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;
   axiom sweep OK 285/285; full suite 215 OK (1 skipped, 218.9 s,
@@ -803,8 +803,11 @@ at the end of the file is recorded here.
   18300 jobs green; `self_audit` 285/215/260 clean (`ok: true`,
   0 failures/warnings); suite/sweep carry from `055a295` (docs-only
   delta).
-- Working tree at `055a295`/`8b7bbcb`: `self_audit` ok 285/215
-  (files_scanned 268 at the final check after the sweep-cache cleanup;
-  269 with the full ignored build/tool artifact set; 260 clean
-  worktree), sweep OK 285; Lean unchanged since `e1bb45f`; sign-off
-  PASS at `a8c6564`; no push/CI/publish/deploy.
+- Clean worktree at `6a3c24d` (docs-only Q5 receipt): build/self_audit
+  carry from `8b7bbcb` (docs-only delta); suite/sweep carry from
+  `055a295`.
+- Working tree at `055a295`/`8b7bbcb`/`6a3c24d`: `self_audit` ok
+  285/215 (files_scanned 268–269 depending on the ignored build/tool
+  artifact set; 260 clean worktree), sweep OK 285; Lean unchanged
+  since `e1bb45f`; sign-off PASS at `a8c6564`; no push/CI/publish/
+  deploy.
