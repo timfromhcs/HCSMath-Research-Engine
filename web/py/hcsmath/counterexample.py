@@ -114,18 +114,21 @@ def _exists_without_forall(node, under_forall: bool = False) -> bool:
     return False
 
 
-def _forall_under_not(node, under_not: bool = False) -> bool:
-    """F-H9: a ForAll under Not evaluated over a bounded range can flip
-    truth at the bound (negated forall artefact): over 0..bound the
-    inner forall may hold while failing above it, manufacturing a
-    spurious counterexample for the negated statement with no warning."""
+def _forall_under_not(node, negative: bool = False) -> bool:
+    """F-H9/F-H10: a ForAll in negative position (under Not, or in an
+    Implies antecedent) evaluated over a bounded range can flip truth
+    at the bound, manufacturing spurious counterexamples with no
+    warning. Polarity flips at Not and at Implies.left."""
     if isinstance(node, ForAll):
-        return under_not
+        return negative
     if isinstance(node, Not):
-        return _forall_under_not(node.body, True)
+        return _forall_under_not(node.body, not negative)
+    if isinstance(node, Implies):
+        return (_forall_under_not(node.left, not negative)
+                or _forall_under_not(node.right, negative))
     for attr in ("left", "right", "body", "expr", "lower", "upper"):
         child = getattr(node, attr, None)
-        if child is not None and _forall_under_not(child, under_not):
+        if child is not None and _forall_under_not(child, negative):
             return True
     return False
 
@@ -146,10 +149,11 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                    "ranges coupled to the bound can manufacture spurious "
                    "counterexamples (F-H7)")
     elif _forall_under_not(stmt):
-        warning = ("forall under negation is bound-coupled: the inner "
+        warning = ("forall in negative position (under negation or an "
+                   "implication antecedent) is bound-coupled: the inner "
                    "forall is evaluated only over 0..bound, so a bounded "
                    "counterexample can be a bound artefact, not a "
-                   "falsification (F-H9)")
+                   "falsification (F-H9/F-H10)")
     elif _exists_without_forall(stmt):
         warning = ("top-level exists without an enclosing forall: "
                    "witnesses above the bound are invisible; an empty "
