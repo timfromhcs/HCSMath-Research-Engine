@@ -54,4 +54,4 @@ No new sponsor award found. Full details in
   formalisation "claims a proof" of stronger variants are not referee
   solutions; proof claims = 0. Our Lean files prove only the stated
   finite/structural lemmas.
-- SorryDB retry 2026-12-16: static leaderboard JSON HTTP 200 (13 approaches; combined 63.2); Cloud Run API timed out; task-level endpoint not identified → task ingestion `unverified`, static leaderboard accessible.
+- SorryDB retry 2026-12-16: static leaderboard JSON HTTP 200 (13 approaches; combined 63.2); Cloud Run API reachable with 60 s timeout (`/leaderboard?limit=5`: simp_agent 2, rfl_agent 1); 20 s timeout insufficient; task-level endpoint not identified → task ingestion `unverified`, leaderboard accessible.
