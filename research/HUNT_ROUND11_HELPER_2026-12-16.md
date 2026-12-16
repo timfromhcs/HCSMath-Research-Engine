@@ -220,7 +220,7 @@ five exact commands at bound 50 with an attempt log:
    (attempt goals + `counterexample_found:` detail).
 4. Fermat primality: counterexample_found unwarned, attempt
    closed with empty detail (genuine CE preserved).
-5. Sum of odds: none_within_bound unwarned, attempt goals empty
+5. Triangular sum: none_within_bound unwarned, attempt goals empty
    detail.
 
 All hunt reports only; formally_verified=false everywhere.
