@@ -21,7 +21,7 @@
 **Notes / gaps:**
 - The Formal Conjectures entries for #406 (and likely #137/#373) use `sorry` for the open statements; a `sorry` is a hole, not a proof. The HCSMath files do not copy those `sorry`s.
 - The #137/#373 page notes about "formalisation claims" are important for honesty: they may refer to sorry-based Formal Conjectures statements or author claims, not referee proofs. Proof claims = 0 on the pages.
-- SorryDB (`https://www.sorrydb.org/`) direct fetch failed with a transport error on 2026-12-16. Treat SorryDB status as `unverified` in this pass; do not claim a live benchmark adapter until it is re-checked successfully.
+- SorryDB (`https://www.sorrydb.org/`) direct fetch failed with a transport error on 2026-12-16. Later retry same day: `curl.exe https://sorrydb.org/` returns HTTP 200, but the page is a SPA and no task/API endpoint was identified, so task-level ingestion remains `unverified`. Do not claim a live benchmark adapter until a concrete task/API route is verified.
 
 ## 2. 2026 prize / Millennium claims (checked 2026-12-16)
 
@@ -39,6 +39,6 @@
 1. **Do not change any status to solved/awarded.** The 2026 claims remain `claimed / unverified`; Beal/RH/NS are not prize-eligible without the sponsor process.
 2. **#137/#373:** the website's "formalisation claims a proof" notes must not be read as solutions. Proof claims = 0; the formalizations are likely sorry-based/author claims. HCSMath's finite/structural lemmas stay scoped as partial results.
 3. **#406:** the Saye bound (16 ≤ n ≤ 5.9×10²¹) is an external computational certificate; our file only proves n ≤ 16 and structural lemmas. Do not claim the full finite classification beyond the kernel-checked range.
-4. **SorryDB:** direct fetch failed; mark `unverified`/transport error until re-checked. No adapter/claim yet.
+4. **SorryDB:** direct fetch initially failed (transport); a later retry reached the root HTTP 200 (SPA, no task/API endpoint identified). Mark task-level status `unverified` until a concrete task/API route is verified; no adapter/claim yet.
 5. **PRIZE_TRACKER_DATA.md** should carry a 2026-12-16 addendum with the above; `PRIZE_TRACKER.md` should point to it. `AGENT_PLAN_V8.md` §6 records the same.
 6. **No new theorem/proof claims** follow from this web pass; it is a status/literature recheck, not verification.
