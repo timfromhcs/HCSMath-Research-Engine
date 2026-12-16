@@ -13,6 +13,7 @@ lean/.lake/
 .lake/
 *.olean
 *.ilean
+lean/.axiom_sweep*/
 
 # Databases and checkpoints
 *.db

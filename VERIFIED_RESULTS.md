@@ -727,3 +727,15 @@ at the end of the file is recorded here.
   `axiom_sweep` OK 285 (Lean unchanged at `e1bb45f`).
 - Scope: UI badges only, explicitly not a kernel verdict; Q8 draft
   deploy remains decision-pending (Vercel account/approval).
+
+## V7-16 /attempts/tracker endpoint + test (2026-12-16)
+- `src/hcsmath/attempts.py`: new `summarize_tracker` (totals, statements,
+  closed_statements, by_outcome, by_source, corrupt_lines, log_present,
+  note "closed != kernel-verified").
+- `src/hcsmath/api.py`: new `attempts_tracker` and GET
+  `/attempts/tracker`; `web/py/hcsmath` copies synced.
+- `tests/test_attempts.py`: new tracker test (3 records / 2 statements /
+  1 closed, sources ladder/llm/z3, missing file).
+- Suite 215 OK (1 skipped, 317 s under concurrent load); self_audit
+  285/215/268; sweep OK 285; no Lean change; no deploy.
+- Scope: measurement on logged attempts; closed != kernel-verified.

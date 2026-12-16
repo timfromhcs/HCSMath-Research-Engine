@@ -45,6 +45,11 @@ def attempts_statements(params: dict, db: TheoremDB) -> dict:
                           offset=params.get("offset", 0))
 
 
+def attempts_tracker(params: dict, db: TheoremDB) -> dict:
+    from .attempts import summarize_tracker
+    return summarize_tracker(_attempts_log_path())
+
+
 def attempts_records(params: dict, db: TheoremDB) -> dict:
     from .attempts import records_for
     return records_for(_attempts_log_path(),
@@ -338,6 +343,8 @@ def make_handler(db: TheoremDB | None = None):
                 self._send(200, attempts_statements(qs, db))
             elif parsed.path == "/attempts/records":
                 self._send(200, attempts_records(qs, db))
+            elif parsed.path == "/attempts/tracker":
+                self._send(200, attempts_tracker(qs, db))
             else:
                 self._send(404, {"error": "not found"})
         def do_POST(self):
