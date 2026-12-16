@@ -114,6 +114,22 @@ def _exists_without_forall(node, under_forall: bool = False) -> bool:
     return False
 
 
+def _forall_under_not(node, under_not: bool = False) -> bool:
+    """F-H9: a ForAll under Not evaluated over a bounded range can flip
+    truth at the bound (negated forall artefact): over 0..bound the
+    inner forall may hold while failing above it, manufacturing a
+    spurious counterexample for the negated statement with no warning."""
+    if isinstance(node, ForAll):
+        return under_not
+    if isinstance(node, Not):
+        return _forall_under_not(node.body, True)
+    for attr in ("left", "right", "body", "expr", "lower", "upper"):
+        child = getattr(node, attr, None)
+        if child is not None and _forall_under_not(child, under_not):
+            return True
+    return False
+
+
 def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     """Search assignments (values 0..bound inclusive) to free variables --
     and, for a top-level ``forall``, to its bound variable -- that falsify
@@ -129,6 +145,11 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                    "witnesses above the bound are invisible and inner "
                    "ranges coupled to the bound can manufacture spurious "
                    "counterexamples (F-H7)")
+    elif _forall_under_not(stmt):
+        warning = ("forall under negation is bound-coupled: the inner "
+                   "forall is evaluated only over 0..bound, so a bounded "
+                   "counterexample can be a bound artefact, not a "
+                   "falsification (F-H9)")
     elif _exists_without_forall(stmt):
         warning = ("top-level exists without an enclosing forall: "
                    "witnesses above the bound are invisible; an empty "

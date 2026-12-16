@@ -211,3 +211,22 @@ F-H9 wording polarity remains open. Hashes/fidelity pending
 Runner.
 
 Made with love by HCSMEDIA and TimFromHCS.
+
+## Lead Runner receipt (2026-12-16, executed by Lead)
+
+Helper static-traced only (env limit stated in file); Lead ran the
+five exact commands at bound 50 with an attempt log:
+
+1. `¬(∀ n ≤ 50)`: counterexample_found, warning NULL pre-fix —
+   F-H9 CONFIRMED by execution (sharp case). Fixed by Lead
+   (forall-under-not warning) in the same merge train.
+2. `(∃ k=100) ∨ (∀ n ≤ 50)`: none_within_bound, F-H8 warning
+   (attempt goals + `none_within_bound:` detail prefix).
+3. `(∀ n ≤ 50) → (∃ k=100)`: counterexample_found, F-H8 warning,
+   attempt goals + `counterexample_found:` detail prefix.
+4. Mersenne prime claim: counterexample_found unwarned, attempt
+   closed with empty detail (genuine CE preserved).
+5. Sum of odds: none_within_bound unwarned, attempt goals empty
+   detail.
+
+All hunt reports only; formally_verified=false everywhere.
