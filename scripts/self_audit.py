@@ -93,6 +93,44 @@ def count_tests(root: Path) -> int:
     return n
 
 
+def _blank_comments_only(src: str) -> str:
+    """Blank Lean comments/docstrings only; keep string/char literals.
+
+    Freeze statement hashing uses this (auditor A8-3): changing a
+    literal inside a frozen statement must change its hash.
+    """
+    out = list(src)
+    i, n = 0, len(src)
+
+    def blank(a, b):
+        for j in range(a, min(b, n)):
+            if out[j] != "\n":
+                out[j] = " "
+
+    while i < n:
+        if src.startswith("--", i):
+            j = src.find("\n", i)
+            j = n if j < 0 else j
+            blank(i, j)
+            i = j
+        elif src.startswith("/-", i):
+            depth, j = 1, i + 2
+            while j < n and depth:
+                if src.startswith("/-", j):
+                    depth += 1
+                    j += 2
+                elif src.startswith("-/", j):
+                    depth -= 1
+                    j += 2
+                else:
+                    j += 1
+            blank(i, j)
+            i = j
+        else:
+            i += 1
+    return "".join(out)
+
+
 def _theorem_statements(blanked: str):
     """Yield (namespace-qualified name, statement sha256) per theorem.
 
@@ -174,9 +212,9 @@ def audit_repo(root: Path) -> dict:
     # frozen set itself cannot be substituted silently. Frozen entries
     # also carry per-theorem statement hashes (v3, namespace-qualified
     # keys, proof terminator at the first `:= by`): gutting/renaming a
-    # frozen statement fails below. Known residue (A8-3): statement
-    # string-literal content is blanked before hashing.
-    _FREEZE_SHA256 = "68286c176fb85e2ce7c9e70c9a9f49339b47eab28102b9ee4c9d1d8f314070ec"
+    # frozen statement fails below. Hashing blanks comments only
+    # (_blank_comments_only), so string/char literal edits also fail (A8-3).
+    _FREEZE_SHA256 = "ef8ef852a49f4fa987cde1418162d5c874d6b1e4ea41324d113e9290850ab258"
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.
@@ -208,7 +246,7 @@ def audit_repo(root: Path) -> dict:
             frozen[parts[0]] = parts[1]
         current: dict[str, str] = {}
         for f in (root / "lean/HCSMath").glob("*.lean"):
-            blanked = _blank_comments_and_strings(_safe_read(f))
+            blanked = _blank_comments_only(_safe_read(f))
             for qname, shash in _theorem_statements(blanked):
                 current[f"{f.name}:{qname}"] = shash
         if len(frozen) != 201:
