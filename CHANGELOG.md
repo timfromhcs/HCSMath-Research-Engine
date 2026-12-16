@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.28 — 2026-12-15
+
+- Corpus freeze v3: namespace-qualified keys + per-theorem
+  statement hashes (proof terminator at first `:= by`) pinned by
+  LF-normalized inventory hash — statement gutting/renaming/
+  namespace moves of frozen theorems fail CI. REPL timeout
+  conversion guarded (A8-5) at construction and send.
+
 ## v0.6.27 — 2026-12-15
 
 - Hunt round 9 merged with Lead runner receipt: F-H7/F-H8 warning
