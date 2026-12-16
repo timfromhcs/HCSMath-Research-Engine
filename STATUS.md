@@ -86,15 +86,15 @@ Current evidence is the checkpoint at the top of this file and the
    only: Lean core check + axiom audit (above).
 3. **License MIT final** (decided 2026-12-15 under TimFromHCS endless-work authorization).
 4. **No tag/release/Zenodo/preprint** in this wave; `release.yml` is manual-dispatch-only by design.
-5. **Push/merge/CI on the exact V7 commit not authorized.** Final local HEAD `0d3a5ea` (Lean `6b5f9c6`) is green: full build 18300 jobs, sweep 283/283, self_audit 283/214, 214 tests OK, leanchecker 19/19 EXIT=0, clean rebuild green, AxiomAudit clean, no sorry/admit. Decision needed: authorize push/merge + one CI run on that commit; otherwise G4/G7 stay open and v1.0.0 cannot be claimed.
-6. **Q8 observatory Tier/Provenance badges + draft deploy.** HTTP smoke green (`/` 200, `/attempts/summary` 200 with total 1/closed 1/close_rate 1.0). Decision needed: (a) provide Vercel account/approval for a draft deploy, or (b) approve offline-only badges with no deploy.
+5. **Push/merge/CI on the exact V7 commit not authorized.** Final local HEAD `858d4fb` (Lean `e1bb45f`) is green: full build 18300 jobs, sweep 285/285, self_audit 285/214/268 (working tree; clean 260), 214 tests OK, clean leanchecker 19/19 EXIT=0 (lc4), clean rebuild/sweep/self_audit/tests green, AxiomAudit clean, no sorry/admit. Decision needed: authorize push/merge + one CI run on that commit (or `858d4fb`); otherwise G4/G7 stay open and v1.0.0 cannot be claimed. (Older `0d3a5ea`/`6b5f9c6`/283/214 receipts are historical.)
+6. **Q8 observatory: offline badges done, draft deploy decision.** Offline Trust/Provenance badges added to `web/index.html` (data-driven, no Lean change, no deploy). HTTP smoke green (`/` 200, `/attempts/summary` 200). Decision needed: (a) provide Vercel account/approval for a draft deploy, or (b) confirm offline-only (no deploy).
 
 ## Decisions needed from TimFromHCS
 
 - Confirm CI result / Mathlib pin after first run.
 - Confirm Wave 3 target selection from [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md).
-- Authorize push/merge + one CI run on final local HEAD `0d3a5ea` (Q5/G4/G7).
-- Choose Q8: Vercel account/approval for draft deploy, or offline-only Tier/Provenance badges (no deploy).
+- Authorize push/merge + one CI run on final local HEAD `858d4fb` (Q5/G4/G7).
+- Choose Q8: Vercel account/approval for draft deploy, or confirm offline-only badges (already added; no deploy).
 
 ## Publication attempt 2026-12-15 (Wave 4)
 
