@@ -806,8 +806,12 @@ at the end of the file is recorded here.
 - Clean worktree at `6a3c24d` (docs-only Q5 receipt): build/self_audit
   carry from `8b7bbcb` (docs-only delta); suite/sweep carry from
   `055a295`.
-- Working tree at `055a295`/`8b7bbcb`/`6a3c24d`: `self_audit` ok
+- Working tree at `055a295`/`8b7bbcb`/`6a3c24d`/`5768517`: `self_audit` ok
   285/215 (files_scanned 268–269 depending on the ignored build/tool
   artifact set; 260 clean worktree), sweep OK 285; Lean unchanged
   since `e1bb45f`; sign-off PASS at `a8c6564`; no push/CI/publish/
   deploy.
+- Final clean-HEAD leanchecker replay at `9ddbd98` (clean worktree,
+  LEAN_NUM_THREADS=1): **19/19 modules, FAILED: empty**;
+  `5768517` adds only research/V2_CANDIDATES_2026-12-16.md (no Lean
+  changes), so the 19/19 carries.
