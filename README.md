@@ -464,7 +464,7 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 ## Known limitations
 
 - **CI on the V7 commit:** not run yet (local-only branch; push/merge/CI human gate). Local evidence: full build, axiom sweep, 214 tests, self-audit.
-- **Clean-worktree rebuild:** at HEAD `cd14980`, after a cache refresh, a full clean build succeeded (18300 jobs, 149 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep and self-audit were green at that commit (historical receipt; current counts 285/214). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after any dependency/cache change.
+- **Clean-worktree rebuild:** at HEAD `e1bb45f`, after `lake exe cache get` (9117 files), a full clean build succeeded (18300 jobs, 294 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep 285/285, self_audit 285/214/260 (clean tree; working tree 268/269 includes ignored build artifacts) and the full suite 214 OK (157 s) at that commit. Earlier clean at `cd14980`: 18300 jobs, 149 s (historical receipt). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. leanchecker 19/19 at `e1bb45f` re-run in progress (lc4). Rerun after dependency/cache changes.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
 - **Packaging smoke:** local EXE smoke can hang intermittently; clean tag worktree builds are reliable. Do not claim a hung smoke as exit 0.
