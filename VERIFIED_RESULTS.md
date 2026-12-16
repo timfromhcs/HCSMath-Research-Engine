@@ -781,3 +781,13 @@ at the end of the file is recorded here.
   regression needed. Full suite remains 215 OK (1 skipped; 5 green
   runs at 84–236 s). Q3's dedicated smoke item is closed; the full
   suite and clean build/sweep/self_audit remain green.
+
+## Final clean-tree verification at final HEAD 055a295 (2026-12-16)
+- Clean worktree at `055a295` (final HEAD, docs-only): full `lake build`
+  18300 jobs green; `self_audit` 285/215/260 clean; axiom sweep
+  OK 285/285; full suite 215 OK (1 skipped, 218.9 s, exit 0).
+- Working tree at `055a295`: `self_audit` ok 285/215 (files_scanned
+  268 at the final check after the sweep-cache cleanup; 269 with the
+  full ignored build/tool artifact set; 260 clean worktree), sweep
+  OK 285; Lean unchanged since `e1bb45f`; sign-off PASS at
+  `a8c6564`; no push/CI/publish/deploy.
