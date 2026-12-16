@@ -770,3 +770,14 @@ at the end of the file is recorded here.
 - No push/CI/publish/deploy; no v1.0.0/v2.0.0/prize claims.
   Remaining human-gated: Q5 (push/merge + one CI run), Q8 (draft
   deploy vs. offline-only), Q9 (v2.0.0 gate), SorryDB live ingestion.
+
+## Q3 dedicated mutation/property/fuzz/packaging smoke 2026-12-16
+- At final docs HEAD `c588149` (code `10ae85d`, Lean `e1bb45f`):
+  `python -m unittest tests.test_mutations tests.test_properties
+  tests.test_fuzz tests.test_packaging` → **30 tests OK in 3.2 s,
+  exit 0** (working tree; 16 mutation/property + 14 fuzz/packaging).
+- Covers mutation detection, hash/kernel guards, translator round-trip,
+  fuzz/fixture paths and packaging smoke; no new failures, no
+  regression needed. Full suite remains 215 OK (1 skipped; 5 green
+  runs at 84–236 s). Q3's dedicated smoke item is closed; the full
+  suite and clean build/sweep/self_audit remain green.
