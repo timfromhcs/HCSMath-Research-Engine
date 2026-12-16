@@ -18,6 +18,12 @@ class TestCounterexample(unittest.TestCase):
         res3 = search_counterexample(neg, bound=10)
         self.assertIsNotNone(res3.bound_coupling_warning)
         self.assertIn("F-H9", res3.bound_coupling_warning)
+        # F-H10 (helper hunt round 11): forall in implication
+        # antecedent (negative position) must also warn.
+        ante = parse_lean("(∀ n : Nat, n ≤ 50) → 0 = 1")
+        res4 = search_counterexample(ante, bound=10)
+        self.assertIsNotNone(res4.bound_coupling_warning)
+        self.assertIn("F-H9/F-H10", res4.bound_coupling_warning)
         # F-H8: bare top-level exists must warn (helper hunt round 4).
         top = parse_lean("∃ n : Nat, Nat.Prime n ∧ Nat.Prime (n + 2) ∧ 100 < n")
         res2 = search_counterexample(top, bound=10)

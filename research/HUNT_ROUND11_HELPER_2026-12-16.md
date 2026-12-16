@@ -204,3 +204,23 @@ collecting all applicable warnings. Hashes/fidelity pending
 Runner.
 
 Made with love by HCSMEDIA and TimFromHCS.
+
+## Lead Runner receipt (2026-12-16, executed by Lead)
+
+Helper static-traced only (env limit stated in file); Lead ran the
+five exact commands at bound 50 with an attempt log:
+
+1. Antecedent forall `(∀ n ≤ 50) → 0 = 1`: counterexample_found,
+   warning NULL pre-fix, attempt closed — F-H10 CONFIRMED (true
+   statement ingested as closed falsification). Fixed by Lead
+   (polarity-aware negative-position warning) in the same merge.
+2. Double negation `¬¬∀`: none_within_bound, F-H9 warning fires
+   (conservative; attempt goals + `none_within_bound:` detail).
+3. `(¬∀) ∨ (∃ k=100)`: counterexample_found, F-H9 warning
+   (attempt goals + `counterexample_found:` detail).
+4. Fermat primality: counterexample_found unwarned, attempt
+   closed with empty detail (genuine CE preserved).
+5. Sum of odds: none_within_bound unwarned, attempt goals empty
+   detail.
+
+All hunt reports only; formally_verified=false everywhere.
