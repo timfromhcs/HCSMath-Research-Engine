@@ -127,3 +127,10 @@ A future Q9 wave needs ≥10 kernel-checked Tier-1 sub-lemmas + ≥1
 SorryDB/Compfiles target, independent audit, release assets and G1–G12
 green. This file only queues candidates; it does not satisfy the gate.
 No push/CI/publish; no v1.0.0/v2.0.0/prize claims.
+
+## Anchor check 2026-12-16
+- All **26/26** anchor names cited above are present in
+  `lean/HCSMath/*.lean`; they are existing corpus declarations
+  (Lean `e1bb45f`, 285/285 axiom sweep OK, sign-off PASS at `a8c6564`).
+- This check verifies name/existence only; it does not add proofs or
+  upgrade any candidate's status.
