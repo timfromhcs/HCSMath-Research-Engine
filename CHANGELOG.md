@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.35 — 2026-12-16
+
+- Auditor round-11 fixes (Helper report 7768881042): freeze
+  comment-blanking is string-aware (A11-1), Implies polarity merge
+  (neg wins, A11-2), REPL timeout type/order validation (A11-4),
+  namespace-component end matching (A10-3). Tests: 188.
+
 ## v0.6.34 — 2026-12-16
 
 - Hunt round 13 merged with Lead runner receipt: polarity shapes
