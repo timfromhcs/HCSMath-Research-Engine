@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.34 — 2026-12-16
+
+- Hunt round 13 merged with Lead runner receipt: polarity shapes
+  for bound-coupling warnings verified by execution (antecedent
+  exists, double negation parity, compound masking residue).
+- Freeze extractor: `end <suffix>` matches dotted namespace
+  suffixes (auditor A10-3, Lean semantics verified locally).
+
 ## v0.6.33 — 2026-12-16
 
 - F-H11 fix (Helper hunt round 12): exists in negative position
