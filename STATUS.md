@@ -1,11 +1,8 @@
 # STATUS.md
 
-Checkpoint: **2026-12-16T10:09:35Z** (latest release per VERSION/releases list, with full release
-assets + SLSA attestations; corpus 209 declarations, 187 tests; web
-demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved
-(bridge interior + normalization + final implication, v0.6.15/16)).
+Checkpoint: **2026-12-16T12:45:00Z** (local V7 continuation: [AGENT_PLAN_V7.md](AGENT_PLAN_V7.md) active; `Erdos406` (+15) + `Erdos137` (+10) + `Erdos373` (+10) + `Erdos1004` (+10) + `Sidon` (+7) + `GreenAdditive` (+7) + `BealBounds` (+7) kernel-checked → corpus **275** declarations; `ingest.py` + `pipeline.py` (`run_autonomous_batch`) + `LoopRunner` circuit-breaker → **201** Python tests; `scripts/self_audit.py` green (0 failures/0 warnings), `scripts/axiom_sweep.py` 275/275 with only standard axioms, full `lake build` 18300 jobs green; web demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved).
 Next checkpoint: v1.0.0 gate review after corpus-freeze window
-elapses (AGENT_PLAN_V6.md §1).
+elapses (AGENT_PLAN_V6.md §1 / AGENT_PLAN_V7.md §3).
 
 ## Wave status
 
@@ -31,6 +28,25 @@ Current evidence is the checkpoint at the top of this file and the
 - Mathlib-dependent theorems: `pending_verification` (no local
   Mathlib build in Wave 2; CI will run `lake exe cache get` +
   `lake build`).
+
+## Integration receipt 2026-12-16 (V7-2..9 + hygiene)
+- V7-2..9 additions (Erdos406/137/373/1004, Sidon, GreenAdditive,
+  BealBounds) are kernel-checked; full `lake build` 18300 jobs green;
+  corpus 275 declarations.
+- New `scripts/axiom_sweep.py` sweeps all 275 `#print axioms` entries;
+  OK with only `propext`/`Classical.choice`/`Quot.sound` (or none), and
+  now rejects duplicate qualified names, missing declarations, and
+  non-allowlisted axioms.
+- `Wave6.lean` duplicate `HCSMath.dvd_add_nat` renamed
+  `HCSMath.dvd_add_nat_wave6` (new statement hash; freeze entry and
+  pinned freeze hash updated; old name resolves to Wave5's theorem).
+  Self-audit green: 275/201, 0 failures/0 warnings.
+- Python 201 tests OK (1 skipped, optional Z3 absent).
+- CI workflow extended: leanchecker now includes the seven new core
+  modules; a full axiom sweep step was added. Both are verified locally.
+- Not yet done: push/tag/release/publish (human gate); CI run for the
+  exact V7 commit (requires push or human dispatch); v1.0.0 freeze-window
+  elapsed; local-AI/observatory milestones (see AGENT_PLAN_V8.md).
 
 ## Environment (Wave 2 check, 2026-12-15)
 

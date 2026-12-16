@@ -69,3 +69,26 @@ Compfiles (IMO/olympiad Lean formalizations), Mathlib missing undergraduate theo
 - Sources: https://erdosproblemaday.com/day/595-k4-free-graph-not-countably-triangle-free-lean-proofs-rebuilt ;
   https://www.erdosproblems.com/595 ;
   https://github.com/google-deepmind/formal-conjectures/blob/main/FormalConjectures/ErdosProblems/595.lean
+
+## 2026-12-16 addendum (web recheck)
+
+No new sponsor award. Full source table: [WEB_RECHECK_2026-12-16.md](WEB_RECHECK_2026-12-16.md).
+- Riemann hypothesis: Alpöge/Claude claim 2026-11-20; Lean FRO + Mathlib
+  Initiative joint certification 2026-11-21; written accounts/preprints
+  (Liu 603 pp., Li 665 pp.); G.R.H. Polymath; CMI statement 2026-12-04
+  (historic significance, evaluation unhurried, no acceptance/award).
+  Status: machine-checked, not refereed → `claimed / unverified` for prize.
+- Navier–Stokes: Alpöge/Buckmaster 2026-11-20 unforced-blowup claim,
+  partly checked; key certificate not released/interval step not
+  formalized; no award. OpenAI forced-blowup 2026-09-08 disputed; forced
+  case is not the Clay problem.
+- Beal: OpenAI 2026-12-14; MIT/Sutherland checks 2026-12-15 rebuilt
+  925 modules/176,218 lines (Lean 4.34.1, Mathlib d13f23b7), leanchecker
+  and comparator pass; no expert review; AMS no award. Machine-checked
+  ≠ refereed ≠ prize eligible.
+- Erdős #406/#137/#373/#1004: OPEN (pages last edited 2026-04-13 /
+  2026-12-15 / 2026-12-15 / 2026-04-12). Page notes that a formalisation
+  "claims a proof" of stronger variants are not referee solutions;
+  proof claims = 0. Our files prove only the stated finite/structural
+  lemmas.
+- SorryDB direct fetch failed (transport) 2026-12-16 → unverified.

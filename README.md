@@ -14,8 +14,8 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-189%20passing-success)
-![Lean declarations](https://img.shields.io/badge/Lean%20declarations-209-blueviolet)
+![Tests](https://img.shields.io/badge/Tests-201%20passing-success)
+![Lean declarations](https://img.shields.io/badge/Lean%20declarations-275-blueviolet)
 
 </div>
 
@@ -82,7 +82,7 @@ distinction mechanical:
 
 ## Features
 
-- **Kernel-verified Lean corpus** — 209 theorem/lemma declarations in
+- **Kernel-verified Lean corpus** — 275 theorem/lemma declarations in
   pinned Lean v4.36.0 / Mathlib v4.36.0, each recorded proposition-by-proposition
   in [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md).
 - **Second kernel replay in CI** — core modules are additionally replayed
@@ -112,17 +112,17 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.36** (latest release). Corpus: **209** Lean declarations.
-Tests: **189** automated Python tests (1 skipped when the optional Z3
+Version **0.6.36** (latest release). Corpus: **275** Lean declarations.
+Tests: **201** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
 How to read these numbers:
 
-- **209 declarations** counts every `theorem`/`lemma` line. Most are
+- **275 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
-  works. They are not 209 discoveries, and none solves a prize problem.
-- **189 tests** check the *Python engine* (parser, checker, search, API,
+  works. They are not 275 discoveries, and none solves a prize problem.
+- **201 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
 - The graphics below are **regenerated from the actual files** on every

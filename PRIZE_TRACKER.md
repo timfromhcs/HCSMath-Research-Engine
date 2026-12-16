@@ -35,3 +35,23 @@ No new sponsor award found. Dec 2026 Beal/abc/Riemann/Navier-Stokes
 claims remain `claimed / unverified`; Clay/AMS/Erdős payment requires
 refereed publication + acceptance/waiting rules. Details and sources:
 [research/BIG_PROBLEMS_2026-12-15.md](research/BIG_PROBLEMS_2026-12-15.md).
+
+## Re-check 2026-12-16 (web recheck)
+
+No new sponsor award found. Full details in
+[research/WEB_RECHECK_2026-12-16.md](research/WEB_RECHECK_2026-12-16.md):
+- RH (Alpöge/Claude, 2026-11-20) machine-checked/certified by the Lean
+  FRO + Mathlib Initiative (2026-11-21), written accounts/preprints,
+  G.R.H. Polymath; CMI statement 2026-12-04 calls it historically
+  significant, evaluation unhurried, no acceptance/award.
+- Navier–Stokes (Alpöge/Buckmaster, 2026-11-20) partly checked; key
+  certificate not released/interval step not formalized; no award.
+  OpenAI forced-blowup claim (2026-09-08) disputed; forced case ≠ Clay.
+- Beal (OpenAI, 2026-12-14): MIT/Sutherland checks 2026-12-15 rebuilt
+  925 modules/176,218 lines (Lean 4.34.1/Mathlib d13f23b7); leanchecker
+  and comparator pass; no expert review; AMS no award.
+- Erdős #406/#137/#373/#1004 remain OPEN. The pages' notes that a
+  formalisation "claims a proof" of stronger variants are not referee
+  solutions; proof claims = 0. Our Lean files prove only the stated
+  finite/structural lemmas.
+- SorryDB direct fetch failed (transport error) on 2026-12-16 → unverified.

@@ -41,6 +41,9 @@ order by [AGENT_PLAN_V6.md](AGENT_PLAN_V6.md) (same date:
 Lead = Runner+Builder, Helper = Hypothesis Finder; claim taxonomy
 claimed_unbuilt/built_kernel_checked/refereed/prize_eligible;
 v1.0.0 gate checklist in PLAN V6 §1).
+As of 2026-12-16, AGENT_PLAN_V7.md and AGENT_PLAN_V8.md supersede
+the execution order of V1–V6; V8 is the active masterplan (same
+roles/taxonomy; HARD gates G0–G12 in PLAN V8 §0).
 The hard rules above and below remain unchanged and override both
 plans. Repo invariants are also enforced mechanically by
 `scripts/self_audit.py` in tests/CI.
