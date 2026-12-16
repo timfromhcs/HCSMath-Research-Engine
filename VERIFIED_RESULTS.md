@@ -671,3 +671,36 @@ at the end of the file is recorded here.
   `hcsmath translate "n equals n implies n equals 0"` → exit 0 with
   ASCII fallback `(n = n) -> (n = 0)`.
 - Corpus total unchanged: 280 formally verified declarations; tests 206.
+
+## V7-12 Erdős #373 third-factor example + 281/206 docs sync (2026-12-16)
+- New theorem in `lean/HCSMath/Erdos373.lean`:
+  `erdos373_example_10_three_factor : fact373 10 = fact373 7 * fact373 5 * fact373 3 := by decide`
+  (10! = 7!·5!·3!), alongside the existing `erdos373_example_10`
+  (10! = 7!·6!).
+- Kernel-checked: `lake build HCSMath.Erdos373` exit 0 (2.2 s) and full
+  `lake build` exit 0 (18300 jobs).
+- Evidence: `scripts/axiom_sweep.py` → OK 281/281 (allowed axioms only,
+  zero `sorryAx`); `scripts/self_audit.py` → 281/206/265 green;
+  full Python suite 206 OK (1 skipped).
+- Exact scope: a finite factorial-decomposition example; Erdős #373 itself
+  remains open and no prize/full-conjecture claim is made.
+
+## V7-13 Erdos137 k=5, Erdos1004 K=6, fuzz + offline fixture suites (2026-12-16)
+- `lean/HCSMath/Erdos137.lean`: new
+  `erdos137_k5_le_20` (products of 5 consecutive integers, n ≤ 20, all
+  non-powerful; `by decide`); header corrected to k=3 n≤30, k=4 n≤12,
+  k=5 n≤20 (the old header's 100/30 did not match the file).
+- `lean/HCSMath/Erdos1004.lean`: new
+  `erdos1004_run_k6_n16` (`distinctPhiRun 16 6 = true`; K=6 witness);
+  header updated to K=6 (n=16).
+- Kernel-checked: both modules and full `lake build` exit 0
+  (18300 jobs); `scripts/axiom_sweep.py` → OK 283/283 (allowed axioms
+  only, zero `sorryAx`); `scripts/self_audit.py` → 283/214/268 green.
+- Engine: new `tests/test_fuzz.py` (seeded 400-case parse→print→parse
+  fixpoint, 300-case JSON round-trip, 200-case acceptance; 3 tests) and
+  offline fixtures `tests/fixtures/{formal_conjectures,sorrydb,compfiles}.json`
+  plus `tests/test_fixtures.py` (5 tests: CONJECTURE status, provenance
+  hashes, no kernel check, determinism, origin rejection). Full suite
+  214 OK (1 skipped).
+- Exact scope: finite/structural sub-lemmas and engine tests only;
+  Erdős #137/#1004 full conjectures remain OPEN; no prize claim.

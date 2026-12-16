@@ -10,7 +10,7 @@
   - Status of full conjecture: OPEN (2026-12-16).
   - Scope of this file: standalone Euler totient `phi1004`, general
     bounds (`phi1004 n ≤ n`, `0 < n → 0 < phi1004 n`), and kernel-checked
-    distinct-totient run witnesses up to K=5 ONLY.
+    distinct-totient run witnesses up to K=6 (n=16 for K=6) ONLY.
     Erdős #1004 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos1004.lean
 -/
@@ -64,5 +64,7 @@ theorem phi1004_pos (n : Nat) (hn : 0 < n) : 0 < phi1004 n := by
 theorem erdos1004_run_k3_n4 : distinctPhiRun 4 3 = true := by decide
 
 theorem erdos1004_run_k5_n10 : distinctPhiRun 10 5 = true := by decide
+
+theorem erdos1004_run_k6_n16 : distinctPhiRun 16 6 = true := by decide
 
 end HCSMath

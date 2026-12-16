@@ -1,0 +1,8 @@
+{
+  "title": "Erdos 406 finite classification (offline fixture)",
+  "origin": "formal_conjectures",
+  "source_url": "https://erdosproblems.com/406",
+  "date_checked": "2026-12-16",
+  "proposition_text": "forall n : Nat, n <= 20 -> (n = 0 or n = 2 or n = 8)",
+  "lean_source": "theorem erdos406_fixture : forall n : Nat, n <= 20 -> (n = 0 or n = 2 or n = 8) := by sorry"
+}

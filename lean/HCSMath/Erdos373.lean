@@ -88,6 +88,10 @@ theorem erdos373_example_10 :
     fact373 10 = fact373 7 * fact373 6 := by
   decide
 
+theorem erdos373_example_10_three_factor :
+    fact373 10 = fact373 7 * fact373 5 * fact373 3 := by
+  decide
+
 theorem erdos373_example_9 :
     fact373 9 = fact373 7 * fact373 3 * fact373 3 * fact373 2 := by
   decide

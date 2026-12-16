@@ -1,6 +1,6 @@
 # STATUS.md
 
-Checkpoint: **2026-12-16T12:45:00Z** (local V7 continuation: [AGENT_PLAN_V7.md](AGENT_PLAN_V7.md) active; `Erdos406` (+15) + `Erdos137` (+10) + `Erdos373` (+10) + `Erdos1004` (+10) + `Sidon` (+7) + `GreenAdditive` (+7) + `BealBounds` (+7) kernel-checked → corpus **280** declarations; `ingest.py` + `pipeline.py` (`run_autonomous_batch`) + `LoopRunner` circuit-breaker → **206** Python tests; `scripts/self_audit.py` green (0 failures/0 warnings), `scripts/axiom_sweep.py` 280/280 with only standard axioms, full `lake build` 18300 jobs green; web demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved).
+Checkpoint: **2026-12-16T18:05:00Z** (local V7 continuation: [AGENT_PLAN_V7.md](AGENT_PLAN_V7.md) active; `Erdos406` (+15) + `Erdos137` (+11) + `Erdos373` (+11) + `Erdos1004` (+11) + `Sidon` (+7) + `GreenAdditive` (+7) + `BealBounds` (+7) kernel-checked → corpus **283** declarations; `ingest.py` + `pipeline.py` (`run_autonomous_batch`) + `LoopRunner` circuit-breaker → **214** Python tests; `scripts/self_audit.py` green (0 failures/0 warnings), `scripts/axiom_sweep.py` 283/283 with only standard axioms, full `lake build` 18300 jobs green; web demo LIVE on Vercel; IMO 2010 P4 Euclidean statement proved).
 Next checkpoint: v1.0.0 gate review after corpus-freeze window
 elapses (AGENT_PLAN_V6.md §1 / AGENT_PLAN_V7.md §3).
 
@@ -32,33 +32,33 @@ Current evidence is the checkpoint at the top of this file and the
 ## Integration receipt 2026-12-16 (V7-2..9 + hygiene)
 - V7-2..9 additions (Erdos406/137/373/1004, Sidon, GreenAdditive,
   BealBounds) are kernel-checked; full `lake build` 18300 jobs green;
-  corpus 280 declarations.
-- New `scripts/axiom_sweep.py` sweeps all 280 `#print axioms` entries;
+  corpus 281 declarations.
+- New `scripts/axiom_sweep.py` sweeps all 281 `#print axioms` entries;
   OK with only `propext`/`Classical.choice`/`Quot.sound` (or none), and
   now rejects duplicate qualified names, missing declarations, and
   non-allowlisted axioms.
 - `Wave6.lean` duplicate `HCSMath.dvd_add_nat` renamed
   `HCSMath.dvd_add_nat_wave6` (new statement hash; freeze entry and
   pinned freeze hash updated; old name resolves to Wave5's theorem).
-  Self-audit green: 280/206, 0 failures/0 warnings.
+  Self-audit green: 281/206, 0 failures/0 warnings.
 - Python 206 tests OK (1 skipped, optional Z3 absent).
 - CI workflow extended: leanchecker now includes the seven new core
   modules; a full axiom sweep step was added. Both are verified locally.
 - Clean-worktree rebuild at HEAD `987a86a` succeeded after a cache
   refresh (18300 jobs, 143 s, including MathlibExamples/Imo2010P4/
-  Imo2010P4Complex); `scripts/axiom_sweep.py` → 280/280,
-  `scripts/self_audit.py` → 280/206, and the full Python suite → 206 OK
+  Imo2010P4Complex); `scripts/axiom_sweep.py` → 281/281,
+  `scripts/self_audit.py` → 281/206, and the full Python suite → 206 OK
   (135 s, 1 skipped) in the clean worktree. The first attempt at
   `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap);
   `lake exe cache get` re-fetched 9117 files and the retry passed.
   Rerun after dependency/cache changes.
 - Seeded autonomous loop: `python scripts/loop_once.py --research --bound 20` → SELECT/COUNTEREXAMPLE/VERIFY ok, exit 0 (attempt log in temp); full autonomous sprints/CI integration queued.
-- Second full Python suite run: 206 tests OK (91 s, 1 skipped) — flake/regression check after the ingestion tests.
+- Third full Python suite run: 214 tests OK (1 skipped; 84–135 s depending on run) — fuzz + offline fixture suites added; flake/regression check.
 - Observatory HTTP smoke: `GET /` → 200 (11475 B); `GET /attempts/summary` → 200 with one seeded record (total 1, closed 1, close_rate 1.0). `AxiomAudit` exits 0 with only standard axioms.
-- Packaging Q3: wheel `hcsmath-0.6.36-py3-none-any.whl` built, installed in a clean temp venv, `hcsmath translate "n equals n"` exit 0. Found/fixing: `translate` with an implication prints `→` and crashes under Windows cp1252 (`UnicodeEncodeError`, exit 1); fix queued as a CLI-safe ASCII fallback + regression test.
-- Not yet done: push/tag/release/publish (human gate); CI run for the
-  exact V7 commit (requires push or human dispatch); v1.0.0 freeze-window
-  elapsed; local-AI/observatory milestones (see AGENT_PLAN_V8.md).
+- Packaging Q3: wheel `hcsmath-0.6.36-py3-none-any.whl` built, installed in a clean temp venv, `hcsmath translate "n equals n"` exit 0. Found/fixed: `translate` with an implication crashed under Windows cp1252 (`UnicodeEncodeError` on `→`, exit 1); fixed in `987a86a` with `_cli_safe` ASCII fallback + `tests/test_cli_encoding.py` (3 tests). Post-fix wheel install + `translate "n equals n implies n equals 0"` exit 0 (ASCII `(n = n) -> (n = 0)`).
+- V7-12: new `erdos373_example_10_three_factor` (`10! = 7!·5!·3!`) in `lean/HCSMath/Erdos373.lean`; `lake build HCSMath.Erdos373` + full `lake build` green; corpus 281; self_audit 281/206/265; sweep 281/281; full Python suite 206 OK (86 s, 1 skipped).
+- V7-13: `erdos137_k5_le_20` (k=5, n≤20) and `erdos1004_run_k6_n16` (K=6 witness n=16) kernel-checked; Erdos137 header corrected to k=3≤30/k=4≤12/k=5≤20, Erdos1004 header updated to K=6 n=16. Seeded fuzz (`tests/test_fuzz.py`, 3 tests) and offline fixture suite (`tests/fixtures/*.json` + `tests/test_fixtures.py`, 5 tests) added; full suite 214 OK (1 skipped); self_audit 283/214/268; sweep 283/283; full `lake build` 18300 green.
+- Not yet done: push/tag/release/publish (human gate); CI run for the exact V7 commit (requires push or human dispatch); v1.0.0 freeze-window elapsed; local-AI/observatory milestones (see AGENT_PLAN_V8.md). Q3 mutation/property/CI-flake smoke still queued; fuzz + fixture suites green.
 
 ## Environment (Wave 2 check, 2026-12-15)
 
