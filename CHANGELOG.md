@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.33 — 2026-12-16
+
+- F-H11 fix (Helper hunt round 12): exists in negative position
+  now warns with reversed-artefact text (spurious bounded pass),
+  distinct from positive-position F-H8. Hunt round 12 merged
+  with Lead runner receipt (5/5 predictions confirmed).
+
 ## v0.6.32 — 2026-12-16
 
 - Freeze extractor hardening (auditor round 10): char-literal-aware
