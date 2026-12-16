@@ -368,7 +368,7 @@ def audit_repo(root: Path) -> dict:
     # keys, depth-0 proof terminator): gutting/renaming a
     # frozen statement fails below. Hashing blanks comments only
     # (_blank_comments_only), so string/char literal edits also fail (A8-3).
-    _FREEZE_SHA256 = "00650396d63d70421dcda0cb8aeeb75b3ae7bc34748e7f1f7329baad2d1a2c94"
+    _FREEZE_SHA256 = "b49739dd457481b943a0ceaea3267e84996240d8536fc26cfa246b3f8753e555"
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.

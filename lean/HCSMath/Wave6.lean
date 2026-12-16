@@ -31,7 +31,7 @@ theorem mul_le_mul_left_nat {a b : Nat} (h : a ≤ b) (c : Nat) :
 
 theorem dvd_mul_right_nat (a b : Nat) : a ∣ a * b := ⟨b, rfl⟩
 
-theorem dvd_add_nat {a b c : Nat} (hb : a ∣ b) (hc : a ∣ c) :
+theorem dvd_add_nat_wave6 {a b c : Nat} (hb : a ∣ b) (hc : a ∣ c) :
     a ∣ b + c := by
   obtain ⟨x, rfl⟩ := hb
   obtain ⟨y, rfl⟩ := hc
@@ -58,7 +58,7 @@ end HCSMath
 #print axioms HCSMath.add_le_add_right_nat
 #print axioms HCSMath.mul_le_mul_left_nat
 #print axioms HCSMath.dvd_mul_right_nat
-#print axioms HCSMath.dvd_add_nat
+#print axioms HCSMath.dvd_add_nat_wave6
 #print axioms HCSMath.pow_one_nat_wave6
 #print axioms HCSMath.sq_nonneg_nat_wave6
 #print axioms HCSMath.list_length_append_wave6
