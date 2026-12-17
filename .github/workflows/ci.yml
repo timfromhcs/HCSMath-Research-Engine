@@ -84,12 +84,31 @@ jobs:
           lean lean/HCSMath/Wave5.lean
           lean lean/HCSMath/Wave6.lean
           lean lean/HCSMath/Wave7.lean
-      - name: Fetch Mathlib oleans and build
+      - name: Fetch Mathlib oleans
         working-directory: lean
-        timeout-minutes: 60
+        timeout-minutes: 30
+        run: lake exe cache get
+
+      - name: Build light modules (all except Erdos406/Erdos137)
+        working-directory: lean
+        timeout-minutes: 30
         run: |
-          lake exe cache get
-          lake build
+          lake build HCSMath.Basic HCSMath.Wave5 HCSMath.Wave6 HCSMath.Wave7 \
+            HCSMath.Wave8 HCSMath.Wave9 HCSMath.Wave10 HCSMath.Wave11 \
+            HCSMath.Wave12 HCSMath.Wave13 HCSMath.Wave14 HCSMath.Wave15 \
+            HCSMath.Erdos373 HCSMath.Erdos1004 HCSMath.Sidon \
+            HCSMath.GreenAdditive HCSMath.BealBounds \
+            HCSMath.Imo2010P4 HCSMath.Imo2010P4Complex \
+            HCSMath.Imo2010P4Bridge HCSMath.AmGm HCSMath.MathlibExamples
+
+      - name: Build heavy modules one at a time (bounded memory)
+        working-directory: lean
+        timeout-minutes: 45
+        env:
+          LEAN_NUM_THREADS: "1"
+        run: |
+          lake build HCSMath.Erdos406
+          lake build HCSMath.Erdos137
       - name: Axiom audit (core theorems)
         working-directory: lean
         run: lake env lean HCSMath/AxiomAudit.lean
