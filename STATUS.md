@@ -21,6 +21,8 @@ release assets wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows,
 release-wheel attestation honestly noted there). C3 slice released as
 v0.6.38 follow-up in the same pipeline.
 
+Checkpoint: **2026-12-17 (v0.6.43 / `079d2d0`; freeze v5 at `93def71`, hunt18 at `4f7256f`)** — HEAD `079d2d0` on `agent/lead-freeze-ext` (1 commit after tag `v0.6.43` `4f7256f`): freeze v5 201→298 pinned at `93def71` (A15-2 explicit re-hash `a1453caaca8a8e74b2dc5164373ec039ce3896f29b1085b717ad032c854e185b`), A15-5 depth regression tests; hunt18 F-H13/F-H14 fixes at `4f7256f`; attestation #17 at `079d2d0`. Local: build 18300 green, suite 218 OK (1 skipped, 81.7 s, exit 0), sweep OK 298/298, self_audit 298/218/276 ok; leanchecker 19/19 replay at `441cc8d` (Lean unchanged through `079d2d0`) running; CI 49961840337 green for v0.6.43; tag `v0.6.43` at `4f7256f`. Earlier 285/215/f5a4ed2 receipts are historical and superseded by this line.
+
 ## Wave status
 
 | Wave | Scope | Status |

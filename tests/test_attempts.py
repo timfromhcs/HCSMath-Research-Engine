@@ -46,6 +46,13 @@ class TestAttemptLog(unittest.TestCase):
                 # Auditor A14-5: valid-JSON non-record lines are corrupt.
                 f.write("not json{\n123\n[]\n")
                 f.write('{"outcome": [], "depth": "x"}\n\n')
+            # Auditor A16-4: invalid UTF-8 log tolerated, not a crash.
+            bad = Path(td) / "bad.jsonl"
+            bad.write_bytes(b'\xff\xfe{"outcome": "closed"}\n')
+            recs2, corrupt2, present2 = read_attempts_tolerant(bad)
+            self.assertEqual((recs2, corrupt2, present2), ([], 1, True))
+            with self.assertRaises(TypeError):
+                append_attempts(p, [AttemptRecord(h1, "omega", "closed", -1)])
             records, corrupt, present = read_attempts_tolerant(p)
             self.assertTrue(present)
             self.assertEqual((len(records), corrupt), (3, 4))

@@ -409,14 +409,26 @@ def audit_repo(root: Path) -> dict:
             if not ln or ln.startswith("#"):
                 continue
             parts = ln.rsplit(":", 1)
-            if len(parts) != 2 or len(parts[1]) != 64:
+            # Auditor A16-1: 64-hex validation + duplicate-key detection.
+            if (len(parts) != 2 or len(parts[1]) != 64
+                    or any(c not in "0123456789abcdef" for c in parts[1])):
                 failures.append(f"malformed freeze entry: {ln[:80]!r}")
+                continue
+            if parts[0] in frozen:
+                failures.append(f"duplicate frozen key: {parts[0]}")
                 continue
             frozen[parts[0]] = parts[1]
         current: dict[str, str] = {}
         for f in (root / "lean/HCSMath").glob("*.lean"):
             blanked = _blank_comments_only(_safe_read(f))
-            for qname, shash in _theorem_statements(blanked):
+            try:
+                scanned = list(_theorem_statements(blanked))
+            except ValueError as e:
+                # Auditor A16-1: malformed Lean = recorded failure,
+                # not an audit-killing exception.
+                failures.append(f"freeze scan failed for {f.name}: {e}")
+                continue
+            for qname, shash in scanned:
                 key = f"{f.name}:{qname}"
                 if key in current:
                     failures.append(f"duplicate theorem key in freeze scan: {key}")

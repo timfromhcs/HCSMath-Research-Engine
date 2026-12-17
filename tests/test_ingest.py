@@ -96,6 +96,24 @@ class TestIngest(unittest.TestCase):
             "date_checked": "2026-12-17"})
         self.assertTrue(task.has_sorry)
 
+    def test_ingest_a16_residuals(self):
+        # Auditor A16-2: hostless https URL and non-ISO date rejected;
+        # non-string proposition_text tolerated as unparsed.
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(
+                title="t", lean_source="theorem t : True := trivial",
+                source_url="https:foo", date_checked="2026-12-17")
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(
+                title="t", lean_source="theorem t : True := trivial",
+                source_url="https://example.org/x",
+                date_checked="17 Dec 2026")
+        target = ingest_lean_conjecture(
+            title="t", lean_source="theorem t : True := trivial",
+            source_url="https://example.org/x",
+            date_checked="2026-12-17", proposition_text=123)
+        self.assertIsNone(target.parsed_ast)
+
     def test_ingest_rejects_missing_provenance_or_unknown_origin(self):
         with self.assertRaises(ValueError):
             ingest_lean_conjecture(

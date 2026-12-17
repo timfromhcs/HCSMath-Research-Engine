@@ -129,6 +129,15 @@ class TestCounterexample(unittest.TestCase):
         ast = parse_natural_language("for all natural n, n - 1 <= n")
         self.assertEqual(search_counterexample(ast, 10).status, "none_within_bound")
 
+    def test_semantics_divides_zero_and_truncated_subtraction(self):
+        # Auditor A16-5: targeted semantics checks (Lean Nat semantics).
+        from hcsmath.translator import parse_lean as _pl
+        self.assertTrue(evaluate(_pl("0 ∣ 0"), {}))
+        self.assertFalse(evaluate(_pl("0 ∣ 5"), {}))
+        self.assertTrue(evaluate(_pl("3 ∣ 0"), {}))
+        self.assertTrue(evaluate(_pl("2 - 5 = 0"), {}))
+        self.assertTrue(evaluate(_pl("5 - 2 = 3"), {}))
+
     def test_evaluate_divides_zero(self):
         from hcsmath.ast_nodes import Divides, NatLit
         self.assertTrue(evaluate(Divides(NatLit(0), NatLit(0)), {}))
