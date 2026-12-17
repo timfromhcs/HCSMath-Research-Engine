@@ -660,3 +660,12 @@ Current evidence is the checkpoint at the top of this file and the
   (tag b2e8512, 09:28:43Z; 319/251/0.6.71). Queue: next n≤240 or k=17
   -> v0.6.73. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.72 pending; k16 on main 252e17c; n240 next) — CURRENT
+
+- Note: k=16 was cherry-picked onto main @ 252e17c (321/251/0.6.72 content)
+  before the v0.6.72 tag, so v0.6.72 will contain n≤216 + k=16 (321),
+  not 320; the queue is adjusted: n≤240 prep -> v0.6.73 (322).
+  `agent/lead-erdos137-k16` @ faff7ac has the same k16 content (321).
+  CI on 80c0db0 was stuck zero-step; retrigger via this docs push.
+  SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
