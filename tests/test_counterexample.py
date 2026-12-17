@@ -45,6 +45,20 @@ class TestCounterexample(unittest.TestCase):
         res2 = search_counterexample(top, bound=10)
         self.assertIsNotNone(res2.bound_coupling_warning)
         self.assertIn("F-H8", res2.bound_coupling_warning)
+        # A13-2 / hunt15 target 4: both exists polarities named.
+        both = parse_lean("(∃ k : Nat, k = 100) ∧ ¬ (∃ k : Nat, k = 100)")
+        resb = search_counterexample(both, bound=10)
+        self.assertIn("F-H8", resb.bound_coupling_warning)
+        self.assertIn("F-H11", resb.bound_coupling_warning)
+        # A12-4 cross-family join (hunt15 targets 1+3) via search API.
+        cross = parse_lean("(¬ (∀ n : Nat, n ≤ 50)) ∧ ¬ (∃ k : Nat, k = 100)")
+        resc = search_counterexample(cross, bound=10)
+        self.assertIn("F-H9/F-H10", resc.bound_coupling_warning)
+        self.assertIn("F-H11", resc.bound_coupling_warning)
+        triple = parse_lean("(¬ (∀ n : Nat, n ≤ 50)) ∧ ¬ (∃ k : Nat, k = 100) ∧ ∀ m : Nat, ∃ j : Nat, j = m + 100")
+        rest = search_counterexample(triple, bound=10)
+        for tag in ("F-H7", "F-H9/F-H10", "F-H11"):
+            self.assertIn(tag, rest.bound_coupling_warning)
     def test_counterexample_found(self):
         ast = parse_natural_language("for all natural n, n + 1 = n")
         r = search_counterexample(ast, bound=10)
