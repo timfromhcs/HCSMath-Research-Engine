@@ -467,3 +467,18 @@ Current evidence is the checkpoint at the top of this file and the
   REAUDIT33 + this addendum committed on main (see commit). origin/main
   was @ v0.6.59 (61ee05f) before this merge. A18 deferred.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+
+## Addendum 2026-12-17 (v0.6.60 pushed @ a7779f1; k=10 rebuilt clean on k10b) — CURRENT
+
+- v0.6.60 (Erdos406 n≤72 + Q-H4 dedupe, 307/251/0.6.60) merged
+  a7779f1/2496420 and pushed; v0.6.60 TAG/RELEASE still pending (G7;
+  CI runs in progress, Auto Release was on 61ee05f/v0.6.59). Re-audit33
+  clean @ a7779f1 content (self_audit OK 307/251/0.6.60, suite 251 OK,
+  no sorry/admit). Note: old `agent/lead-erdos137-k10` branch was
+  contaminated by parallel Q-H4 commit fa8b4a1 (305/0.6.57) — do NOT
+  merge; `agent/lead-erdos137-k10b` rebuilt from main: `erdos137_k10_le_180`
+  (k=10, 1 ≤ n ≤ 180; header to k=10), build/sweep OK (308), docs synced
+  (README 308, CHANGELOG Unreleased), self_audit 308/251/0.6.60 OK.
+  Awaiting v0.6.60 tag/release → merge/bump 0.6.61/push. Queue: n≤88 or
+  k=11. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
