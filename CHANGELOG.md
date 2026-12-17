@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.48 — 2026-12-17
+
+- Hunt23: env-copy work charged in Sum/quantifier loops (F-H22),
+  iterative free_variables + parse depth cap 400 (F-H23), negative
+  Sum bounds guarded at API level (F-H24). F-H21 parser backtracking
+  not reproduced at Runner (no parser rewrite). Tests: 227.
+
 ## v0.6.47 — 2026-12-17
 
 - Hunt21 F-H17: global evaluation work budget threaded through
