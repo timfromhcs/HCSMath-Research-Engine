@@ -1353,3 +1353,21 @@ Current evidence is the checkpoint at the top of this file and the
   n1176+k47 (382) -> v0.6.112. SorryDB live ingestion still unverified; Q8
   deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.110 merged n1128+k45, 378; n1152/k46 queue) — CURRENT
+
+- v0.6.110 (n≤1128 + k=45 bundle, 378/251/0.6.110) merged in this merge
+  (branch agent/lead-erdos406-n1128-k45: `erdos406_le_1128` +
+  `erdos137_k45_le_180`); v0.6.109 was merged
+  (tag 6563b73; 376/251/0.6.109), release pending CI. Queue: v0.6.110 bundle
+  (378); then n1152+k46 (380) -> v0.6.111; n1176+k47 (382) -> v0.6.112.
+  SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.110 pushed PENDING_SHA, 378; n1152+k46 prep) — CURRENT
+
+- v0.6.110 (n≤1128 + k=45 bundle, 378/251/0.6.110) merged and pushed;
+  CI/Packaging running, tag/release pending (G7).
+  Next prep n1152+k46 (380) -> v0.6.111: generator gen_n1152_k46.py written
+  (`erdos406_le_1152` + `erdos137_k46_le_180`); build/sweep/docs after release.
+  Queue: v0.6.111 = n1152+k46 bundle (380); then n1176+k47 (382) -> v0.6.112.
+  SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.

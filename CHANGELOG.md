@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.110 — 2026-12-17
+
+- `erdos406_le_1128`: classification extended n ≤ 1104 -> n ≤ 1128
+  (1129 decidable cases + omega); header updated. Corpus 378. Tests: 251.
+- `erdos137_k45_le_180`: no powerful product of 45 consecutive integers
+  for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=45.
+  Corpus 378 (combined). Tests: 251.
+
 ## v0.6.109 — 2026-12-17
 
 - `erdos406_le_1104`: classification extended n ≤ 1080 -> n ≤ 1104
@@ -16,7 +24,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=44.
   Corpus 376 (combined). Tests: 251.
 
-## v0.6.108## v0.6.108 — 2026-12-17
+## v0.6.108 — 2026-12-17
 
 - `erdos406_le_1080`: classification extended n ≤ 1056 -> n ≤ 1080
   (1081 decidable cases + omega); header updated. Corpus 374. Tests: 251.
@@ -24,7 +32,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=43.
   Corpus 374 (combined). Tests: 251.
 
-## v0.6.107## v0.6.107 — 2026-12-17
+## v0.6.107 — 2026-12-17
 
 - `erdos406_le_1056`: classification extended n ≤ 1032 -> n ≤ 1056
   (1057 decidable cases + omega); header updated. Corpus 372. Tests: 251.
@@ -32,7 +40,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=42.
   Corpus 372 (combined). Tests: 251.
 
-## v0.6.106## v0.6.106 — 2026-12-17
+## v0.6.106 — 2026-12-17
 
 - `erdos406_le_1032`: classification extended n ≤ 1008 -> n ≤ 1032
   (1033 decidable cases + omega); header updated. Corpus 370. Tests: 251.
@@ -40,7 +48,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=41.
   Corpus 370 (combined). Tests: 251.
 
-## v0.6.105## v0.6.105 — 2026-12-17
+## v0.6.105 — 2026-12-17
 
 - `erdos406_le_1008`: classification extended n ≤ 984 -> n ≤ 1008
   (1009 decidable cases + omega); header updated. Corpus 368. Tests: 251.
@@ -48,7 +56,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=40.
   Corpus 368 (combined). Tests: 251.
 
-## v0.6.104## v0.6.104 — 2026-12-17
+## v0.6.104 — 2026-12-17
 
 - `erdos406_le_984`: classification extended n ≤ 960 -> n ≤ 984
   (985 decidable cases + omega); header updated. Corpus 366. Tests: 251.
@@ -56,7 +64,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=39.
   Corpus 366 (combined). Tests: 251.
 
-## v0.6.103## v0.6.103 — 2026-12-17
+## v0.6.103 — 2026-12-17
 
 - `erdos406_le_960`: classification extended n ≤ 936 -> n ≤ 960
   (961 decidable cases + omega); header updated. Corpus 364. Tests: 251.
@@ -64,7 +72,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=38.
   Corpus 364 (combined). Tests: 251.
 
-## v0.6.102## v0.6.102 — 2026-12-17
+## v0.6.102 — 2026-12-17
 
 - `erdos406_le_936`: classification extended n ≤ 912 -> n ≤ 936
   (937 decidable cases + omega); header updated. Corpus 362. Tests: 251.
@@ -72,12 +80,12 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=37.
   Corpus 362 (combined). Tests: 251.
 
-## v0.6.101## v0.6.101 — 2026-12-17
+## v0.6.101 — 2026-12-17
 
 - `erdos406_le_912`: classification extended n ≤ 888 -> n ≤ 912
   (913 decidable cases + omega); header updated. Corpus 360. Tests: 251.
 
-## v0.6.100## v0.6.100 — 2026-12-17
+## v0.6.100 — 2026-12-17
 
 - `erdos406_le_888`: classification extended n ≤ 864 -> n ≤ 888
   (889 decidable cases + omega); header updated. Corpus 359. Tests: 251.
@@ -85,12 +93,12 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=36.
   Corpus 359 (combined). Tests: 251.
 
-## v0.6.99## v0.6.99 — 2026-12-17
+## v0.6.99 — 2026-12-17
 
 - `erdos406_le_864`: classification extended n ≤ 840 -> n ≤ 864
   (865 decidable cases + omega); header updated. Corpus 357. Tests: 251.
 
-## v0.6.98## v0.6.98 — 2026-12-17
+## v0.6.98 — 2026-12-17
 
 - `erdos406_le_840`: classification extended n ≤ 816 -> n ≤ 840
   (841 decidable cases + omega); header updated. Corpus 356. Tests: 251.
@@ -98,12 +106,12 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=35.
   Corpus 356 (combined). Tests: 251.
 
-## v0.6.97## v0.6.97 — 2026-12-17
+## v0.6.97 — 2026-12-17
 
 - `erdos406_le_816`: classification extended n ≤ 792 -> n ≤ 816
   (817 decidable cases + omega); header updated. Corpus 354. Tests: 251.
 
-## v0.6.96## v0.6.96 — 2026-12-17
+## v0.6.96 — 2026-12-17
 
 - `erdos406_le_792`: classification extended n ≤ 768 -> n ≤ 792
   (793 decidable cases + omega); header updated. Corpus 353. Tests: 251.
@@ -111,12 +119,12 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=34.
   Corpus 353 (combined). Tests: 251.
 
-## v0.6.95## v0.6.95 — 2026-12-17
+## v0.6.95 — 2026-12-17
 
 - `erdos406_le_768`: classification extended n ≤ 744 -> n ≤ 768
   (769 decidable cases + omega); header updated. Corpus 351. Tests: 251.
 
-## v0.6.94## v0.6.94 — 2026-12-17
+## v0.6.94 — 2026-12-17
 
 - `erdos406_le_744`: classification extended n ≤ 720 -> n ≤ 744
   (745 decidable cases + omega); header updated. Corpus 350. Tests: 251.
@@ -124,12 +132,12 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=33.
   Corpus 350 (combined). Tests: 251.
 
-## v0.6.93## v0.6.93 — 2026-12-17
+## v0.6.93 — 2026-12-17
 
 - `erdos406_le_720`: classification extended n ≤ 696 -> n ≤ 720
   (721 decidable cases + omega); header updated. Corpus 348. Tests: 251.
 
-## v0.6.92## v0.6.92 — 2026-12-17
+## v0.6.92 — 2026-12-17
 
 - `erdos406_le_696`: classification extended n ≤ 672 -> n ≤ 696
   (697 decidable cases + omega); header updated. Corpus 347. Tests: 251.
@@ -137,12 +145,12 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=32.
   Corpus 347 (combined). Tests: 251.
 
-## v0.6.91## v0.6.91 — 2026-12-17
+## v0.6.91 — 2026-12-17
 
 - `erdos406_le_672`: classification extended n ≤ 648 -> n ≤ 672
   (673 decidable cases + omega); header updated. Corpus 345. Tests: 251.
 
-## v0.6.90## v0.6.90 — 2026-12-17
+## v0.6.90 — 2026-12-17
 
 - `erdos406_le_648`: classification extended n ≤ 624 -> n ≤ 648
   (649 decidable cases + omega); header updated. Corpus 344. Tests: 251.
@@ -150,12 +158,12 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=31.
   Corpus 344 (combined). Tests: 251.
 
-## v0.6.89## v0.6.89 — 2026-12-17
+## v0.6.89 — 2026-12-17
 
 - `erdos406_le_624`: classification extended n ≤ 600 -> n ≤ 624
   (625 decidable cases + omega); header updated. Corpus 342. Tests: 251.
 
-## v0.6.88## v0.6.88 — 2026-12-17
+## v0.6.88 — 2026-12-17
 
 - `erdos406_le_600`: classification extended n ≤ 576 -> n ≤ 600
   (601 decidable cases + omega); header updated. Corpus 341. Tests: 251.
@@ -163,17 +171,17 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=30.
   Corpus 341 (combined). Tests: 251.
 
-## v0.6.87## v0.6.87 — 2026-12-17
+## v0.6.87 — 2026-12-17
 
 - `erdos406_le_576`: classification extended n ≤ 552 -> n ≤ 576
   (577 decidable cases + omega); header updated. Corpus 339. Tests: 251.
 
-## v0.6.86## v0.6.86 — 2026-12-17
+## v0.6.86 — 2026-12-17
 
 - `erdos406_le_552`: classification extended n ≤ 528 -> n ≤ 552
   (553 decidable cases + omega); header updated. Corpus 338. Tests: 251.
 
-## v0.6.85## v0.6.85 — 2026-12-17
+## v0.6.85 — 2026-12-17
 
 - `erdos406_le_528`: classification extended n ≤ 504 -> n ≤ 528
   (529 decidable cases + omega); header updated. Corpus 337. Tests: 251.
@@ -181,42 +189,42 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=28.
   Corpus 337 (combined). Tests: 251.
 
-## v0.6.84## v0.6.84 — 2026-12-17
+## v0.6.84 — 2026-12-17
 
 - `erdos406_le_504`: classification extended n ≤ 480 -> n ≤ 504
   (505 decidable cases + omega); header updated. Corpus 335. Tests: 251.
 
-## v0.6.83## v0.6.83 — 2026-12-17
+## v0.6.83 — 2026-12-17
 
 - `erdos406_le_480`: classification extended n ≤ 456 -> n ≤ 480
   (481 decidable cases + omega); header updated. Corpus 334. Tests: 251.
 
-## v0.6.82## v0.6.82 — 2026-12-17
+## v0.6.82 — 2026-12-17
 
 - `erdos406_le_456`: classification extended n ≤ 432 -> n ≤ 456
   (457 decidable cases + omega); header updated. Corpus 333. Tests: 251.
 
-## v0.6.81## v0.6.81 — 2026-12-17
+## v0.6.81 — 2026-12-17
 
 - `erdos406_le_432`: classification extended n ≤ 408 -> n ≤ 432
   (433 decidable cases + omega); header updated. Corpus 332. Tests: 251.
 
-## v0.6.80## v0.6.80 — 2026-12-17
+## v0.6.80 — 2026-12-17
 
 - `erdos406_le_408`: classification extended n ≤ 384 -> n ≤ 408
   (409 decidable cases + omega); header updated. Corpus 331. Tests: 251.
 
-## v0.6.79## v0.6.79 — 2026-12-17
+## v0.6.79 — 2026-12-17
 
 - `erdos406_le_384`: classification extended n ≤ 360 -> n ≤ 384
   (385 decidable cases + omega); header updated. Corpus 330. Tests: 251.
 
-## v0.6.78## v0.6.78 — 2026-12-17
+## v0.6.78 — 2026-12-17
 
 - `erdos406_le_360`: classification extended n ≤ 336 -> n ≤ 360
   (361 decidable cases + omega); header updated. Corpus 329. Tests: 251.
 
-## v0.6.77## v0.6.77 — 2026-12-17
+## v0.6.77 — 2026-12-17
 
 - `erdos406_le_336`: classification extended n ≤ 312 -> n ≤ 336
   (337 decidable cases + omega); header updated. Corpus 328. Tests: 251.
@@ -224,17 +232,17 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=20.
   Corpus 328 (combined). Tests: 251.
 
-## v0.6.76## v0.6.76 — 2026-12-17
+## v0.6.76 — 2026-12-17
 
 - `erdos406_le_312`: classification extended n ≤ 288 -> n ≤ 312
   (313 decidable cases + omega); header updated. Corpus 326. Tests: 251.
 
-## v0.6.75## v0.6.75 — 2026-12-17
+## v0.6.75 — 2026-12-17
 
 - `erdos406_le_288`: classification extended n ≤ 264 -> n ≤ 288
   (289 decidable cases + omega); header updated. Corpus 325. Tests: 251.
 
-## v0.6.74## v0.6.74 — 2026-12-17
+## v0.6.74 — 2026-12-17
 
 - `erdos406_le_264`: classification extended n ≤ 240 -> n ≤ 264
   (265 decidable cases + omega); header updated. Corpus 324. Tests: 251.
@@ -242,7 +250,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=17.
   Corpus 324 (combined). Tests: 251.
 
-## v0.6.73## v0.6.73 — 2026-12-17
+## v0.6.73 — 2026-12-17
 
 - `erdos406_le_240`: classification extended n ≤ 216 -> n ≤ 240
   (241 decidable cases + omega); header updated. Corpus 322. Tests: 251.
@@ -250,34 +258,34 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=16.
   Corpus 322 (combined). Tests: 251.
 
-## v0.6.72## v0.6.72 — 2026-12-17
+## v0.6.72 — 2026-12-17
 
 - `erdos406_le_216`: classification extended n ≤ 192 -> n ≤ 216
   (217 decidable cases + omega); header updated. Corpus 320. Tests: 251.
 
-## v0.6.71## v0.6.71 — 2026-12-17
+## v0.6.71 — 2026-12-17
 
 - `erdos137_k15_le_180`: no powerful product of 15 consecutive integers
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=15.
   Corpus 319. Tests: 251.
 
-## v0.6.70## v0.6.70 — 2026-12-17
+## v0.6.70 — 2026-12-17
 
 - `erdos406_le_192`: classification extended n ≤ 168 -> n ≤ 192
   (193 decidable cases + omega); header updated. Corpus 318. Tests: 251.
 
-## v0.6.69## v0.6.69 — 2026-12-17
+## v0.6.69 — 2026-12-17
 
 - `erdos137_k14_le_180`: no powerful product of 14 consecutive integers
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=14.
   Corpus 317. Tests: 251.
 
-## v0.6.68## v0.6.68 — 2026-12-17
+## v0.6.68 — 2026-12-17
 
 - `erdos406_le_168`: classification extended n ≤ 144 -> n ≤ 168
   (169 decidable cases + omega); header updated. Corpus 316. Tests: 251.
 
-## v0.6.67## v0.6.67 — 2026-12-17
+## v0.6.67 — 2026-12-17
 
 - `erdos137_k13_le_180`: no powerful product of 13 consecutive integers
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=13.
@@ -299,7 +307,7 @@ green; no release spam per commit.
 - `erdos406_le_120`: classification extended n ≤ 104 -> n ≤ 120
   (121 decidable cases + omega); header updated. Corpus 312. Tests: 251.
 
-## v0.6.63## v0.6.63 — 2026-12-17
+## v0.6.63 — 2026-12-17
 
 - `erdos406_le_104`: classification extended n ≤ 88 -> n ≤ 104
   (105 decidable cases + omega); header updated. Corpus 311. Tests: 251.
@@ -307,7 +315,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=11.
   Corpus 311 (combined with n≤104). Tests: 251.
 
-## v0.6.62## v0.6.62 — 2026-12-17
+## v0.6.62 — 2026-12-17
 
 - `erdos406_le_88`: classification extended n ≤ 72 -> n ≤ 88
   (89 decidable cases + omega); header updated. Corpus 309. Tests: 251.
