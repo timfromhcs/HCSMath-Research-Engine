@@ -48,6 +48,7 @@ jobs:
   lean-build:
     name: Lean build (pinned toolchain + Mathlib)
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Cache elan toolchains and Lake packages
@@ -81,9 +82,10 @@ jobs:
           lean lean/HCSMath/Wave7.lean
       - name: Fetch Mathlib oleans and build
         working-directory: lean
+        timeout-minutes: 60
         run: |
           lake exe cache get
-          lake build
+          lake build -j 1
       - name: Axiom audit (core theorems)
         working-directory: lean
         run: lake env lean HCSMath/AxiomAudit.lean
