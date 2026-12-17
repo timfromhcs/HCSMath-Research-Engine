@@ -36,6 +36,18 @@ exit 0); leanchecker 19/19 replay at `441cc8d` (Lean unchanged through
 ok. Earlier 285/215/f5a4ed2/60f6a87 receipts are historical and
 superseded by this line.
 
+Checkpoint: **2026-12-17 (v0.6.45 `d91a899` + follow-up `5691dfc`)** —
+v0.6.45 released at merge `d91a899` (prep `8af7d02`, CI
+49966839124 green, attestation #19 `a45515e`), including `7f00e13`
+(hunt19 F-H15 e1/e2/s4 + re-audit17 A17-1..A17-5 + D43 docs; suite
+222 OK, self_audit 298/222/278 ok, build 18300/sweep 298 carry).
+Follow-up `5691dfc` (local, not pushed): A17-4 unreadable Lean now an
+explicit freeze-scan failure (`_scan_current_theorems`, first hash kept
+on duplicate) + regression test; README/web counts 223;
+self_audit 298/223/279 ok, suite 223 OK (1 skipped, 88.1 s, exit 0).
+Lean unchanged (build/sweep carry). Earlier 285/215/f5a4ed2/60f6a87/
+0040299 receipts are historical and superseded by this line.
+
 ## Wave status
 
 | Wave | Scope | Status |

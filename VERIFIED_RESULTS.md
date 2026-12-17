@@ -839,6 +839,33 @@ at the end of the file is recorded here.
   FAILED empty. Working-tree self_audit 298/220/277 ok.
 - Earlier 285/215/f5a4ed2/60f6a87 receipts are historical/superseded.
 
+## d91a899 v0.6.45 — hunt19 F-H15 + re-audit17 + D43 (2026-12-17)
+- Merge `975a274`+`8af7d02` → `d91a899` (v0.6.45), branch CI
+  49966839124 green; attestation #19 at `a45515e` (docs-only).
+- Code `7f00e13`: F-H15 e1 (Sum-cap message no huge int→str),
+  e2 (exponent bit-length cap), s4 (`search_counterexample` returns
+  `evaluation_limit` with warning+checked; hunt.py exit 3 payload);
+  A17-1 hostname/strict YYYY-MM-DD/negative SorryDB line dropped;
+  A17-2 `closed_bounded`/`closed_other` split, identity fields required
+  in tolerant reader, append validation; A17-3 per-line UTF-8/OSError;
+  A17-4 duplicate first hash; A17-5 malformed ctx goals +
+  fidelity_mismatch (DB-refutation-by-design noted).
+- Tests: 222 (suite OK, 1 skipped); self_audit 298/222/278 ok;
+  build 18300/sweep 298 carry (Lean unchanged).
+- Docs: CHANGELOG v0.6.41–43 assets/receipts, README CI through
+  v0.6.44, STATUS checkpoint,
+  `research/HUNT19_REAUDIT17_LEAD_2026-12-17.md`.
+
+## 5691dfc A17-4 unreadable Lean follow-up (2026-12-17, local)
+- `_scan_current_theorems` reads each Lean file explicitly; unreadable/
+  undecodable files record "unreadable Lean source for freeze scan"
+  instead of frozen-missing; duplicate key keeps first hash.
+- Regression `test_freeze_scan_unreadable_and_duplicate_keys`; README/web
+  counts 223; self_audit 298/223/279 ok; suite 223 OK (1 skipped,
+  88.1 s, exit 0); build 18300/sweep carry (Lean unchanged).
+- Local-only commit (not pushed); v0.6.45 release content remains the
+  222-test patch until the pipeline picks this up.
+
 ## Final clean-tree verification (docs-only receipts through 5768517; final closeout 814b2a5; code HEAD 10ae85d, 2026-12-16)
 - Clean worktree at `055a295` (parent; full build/sweep/suite): full
   `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;
