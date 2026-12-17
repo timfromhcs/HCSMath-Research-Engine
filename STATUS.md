@@ -45,8 +45,11 @@ Follow-up `5691dfc` (local, not pushed): A17-4 unreadable Lean now an
 explicit freeze-scan failure (`_scan_current_theorems`, first hash kept
 on duplicate) + regression test; README/web counts 223;
 self_audit 298/223/279 ok, suite 223 OK (1 skipped, 88.1 s, exit 0).
-Lean unchanged (build/sweep carry). Earlier 285/215/f5a4ed2/60f6a87/
-0040299 receipts are historical and superseded by this line.
+Lean unchanged (build/sweep carry). Human decision needed: include
+`5691dfc`/`79423fc`/`6d96c8e` in the next release prep/push (G4/G7) or
+keep them local-only; no push by this session. Earlier 285/215/
+f5a4ed2/60f6a87/0040299 receipts are historical and superseded by this
+line.
 
 ## Wave status
 
