@@ -996,3 +996,14 @@ Current evidence is the checkpoint at the top of this file and the
   then n720 (348) -> v0.6.93; n744+k33 (350) -> v0.6.94. SorryDB live
   ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.92 pushed 94e0e0d, 347; n720 prep) — CURRENT
+
+- v0.6.92 (n≤696 + k=32 bundle, 347/251/0.6.92) merged 94e0e0d and pushed;
+  CI/Packaging running, tag/release pending (G7).
+  `agent/lead-erdos406-n720` prep: `erdos406_le_720` (n ≤ 696 -> n ≤ 720,
+  by_cases on n≤696 + 24 explicit cases; 721 decidable + omega), build/sweep
+  green (348/251/0.6.92), docs synced (README 348, CHANGELOG Unreleased).
+  Awaiting v0.6.92 release -> merge n720/bump 0.6.93/push (348).
+  Queue: v0.6.93 = n720 (348); then n744+k33 (350) -> v0.6.94. SorryDB
+  live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
