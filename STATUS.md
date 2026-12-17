@@ -703,3 +703,13 @@ Current evidence is the checkpoint at the top of this file and the
   Queue: next n≤288 or k=18 -> v0.6.75. SorryDB live ingestion still
   unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.74 pushed c65169b, 324; n288 prep) — CURRENT
+
+- v0.6.74 (n≤264 + k17 bundle, 324/251/0.6.74) merged c65169b/8b659ef
+  and pushed; CI/Packaging running, tag/release pending (G7).
+  `agent/lead-erdos406-n288` @ d407378: `erdos406_le_288` (n ≤ 264 -> n ≤ 288,
+  289 decidable cases + omega; header updated), build/sweep green
+  (325/251/0.6.74), docs synced.
+  Awaiting v0.6.74 release -> merge n288/bump 0.6.75/push (325).
+  Queue: n≤288 or k=18. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
