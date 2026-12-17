@@ -452,7 +452,7 @@ EXE/installer — artifacts only, no publishing.
 ## Roadmap (v1.0.0 → v2.0.0)
 
 The active masterplan is [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md), with HARD gates G0–G12, milestones M0–M4, and a measurable v2.0.0 "stable" definition (no date claims).
-- **v1.0.0 gate:** all V6 §1 boxes evidenced (Mathlib CI green, self-audit 0 warnings, core `leanchecker` replay including the seven new files, artifact checksums/SLSA, corpus freeze window, coverage). Current state: all release lines on main are CI-green through v0.6.47 (V7/V8 integration merged); self-audit 0 failures/0 warnings; remaining v1.0.0 blockers are freeze-duration/coverage evidence, tracked in STATUS.md.
+- **v1.0.0 gate:** all V6 §1 boxes evidenced (Mathlib CI green, self-audit 0 warnings, core `leanchecker` replay including the seven new files, artifact checksums/SLSA, corpus freeze window, coverage). Current state: all release lines on main are CI-green through v0.6.48 (V7/V8 integration merged); self-audit 0 failures/0 warnings; remaining v1.0.0 blockers are freeze-duration/coverage evidence, tracked in STATUS.md.
 - **v1.1–v1.3:** formal-conjectures/SorryDB/Compfiles read-only adapters, external checker evaluation, attempts analytics.
 - **v1.4–v1.7:** unified `LoopRunner`/autonomous Erdős–Green–Compfiles sprints, author ≠ auditor gate, no fake `formally_verified`.
 - **v1.8–v2.0:** human-gated local-AI training/observatory, distributed agents; v2.0.0 requires ≥10 Tier-1 sub-lemmas + ≥1 benchmark target kernel-checked, independent audit, full CI/assets, zero P0 blockers.
@@ -461,7 +461,7 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 
 ## Known limitations
 
-- **CI:** green on `main` release commits through v0.6.47 (e.g. 49947664442 … 49973013004; incl. the honest encoding-fix round 49954215724); every release requires green CI on the exact commit (PLAN V8 gate G4).
+- **CI:** green on `main` release commits through v0.6.48 (v0.6.48: 49978342419/49978342470/49978827555 for a91e2b1 + 49979080448/49979080296/49979580487 for 9d5090e, all success; v0.6.47 … 49973013004; incl. the honest encoding-fix round 49954215724); every release requires green CI on the exact commit (PLAN V8 gate G4).
 - **Clean-worktree rebuild:** at HEAD `e1bb45f`, after `lake exe cache get` (9117 files), a full clean build succeeded (18300 jobs, 294 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep 285/285, self_audit 285/214/260 (clean tree; working tree 268/269 includes ignored build artifacts) and the full suite 214 OK (157 s) at that commit; **leanchecker 19/19 EXIT=0 in the clean tree (lc4)**. Earlier clean at `cd14980`: 18300 jobs, 149 s (historical receipt). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after dependency/cache changes.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.

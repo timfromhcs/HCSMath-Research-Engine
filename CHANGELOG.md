@@ -22,6 +22,11 @@ green; no release spam per commit.
   iterative free_variables + parse depth cap 400 (F-H23), negative
   Sum bounds guarded at API level (F-H24). F-H21 parser backtracking
   not reproduced at Runner (no parser rewrite). Tests: 227.
+  Corpus: 298 Lean declarations. Release v0.6.48 published
+  2026-12-17T04:50:46Z (6 assets); CI a91e2b1
+  49978342419/49978342470/49978827555 + 9d5090e
+  49979080448/49979080296/49979580487 success; attestation #22
+  (9d5090e).
 
 ## v0.6.47 — 2026-12-17
 
