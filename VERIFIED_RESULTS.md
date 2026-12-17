@@ -738,6 +738,26 @@ at the end of the file is recorded here.
 - Exact scope: finite/structural sub-lemmas only; Erdős #137/#1004 full
   conjectures remain OPEN; no prize claim.
 
+## 2026-12-17 Q1/Q3: Erdos373 n=6 exception + Erdos1004 K=8 witness
+
+- `lean/HCSMath/Erdos373.lean`: new `erdos373_six_factor_two :
+  fact373 6 = fact373 5 * fact373 3 := by decide` (6! = 5!·3!); header
+  corrected to 2 ≤ n ≤ 5 only, with n=6 explicit exception (the ≤6
+  non-existence claim is false).
+- `lean/HCSMath/Erdos1004.lean`: new `erdos1004_run_k8_n36 :
+  distinctPhiRun 36 8 = true := by decide` (K=8 witness; φ(37)..φ(44) =
+  36,18,24,16,40,12,42,20 pairwise distinct); header extended to K=8
+  (n=36).
+- Kernel-checked: pipeline full lake build 18300 green + leanchecker
+  HCSMath.Erdos373/HCSMath.Erdos1004 exit 0 (v0.6.50/v0.6.51 releases,
+  2026-12-17); Helper independent recomputation of φ(37..44) matches
+  (7796569741); `scripts/axiom_sweep.py` OK 301/301 (allowed axioms only,
+  zero sorryAx); `scripts/self_audit.py` OK 301/237/0.6.52 (clean
+  worktree @ `605b06b`); no sorry/admit under `lean/`. Local full
+  re-build not re-run in the audit session (no `.lake` cache).
+- Exact scope: finite/structural sub-lemmas only; Erdős #373/#1004 full
+  conjectures remain OPEN; no prize claim.
+
 ## V7-15 Offline trust/provenance badges (web-only, 2026-12-16)
 - `web/index.html`: new "Trust boundary / provenance" section with
   data-driven badges (285 Lean declarations, 214 tests, external
