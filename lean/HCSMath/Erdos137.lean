@@ -12,7 +12,8 @@
     coprimality lemmas for consecutive integers, and exact finite
     non-existence for k=3 (1 ≤ n ≤ 30), k=4 (1 ≤ n ≤ 12), k=5
     (1 ≤ n ≤ 20), k=6 (1 ≤ n ≤ 50), k=7 (1 ≤ n ≤ 80), k=8 (1 ≤ n ≤ 120), k=9
-    (1 ≤ n ≤ 160), k=10 (1 ≤ n ≤ 180) and k=11 (1 ≤ n ≤ 180) ONLY.
+    (1 ≤ n ≤ 160), k=10 (1 ≤ n ≤ 180), k=11 (1 ≤ n ≤ 180) and k=12
+    (1 ≤ n ≤ 180) ONLY.
     Erdős #137 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos137.lean
 -/
@@ -133,6 +134,13 @@ theorem erdos137_k10_le_180 :
 theorem erdos137_k11_le_180 :
     (List.range 180).all (fun i => !isPowerfulFast (
       (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9) * (i + 10) * (i + 11))) = true := by
+  decide
+
+/-- k=12 finite check: no powerful product of 12 consecutive integers
+    for 1 ≤ n ≤ 180 (decidable; not the full conjecture). -/
+theorem erdos137_k12_le_180 :
+    (List.range 180).all (fun i => !isPowerfulFast (
+      (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9) * (i + 10) * (i + 11) * (i + 12))) = true := by
   decide
 
 end HCSMath

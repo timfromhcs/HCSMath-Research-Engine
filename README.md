@@ -15,7 +15,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-251%20passing-success)
-![Lean declarations](https://img.shields.io/badge/Lean%20declarations-311-blueviolet)
+![Lean declarations](https://img.shields.io/badge/Lean%20declarations-312-blueviolet)
 
 </div>
 
@@ -82,7 +82,7 @@ distinction mechanical:
 
 ## Features
 
-- **Kernel-verified Lean corpus** — 311 theorem/lemma declarations in
+- **Kernel-verified Lean corpus** — 312 theorem/lemma declarations in
   pinned Lean v4.36.0 / Mathlib v4.36.0, each recorded proposition-by-proposition
   in [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md).
 - **Second kernel replay in CI** — core modules are additionally replayed
@@ -112,16 +112,16 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.63** (latest release). Corpus: **311** Lean declarations.
+Version **0.6.63** (latest release). Corpus: **312** Lean declarations.
 Tests: **251** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
 How to read these numbers:
 
-- **311 declarations** counts every `theorem`/`lemma` line. Most are
+- **312 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
-  works. They are not 311 discoveries, and none solves a prize problem.
+  works. They are not 312 discoveries, and none solves a prize problem.
 - **251 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
@@ -161,7 +161,7 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 | Claim | Evidence | Status |
 |---|---|---|
-| 311 Lean declarations | full local build + `scripts/axiom_sweep.py` green; V8 integration merged to `main`, CI-verified on v0.6.37+ release lines | `formally_verified` for each exact proposition |
+| 312 Lean declarations | full local build + `scripts/axiom_sweep.py` green; V8 integration merged to `main`, CI-verified on v0.6.37+ release lines | `formally_verified` for each exact proposition |
 | 251 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
 | Prize solutions | 0 | none claimed |
 | 2026 RH / Navier–Stokes / Beal claims | MIT/Sutherland 925 modules/176,218 lines; Lean FRO + Mathlib Initiative certification; CMI 2026-12-04; no expert review/award | `claimed / unverified`; not prize-eligible |
@@ -171,7 +171,7 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 All theorems below are kernel-checked: full local `lake build` plus
 `scripts/axiom_sweep.py` (full corpus, allowed axioms only, no `sorryAx`).
-The full V7/V8 integration (285 declarations at merge, corpus 311
+The full V7/V8 integration (285 declarations at merge, corpus 312
 today) is merged to `main` and CI-verified on the v0.6.37+ release
 lines. Exact
 propositions, commands, and file hashes:
@@ -275,7 +275,7 @@ pip install -r requirements-dev.txt
 # Python engine + full test suite (251 tests, 1 may skip without Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
-# Full axiom sweep (311 declarations; fails on sorryAx/duplicates/non-allowlisted axioms)
+# Full axiom sweep (312 declarations; fails on sorryAx/duplicates/non-allowlisted axioms)
 python scripts/axiom_sweep.py
 
 # Self-audit: counts, freeze hash, badges/web data, workflows, secrets
@@ -467,7 +467,7 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
 - **Packaging smoke:** local EXE smoke can hang intermittently; clean tag worktree builds are reliable. Do not claim a hung smoke as exit 0.
 - **External services:** SorryDB direct fetch failed (transport) on 2026-12-16 → unverified; GitHub Discussions disabled; Vercel production demo deployed from `web/` (2026-12-17; browser has no kernel and never marks anything verified).
-- **Scope honesty:** the 311 declarations are mostly machinery + finite/structural sub-lemmas, not 311 discoveries; no prize solution; no local-AI training without the gates.
+- **Scope honesty:** the 312 declarations are mostly machinery + finite/structural sub-lemmas, not 312 discoveries; no prize solution; no local-AI training without the gates.
 
 ## Getting help
 
