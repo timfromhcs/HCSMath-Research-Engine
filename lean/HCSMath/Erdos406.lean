@@ -8,7 +8,7 @@
     whose base 3 representation contains only the digits 0 and 1?"
     (Known examples: 2^0 = 1, 2^2 = 4 = 11_3, 2^8 = 256 = 100111_3.)
   - Status of full conjecture: OPEN (2026-12-16).
-  - Scope of this file: exact finite classification for n ≤ 40
+  - Scope of this file: exact finite classification for n ≤ 48
     (0, 2, 8 only) and structural base-3 shift lemmas ONLY.
     Erdős #406 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos406.lean
@@ -307,5 +307,60 @@ theorem erdos406_le_40 :
   | 39 => decide
   | 40 => decide
   | _ + 41 => omega
+
+theorem erdos406_le_48 :
+    ∀ n, n ≤ 48 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
+  intro n hn
+  match n with
+  | 0 => decide
+  | 1 => decide
+  | 2 => decide
+  | 3 => decide
+  | 4 => decide
+  | 5 => decide
+  | 6 => decide
+  | 7 => decide
+  | 8 => decide
+  | 9 => decide
+  | 10 => decide
+  | 11 => decide
+  | 12 => decide
+  | 13 => decide
+  | 14 => decide
+  | 15 => decide
+  | 16 => decide
+  | 17 => decide
+  | 18 => decide
+  | 19 => decide
+  | 20 => decide
+  | 21 => decide
+  | 22 => decide
+  | 23 => decide
+  | 24 => decide
+  | 25 => decide
+  | 26 => decide
+  | 27 => decide
+  | 28 => decide
+  | 29 => decide
+  | 30 => decide
+  | 31 => decide
+  | 32 => decide
+  | 33 => decide
+  | 34 => decide
+  | 35 => decide
+  | 36 => decide
+  | 37 => decide
+  | 38 => decide
+  | 39 => decide
+  | 40 => decide
+  | 41 => decide
+  | 42 => decide
+  | 43 => decide
+  | 44 => decide
+  | 45 => decide
+  | 46 => decide
+  | 47 => decide
+  | 48 => decide
+  | _ + 49 => omega
 
 end HCSMath
