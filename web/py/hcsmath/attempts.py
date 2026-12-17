@@ -16,6 +16,8 @@ from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
+VALID_OUTCOMES = frozenset({"closed", "goals", "error", "unknown"})
+
 
 @dataclass
 class AttemptRecord:
@@ -38,13 +40,21 @@ def append_attempts(path: str | Path, records: list[AttemptRecord]) -> int:
     raises TypeError instead of poisoning the log for readers.
     """
     for r in records:
+        if not isinstance(r, AttemptRecord):
+            raise TypeError("attempts must be AttemptRecord instances")
         for field in ("statement_hash", "tactic", "outcome", "source", "detail"):
             val = getattr(r, field, None)
             if not isinstance(val, str):
                 raise TypeError(f"AttemptRecord.{field} must be str")
-            if field in ("statement_hash", "tactic", "outcome") and not val:
-                raise TypeError(f"AttemptRecord.{field} must be non-empty")
-        depth = getattr(r, "depth", None)
+        if (not r.statement_hash.strip() or not r.tactic.strip()
+                or not r.outcome.strip() or not r.source.strip()):
+            raise ValueError(
+                "AttemptRecord identity/source fields must be non-empty")
+        if r.outcome not in VALID_OUTCOMES:
+            raise ValueError(
+                f"AttemptRecord.outcome must be one of "
+                f"{sorted(VALID_OUTCOMES)}")
+        depth = r.depth
         if not isinstance(depth, int) or isinstance(depth, bool) or depth < 0:
             raise TypeError("AttemptRecord.depth must be a non-negative int")
     p = Path(path)
@@ -79,8 +89,9 @@ def read_attempts_tolerant(path: str | Path) -> tuple[list[dict], int, bool]:
     try:
         raw = p.read_bytes()
     except OSError:
-        # Auditor A17-3: unreadable log is corrupt, never a crash.
-        return [], 1, True
+        # Auditor A18-3: an unreadable log is not a line-accurate corrupt
+        # count; treat it as absent/unreadable rather than inventing 1.
+        return [], 0, False
     out: list[dict] = []
     corrupt = 0
     # Auditor A17-3: decode per line — one bad byte must not discard
@@ -109,17 +120,24 @@ def read_attempts_tolerant(path: str | Path) -> tuple[list[dict], int, bool]:
 
 
 def _valid_record(rec: dict) -> bool:
-    # Auditor A17-2: identity fields must be present and non-empty
-    # ({} / {"outcome":"closed"} alone are not countable records).
-    for field in ("statement_hash", "tactic", "outcome"):
-        if not isinstance(rec.get(field), str) or not rec.get(field):
+    # Auditor A18-2: complete, typed records only. Identity/source must
+    # be non-empty strings, outcome must be in the closed enum, depth is
+    # required (missing depth previously counted as "?"), and detail is
+    # required as a string (empty allowed). {} / partial records are
+    # corrupt instead of tolerant-valid.
+    if not isinstance(rec, dict):
+        return False
+    for field in ("statement_hash", "tactic", "outcome", "source", "detail"):
+        val = rec.get(field)
+        if not isinstance(val, str):
             return False
-    for field in ("outcome", "tactic", "source", "statement_hash", "detail"):
-        if field in rec and not isinstance(rec[field], str):
-            return False
+    if (not rec["statement_hash"].strip() or not rec["tactic"].strip()
+            or not rec["outcome"].strip() or not rec["source"].strip()):
+        return False
+    if rec["outcome"] not in VALID_OUTCOMES:
+        return False
     depth = rec.get("depth")
-    return depth is None or (isinstance(depth, int)
-                             and not isinstance(depth, bool) and depth >= 0)
+    return isinstance(depth, int) and not isinstance(depth, bool) and depth >= 0
 
 
 def _clamp_limit_offset(limit, offset, default_limit=50, max_limit=200):

@@ -886,6 +886,25 @@ at the end of the file is recorded here.
 - Local-only commit (not pushed); v0.6.45 release content remains the
   222-test patch until the pipeline picks this up.
 
+## ff7d69c re-audit18 A18-1/2/3/5 fixes (2026-12-17, local branch)
+- A18-1 ingest: reject credentials/out-of-range ports/invalid hostname
+  labels; valid port/IPv6/localhost pass; SorryDB `line=0` dropped (1-based).
+- A18-2 attempts: `append_attempts`/`_valid_record` require complete typed
+  records (non-empty identity/source, closed outcome enum, required
+  non-negative depth); partial/whitespace/`"verified"` records corrupt;
+  unreadable log returns `([], 0, False)` not `corrupt=1`.
+- A18-3: OSError accounting fixed as above; directory/vanishing paths
+  remain `present=False` by the `is_file` guard (documented); strict
+  `read_attempts` whole-file decode stays audit-only.
+- A18-5 pipeline: non-dict ctx/sel/ce, non-str lean/warning/status and
+  bool ids degrade/skip; only explicit `warned is False` and int
+  (non-bool) ids close/refute.
+- Evidence: suite 233 OK (1 skipped, 91.1 s, exit 0); self_audit
+  298/233/282 ok; sweep OK 298; web/py mirrors synced; README/web 233.
+- Branch `agent/lead-a18-fixes` `ff7d69c`, ahead 1 of main `4742cc0`
+  (attestation #20); not pushed/released; CI/clean release pending.
+  A18-4 fixed in `5691dfc` (v0.6.46).
+
 ## Final clean-tree verification (docs-only receipts through 5768517; final closeout 814b2a5; code HEAD 10ae85d, 2026-12-16)
 - Clean worktree at `055a295` (parent; full build/sweep/suite): full
   `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;

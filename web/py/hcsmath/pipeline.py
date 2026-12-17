@@ -16,6 +16,10 @@ from .fidelity import check_fidelity
 from .translator import to_lean
 
 
+def _valid_id(value) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool)
+
+
 def build_research_handlers(
     db: TheoremDB,
     bound: int = 20,
@@ -50,16 +54,18 @@ def build_research_handlers(
     def counterexample_handler(ctx: dict) -> dict:
         sel = ctx.get("selected")
         node = ctx.get("_selected_node")
-        if not sel or node is None:
+        if not isinstance(sel, dict) or node is None:
             return {"counterexample": None}
         res = search_counterexample(node, bound=bound)
         warned = res.bound_coupling_warning is not None
         # Auditor A14-4: fidelity_ok=False (Lean round-trip mismatch)
         # must never refute/close on bounded evidence alone.
         fidelity_ok = sel.get("fidelity_ok") is True
+        # Auditor A18-5: bool is not a usable id (True is not 1 here).
+        sel_id = sel.get("id")
         if (res.status == "counterexample_found" and not warned
-                and fidelity_ok and sel.get("id") is not None):
-            db.update_status(sel["id"], Status.REFUTED)
+                and fidelity_ok and _valid_id(sel_id)):
+            db.update_status(sel_id, Status.REFUTED)
         return {
             "counterexample": {
                 "status": res.status,
@@ -74,28 +80,40 @@ def build_research_handlers(
     def verify_handler(ctx: dict) -> dict:
         sel = ctx.get("selected")
         ce = ctx.get("counterexample")
-        if not sel or not ce or attempt_log is None:
+        if not isinstance(sel, dict) or not isinstance(ce, dict):
             return {"attempts_logged": 0}
+        if attempt_log is None:
+            return {"attempts_logged": 0}
+        # Auditor A18-5: malformed selected/counterexample shapes degrade
+        # to goals/skip instead of AttributeError/TypeError.
+        if not isinstance(sel.get("lean"), str):
+            return {"attempts_logged": 0, "skipped": "malformed_selected"}
+        ce_status = ce.get("status")
+        if not isinstance(ce_status, str):
+            ce_status = "unknown"
+        ce_warning = ce.get("warning")
+        if not isinstance(ce_warning, str):
+            ce_warning = None
+        # Auditor A17-5/A18-5: only explicit False is unwarned; missing
+        # or non-bool warned degrades to goals.
+        warned = ce.get("warned") is False
+        fidelity_ok = ce.get("fidelity_ok") is True
         # Auditor A14-4: "closed" requires unwarned + fidelity_ok;
         # the warning text is logged in detail, not dropped.
         outcome = (
             "closed"
-            if (ce.get("status") == "counterexample_found"
-                and not ce.get("warned", True)
-                and ce.get("fidelity_ok") is True)
+            if (ce_status == "counterexample_found" and warned
+                and fidelity_ok)
             else "goals"
         )
         # Auditor A16-3: bounded-search "closed" is labelled as such
         # in detail, distinct from REPL zero-goals "closed".
-        # Auditor A17-5: malformed ctx (missing keys / fidelity_ok
-        # absent) degrades to goals, never KeyError.
-        ce_status = ce.get("status", "unknown")
         detail = (f"bounded_refutation:{ce_status}" if outcome == "closed"
-                  else ce.get("warning") or ce_status)
+                  else ce_warning or ce_status)
         if ce.get("fidelity_ok") is not True:
             detail = f"fidelity_mismatch: {detail}"
         rec = AttemptRecord(
-            statement_hash=statement_hash(sel.get("lean", "")),
+            statement_hash=statement_hash(sel["lean"]),
             tactic="bounded_search",
             outcome=outcome,
             depth=1,

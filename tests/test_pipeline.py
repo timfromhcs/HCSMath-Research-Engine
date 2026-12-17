@@ -88,6 +88,73 @@ class TestPipeline(unittest.TestCase):
                 self.assertEqual(len(rows), 1)
                 self.assertEqual(rows[0]["outcome"], "goals")
 
+    def test_pipeline_non_dict_ctx_degrades(self):
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "attempts.jsonl"
+            with TheoremDB() as db:
+                handlers = build_research_handlers(db, bound=5, attempt_log=log_path)
+                self.assertEqual(
+                    handlers["COUNTEREXAMPLE"]({
+                        "selected": "x", "_selected_node": None}),
+                    {"counterexample": None})
+                self.assertEqual(
+                    handlers["VERIFY"]({"selected": [],
+                                       "counterexample": {}}),
+                    {"attempts_logged": 0})
+
+    def test_pipeline_non_str_selected_lean_degrades(self):
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "attempts.jsonl"
+            with TheoremDB() as db:
+                handlers = build_research_handlers(db, bound=5, attempt_log=log_path)
+                ctx = {
+                    "selected": {"id": 1, "lean": 123,
+                                 "fidelity_ok": True},
+                    "counterexample": {"status": "counterexample_found",
+                                       "warned": False,
+                                       "fidelity_ok": True},
+                }
+                out = handlers["VERIFY"](ctx)
+                self.assertEqual(out["attempts_logged"], 0)
+                self.assertEqual(out["skipped"], "malformed_selected")
+
+    def test_pipeline_non_str_ce_fields_degrade(self):
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "attempts.jsonl"
+            with TheoremDB() as db:
+                handlers = build_research_handlers(db, bound=5, attempt_log=log_path)
+                ctx = {
+                    "selected": {"id": 1, "lean": "∀ n : Nat, n = n",
+                                 "fidelity_ok": True},
+                    "counterexample": {"status": 123, "warned": False,
+                                       "fidelity_ok": True,
+                                       "warning": {"a": 1}},
+                }
+                out = handlers["VERIFY"](ctx)
+                self.assertEqual(out["attempts_logged"], 1)
+                rows = read_attempts(log_path)
+                self.assertEqual(rows[0]["outcome"], "goals")
+                self.assertIsInstance(rows[0]["detail"], str)
+
+    def test_pipeline_bool_id_does_not_refute(self):
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "attempts.jsonl"
+            with TheoremDB() as db:
+                rec = db.add(
+                    "false_succ_eq",
+                    parse_lean("∀ n : Nat, n + 1 = n"),
+                    status=Status.CONJECTURE,
+                )
+                handlers = build_research_handlers(db, bound=10, attempt_log=log_path)
+                ctx = {
+                    "selected": {"id": True,
+                                 "lean": "∀ n : Nat, n + 1 = n",
+                                 "fidelity_ok": True},
+                    "_selected_node": parse_lean("∀ n : Nat, n + 1 = n"),
+                }
+                ctx.update(handlers["COUNTEREXAMPLE"](ctx))
+                self.assertEqual(db.get(rec.id).status, Status.CONJECTURE)
+
     def test_loop_once_cli_research_mode(self):
         import importlib.util
         spec = importlib.util.spec_from_file_location(

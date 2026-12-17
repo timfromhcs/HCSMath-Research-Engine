@@ -8,6 +8,11 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.57 — 2026-12-17
+
+- A18-1/2/3/5 hardening merged (attempts/ingest/pipeline + tests;
+  251 tests). Corpus 304.
+
 ## v0.6.56 — 2026-12-17
 
 - `erdos137_k8_le_120`: no powerful product of 8 consecutive integers
