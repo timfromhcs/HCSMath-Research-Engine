@@ -848,3 +848,11 @@ Current evidence is the checkpoint at the top of this file and the
   334/251/0.6.83). Queue: next n≤528 or k=28 -> v0.6.85. SorryDB live
   ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.85 merged n528+k28 bundle, 337; n552/k29 queue) — CURRENT
+
+- v0.6.85 (n≤528 + k=28 bundle, 337/251/0.6.85) merged in this merge
+  (k28 branch 2ee3cc7 `erdos137_k28_le_180` + le_528 from main @ 7224f46);
+  v0.6.84 was released (tag 7224f46, 11:10:19Z; 336/251/0.6.84 incl le_528).
+  Queue: next n≤552 or k=29 -> v0.6.86. SorryDB live ingestion still
+  unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
