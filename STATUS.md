@@ -612,3 +612,10 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.68 release -> merge k14/bump 0.6.69/push (317).
   Queue: n≤192 or k=15. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.69 merged k14, 317; n≤192/k15 queue) — CURRENT
+
+- v0.6.69 (Erdos137 k=14 ≤180, 317/251/0.6.69) merged in this merge
+  (k14 branch f79a2cf `erdos137_k14_le_180`); v0.6.68 was released
+  (tag c97fe67, 08:54:32Z; 316/251/0.6.68). Queue: next n≤192 or k=15
+  -> v0.6.70. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.

@@ -8,13 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## Unreleased (Q1: Erdos137 k=14 ≤ 180, on top of v0.6.68)
+## v0.6.69 — 2026-12-17
 
 - `erdos137_k14_le_180`: no powerful product of 14 consecutive integers
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=14.
   Corpus 317. Tests: 251.
 
-## v0.6.68 — 2026-12-17
+## v0.6.68## v0.6.68 — 2026-12-17
 
 - `erdos406_le_168`: classification extended n ≤ 144 -> n ≤ 168
   (169 decidable cases + omega); header updated. Corpus 316. Tests: 251.
