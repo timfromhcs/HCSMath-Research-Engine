@@ -85,7 +85,7 @@ jobs:
         timeout-minutes: 60
         run: |
           lake exe cache get
-          lake build -j 1
+          lake build
       - name: Axiom audit (core theorems)
         working-directory: lean
         run: lake env lean HCSMath/AxiomAudit.lean
