@@ -822,3 +822,13 @@ Current evidence is the checkpoint at the top of this file and the
   (tag 8e550ba, 10:44:44Z; 332/251/0.6.81). Queue: next n≤480 or k=26
   -> v0.6.83. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.82 pushed 62c8897, 333; n480 prep) — CURRENT
+
+- v0.6.82 (Erdos406 n≤456, 333/251/0.6.82) merged 62c8897/eee729d and
+  pushed; CI/Packaging running, tag/release pending (G7).
+  `agent/lead-erdos406-n480` @ 160c4bd: `erdos406_le_480` (n ≤ 456 -> n ≤ 480,
+  481 decidable cases + omega; header updated), build/sweep green
+  (334/251/0.6.82), docs synced.
+  Awaiting v0.6.82 release -> merge n480/bump 0.6.83/push (334).
+  Queue: n≤480 or k=26. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
