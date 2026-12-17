@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## Unreleased (Q1: Erdos406 n ≤ 888 + Erdos137 k=36, on top of v0.6.99)
+
+- `erdos406_le_888`: classification extended n ≤ 864 -> n ≤ 888
+  (889 decidable cases + omega); header updated. Corpus 359. Tests: 251.
+- `erdos137_k36_le_180`: no powerful product of 36 consecutive integers
+  for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=36.
+  Corpus 359 (combined). Tests: 251.
+
 ## v0.6.99 — 2026-12-17
 
 - `erdos406_le_864`: classification extended n ≤ 840 -> n ≤ 864

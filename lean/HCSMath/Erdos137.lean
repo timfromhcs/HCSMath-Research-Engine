@@ -15,7 +15,7 @@
     (1 ≤ n ≤ 160), k=10 (1 ≤ n ≤ 180), k=11 (1 ≤ n ≤ 180), k=12
     (1 ≤ n ≤ 180), k=13 (1 ≤ n ≤ 180), k=14 (1 ≤ n ≤ 180), k=15
     (1 ≤ n ≤ 180), k=16 (1 ≤ n ≤ 180), k=17 (1 ≤ n ≤ 180), k=20
-    (1 ≤ n ≤ 180) and k=28 (1 ≤ n ≤ 180), k=30 (1 ≤ n ≤ 180), k=31 (1 ≤ n ≤ 180), k=32 (1 ≤ n ≤ 180), k=33 (1 ≤ n ≤ 180), k=34 (1 ≤ n ≤ 180), k=35 (1 ≤ n ≤ 180) ONLY.
+    (1 ≤ n ≤ 180) and k=28 (1 ≤ n ≤ 180), k=30 (1 ≤ n ≤ 180), k=31 (1 ≤ n ≤ 180), k=32 (1 ≤ n ≤ 180), k=33 (1 ≤ n ≤ 180), k=34 (1 ≤ n ≤ 180), k=35 (1 ≤ n ≤ 180), k=36 (1 ≤ n ≤ 180) ONLY.
     Erdős #137 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos137.lean
 -/
@@ -237,6 +237,13 @@ theorem erdos137_k34_le_180 :
 theorem erdos137_k35_le_180 :
     (List.range 180).all (fun i => !isPowerfulFast (
       (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9) * (i + 10) * (i + 11) * (i + 12) * (i + 13) * (i + 14) * (i + 15) * (i + 16) * (i + 17) * (i + 18) * (i + 19) * (i + 20) * (i + 21) * (i + 22) * (i + 23) * (i + 24) * (i + 25) * (i + 26) * (i + 27) * (i + 28) * (i + 29) * (i + 30) * (i + 31) * (i + 32) * (i + 33) * (i + 34) * (i + 35))) = true := by
+  decide
+
+/-- k=36 finite check: no powerful product of 36 consecutive integers
+    for 1 ≤ n ≤ 180 (decidable; not the full conjecture). -/
+theorem erdos137_k36_le_180 :
+    (List.range 180).all (fun i => !isPowerfulFast (
+      (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9) * (i + 10) * (i + 11) * (i + 12) * (i + 13) * (i + 14) * (i + 15) * (i + 16) * (i + 17) * (i + 18) * (i + 19) * (i + 20) * (i + 21) * (i + 22) * (i + 23) * (i + 24) * (i + 25) * (i + 26) * (i + 27) * (i + 28) * (i + 29) * (i + 30) * (i + 31) * (i + 32) * (i + 33) * (i + 34) * (i + 35) * (i + 36))) = true := by
   decide
 
 end HCSMath
