@@ -112,7 +112,7 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.86** (latest release). Corpus: **339** Lean declarations.
+Version **0.6.87** (latest release). Corpus: **339** Lean declarations.
 Tests: **251** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).

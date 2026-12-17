@@ -884,3 +884,10 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.86 release -> merge n576/bump 0.6.87/push (339).
   Queue: n≤576 or k=30. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.87 merged n576, 339; n600/k30 queue) — CURRENT
+
+- v0.6.87 (Erdos406 n≤576, 339/251/0.6.87) merged in this merge
+  (n576 branch d2c5db9 `erdos406_le_576`); v0.6.86 was released
+  (tag 468acfc, 11:21:42Z; 338/251/0.6.86). Queue: next n≤600 or k=30
+  -> v0.6.88. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
