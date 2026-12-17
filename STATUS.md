@@ -1048,3 +1048,11 @@ Current evidence is the checkpoint at the top of this file and the
   Queue: v0.6.95 = n768 (351); then n792+k34 (353) -> v0.6.96. SorryDB
   live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.95 merged n768, 351; n792/k34 queue) — CURRENT
+
+- v0.6.95 (Erdos406 n≤768, 351/251/0.6.95) merged in this merge
+  (n768 branch `erdos406_le_768`); v0.6.94 was released
+  (tag 52b013f, 12:35:50Z; 350/251/0.6.94 incl le_744+k33). Queue:
+  v0.6.95 = n768 (351); then n792+k34 (353) -> v0.6.96; n816 (354) -> v0.6.97.
+  SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
