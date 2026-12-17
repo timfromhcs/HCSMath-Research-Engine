@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.45 — 2026-12-17
+
+- Hunt19 F-H15: evaluation-cap taxonomy completed (cap message no
+  longer interpolates huge counts, BinOp ^ capped by bit-length —
+  9^9^9 no longer hangs, cap abort preserves warning/checked).
+  Re-audit17 A17-1..A17-5 residuals + delta D43 docs. Tests: 222.
+
 ## v0.6.44 — 2026-12-17
 
 - Re-audit16 residuals (A16-1..A16-5): freeze scan records failures
