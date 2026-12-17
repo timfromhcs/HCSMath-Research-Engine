@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## Unreleased (Q1: Erdos137 k=8 ≤ 120, on top of v0.6.55)
+
+- `erdos137_k8_le_120`: no powerful product of 8 consecutive integers
+  for 1 ≤ n ≤ 120 (decidable finite check); header updated to k=8.
+  Corpus 304. Tests: 243.
+
 ## v0.6.55 — 2026-12-17
 
 - F-H29/F-H28: AST node cap (200k, iterative) in `from_dict`/`_parse_symbolic`/`search_counterexample`; bounds balanced-tree total work.
