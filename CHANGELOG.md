@@ -8,6 +8,10 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.51 — 2026-12-17
+
+- Q1: `erdos1004_run_k8_n36` (K=8 witness φ(37..44) = 36,18,24,16,40,12,42,20, all distinct); header updated to K=8. Corpus 300. Tests: 237.
+
 ## v0.6.50 — 2026-12-17
 
 - `erdos373_six_factor_two`: 6! = 5!·3! documented as an explicit
