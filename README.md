@@ -161,7 +161,7 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 | Claim | Evidence | Status |
 |---|---|---|
-| 285 Lean declarations | full local **and clean-worktree** `lake build` (18300 jobs) + `scripts/axiom_sweep.py` 285/285, allowed axioms only; local branch `agent/lead-v8-integration` | `formally_verified` for each exact proposition; the V7 commit is not pushed/CI-run yet |
+| 298 Lean declarations | full local **and clean-worktree** `lake build` (18300 jobs) + `scripts/axiom_sweep.py` (full-corpus, allowed axioms only); V8 integration merged to `main` and CI-verified (v0.6.37/v0.6.38 lines) | `formally_verified` for each exact proposition |
 | 215 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
 | Prize solutions | 0 | none claimed |
 | 2026 RH / Navier–Stokes / Beal claims | MIT/Sutherland 925 modules/176,218 lines; Lean FRO + Mathlib Initiative certification; CMI 2026-12-04; no expert review/award | `claimed / unverified`; not prize-eligible |
@@ -463,13 +463,13 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 
 ## Known limitations
 
-- **CI on the V7 commit:** not run yet (local-only branch; push/merge/CI human gate). Local evidence: full build, axiom sweep, 215 tests, self-audit.
+- **CI:** green on `main` for the v0.6.37 merge (run 49947664442) and on the C3 branch (49951568209); every release requires green CI on the exact commit (PLAN V8 gate G4).
 - **Clean-worktree rebuild:** at HEAD `e1bb45f`, after `lake exe cache get` (9117 files), a full clean build succeeded (18300 jobs, 294 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep 285/285, self_audit 285/214/260 (clean tree; working tree 268/269 includes ignored build artifacts) and the full suite 214 OK (157 s) at that commit; **leanchecker 19/19 EXIT=0 in the clean tree (lc4)**. Earlier clean at `cd14980`: 18300 jobs, 149 s (historical receipt). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after dependency/cache changes.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
 - **Packaging smoke:** local EXE smoke can hang intermittently; clean tag worktree builds are reliable. Do not claim a hung smoke as exit 0.
-- **External services:** SorryDB direct fetch failed (transport) on 2026-12-16 → unverified; GitHub Discussions disabled; Vercel deploy needs account/approval.
-- **Scope honesty:** the 298 declarations are mostly machinery + finite/structural sub-lemmas, not 285 discoveries; no prize solution; no local-AI training without the gates.
+- **External services:** SorryDB direct fetch failed (transport) on 2026-12-16 → unverified; GitHub Discussions disabled; Vercel production demo deployed from `web/` (2026-12-17; browser has no kernel and never marks anything verified).
+- **Scope honesty:** the 298 declarations are mostly machinery + finite/structural sub-lemmas, not 298 discoveries; no prize solution; no local-AI training without the gates.
 
 ## Getting help
 

@@ -23,6 +23,10 @@ green; no release spam per commit.
   stack-top/kind-consistent (fail-closed), both exists polarities named
   in bound-coupling warnings, `⟨⟩` in proof-terminator depth, regression
   tests. Hunt round 15 Runner-executed (6/6 targets as expected).
+- Release assets: wheel/sdist/SHA256SUMS (Auto Release) + EXE/installer/
+  SHA256SUMS-windows (Lead clean-tag build, digests match). SLSA verify
+  receipt #11 (Packaging CI wheel, exit 0; release wheel has no
+  attestation — see `research/ATTESTATION_VERIFY_2026-12-15.md`).
 
 ## v0.6.36 — 2026-12-16
 
