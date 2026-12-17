@@ -6,9 +6,9 @@
     "Basic": 13,
     "BealBounds": 7,
     "Erdos1004": 13,
-    "Erdos137": 26,
+    "Erdos137": 27,
     "Erdos373": 12,
-    "Erdos406": 61,
+    "Erdos406": 62,
     "GreenAdditive": 7,
     "Imo2010P4Bridge": 19,
     "Imo2010P4Complex": 9,
@@ -26,6 +26,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 342,
+  "theorems_total": 344,
   "version": "0.6.89"
 }
