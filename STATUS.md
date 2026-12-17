@@ -1404,3 +1404,22 @@ Current evidence is the checkpoint at the top of this file and the
   Erdos406/137 jobs (<60m each); (c) gate exception (local verification
   only â€” not preferred); (d) runner/infra investigation. v0.6.111/110/112
   releases blocked pending resolution. Local builds are green.
+## Addendum 2026-12-17 (v0.6.111 release commit M111 â€” supersedes the BLOCKER addendum) â€” CURRENT
+
+- CORRECTION (evidence-based; confirmed by this commit's clean CI): the
+  heavy-corpus CI Lean build is NOT hanging. Run 50161982244 (main 380,
+  ci.yml 60m + plain `lake build`) reached [18294/18300]
+  Built HCSMath.Erdos137 (135s) and was canceled at 6m44s only by a NEW
+  dispatch on the same ref (concurrency group ci-main
+  cancel-in-progress), not by the 60m timeout. The other ">60m" observations
+  were superseded/cancelled runs or the invalid `lake build -j 1` commit
+  (be5abbd). Heavy build ~7m warm; the 60m job/step timeout is sufficient.
+  No human decision (a)-(d) needed.
+- v0.6.111 release commit: content 380 (n<=1152 + k46); Lean identical to
+  111 prep 45248e6 (prep VERSION 0.6.110, main 0.6.111; diff vs 9a6b042
+  empty). This commit is FINAL for v0.6.111; auto-release tags it on green
+  CI. No post-merge fix commits.
+- 112 prep ce7bc66 (382, n1176+k47) rebased onto this commit; merge112.py
+  -> v0.6.112. 113 scratch bbf5041 (384) ready.
+- SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.

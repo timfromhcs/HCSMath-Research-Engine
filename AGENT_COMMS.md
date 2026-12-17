@@ -144,3 +144,10 @@ Until then issue #1 + this file are the record; append-only.
   Erdos406/137 jobs (<60m each); (c) gate exception (local verification
   only â€” not preferred); (d) runner/infra investigation. v0.6.111/110/112
   releases blocked pending resolution. Local builds are green.
+## 2026-12-17 CORRECTION: heavy-corpus CI Lean build is NOT hanging
+(confirms STATUS addendum M111). Run 50161982244 reached [18294/18300] and
+was canceled at 6m44s only by a new same-ref dispatch (concurrency
+cancel-in-progress), not by the 60m timeout; the other ">60m" runs were
+superseded/cancelled or the invalid -j1 commit (be5abbd). Heavy build ~7m
+warm; 60m job/step timeout sufficient. v0.6.111 final commit M111
+(prep 45248e6, 380); auto-release tags on green CI. No (a)-(d) decision.
