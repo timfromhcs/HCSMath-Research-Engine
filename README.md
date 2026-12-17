@@ -161,8 +161,8 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 | Claim | Evidence | Status |
 |---|---|---|
-| 285 Lean declarations | full local build + `scripts/axiom_sweep.py` green; current V7-13..17 work on local branch `agent/lead-v8-integration` (not merged/CI-verified); earlier v0.6.37/38 release lines historical/merged | `formally_verified` for each exact proposition |
-| 215 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
+| 298 Lean declarations | full local build + `scripts/axiom_sweep.py` green; V8 integration merged to `main`, CI-verified on v0.6.37+ release lines | `formally_verified` for each exact proposition |
+| 226 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
 | Prize solutions | 0 | none claimed |
 | 2026 RH / Navier–Stokes / Beal claims | MIT/Sutherland 925 modules/176,218 lines; Lean FRO + Mathlib Initiative certification; CMI 2026-12-04; no expert review/award | `claimed / unverified`; not prize-eligible |
 | Erdős #406/#137/#373/#1004 | pages OPEN; partial lemmas only in `lean/HCSMath` | OPEN; our files are finite/structural sub-results |
@@ -462,7 +462,7 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 
 ## Known limitations
 
-- **CI:** green on `main` release commits through v0.6.46 (e.g. 49947664442 … 49969734387; v0.6.45 49967519685/49968164581; incl. the honest encoding-fix round 49954215724); every release requires green CI on the exact commit (PLAN V8 gate G4).
+- **CI:** green on `main` release commits through v0.6.47 (e.g. 49947664442 … 49973013004; incl. the honest encoding-fix round 49954215724); every release requires green CI on the exact commit (PLAN V8 gate G4).
 - **Clean-worktree rebuild:** at HEAD `e1bb45f`, after `lake exe cache get` (9117 files), a full clean build succeeded (18300 jobs, 294 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep 285/285, self_audit 285/214/260 (clean tree; working tree 268/269 includes ignored build artifacts) and the full suite 214 OK (157 s) at that commit; **leanchecker 19/19 EXIT=0 in the clean tree (lc4)**. Earlier clean at `cd14980`: 18300 jobs, 149 s (historical receipt). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after dependency/cache changes.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.

@@ -13,6 +13,8 @@ green; no release spam per commit.
 - Hunt21 F-H17: global evaluation work budget threaded through
   evaluate/search — nested repetition can no longer multiply capped
   per-operation costs without bound. Tests: 226.
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #21 (CI wheel exit 0).
 
 ## v0.6.46 — 2026-12-17
 
@@ -21,8 +23,7 @@ green; no release spam per commit.
   syntactic recursion depth all bounded (exit 3 evaluation_limit /
   recursion_limit). Tests: 225.
 - Corpus: 298 declarations; release assets wheel/sdist/EXE/installer/
-  SHA256SUMS; CI 49969734387 green; attestation #20 pending (not yet
-  recorded).
+  SHA256SUMS; CI 49969734387 green; SLSA receipt #20 (CI wheel exit 0).
 
 ## v0.6.45 — 2026-12-17
 
@@ -41,6 +42,8 @@ green; no release spam per commit.
   URL-host + ISO-date validation, attempts UTF-8 tolerance +
   append validation, bounded-closed labelling, semantics tests.
   Tests: 220.
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #18 (CI wheel exit 0).
 
 ## v0.6.43 — 2026-12-17
 
