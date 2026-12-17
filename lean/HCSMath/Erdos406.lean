@@ -8,7 +8,7 @@
     whose base 3 representation contains only the digits 0 and 1?"
     (Known examples: 2^0 = 1, 2^2 = 4 = 11_3, 2^8 = 256 = 100111_3.)
   - Status of full conjecture: OPEN (2026-12-16).
-  - Scope of this file: exact finite classification for n ≤ 104
+  - Scope of this file: exact finite classification for n ≤ 120
     (0, 2, 8 only) and structural base-3 shift lemmas ONLY.
     Erdős #406 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos406.lean
@@ -712,5 +712,134 @@ theorem erdos406_le_104 :
   | 103 => decide
   | 104 => decide
   | _ + 105 => omega
+
+/-- n ≤ 120 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
+theorem erdos406_le_120 :
+    ∀ n, n ≤ 120 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
+  intro n hn
+  match n with
+  | 0 => decide
+  | 1 => decide
+  | 2 => decide
+  | 3 => decide
+  | 4 => decide
+  | 5 => decide
+  | 6 => decide
+  | 7 => decide
+  | 8 => decide
+  | 9 => decide
+  | 10 => decide
+  | 11 => decide
+  | 12 => decide
+  | 13 => decide
+  | 14 => decide
+  | 15 => decide
+  | 16 => decide
+  | 17 => decide
+  | 18 => decide
+  | 19 => decide
+  | 20 => decide
+  | 21 => decide
+  | 22 => decide
+  | 23 => decide
+  | 24 => decide
+  | 25 => decide
+  | 26 => decide
+  | 27 => decide
+  | 28 => decide
+  | 29 => decide
+  | 30 => decide
+  | 31 => decide
+  | 32 => decide
+  | 33 => decide
+  | 34 => decide
+  | 35 => decide
+  | 36 => decide
+  | 37 => decide
+  | 38 => decide
+  | 39 => decide
+  | 40 => decide
+  | 41 => decide
+  | 42 => decide
+  | 43 => decide
+  | 44 => decide
+  | 45 => decide
+  | 46 => decide
+  | 47 => decide
+  | 48 => decide
+  | 49 => decide
+  | 50 => decide
+  | 51 => decide
+  | 52 => decide
+  | 53 => decide
+  | 54 => decide
+  | 55 => decide
+  | 56 => decide
+  | 57 => decide
+  | 58 => decide
+  | 59 => decide
+  | 60 => decide
+  | 61 => decide
+  | 62 => decide
+  | 63 => decide
+  | 64 => decide
+  | 65 => decide
+  | 66 => decide
+  | 67 => decide
+  | 68 => decide
+  | 69 => decide
+  | 70 => decide
+  | 71 => decide
+  | 72 => decide
+  | 73 => decide
+  | 74 => decide
+  | 75 => decide
+  | 76 => decide
+  | 77 => decide
+  | 78 => decide
+  | 79 => decide
+  | 80 => decide
+  | 81 => decide
+  | 82 => decide
+  | 83 => decide
+  | 84 => decide
+  | 85 => decide
+  | 86 => decide
+  | 87 => decide
+  | 88 => decide
+  | 89 => decide
+  | 90 => decide
+  | 91 => decide
+  | 92 => decide
+  | 93 => decide
+  | 94 => decide
+  | 95 => decide
+  | 96 => decide
+  | 97 => decide
+  | 98 => decide
+  | 99 => decide
+  | 100 => decide
+  | 101 => decide
+  | 102 => decide
+  | 103 => decide
+  | 104 => decide
+  | 105 => decide
+  | 106 => decide
+  | 107 => decide
+  | 108 => decide
+  | 109 => decide
+  | 110 => decide
+  | 111 => decide
+  | 112 => decide
+  | 113 => decide
+  | 114 => decide
+  | 115 => decide
+  | 116 => decide
+  | 117 => decide
+  | 118 => decide
+  | 119 => decide
+  | 120 => decide
+  | _ + 121 => omega
 
 end HCSMath
