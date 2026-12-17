@@ -51,3 +51,6 @@ credentials*
 .tmp_helper_err.txt
 .tmp_helper_out.txt
 .tmp_helper_*
+
+tmp_helper*
+tmp_qh4.patch
