@@ -14,6 +14,9 @@ green; no release spam per commit.
   magnitude, expensive Sum bodies, total search assignments, and
   syntactic recursion depth all bounded (exit 3 evaluation_limit /
   recursion_limit). Tests: 225.
+- Corpus: 298 declarations; release assets wheel/sdist/EXE/installer/
+  SHA256SUMS; CI 49969734387 green; attestation #20 pending (not yet
+  recorded).
 
 ## v0.6.45 — 2026-12-17
 
@@ -21,6 +24,9 @@ green; no release spam per commit.
   longer interpolates huge counts, BinOp ^ capped by bit-length —
   9^9^9 no longer hangs, cap abort preserves warning/checked).
   Re-audit17 A17-1..A17-5 residuals + delta D43 docs. Tests: 222.
+- Corpus: 298 declarations; release assets wheel/sdist/EXE/installer/
+  SHA256SUMS; CI 49967519685/49968164581 + AutoRelease 49968640581
+  success; attestation #19 at `a45515e`.
 
 ## v0.6.44 — 2026-12-17
 
