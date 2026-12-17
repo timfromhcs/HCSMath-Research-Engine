@@ -1056,3 +1056,16 @@ Current evidence is the checkpoint at the top of this file and the
   v0.6.95 = n768 (351); then n792+k34 (353) -> v0.6.96; n816 (354) -> v0.6.97.
   SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.95 pushed d57dddf, 351; n792+k34 prep) — CURRENT
+
+- v0.6.95 (Erdos406 n≤768, 351/251/0.6.95) merged d57dddf and pushed;
+  CI/Packaging running, tag/release pending (G7).
+  `agent/lead-erdos406-n792-k34` prep: `erdos406_le_792` (n ≤ 768 -> n ≤ 792,
+  by_cases on n≤768 + 24 explicit cases; 793 decidable + omega) and
+  `erdos137_k34_le_180` (34-factor product, n≤180), build/sweep green
+  (353/251/0.6.95), docs synced (README 353, CHANGELOG Unreleased).
+  Awaiting v0.6.95 release -> merge n792-k34/bump 0.6.96/push (353).
+  Queue: v0.6.96 = n792+k34 bundle (353); then n816 (354) -> v0.6.97;
+  n840+k35 (356) -> v0.6.98. SorryDB live ingestion still unverified;
+  Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
