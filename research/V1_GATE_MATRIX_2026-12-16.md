@@ -1,8 +1,8 @@
 # v1.0.0 M1 gate matrix — 2026-12-16
 
-Status: **review only; no VERSION bump, no CI/push/publish.** This matrix
-records which M1 boxes have local evidence and which remain
-human/CI-gated. `v1.0.0` is not claimable.
+Status: **review only; no VERSION bump, no CI/push/publish.** Superseded
+2026-12-17 by `research/V1_GATE_STATUS_2026-12-17.md` (v0.6.45 +
+follow-up `5691dfc`/`79423fc` status). `v1.0.0` is not claimable.
 
 Legend: ✅ locally evidenced · ◐ partial/local evidence only · ⬜ human/CI-gated
 

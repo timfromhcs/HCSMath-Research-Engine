@@ -1,0 +1,81 @@
+# v1.0.0 gate status — 2026-12-17 (supersedes the 2026-12-16 M1 matrix review)
+
+Status: **review only; no VERSION bump to v1.0.0, no push/CI/publish/deploy
+beyond the existing 0.6.45 pipeline.** `v1.0.0` is not claimable.
+
+Legend: ✅ locally evidenced · ◐ partial/local evidence only · ⬜ human/CI-gated
+
+## G1 Kernel-exact — ✅
+Corpus 298 declarations, axiom sweep OK 298/298 (`scripts/axiom_sweep.py`);
+Lean build 18300 jobs green at `7f00e13`/`5691dfc` (Lean unchanged; the
+0.6.45 merge `d91a899` and follow-up `5691dfc` add no Lean files).
+Formal claims remain the exact kernel-checked propositions only.
+
+## G2 Fidelity — ✅
+Per-target fidelity records/tests in place; re-audit17 A17-1 strict
+provenance/date and A17-5 pipeline guards fixed in `5691dfc`. No new
+statement was formalized in this slice.
+
+## G3 Independent audit — ◐
+Helper re-audit17 (signed 7793701744) HELD the A16 core and listed
+A17-1..A17-5; `7f00e13` + follow-up `5691dfc` address them (A17-4
+unreadable-source residual closed in `5691dfc`). A fresh independent
+audit of `5691dfc` is still owed before any v1.0.0 claim.
+
+## G4 CI — ⬜ for the exact follow-up commit; ✅ for v0.6.45
+v0.6.45 merge `d91a899` (prep `8af7d02`) has branch CI
+49966839124 green and attestation #19 (`a45515e`). `5691dfc`/
+`79423fc` are local-only (not pushed), so no CI run exists on that
+exact commit; a push + CI run is a human gate (G7).
+
+## G5 Self-audit — ✅
+`scripts/self_audit.py` ok at `79423fc`: 298 theorems / 223 tests /
+279 files scanned, 0 failures/warnings. README/web counts synced.
+
+## G6 No fake green — ✅
+No weakened tests/silenced audits; the new A17-4/F-H15 regressions are
+positive (exit 3, unreadable-file failure, duplicate first-hash).
+Residual design decision: COUNTEREXAMPLE-stage DB refutation without an
+attempt row is documented as by design, not hidden.
+
+## G7 Human gate — ⬜ (unchanged)
+No push/tag/release/publish/deploy by this session beyond the existing
+pipeline; `5691dfc`/`79423fc` are local-only. Human decisions pending:
+Q8 draft deploy vs. offline-only, Q9 v2.0.0 wave, SorryDB live ingestion
+or keep `unverified`, v1.0.0 freeze/coverage/SLSA.
+
+## G8 Taxonomy — ✅
+All results tagged; no v1.0.0/v2.0.0/prize claims. 298 declarations are
+corpus/theorem counts, not 298 discoveries.
+
+## G9 Corpus stability — ✅
+Freeze v5 pinned at SHA256
+`a1453caaca8a8e74b2dc5164373ec039ce3896f29b1085b717ad032c854e185b`
+(298 entries, 298 unique keys); removals/renames/statement changes fail;
+additions allowed. Freeze-window policy remains a human decision
+(no fixed duration in the plan).
+
+## G10 Artifacts — ◐
+0.6.45 CI wheel attested (receipt #19, exit 0); strict checksums/SLSA
+pipeline runs in CI. `5691dfc` is local-only, so no new release assets
+exist for it. Clean packaging rebuild/checksums were verified for
+earlier 0.6.44/0.6.45 prep; a release-asset rebuild for a follow-up
+release remains CI/publish-gated.
+
+## G11 Second kernel — ✅ (carries)
+leanchecker 19/19 core modules, FAILED empty, at `441cc8d`; Lean
+unchanged through `79423fc`, so the replay carries. Mathlib-module
+replay remains scoped/explained (upstream segfault).
+
+## G12 Docs sync — ✅
+`STATUS.md`, `README.md`, `VERIFIED_RESULTS.md`, `web/data.json`,
+graphics match 298/223 at `79423fc`; self_audit 0 failures/warnings.
+Old 209/189-style numbers are historical/superseded.
+
+## Overall
+M1.1/M1.3/G1/G2/G5/G8/G9/G11/G12 are locally evidenced; G4 is green for
+v0.6.45 but not for the local-only follow-up; G3/G7/G10 have human/CI
+gaps. Remaining before any v1.0.0 claim: push `5691dfc`/`79423fc` +
+CI on the exact commit (G4/G7), independent audit of the follow-up
+(G3), release assets/checksums/SLSA for that commit (G10), freeze-window
+policy, and coverage-by-CI. No v1.0.0/v2.0.0/prize claims.
