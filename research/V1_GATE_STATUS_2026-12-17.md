@@ -2,9 +2,10 @@
 
 Status: **review only; no VERSION bump to v1.0.0, no push/CI/publish/deploy
 beyond the existing 0.6.46 pipeline.** `v1.0.0` is not claimable.
-Updated 2026-12-17 for v0.6.46 (`1454cf3`, F-H16 caps, 225 tests) and
-docs delta45/A18 disposition (`3216bd7`); D45-1..3 fixed, D45-4 refuted,
-A18-4 fixed in `5691dfc`, A18-1/2/3/5 open.
+Updated 2026-12-17 for v0.6.46 (`1454cf3`, F-H16 caps, 225 tests),
+A18 fixes (`ff7d69c`, 233 tests) and docs delta45/A18 disposition
+(`3216bd7`); D45-1..3 fixed, D45-4 refuted, A18-4 fixed in `5691dfc`,
+A18-1/2/3/5 fixed in `ff7d69c`.
 
 Legend: ✅ locally evidenced · ◐ partial/local evidence only · ⬜ human/CI-gated
 
@@ -32,8 +33,8 @@ v0.6.45 merge `d91a899` (prep `8af7d02`) has branch CI
 exact commit; a push + CI run is a human gate (G7).
 
 ## G5 Self-audit — ✅
-`scripts/self_audit.py` ok at `79423fc`: 298 theorems / 223 tests /
-279 files scanned, 0 failures/warnings. README/web counts synced.
+`scripts/self_audit.py` ok at `ff7d69c`: 298 theorems / 233 tests /
+282 files scanned, 0 failures/warnings. README/web counts synced.
 
 ## G6 No fake green — ✅
 No weakened tests/silenced audits; the new A17-4/F-H15 regressions are
@@ -72,19 +73,18 @@ replay remains scoped/explained (upstream segfault).
 
 ## G12 Docs sync — ✅
 `STATUS.md`, `README.md`, `VERIFIED_RESULTS.md`, `web/data.json`,
-graphics match 298/223 at `79423fc`; self_audit 0 failures/warnings.
+graphics match 298/233 at `ff7d69c`; self_audit 0 failures/warnings.
 Old 209/189-style numbers are historical/superseded.
 
 ## Update 2026-12-17 (v0.6.46 / delta45 / A18)
 - v0.6.46 `1454cf3` (code `353234c`, prep `2ac616a`): F-H16 caps;
   CI `49969734387` green; clean clone self_audit 298/225/272, suite
-  225 OK (1 skipped); attestation #20 pending. G1/G5/G11 carry; G4 is
-  green for v0.6.46 but not for the local-only docs commit `3216bd7`.
-- Delta45: D45-1/2/3 fixed in `3216bd7` (STATUS/CHANGELOG/README);
-  D45-4 refuted (API: 6 assets per tag v0.6.37..v0.6.46).
-- Re-audit18: A18-4 fixed in `5691dfc` (v0.6.46); A18-1/2/3/5 open
-  (static, no code claims). A18-1/2/3/5 fixes, Q8/Q9/SorryDB and v1.0.0
-  remain human/agent-gated.
+  225 OK (1 skipped); attestation #20 at `4742cc0`. G1/G5/G11 carry;
+  G4 is green for v0.6.46 but not for the local-only `ff7d69c` branch.
+- A18 fixes `ff7d69c` (branch `agent/lead-a18-fixes`, ahead 1 of
+  `4742cc0`): A18-1/2/3/5 fixed; suite 233 OK, self_audit 298/233/282,
+  sweep 298; not pushed/released, CI/clean release pending. Delta45:
+  D45-1/2/3 fixed in `3216bd7`; D45-4 refuted (6 assets per tag).
 - Hunt20 Runner corrections: d2/d3/d5/d6 are counterexamples (not
   "none"), all warned; f1/f1p pre-cap 641 exponent-1 factor; F-H16 caps
   in `353234c`. See `DELTA45_A18_DISPOSITION_2026-12-17.md`.

@@ -53,6 +53,17 @@ keep them local-only; no push by this session. Earlier 285/215/
 f5a4ed2/60f6a87/0040299 receipts are historical and superseded by this
 line.
 
+Checkpoint: **2026-12-17 (A18 fixes `ff7d69c`, branch
+`agent/lead-a18-fixes`)** — re-audit18 A18-1/2/3/5 fixed in `ff7d69c`
+(ingest provenance: credentials/port/label validation, line=0 dropped;
+attempts: complete typed records, outcome enum, required depth, unreadable
+log absent-not-corrupt; pipeline: non-dict/non-str/bool-id guards).
+Suite 233 OK (1 skipped, 91.1 s, exit 0), self_audit 298/233/282 ok,
+sweep OK 298; web/py mirrors and README/web counts 233 synced. Branch
+local, ahead 1 of main `4742cc0` (attestation #20 for v0.6.46); not
+pushed/released, CI/clean release pending. A18-4 fixed in `5691dfc`
+(v0.6.46). Earlier receipts are historical and superseded by this line.
+
 ## Wave status
 
 | Wave | Scope | Status |

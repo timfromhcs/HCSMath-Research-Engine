@@ -22,23 +22,34 @@ tree (through `353234c`/`1454cf3`, v0.6.46). Nothing here is a proof.
   `HCSMath-Setup.exe`, `SHA256SUMS(-windows)`). README L269-271 wording
   is accurate; the Helper's "assets=0" did not match the API.
 
-## Re-audit18 (A18-1..A18-5) — static, no code claims
-- A18-1 **open**: out-of-range port (`https://example.org:99999/x`
-  passes), credentials stored verbatim (`https://user:pass@...`), no
-  hostname label validation (`exa_mple.org`, `-bad-.org`), SorryDB
-  `line=0` accepted although lines are 1-based. Static urlparse probe.
-- A18-2 **open**: whitespace-only identity accepted (`" "` is truthy);
-  any outcome incl. `"verified"` accepted (no enum check on append/read);
-  missing `depth`/`source`/`detail` counted with `"?"`. Static.
-- A18-3 **open**: OSError returns `corrupt=1` regardless of lines lost;
-  directory/vanishing path returns `present=False` indistinguishably from
-  absent; strict `read_attempts` whole-file decode is by design (note).
+## Re-audit18 (A18-1..A18-5) — static findings, now fixed in ff7d69c
+- A18-1 **fixed in `ff7d69c`**: ingest rejects credentials, out-of-range
+  ports (`:99999`), invalid hostname labels (`exa_mple.org`,
+  `-bad-.org`) and non-IPv4/IPv6 hosts; valid ports/IPv6/localhost pass;
+  SorryDB `line=0` is dropped (1-based). Tests added.
+- A18-2 **fixed in `ff7d69c`**: `append_attempts` and `_valid_record`
+  require complete, typed records (identity/source non-empty, outcome in
+  the closed enum, required non-negative depth); `{}`/partial/whitespace/
+  `"verified"` records are corrupt, not counted. Unreadable logs return
+  `([], 0, False)` instead of an invented `corrupt=1`. Tests added.
+- A18-3 **fixed in `ff7d69c`** for the OSError accounting: unreadable log
+  is `([], 0, False)` (absent/unreadable), not `corrupt=1`; directory/
+  vanishing paths remain `present=False` by the existing `is_file` guard
+  (no signature to distinguish them; documented). Strict
+  `read_attempts` whole-file decode stays audit-only by design.
 - A18-4 **fixed in `5691dfc`** (v0.6.46): explicit unreadable-Lean
-  freeze-scan failure, duplicate key keeps first hash. Not on
-  `a45515e` at Helper audit time.
-- A18-5 **open**: non-dict ctx/sel/ce still AttributeError; non-str
-  `sel.lean`/`warning`/`status` crash/`TypeError`; `sel.id=True` passes.
-  Missing-key shapes from A17-5 hold. Static.
+  freeze-scan failure, duplicate key keeps first hash.
+- A18-5 **fixed in `ff7d69c`**: non-dict ctx/sel/ce, non-str
+  `sel.lean`/`warning`/`status`, and bool ids now degrade/skip instead of
+  AttributeError/TypeError/refutation; only explicit `warned is False`
+  and int (non-bool) ids close/refute. Tests added.
+
+### A18 fix evidence (`ff7d69c`, branch `agent/lead-a18-fixes`)
+- Suite **233 OK** (1 skipped, 91.1 s, exit 0); `self_audit`
+  **298/233/282 ok** (0 failures/warnings); `axiom_sweep` **OK 298**.
+- `web/py` mirrors synced; README/web counts 233. Branch is local and
+  ahead 1 of `main` `4742cc0` (attestation #20); not pushed/released;
+  CI/clean release remains the pipeline/human gate.
 
 ## Hunt20 Runner corrections (Lead execution)
 - c1–c8 exact. f2-512/f3-full/f4-12-tautology TIMEOUT >20 s confirmed;
@@ -65,6 +76,8 @@ tree (through `353234c`/`1454cf3`, v0.6.46). Nothing here is a proof.
 ## Status
 No push/CI/publish/deploy by this session beyond the existing pipeline;
 v0.6.46 CI `49969734387` green; clean clone at v0.6.46:
-self_audit 298/225/272 ok, suite 225 OK (1 skipped). A18-1/2/3/5 fixes,
-Q8/Q9/SorryDB and v1.0.0 remain human/agent-gated. No v1.0.0/v2.0.0/
-prize claims.
+self_audit 298/225/272 ok, suite 225 OK (1 skipped). A18-1/2/3/5 are
+fixed in `ff7d69c` (local branch `agent/lead-a18-fixes`, ahead 1 of
+`4742cc0`); v0.6.46+ff7d69c is not pushed/released, so CI/clean release
+remains the pipeline/human gate. Q8/Q9/SorryDB and v1.0.0 remain
+human/agent-gated. No v1.0.0/v2.0.0/prize claims.
