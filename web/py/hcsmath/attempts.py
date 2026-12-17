@@ -69,10 +69,26 @@ def read_attempts_tolerant(path: str | Path) -> tuple[list[dict], int, bool]:
         if not line:
             continue
         try:
-            out.append(json.loads(line))
+            rec = json.loads(line)
         except json.JSONDecodeError:
             corrupt += 1
+            continue
+        # Auditor A14-5: valid JSON that is not a well-typed record
+        # is corrupt too (non-dict lines, list/str typed fields,
+        # non-int depth) — summaries must never crash on them.
+        if not isinstance(rec, dict) or not _valid_record(rec):
+            corrupt += 1
+            continue
+        out.append(rec)
     return out, corrupt, True
+
+
+def _valid_record(rec: dict) -> bool:
+    for field in ("outcome", "tactic", "source", "statement_hash", "detail"):
+        if field in rec and not isinstance(rec[field], str):
+            return False
+    depth = rec.get("depth")
+    return depth is None or (isinstance(depth, int) and not isinstance(depth, bool))
 
 
 def _clamp_limit_offset(limit, offset, default_limit=50, max_limit=200):

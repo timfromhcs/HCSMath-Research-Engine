@@ -295,9 +295,12 @@ def _expr_str(e, style: str, parent_prec: int = 0) -> str:
     if isinstance(e, BinOp):
         prec = _PREC[e.op]
         op = {"*": {"lean": "*", "latex": r"\cdot", "nl": "*"}[style]}.get(e.op, e.op)
-        # Right operand of - and left operand of ^ need parens at equal prec.
+        # Left operand of ^ needs parens at equal prec; the parser is
+        # left-associative for + - *, so ANY equal-precedence right
+        # operand needs parens for AST-stable round-trip (auditor
+        # A14-6: a+(b-c) must not reparse as (a+b)-c).
         l = _expr_str(e.left, style, prec + (1 if e.op == "^" else 0))
-        r = _expr_str(e.right, style, prec + (1 if e.op in ("-",) else 0))
+        r = _expr_str(e.right, style, prec + (1 if e.op in ("+", "-", "*") else 0))
         s = f"{l} {op} {r}" if e.op != "^" else f"{l}^{r}" if style == "latex" else f"{l} ^ {r}"
         return f"({s})" if prec < parent_prec else s
     raise TypeError(f"not an expression: {e!r}")

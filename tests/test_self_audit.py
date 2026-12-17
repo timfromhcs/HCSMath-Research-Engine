@@ -83,6 +83,13 @@ class TestSelfAudit(unittest.TestCase):
                     "section S\nnamespace A\nend S\n"):
             with self.assertRaises(ValueError):
                 list(mod._theorem_statements(mod._blank_comments_only(bad)))
+        # A14-2: unbalanced brackets / missing terminator fail closed.
+        with self.assertRaises(ValueError):
+            list(mod._theorem_statements(mod._blank_comments_only(
+                "theorem a : (True := trivial\n")))
+        with self.assertRaises(ValueError):
+            list(mod._theorem_statements(mod._blank_comments_only(
+                "theorem a : True trivial\n")))
         # A13-3: `:=` inside ⟨⟩ does not terminate the statement.
         text = "theorem x : P ⟨a := 1⟩ := pf"
         idx = mod._proof_terminator(text, 0, len(text))

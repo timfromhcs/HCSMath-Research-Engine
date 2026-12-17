@@ -68,6 +68,34 @@ class TestIngest(unittest.TestCase):
         self.assertEqual(target.status, Status.CONJECTURE.value)
         self.assertFalse(target.has_sorry)
 
+    def test_ingest_a14_trust_boundary_and_provenance(self):
+        # Auditor A14-3: sorryAx/native_decide/unsafe set has_sorry;
+        # None fields and non-http(s) URLs are rejected.
+        for src in ("theorem t : True := sorryAx",
+                    "theorem t : True := by native_decide",
+                    "unsafe def t : True := trivial"):
+            target = ingest_lean_conjecture(
+                title="tb", lean_source=src,
+                source_url="https://example.org/tb",
+                date_checked="2026-12-17")
+            self.assertTrue(target.has_sorry, src)
+        with self.assertRaises(ValueError):
+            ingest_sorrydb_task({
+                "repo": None, "file": "F.lean", "declaration": "theorem x",
+                "source_url": "https://example.org/x",
+                "date_checked": "2026-12-17"})
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(
+                title="t", lean_source="theorem t : True := trivial",
+                source_url="ftp://example.org/x",
+                date_checked="2026-12-17")
+        # Bare declaration name from SorryDB still flags incomplete.
+        task = ingest_sorrydb_task({
+            "repo": "r", "file": "F.lean", "declaration": "theorem bare_thm",
+            "source_url": "https://example.org/x",
+            "date_checked": "2026-12-17"})
+        self.assertTrue(task.has_sorry)
+
     def test_ingest_rejects_missing_provenance_or_unknown_origin(self):
         with self.assertRaises(ValueError):
             ingest_lean_conjecture(
