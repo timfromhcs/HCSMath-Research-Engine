@@ -515,3 +515,13 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.63 (n104) -> merge k11/bump 0.6.64/push (311).
   Queue: k=11 or n≤120. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.63 merged n104 + k11 on main, 311) — CURRENT
+
+- v0.6.62 released (tag de28cd3, 07:51:10Z; 309/251/0.6.62). k=11 was
+  committed on main (7829a98, 310) before the n104 merge; the n104 merge
+  (this merge, branch 5b19e23 `erdos406_le_104`) brings the corpus to
+  311 -> v0.6.63 (311/251/0.6.63), docs conflicts resolved in favor of
+  main docs + generated le_104. self_audit 311/251/0.6.63 OK after
+  graphics/regen. Queue: next n≤120 or k=12 -> v0.6.64. SorryDB live
+  ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
