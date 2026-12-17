@@ -381,7 +381,9 @@ def audit_repo(root: Path) -> dict:
     # keys, depth-0 proof terminator): gutting/renaming a
     # frozen statement fails below. Hashing blanks comments only
     # (_blank_comments_only), so string/char literal edits also fail (A8-3).
-    _FREEZE_SHA256 = "b49739dd457481b943a0ceaea3267e84996240d8536fc26cfa246b3f8753e555"
+    # v5 extension 2026-12-17 (auditor A15-2): 201 -> 298 pinned
+    # declarations through v0.6.40; explicit Lead re-hash decision.
+    _FREEZE_SHA256 = "a1453caaca8a8e74b2dc5164373ec039ce3896f29b1085b717ad032c854e185b"
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.
@@ -419,9 +421,9 @@ def audit_repo(root: Path) -> dict:
                 if key in current:
                     failures.append(f"duplicate theorem key in freeze scan: {key}")
                 current[key] = shash
-        if len(frozen) != 201:
+        if len(frozen) != 298:
             failures.append(
-                f"corpus freeze inventory entry count {len(frozen)} != 201 "
+                f"corpus freeze inventory entry count {len(frozen)} != 298 "
                 "(frozen set itself must not shrink silently)")
         for name in sorted(set(frozen) - set(current)):
             failures.append(f"frozen corpus theorem missing/renamed: {name}")

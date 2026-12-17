@@ -84,6 +84,17 @@ class TestCounterexample(unittest.TestCase):
         pos = parse_lean("∀ n : Nat, ∃ m : Nat, m = n + 11")
         resp = search_counterexample(pos, bound=10)
         self.assertNotIn("F-H12", resp.bound_coupling_warning)
+        # A15-5: depth>=2 collect-all shapes.
+        deep = parse_lean(
+            "∃ a : Nat, ∃ b : Nat, ¬ (∃ c : Nat, c = 100)")
+        resd = search_counterexample(deep, bound=10)
+        for tag in ("F-H7", "F-H8", "F-H11"):
+            self.assertIn(tag, resd.bound_coupling_warning)
+        under_not = parse_lean(
+            "¬ (∀ n : Nat, ∃ m : Nat, m = n + 11)")
+        resu = search_counterexample(under_not, bound=10)
+        for tag in ("F-H7", "F-H9/F-H10", "F-H12"):
+            self.assertIn(tag, resu.bound_coupling_warning)
     def test_counterexample_found(self):
         ast = parse_natural_language("for all natural n, n + 1 = n")
         r = search_counterexample(ast, bound=10)

@@ -23,7 +23,8 @@ class TestSelfAudit(unittest.TestCase):
         self.assertGreater(report["counts"]["tests"], 100)
 
     def test_corpus_freeze_inventory_matches_tree(self):
-        # PLAN V6 gate: frozen inventory (201 names) must match the tree.
+        # PLAN V6/V8 gate: frozen inventory (298 names, v5 extension
+        # 2026-12-17 auditor A15-2) must match the tree.
         import re as _re
         mod = _load()
         freeze = ROOT / "research/CORPUS_FREEZE_2026-12-15.txt"
@@ -34,7 +35,7 @@ class TestSelfAudit(unittest.TestCase):
             if ln and not ln.startswith("#"):
                 key, _, h = ln.rpartition(":")
                 frozen[key] = h
-        self.assertEqual(len(frozen), 201)
+        self.assertEqual(len(frozen), 298)
         current = {}
         for f in (ROOT / "lean/HCSMath").glob("*.lean"):
             blanked = mod._blank_comments_only(

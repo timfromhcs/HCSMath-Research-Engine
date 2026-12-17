@@ -112,7 +112,7 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.41** (latest release). Corpus: **298** Lean declarations.
+Version **0.6.42** (latest release). Corpus: **298** Lean declarations.
 Tests: **217** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
@@ -161,8 +161,8 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 | Claim | Evidence | Status |
 |---|---|---|
-| 298 Lean declarations | full local **and clean-worktree** `lake build` (18300 jobs) + `scripts/axiom_sweep.py` (full-corpus, allowed axioms only); V8 integration merged to `main` and CI-verified (v0.6.37/v0.6.38 lines) | `formally_verified` for each exact proposition |
-| 217 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
+| 285 Lean declarations | full local build + `scripts/axiom_sweep.py` green; current V7-13..17 work on local branch `agent/lead-v8-integration` (not merged/CI-verified); earlier v0.6.37/38 release lines historical/merged | `formally_verified` for each exact proposition |
+| 215 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
 | Prize solutions | 0 | none claimed |
 | 2026 RH / Navier–Stokes / Beal claims | MIT/Sutherland 925 modules/176,218 lines; Lean FRO + Mathlib Initiative certification; CMI 2026-12-04; no expert review/award | `claimed / unverified`; not prize-eligible |
 | Erdős #406/#137/#373/#1004 | pages OPEN; partial lemmas only in `lean/HCSMath` | OPEN; our files are finite/structural sub-results |
@@ -171,8 +171,10 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 All theorems below are kernel-checked: full local `lake build` plus
 `scripts/axiom_sweep.py` (full corpus, allowed axioms only, no `sorryAx`).
-The V8 integration (incl. V7-2..9 files) is merged to `main` and
-CI-verified on the v0.6.37+ release lines. Exact
+The current V7-13..17 work (285 declarations) is on local branch
+`agent/lead-v8-integration` and is **not** merged/CI-verified; earlier
+V7-2..9 integration was merged/CI-verified on the v0.6.37+ release
+lines (historical). Exact
 propositions, commands, and file hashes:
 [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md). No novelty is claimed —
 these are well-known results formalized to prove the pipeline end to end.
@@ -451,7 +453,7 @@ EXE/installer — artifacts only, no publishing.
 ## Roadmap (v1.0.0 → v2.0.0)
 
 The active masterplan is [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md), with HARD gates G0–G12, milestones M0–M4, and a measurable v2.0.0 "stable" definition (no date claims).
-- **v1.0.0 gate:** all V6 §1 boxes evidenced (Mathlib CI green, self-audit 0 warnings, core `leanchecker` replay including the seven new files, artifact checksums/SLSA, corpus freeze window, coverage). Current state: merged to main, CI green on release commits (v0.6.40 line), self-audit 0 failures/0 warnings; remaining v1.0.0 blockers are freeze-duration/coverage evidence, tracked in STATUS.md.
+- **v1.0.0 gate:** all V6 §1 boxes evidenced (Mathlib CI green, self-audit 0 warnings, core `leanchecker` replay including the seven new files, artifact checksums/SLSA, corpus freeze window, coverage). Current state: earlier v0.6.x release lines on main are CI-green (historical); current V7-13..17 is local-only, not merged/CI-verified; self-audit 0 failures/0 warnings; remaining v1.0.0 blockers are freeze-duration/coverage evidence, tracked in STATUS.md.
 - **v1.1–v1.3:** formal-conjectures/SorryDB/Compfiles read-only adapters, external checker evaluation, attempts analytics.
 - **v1.4–v1.7:** unified `LoopRunner`/autonomous Erdős–Green–Compfiles sprints, author ≠ auditor gate, no fake `formally_verified`.
 - **v1.8–v2.0:** human-gated local-AI training/observatory, distributed agents; v2.0.0 requires ≥10 Tier-1 sub-lemmas + ≥1 benchmark target kernel-checked, independent audit, full CI/assets, zero P0 blockers.

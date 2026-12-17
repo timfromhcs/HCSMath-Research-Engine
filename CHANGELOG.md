@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.42 — 2026-12-17
+
+- Corpus freeze v5 extension (auditor A15-2, explicit Lead re-hash):
+  pinned inventory 201 → 298 declarations; post-freeze additions now
+  pin-checked (removal/rename/statement-change fails for all 298).
+  Depth≥2 warning regression tests (A15-5).
+
 ## v0.6.41 — 2026-12-17
 
 - Hunt17 F-H12: negated exists under a forall now named (spurious-pass
