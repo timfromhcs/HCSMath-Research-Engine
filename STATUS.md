@@ -595,3 +595,10 @@ Current evidence is the checkpoint at the top of this file and the
   (tag fc5631b, 08:43:46Z; 314/251/0.6.66). Queue: next n≤168 or k=14
   -> v0.6.68. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.68 merged n168, 316; k14 prep) — CURRENT
+
+- v0.6.68 (Erdos406 n≤168, 316/251/0.6.68) merged in this merge
+  (n168 branch 97286f9 `erdos406_le_168`); v0.6.67 was released
+  (tag d2de247, 08:48:30Z; 315/251/0.6.67). Queue: next n≤192 or k=15
+  -> v0.6.69. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
