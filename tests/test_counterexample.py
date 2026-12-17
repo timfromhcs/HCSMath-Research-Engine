@@ -72,6 +72,18 @@ class TestCounterexample(unittest.TestCase):
         self.assertIn("F-H9/F-H10", resf.bound_coupling_warning)
         self.assertEqual(resf.status, "counterexample_found")
         self.assertEqual(resf.counterexample, {"m": 0})
+        # F-H12 (hunt17 t1/t1b): negated exists under forall named;
+        # positive exists under forall (t2) stays F-H7 only.
+        fh12 = parse_lean("∀ n : Nat, ¬ (∃ m : Nat, m = n + 11)")
+        resh = search_counterexample(fh12, bound=10)
+        self.assertIn("F-H12", resh.bound_coupling_warning)
+        self.assertEqual(resh.status, "none_within_bound")
+        fh12b = parse_lean("∀ n : Nat, (∃ m : Nat, m = n + 11) → 1 = 2")
+        self.assertIn("F-H12", search_counterexample(
+            fh12b, bound=10).bound_coupling_warning)
+        pos = parse_lean("∀ n : Nat, ∃ m : Nat, m = n + 11")
+        resp = search_counterexample(pos, bound=10)
+        self.assertNotIn("F-H12", resp.bound_coupling_warning)
     def test_counterexample_found(self):
         ast = parse_natural_language("for all natural n, n + 1 = n")
         r = search_counterexample(ast, bound=10)

@@ -17,18 +17,26 @@ green; no release spam per commit.
   fidelity gate (no refute/close on mismatch, warning logged),
   tolerant attempts reader (non-record JSON = corrupt), AST-stable
   printer parenthesization + fuzz AST-equality. Tests: 217.
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #14 (CI wheel exit 0).
 
 ## v0.6.39 — 2026-12-17
 
-- Hunt16 fixes (A14-1/A14-2): quantifier bodies scanned collect-all —
+- Hunt16 fixes (H14-1/H14-2; not re-audit14's A14-2 terminator item,
+  fixed in v0.6.40): quantifier bodies scanned collect-all —
   inner opposite-polarity exists / negated inner forall now named
   (t4/t5 regression tests). Delta-sweep D3-1..D3-3 doc fixes.
+  Counts unchanged (298 declarations, 215 tests at release).
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #13 (CI wheel exit 0).
 
 ## v0.6.38 — 2026-12-17
 
 - C3 (V2 candidate queue): Erdős #406 finite classification extended
   to n ≤ 32 (`erdos406_le_32`, `pow2_21..32_has_digit2`; 298 kernel-
   checked declarations). Erdős #406 remains OPEN.
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #12 (CI wheel exit 0).
 
 ## v0.6.37 — 2026-12-17
 

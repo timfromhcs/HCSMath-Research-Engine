@@ -170,10 +170,9 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 ## Proof corpus
 
 All theorems below are kernel-checked: full local `lake build` plus
-`scripts/axiom_sweep.py` (285/285, allowed axioms only, no `sorryAx`).
-CI has run for prior commits; the V7-2..9 files are on local branch
-`agent/lead-v8-integration` and the workflow now includes them, but
-that exact commit has not been pushed/CI-run yet (human gate). Exact
+`scripts/axiom_sweep.py` (full corpus, allowed axioms only, no `sorryAx`).
+The V8 integration (incl. V7-2..9 files) is merged to `main` and
+CI-verified on the v0.6.37+ release lines. Exact
 propositions, commands, and file hashes:
 [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md). No novelty is claimed —
 these are well-known results formalized to prove the pipeline end to end.
@@ -275,7 +274,7 @@ pip install -r requirements-dev.txt
 # Python engine + full test suite (217 tests, 1 may skip without Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
-# Full axiom sweep (285/285; fails on sorryAx/duplicates/non-allowlisted axioms)
+# Full axiom sweep (298 declarations; fails on sorryAx/duplicates/non-allowlisted axioms)
 python scripts/axiom_sweep.py
 
 # Self-audit: counts, freeze hash, badges/web data, workflows, secrets
@@ -424,7 +423,7 @@ passes, but there is no expert review or AMS award. All remain
 pip install -r requirements-dev.txt
 PYTHONPATH=src python3 -m unittest discover -s tests   # must stay green (Ubuntu + Windows)
 python3 scripts/self_audit.py                          # recounts + badge/data sync + scans
-python3 scripts/axiom_sweep.py                         # 285/285 #print axioms; fail closed
+python3 scripts/axiom_sweep.py                         # full-corpus #print axioms; fail closed
 python3 scripts/make_readme_graphics.py                # regenerate graphics + web/data.json
 python3 scripts/build_web_demo.py                      # refresh the browser bundle
 ```
@@ -445,16 +444,14 @@ CI (`.github/workflows/ci.yml`) runs, on every push/PR: Python tests
 (Windows + Ubuntu), the sorry/admit audit, the pinned Lean/Mathlib build,
 the core axiom audit, the full `#print axioms` sweep, the `leanchecker`
 replay for core modules (now including the seven V7-2..9 files), and the
-self-audit. The V7 commit is local-only on
-`agent/lead-v8-integration` until a push/merge/CI run (human gate);
-locally the full build/sweep/tests/self-audit are green. Packaging CI
+self-audit (green on main release commits). Packaging CI
 builds the wheel, REPL smoke probe, web smoke test, and the Windows
 EXE/installer — artifacts only, no publishing.
 
 ## Roadmap (v1.0.0 → v2.0.0)
 
 The active masterplan is [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md), with HARD gates G0–G12, milestones M0–M4, and a measurable v2.0.0 "stable" definition (no date claims).
-- **v1.0.0 gate:** all V6 §1 boxes evidenced (Mathlib CI green, self-audit 0 warnings, core `leanchecker` replay including the seven new files, artifact checksums/SLSA, corpus freeze window, coverage). Current state: local build/sweep/tests/self-audit green; the V7 commit is local-only on `agent/lead-v8-integration`, with push/merge/CI pending the human gate.
+- **v1.0.0 gate:** all V6 §1 boxes evidenced (Mathlib CI green, self-audit 0 warnings, core `leanchecker` replay including the seven new files, artifact checksums/SLSA, corpus freeze window, coverage). Current state: merged to main, CI green on release commits (v0.6.40 line), self-audit 0 failures/0 warnings; remaining v1.0.0 blockers are freeze-duration/coverage evidence, tracked in STATUS.md.
 - **v1.1–v1.3:** formal-conjectures/SorryDB/Compfiles read-only adapters, external checker evaluation, attempts analytics.
 - **v1.4–v1.7:** unified `LoopRunner`/autonomous Erdős–Green–Compfiles sprints, author ≠ auditor gate, no fake `formally_verified`.
 - **v1.8–v2.0:** human-gated local-AI training/observatory, distributed agents; v2.0.0 requires ≥10 Tier-1 sub-lemmas + ≥1 benchmark target kernel-checked, independent audit, full CI/assets, zero P0 blockers.
@@ -463,7 +460,7 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 
 ## Known limitations
 
-- **CI:** green on `main` for the v0.6.37 merge (run 49947664442) and on the C3 branch (49951568209); every release requires green CI on the exact commit (PLAN V8 gate G4).
+- **CI:** green on `main` release commits through v0.6.40 (e.g. 49947664442, 49952350494, 49954215724 after the honest encoding-fix round, 49957392114); every release requires green CI on the exact commit (PLAN V8 gate G4).
 - **Clean-worktree rebuild:** at HEAD `e1bb45f`, after `lake exe cache get` (9117 files), a full clean build succeeded (18300 jobs, 294 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep 285/285, self_audit 285/214/260 (clean tree; working tree 268/269 includes ignored build artifacts) and the full suite 214 OK (157 s) at that commit; **leanchecker 19/19 EXIT=0 in the clean tree (lc4)**. Earlier clean at `cd14980`: 18300 jobs, 149 s (historical receipt). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after dependency/cache changes.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
@@ -495,7 +492,7 @@ repository trustworthy:
    verbatim source record (`templates/statement_record.md`).
 3. **Tests stay green** on Ubuntu and Windows:
    `python -m unittest discover -s tests` must pass,
-   `python scripts/axiom_sweep.py` must report 285/285 (or the new total)
+   `python scripts/axiom_sweep.py` must report the full corpus total
    with allowed axioms only, and
    `python scripts/self_audit.py` must report `ok: true`.
 4. **Honest status words only** — `formally_verified`,
