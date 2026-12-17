@@ -695,3 +695,11 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.73 release -> merge n264/bump 0.6.74/push (323).
   Queue: n≤264 or k=17. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.74 merged n264+k17 bundle, 324; n288/k18 queue) — CURRENT
+
+- v0.6.74 (n≤264 + k=17 bundle, 324/251/0.6.74) merged in this merge
+  (k17 branch 08d12c5 `erdos137_k17_le_180` + le_264 from main @ fff89ef);
+  v0.6.73 was released (tag fff89ef, 09:48:11Z; 323/251/0.6.73 incl le_264).
+  Queue: next n≤288 or k=18 -> v0.6.75. SorryDB live ingestion still
+  unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
