@@ -8,13 +8,17 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## Unreleased (F-H18 fix, on top of v0.6.48, local branch, pending push/CI)
+## v0.6.49 — 2026-12-17
 
-- Prime/Powerful budget: charge by actual trial-division iterations in a
-  separate sub-budget (`budget[1]`, PP_BUDGET=150M) instead of the static
-  `//1000` estimate; global F-H17 budget unchanged. Bounds expensive
-  40-bit Prime/Powerful searches (hang -> bounded abort) while small
-  primes still complete (h3). Adds 3 regression tests. Tests: 230.
+- F-H18: Prime/Powerful actual-work sub-budget (PP_BUDGET) on top of
+  v0.6.48; 3 regression tests.
+- F-H26/F-H27: pre-parse bracket-depth cap (400) with clean ValueError;
+  iterative depth pre-check in `ast_nodes.from_dict`; `RecursionError` ->
+  clean ValueError / JSON-RPC -32602 at the API boundary; `search_counterexample`
+  depth guard. 7 regression tests (`tests/test_deep_input.py`).
+- Docs/web sync: counts 298/237; AGENT_PLAN_V9 masterplan added.
+- A18 fixes (6287f05) local/pending merge (deferred to v0.6.50 on conflict).
+- Tests: 237. Corpus: 298 Lean declarations.
 
 ## v0.6.48 — 2026-12-17
 
