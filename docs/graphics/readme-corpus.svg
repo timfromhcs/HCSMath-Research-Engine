@@ -1,6 +1,6 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 660" role="img" aria-label="Lean theorems/lemmas by file — total 298">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 660" role="img" aria-label="Lean theorems/lemmas by file — total 299">
 <rect width="880" height="660" rx="10" fill="#1b2a4a"/>
-<text x="18" y="34" fill="#f2f5fb" font-size="19" font-family="system-ui,sans-serif" font-weight="600">Lean theorems/lemmas by file — total 298</text>
+<text x="18" y="34" fill="#f2f5fb" font-size="19" font-family="system-ui,sans-serif" font-weight="600">Lean theorems/lemmas by file — total 299</text>
 <text x="18" y="65" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">AmGm</text>
 <rect x="184" y="48" width="433" height="18" rx="4" fill="#7ea6e0"/>
 <text x="625" y="63" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">22</text>
@@ -17,8 +17,8 @@
 <rect x="184" y="152" width="236" height="18" rx="4" fill="#7ea6e0"/>
 <text x="428" y="167" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
 <text x="18" y="195" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Erdos373</text>
-<rect x="184" y="178" width="217" height="18" rx="4" fill="#7ea6e0"/>
-<text x="409" y="193" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">11</text>
+<rect x="184" y="178" width="236" height="18" rx="4" fill="#7ea6e0"/>
+<text x="428" y="193" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">12</text>
 <text x="18" y="221" fill="#c9d8f2" font-size="14" font-family="ui-monospace,monospace">Erdos406</text>
 <rect x="184" y="204" width="650" height="18" rx="4" fill="#7ea6e0"/>
 <text x="842" y="219" fill="#f2f5fb" font-size="14" font-family="ui-monospace,monospace">33</text>
