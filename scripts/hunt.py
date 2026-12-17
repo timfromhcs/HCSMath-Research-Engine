@@ -9,7 +9,8 @@ tactic proposals (unverified), and optionally append attempt
 records to a JSONL log for later premise-ranking analysis.
 
 Nothing here proves anything: `formally_verified` is always False.
-Exit codes: 0 = hunt completed (any outcome), 2 = parse error.
+Exit codes: 0 = hunt completed (any outcome), 2 = parse error,
+3 = evaluation limit exceeded (F-H14, distinct from parse failure).
 Usage:
   python3 scripts/hunt.py "for all natural n, n + 1 = n" --bound 50
   python3 scripts/hunt.py "∀ n : Nat, n + 1 = n" --lean --z3 --llm
@@ -26,7 +27,7 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "src"))
 
 from hcsmath.ast_nodes import proposition_hash  # noqa: E402
-from hcsmath.counterexample import search_counterexample  # noqa: E402
+from hcsmath.counterexample import EvaluationLimitError, search_counterexample  # noqa: E402
 from hcsmath.fidelity import check_fidelity  # noqa: E402
 from hcsmath.translator import parse_lean, parse_natural_language, to_lean  # noqa: E402
 
@@ -103,8 +104,12 @@ def main(argv=None) -> int:
             a.statement, fmt="lean" if a.lean else "natural_language",
             bound=a.bound, use_z3=a.z3, use_llm=a.llm,
             attempt_log=a.attempt_log)
+    except EvaluationLimitError as e:
+        # Auditor F-H14: evaluation caps are not parse errors.
+        print(json.dumps({"error": str(e), "error_kind": "evaluation_limit"}))
+        return 3
     except ValueError as e:
-        print(json.dumps({"error": str(e)}))
+        print(json.dumps({"error": str(e), "error_kind": "parse_error"}))
         return 2
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0

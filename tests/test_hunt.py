@@ -62,6 +62,18 @@ class TestHunt(unittest.TestCase):
             self.assertEqual(rows[1]["outcome"], "goals")
             self.assertTrue(rows[1]["detail"].startswith("counterexample_found:"))
 
+    def test_cli_evaluation_limit_exit3_distinct_from_parse(self):
+        # Auditor F-H14: sum-cap abort is exit 3 evaluation_limit,
+        # not exit 2 parse_error.
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/hunt.py"),
+             "--lean", "--bound", "10",
+             "(∑ i ∈ Finset.Icc 0 100001, 1) = 100002"],
+            capture_output=True, text=True, cwd=str(ROOT))
+        self.assertEqual(proc.returncode, 3)
+        self.assertEqual(json.loads(proc.stdout)["error_kind"],
+                         "evaluation_limit")
+
     def test_cli_parse_error_exit2(self):
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts/hunt.py"),
