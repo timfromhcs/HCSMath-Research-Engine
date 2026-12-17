@@ -13,8 +13,8 @@
     non-existence for k=3 (1 ≤ n ≤ 30), k=4 (1 ≤ n ≤ 12), k=5
     (1 ≤ n ≤ 20), k=6 (1 ≤ n ≤ 50), k=7 (1 ≤ n ≤ 80), k=8 (1 ≤ n ≤ 120), k=9
     (1 ≤ n ≤ 160), k=10 (1 ≤ n ≤ 180), k=11 (1 ≤ n ≤ 180), k=12
-    (1 ≤ n ≤ 180), k=13 (1 ≤ n ≤ 180), k=14 (1 ≤ n ≤ 180) and k=15
-    (1 ≤ n ≤ 180) ONLY.
+    (1 ≤ n ≤ 180), k=13 (1 ≤ n ≤ 180), k=14 (1 ≤ n ≤ 180), k=15
+    (1 ≤ n ≤ 180) and k=16 (1 ≤ n ≤ 180) ONLY.
     Erdős #137 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos137.lean
 -/
@@ -163,6 +163,13 @@ theorem erdos137_k14_le_180 :
 theorem erdos137_k15_le_180 :
     (List.range 180).all (fun i => !isPowerfulFast (
       (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9) * (i + 10) * (i + 11) * (i + 12) * (i + 13) * (i + 14) * (i + 15))) = true := by
+  decide
+
+/-- k=16 finite check: no powerful product of 16 consecutive integers
+    for 1 ≤ n ≤ 180 (decidable; not the full conjecture). -/
+theorem erdos137_k16_le_180 :
+    (List.range 180).all (fun i => !isPowerfulFast (
+      (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9) * (i + 10) * (i + 11) * (i + 12) * (i + 13) * (i + 14) * (i + 15) * (i + 16))) = true := by
   decide
 
 end HCSMath
