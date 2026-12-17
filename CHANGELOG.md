@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## Unreleased (Q1: Erdos137 k=13 ≤ 180, on top of v0.6.65)
+
+- `erdos137_k13_le_180`: no powerful product of 13 consecutive integers
+  for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=13.
+  Corpus 314. Tests: 251.
+
 ## v0.6.65 — 2026-12-17
 
 - `erdos137_k12_le_180`: no powerful product of 12 consecutive integers
