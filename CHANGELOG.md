@@ -8,7 +8,7 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## Unreleased (Q1: Erdos406 n ≤ 696 + Erdos137 k=32, on top of v0.6.91)
+## v0.6.92 — 2026-12-17
 
 - `erdos406_le_696`: classification extended n ≤ 672 -> n ≤ 696
   (697 decidable cases + omega); header updated. Corpus 347. Tests: 251.
@@ -16,7 +16,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=32.
   Corpus 347 (combined). Tests: 251.
 
-## v0.6.91 — 2026-12-17
+## v0.6.91## v0.6.91 — 2026-12-17
 
 - `erdos406_le_672`: classification extended n ≤ 648 -> n ≤ 672
   (673 decidable cases + omega); header updated. Corpus 345. Tests: 251.
