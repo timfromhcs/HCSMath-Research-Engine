@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.65 — 2026-12-17
+
+- `erdos137_k12_le_180`: no powerful product of 12 consecutive integers
+  for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=12.
+  Corpus 313. Tests: 251.
+
 ## v0.6.64 — 2026-12-17
 
 - `erdos406_le_120`: classification extended n ≤ 104 -> n ≤ 120
