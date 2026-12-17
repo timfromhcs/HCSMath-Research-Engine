@@ -96,6 +96,17 @@ class TestHunt(unittest.TestCase):
         self.assertIn("F-H8", payload["bound_coupling_warning"])
         self.assertIn("checked", payload)
 
+    def test_cli_recursion_limit_exit3(self):
+        # Auditor F-H16 (hunt20 f5): syntactic depth overflow is a
+        # tagged resource limit (exit 3), not a traceback (exit 1).
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/hunt.py"),
+             "--lean", "--bound", "10", "¬" * 1500 + " (1 = 1)"],
+            capture_output=True, text=True, cwd=str(ROOT), timeout=120)
+        self.assertEqual(proc.returncode, 3)
+        self.assertEqual(json.loads(proc.stdout)["error_kind"],
+                         "recursion_limit")
+
     def test_cli_parse_error_exit2(self):
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts/hunt.py"),

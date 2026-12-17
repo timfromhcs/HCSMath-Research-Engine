@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.46 — 2026-12-17
+
+- Hunt20 F-H16 work caps: multiplication bit-length, primality input
+  magnitude, expensive Sum bodies, total search assignments, and
+  syntactic recursion depth all bounded (exit 3 evaluation_limit /
+  recursion_limit). Tests: 225.
+
 ## v0.6.45 — 2026-12-17
 
 - Hunt19 F-H15: evaluation-cap taxonomy completed (cap message no

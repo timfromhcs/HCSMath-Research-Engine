@@ -104,6 +104,12 @@ def main(argv=None) -> int:
             a.statement, fmt="lean" if a.lean else "natural_language",
             bound=a.bound, use_z3=a.z3, use_llm=a.llm,
             attempt_log=a.attempt_log)
+    except RecursionError as e:
+        # Auditor F-H16 (hunt20 f5): syntactic depth overflow is a
+        # resource limit, not a parse error traceback.
+        print(json.dumps({"error": f"recursion limit exceeded: {e}",
+                          "error_kind": "recursion_limit"}))
+        return 3
     except EvaluationLimitError as e:
         # Auditor F-H14: evaluation caps are not parse errors.
         print(json.dumps({"error": str(e), "error_kind": "evaluation_limit"}))
