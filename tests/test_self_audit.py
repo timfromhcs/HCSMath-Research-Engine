@@ -1,4 +1,5 @@
 import importlib.util
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -118,6 +119,25 @@ class TestSelfAudit(unittest.TestCase):
         mod = _load()
         self.assertEqual(mod.count_theorems(ROOT),
                          mod.audit_repo(ROOT)["counts"]["theorems"])
+
+    def test_freeze_scan_unreadable_and_duplicate_keys(self):
+        # Auditor A17-4: unreadable Lean is an explicit failure (not a
+        # silent frozen-missing); duplicate current key keeps first hash.
+        mod = _load()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td) / "repo"
+            (root / "lean/HCSMath").mkdir(parents=True)
+            (root / "lean/HCSMath/Dup.lean").write_text(
+                "theorem a : True := trivial\n"
+                "theorem a : False := False\n", encoding="utf-8")
+            (root / "lean/HCSMath/Bad.lean").write_bytes(b"\xff\xfe")
+            failures = []
+            current = mod._scan_current_theorems(root, failures)
+            self.assertEqual(len(current), 1)
+            self.assertTrue(any("duplicate theorem key" in f
+                                for f in failures), failures)
+            self.assertTrue(any("unreadable Lean source" in f
+                                for f in failures), failures)
 
 
 if __name__ == "__main__":

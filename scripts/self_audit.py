@@ -340,6 +340,40 @@ def _yaml_permissions(text: str):
     return top, values
 
 
+def _scan_current_theorems(root: Path, failures: list[str]) -> dict[str, str]:
+    """Current theorem keys/hashes for the freeze scan.
+
+    Auditor A17-4: an unreadable Lean file is an explicit failure (not
+    an empty source that looks like a frozen-missing theorem); a
+    duplicate key records the failure and keeps the first hash.
+    """
+    current: dict[str, str] = {}
+    for f in (root / "lean/HCSMath").glob("*.lean"):
+        try:
+            source = f.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as e:
+            failures.append(
+                f"unreadable Lean source for freeze scan: {f.name}: "
+                f"{type(e).__name__}: {e}")
+            continue
+        blanked = _blank_comments_only(source)
+        try:
+            scanned = list(_theorem_statements(blanked))
+        except ValueError as e:
+            # Auditor A16-1: malformed Lean = recorded failure,
+            # not an audit-killing exception.
+            failures.append(f"freeze scan failed for {f.name}: {e}")
+            continue
+        for qname, shash in scanned:
+            key = f"{f.name}:{qname}"
+            if key in current:
+                # Auditor A17-4: first hash wins; failure recorded.
+                failures.append(f"duplicate theorem key in freeze scan: {key}")
+                continue
+            current[key] = shash
+    return current
+
+
 def audit_repo(root: Path) -> dict:
     root = Path(root)
     failures: list[str] = []
@@ -418,23 +452,7 @@ def audit_repo(root: Path) -> dict:
                 failures.append(f"duplicate frozen key: {parts[0]}")
                 continue
             frozen[parts[0]] = parts[1]
-        current: dict[str, str] = {}
-        for f in (root / "lean/HCSMath").glob("*.lean"):
-            blanked = _blank_comments_only(_safe_read(f))
-            try:
-                scanned = list(_theorem_statements(blanked))
-            except ValueError as e:
-                # Auditor A16-1: malformed Lean = recorded failure,
-                # not an audit-killing exception.
-                failures.append(f"freeze scan failed for {f.name}: {e}")
-                continue
-            for qname, shash in scanned:
-                key = f"{f.name}:{qname}"
-                if key in current:
-                    # Auditor A17-4: first hash wins; failure recorded.
-                    failures.append(f"duplicate theorem key in freeze scan: {key}")
-                    continue
-                current[key] = shash
+        current = _scan_current_theorems(root, failures)
         if len(frozen) != 298:
             failures.append(
                 f"corpus freeze inventory entry count {len(frozen)} != 298 "

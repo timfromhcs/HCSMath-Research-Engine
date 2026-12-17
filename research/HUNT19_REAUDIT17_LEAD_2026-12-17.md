@@ -35,6 +35,14 @@ F-H14 short-circuit/guard shapes clean (exit 0, warning null).
   fidelity_mismatch label); DB refutation vs attempt logging
   independence is by design (status decided in COUNTEREXAMPLE stage).
 
+## Follow-up (same slice, A17-4 unreadable source)
+
+- A17-4 residual: the freeze scan now reads each Lean file explicitly
+  (`_scan_current_theorems`); unreadable/undecodable files record an
+  explicit "unreadable Lean source for freeze scan" failure instead of
+  surfacing as frozen-missing. Duplicate key still keeps the first hash.
+  Regression test: `test_freeze_scan_unreadable_and_duplicate_keys`.
+
 ## Delta D43 fixes
 - D43-1: STATUS top checkpoint advanced (v0.6.44, receipts #12-#18).
 - D43-2: CHANGELOG v0.6.41/42/43 assets/receipt lines + counts.
