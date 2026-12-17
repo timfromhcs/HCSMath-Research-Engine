@@ -8,12 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## Unreleased (Q1: Erdos406 n ≤ 504, on top of v0.6.83)
+## v0.6.84 — 2026-12-17
 
-- `erdos406_le_504`: classification extended n ≤ 480 → n ≤ 504
+- `erdos406_le_504`: classification extended n ≤ 480 -> n ≤ 504
   (505 decidable cases + omega); header updated. Corpus 335. Tests: 251.
 
-## v0.6.83 — 2026-12-17
+## v0.6.83## v0.6.83 — 2026-12-17
 
 - `erdos406_le_480`: classification extended n ≤ 456 -> n ≤ 480
   (481 decidable cases + omega); header updated. Corpus 334. Tests: 251.

@@ -839,3 +839,12 @@ Current evidence is the checkpoint at the top of this file and the
   (tag 62c8897, 10:50:19Z; 333/251/0.6.82). Queue: next n≤504 or k=27
   -> v0.6.84. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.84 merged n504, 335; n528/k28 queue) — CURRENT
+
+- v0.6.84 (Erdos406 n≤504, 335/251/0.6.84) merged in this merge
+  (n504 branch 8e2e6ce `erdos406_le_504`; note: le_504 uses by_cases on
+  n≤480 plus 24 explicit cases, with maxRecDepth/exponentiation threshold
+  options set at file top); v0.6.83 was released (tag 0a34c5b, 10:55:21Z;
+  334/251/0.6.83). Queue: next n≤528 or k=28 -> v0.6.85. SorryDB live
+  ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
