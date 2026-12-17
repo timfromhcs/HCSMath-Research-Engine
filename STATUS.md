@@ -685,3 +685,13 @@ Current evidence is the checkpoint at the top of this file and the
   Queue: next n≤264 or k=17 -> v0.6.74. SorryDB live ingestion still
   unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.73 pushed bda9e22, 322; n264 prep) — CURRENT
+
+- v0.6.73 (n≤240 + k16 bundle, 322/251/0.6.73) merged bda9e22/03d3398
+  and pushed; CI/Packaging running, tag/release pending (G7).
+  `agent/lead-erdos406-n264` @ 9981065: `erdos406_le_264` (n ≤ 240 -> n ≤ 264,
+  265 decidable cases + omega; header updated), build/sweep green
+  (323/251/0.6.73), docs synced.
+  Awaiting v0.6.73 release -> merge n264/bump 0.6.74/push (323).
+  Queue: n≤264 or k=17. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
