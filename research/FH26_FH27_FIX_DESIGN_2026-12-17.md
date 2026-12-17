@@ -1,4 +1,4 @@
-# F-H26/F-H27 fix design — 2026-12-17 (analysis; no code shipped)
+# F-H26/F-H27 fix design — 2026-12-17 (analysis; implemented in 11cc6df)
 
 Confirmed by hunt24 Runner (`research/HUNT24_RUNNER_2026-12-17.md`): the
 CLI is safe (deep input → clean `exit3 recursion_limit`, F-H16 catches),
@@ -48,10 +48,34 @@ Option (a) — API-only guard preserving g6 exactly. If the
 API/CLI distinction is judged too invasive, option (b) with explicit
 sign-off and test updates.
 
-## Decision needed
+## Resolution (shipped 2026-12-17, commit 11cc6df — not pushed, G7)
 
-Choose (a), (b), or (c) (or another approach). This is a design
-decision (human/lead), not a safe autonomous change — consistent with
-the F-H18 budget tension. Once chosen, implement + validate (suite 230,
-g6/F-H16 exit3 recursion_limit preserved for (a); self_audit/sweep) and
-push via G7. No code shipped this slice.
+A hybrid was implemented and validated (not option (a) exactly):
+
+- `_parse_symbolic` now pre-scans bracket nesting (`_text_depth`, limit
+  400) before recursive descent; deep bracket input raises a clean
+  `ValueError("statement nesting too deep (>400)")`. CLI: exit2
+  `parse_error` (clean JSON). The g6/F-H16 Not-chain (no brackets) still
+  exits 3 `recursion_limit` (test passes).
+- `from_dict` gets an iterative `_check_dict_depth` (400) pre-check plus
+  RecursionError→ValueError belt-and-braces (API path; parser path
+  unchanged).
+- `search_counterexample` guards `ast_depth > 400` → ValueError;
+  `call_tool` maps RecursionError → ValueError at the API boundary.
+- 7 regression tests (`tests/test_deep_input.py`); suite 237 OK (1 skip),
+  self_audit OK (298/237/0.6.49, 0 failures/warnings), g6 preserved.
+
+Residual/behavior notes: CLI deep *bracket* input now exits 2
+`parse_error` instead of the old exit3 `recursion_limit` (clean
+fail-closed; documented by the new tests). CLI deep `search_counterexample`
+also gets the clean guard. The Not-chain g6 path is unchanged. Option (a)
+was approximated for the `from_dict`/search API; the parser path uses a
+cheap bracket pre-scan (the actual recursion driver for parens) rather
+than an API-only flag. No further decision needed for this slice; remaining
+work is the G7 push/CI and the v0.6.49 release line.
+
+## Decision needed / outcome
+
+The design decision was made and implemented (hybrid, above). No open
+decision remains for F-H26/F-H27; remaining work is the G7 push/CI and
+v0.6.49 release. F-H28 remains not demonstrated (lower priority).

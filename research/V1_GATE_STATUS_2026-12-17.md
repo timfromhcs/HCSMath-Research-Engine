@@ -99,6 +99,16 @@ Old 209/189-style numbers are historical/superseded.
   "none"), all warned; f1/f1p pre-cap 641 exponent-1 factor; F-H16 caps
   in `353234c`. See `DELTA45_A18_DISPOSITION_2026-12-17.md`.
 
+## Update 2026-12-17 (v0.6.49 prep / F-H26-F-H27)
+- Branch `agent/lead-fh18-fix` @ `6fdfb3c`: v0.6.49 prep (`VERSION` 0.6.49,
+  CHANGELOG/README) + F-H26/F-H27 fix `11cc6df` (parser bracket pre-scan,
+  iterative `from_dict` guard, RecursionError→ValueError at the API
+  boundary, 7 regression tests). Suite 237 OK (1 skipped), self_audit
+  298/237/0.6.49 ok (0 failures/warnings), g6 Not-chain exit3
+  `recursion_limit` preserved; CLI deep bracket input → exit2
+  `parse_error` (documented). Not pushed (G7); no CI run yet. F-H28 not
+  demonstrated.
+
 ## Overall
 M1.1/M1.3/G1/G2/G5/G8/G9/G11/G12 are locally evidenced; G4 is green for
 v0.6.45 but not for the local-only follow-up; G3/G7/G10 have human/CI
