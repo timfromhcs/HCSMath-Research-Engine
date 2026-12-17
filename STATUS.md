@@ -1371,3 +1371,14 @@ Current evidence is the checkpoint at the top of this file and the
   Queue: v0.6.111 = n1152+k46 bundle (380); then n1176+k47 (382) -> v0.6.112.
   SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.110 final via rec110 76cf1e8; prep e2a48c0 n1128-k45) — CURRENT
+
+- CORRECTION: heavy-corpus CI Lean build ~7m warm; 60m job/step timeout
+  sufficient. Earlier ">60m" observations were superseded/cancelled runs
+  (concurrency) or the invalid -j1 commit (be5abbd), not a real hang.
+  No (a)-(d) decision needed.
+- v0.6.110 final: content 378 (n<=1128 + k45) == 1aba8d7; Lean identical
+  (diff vs 1aba8d7 empty). prep e2a48c0 (n1128-k45, VERSION 0.6.109).
+  This commit is FINAL for v0.6.110; manual auto-release dispatch on
+  rec110 tags it on green CI. No post-merge fix commits.
+- SorryDB live ingestion still unverified; Q8 deploy pending.
