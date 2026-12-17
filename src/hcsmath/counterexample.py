@@ -109,9 +109,12 @@ def _exists_without_forall(node, under_forall: bool = False,
     Returns the frozenset of polarities present (auditor A13-2 /
     hunt15 target 4: both polarities must be named, no elif masking)."""
     if isinstance(node, Exists):
-        if under_forall:
-            return frozenset()
-        return frozenset({"neg" if negative else "pos"})
+        # Auditor A14-1 (hunt16 t4): do not early-return — an inner
+        # exists of the opposite polarity in the body must also be
+        # named (collect-all within quantifier bodies too).
+        own = frozenset() if under_forall else frozenset(
+            {"neg" if negative else "pos"})
+        return own | _exists_without_forall(node.body, under_forall, negative)
     if isinstance(node, ForAll):
         return _exists_without_forall(node.body, True, negative)
     if isinstance(node, Not):
@@ -134,7 +137,9 @@ def _forall_under_not(node, negative: bool = False) -> bool:
     at the bound, manufacturing spurious counterexamples with no
     warning. Polarity flips at Not and at Implies.left."""
     if isinstance(node, ForAll):
-        return negative
+        # Auditor A14-2 (hunt16 t5): do not early-return — an inner
+        # negated forall in the body must also be named.
+        return negative or _forall_under_not(node.body, negative)
     if isinstance(node, Not):
         return _forall_under_not(node.body, not negative)
     if isinstance(node, Implies):

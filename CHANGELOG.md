@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.39 — 2026-12-17
+
+- Hunt16 fixes (A14-1/A14-2): quantifier bodies scanned collect-all —
+  inner opposite-polarity exists / negated inner forall now named
+  (t4/t5 regression tests). Delta-sweep D3-1..D3-3 doc fixes.
+
 ## v0.6.38 — 2026-12-17
 
 - C3 (V2 candidate queue): Erdős #406 finite classification extended
@@ -23,6 +29,10 @@ green; no release spam per commit.
   stack-top/kind-consistent (fail-closed), both exists polarities named
   in bound-coupling warnings, `⟨⟩` in proof-terminator depth, regression
   tests. Hunt round 15 Runner-executed (6/6 targets as expected).
+- Release assets: wheel/sdist/SHA256SUMS (Auto Release) + EXE/installer/
+  SHA256SUMS-windows (Lead clean-tag build, digests match). SLSA verify
+  receipt #11 (Packaging CI wheel, exit 0; release wheel has no
+  attestation — see `research/ATTESTATION_VERIFY_2026-12-15.md`).
 
 ## v0.6.36 — 2026-12-16
 

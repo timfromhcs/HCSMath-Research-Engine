@@ -1,6 +1,6 @@
 # STATUS.md
 
-Checkpoint: **2026-12-16 (final V8 checkpoint)** — V8 masterplan ([AGENT_PLAN_V8.md](AGENT_PLAN_V8.md)) complete and signed off. Code HEAD `10ae85d` (V7-17 tracker UI; Lean `e1bb45f`, corpus **285** declarations, **215** Python tests, 1 skipped); docs-only receipts through `5768517`; last content receipts `bf3a072` (M1 gate matrix `72df5d3`/`4cb092b`, clean packaging rebuild `bf3a072`); current tree is docs-only (STATUS sync commits after `bf3a072`), no Lean/code changes; code HEAD `10ae85d`). Independent sign-off PASS at `a8c6564` (docs-only; audit session `ses_d7f972fffffeivl91YC9QzUemD`). Clean-tree verification: build 18300 jobs green and `self_audit` 285/215/260 at `8b7bbcb`; suite 215 OK (1 skipped, 218.9 s) and sweep 285/285 at `055a295`; docs-only deltas carry. SorryDB final: static/API reachable, `/sorries/` verified (3139 tasks); live task ingestion not run → `unverified`. Q5 packaging review: 0.6.36 wheel + EXE/installer + strict checksums OK, clean `python -m build` rebuild with strict checksums and venv smoke OK; v1.0.0 still blocked (CI/freeze/SLSA/coverage-by-CI). No push/CI/publish/deploy; human-gated Q5 CI/freeze/SLSA/coverage, Q8 (draft deploy vs. offline-only), Q9 (v2.0.0 gate), SorryDB live ingestion/mapping or `unverified`. No v1.0.0/v2.0.0/prize claims.
+Checkpoint: **2026-12-16 (final V8 checkpoint; superseded 2026-12-17 by the checkpoints below)** — V8 masterplan ([AGENT_PLAN_V8.md](AGENT_PLAN_V8.md)) complete and signed off. Code HEAD `10ae85d` (V7-17 tracker UI; Lean `e1bb45f`, corpus **285** declarations, **215** Python tests, 1 skipped); docs-only receipts through `5768517`; last content receipts `bf3a072` (M1 gate matrix `72df5d3`/`4cb092b`, clean packaging rebuild `bf3a072`); current tree is docs-only (STATUS sync commits after `bf3a072`), no Lean/code changes; code HEAD `10ae85d`). Independent sign-off PASS at `a8c6564` (docs-only; audit session `ses_d7f972fffffeivl91YC9QzUemD`). Clean-tree verification: build 18300 jobs green and `self_audit` 285/215/260 at `8b7bbcb`; suite 215 OK (1 skipped, 218.9 s) and sweep 285/285 at `055a295`; docs-only deltas carry. SorryDB final: static/API reachable, `/sorries/` verified (3139 tasks); live task ingestion not run → `unverified`. Q5 packaging review: 0.6.36 wheel + EXE/installer + strict checksums OK, clean `python -m build` rebuild with strict checksums and venv smoke OK; v1.0.0 still blocked (CI/freeze/SLSA/coverage-by-CI). No push/CI/publish/deploy; human-gated Q5 CI/freeze/SLSA/coverage, Q8 (draft deploy vs. offline-only), Q9 (v2.0.0 gate), SorryDB live ingestion/mapping or `unverified`. No v1.0.0/v2.0.0/prize claims.
 
 Checkpoint: **2026-12-17 (C3 Erdős #406 n≤32)** — candidate C3 done locally:
 `erdos406_le_32` + `pow2_21..32_has_digit2` kernel-checked (axioms clean,
@@ -10,8 +10,12 @@ re-audit round 13 merged; Lead Runner executed all 6 hunt15 targets
 (fidelity_ok, `research/HUNT15_REAUDIT13_LEAD_2026-12-17.md`). A13-1..A13-4
 fixed: extractor `end` top-suffix/kind fail-closed, both exists polarities
 named (F-H8+F-H11), `⟨⟩` proof-terminator depth, regression tests.
-=self_audit corpus freeze still matches. Pushing Lead branch (V8 integration,
-previously local-only) for CI; release follows green CI.
+`self_audit` corpus freeze still matches. The Lead branch was pushed,
+CI-verified, merged to main, and released as **v0.6.37** (2026-12-17;
+SLSA verify receipt #11 in `research/ATTESTATION_VERIFY_2026-12-15.md`;
+release assets wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows,
+release-wheel attestation honestly noted there). C3 slice released as
+v0.6.38 follow-up in the same pipeline.
 
 ## Wave status
 

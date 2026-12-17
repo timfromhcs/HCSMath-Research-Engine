@@ -59,6 +59,19 @@ class TestCounterexample(unittest.TestCase):
         rest = search_counterexample(triple, bound=10)
         for tag in ("F-H7", "F-H9/F-H10", "F-H11"):
             self.assertIn(tag, rest.bound_coupling_warning)
+        # A14-1 (hunt16 t4): exists body scanned for opposite polarity.
+        inner_ex = parse_lean(
+            "∃ k : Nat, k = 0 ∧ ¬ (∃ j : Nat, j = 100)")
+        resi = search_counterexample(inner_ex, bound=10)
+        self.assertIn("F-H8", resi.bound_coupling_warning)
+        self.assertIn("F-H11", resi.bound_coupling_warning)
+        # A14-2 (hunt16 t5): forall body scanned for negated inner forall.
+        inner_fa = parse_lean(
+            "∀ m : Nat, ¬ (∀ n : Nat, n ≤ m + 50)")
+        resf = search_counterexample(inner_fa, bound=10)
+        self.assertIn("F-H9/F-H10", resf.bound_coupling_warning)
+        self.assertEqual(resf.status, "counterexample_found")
+        self.assertEqual(resf.counterexample, {"m": 0})
     def test_counterexample_found(self):
         ast = parse_natural_language("for all natural n, n + 1 = n")
         r = search_counterexample(ast, bound=10)
