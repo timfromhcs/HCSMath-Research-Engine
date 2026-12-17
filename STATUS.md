@@ -535,3 +535,13 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.63 release -> merge n120/bump 0.6.64/push (313).
   Queue: n≤120 or k=12. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.64 merged n120, 312; k12 prep) — CURRENT
+
+- v0.6.64 (Erdos406 n≤120, 312/251/0.6.64) merged in this merge
+  (n120 branch f7ad801 `erdos406_le_120`); v0.6.63 was released
+  (tag 79f5ae7, 08:21:16Z; 311/251/0.6.63). `agent/lead-erdos137-k12`
+  @ 2da8644: `erdos137_k12_le_180` (k=12, 1 ≤ n ≤ 180; header updated),
+  build/sweep/self_audit green (312/251/0.6.63), docs synced.
+  Awaiting v0.6.64 release -> merge k12/bump 0.6.65/push (313).
+  Queue: n≤144 or k=13. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
