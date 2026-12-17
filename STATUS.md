@@ -388,3 +388,20 @@ Current evidence is the checkpoint at the top of this file and the
 - Next Q1: Erdos406 n≤48 or Erdos137 k=8; re-audit24 on v0.6.53;
   SorryDB live ingestion still unverified; Q8 deploy decision pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+
+## Checkpoint 2026-12-17 (v0.6.53 released, v0.6.54 pushed, F-H29/30 fixes) — CURRENT
+
+- v0.6.53 released 2026-12-17T06:16:38Z (Erdos406 n≤40, 302; merge
+  `522cf89` + prep `c9a7a33`; re-audit24 clean).
+- v0.6.54 (Erdos406 n≤48, `erdos406_le_48`, 303): merge `8d730ed` +
+  prep `96adc8a` pushed; auto-release pending CI confirmation. Local
+  gate: self_audit 303/237/0.6.54 ok; sweep 303 OK.
+- F-H29/F-H28 (AST node cap 200k) + F-H30 (Prop-in-numeric type checks)
+  implemented on branch `agent/lead-fh29-fh30-fixes` (`f8c1a26`, 243
+  tests, full suite EXIT=0, self_audit ok, sweep 302 at branch base);
+  not merged (release queue). A18 `6287f05` deferred to v0.6.55;
+  fixes → v0.6.56.
+- Next: v0.6.54 release 확인 → merge A18 (v0.6.55) / fixes (v0.6.56);
+  re-audit25/26; SorryDB live ingestion still unverified; Q8 deploy
+  decision pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
