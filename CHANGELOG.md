@@ -20,7 +20,9 @@ green; no release spam per commit.
 
 - Hunt18 fixes: F-H13 positive-forall-under-exists warning (spurious-pass
   direction) and F-H14 evaluation-limit error kind (hunt.py exit 3,
-  distinct from parse exit 2). Tests: 218.
+  distinct from parse exit 2). Counts: 298 declarations, 218 tests.
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #17 (CI wheel exit 0).
 
 ## v0.6.42 — 2026-12-17
 
@@ -28,6 +30,8 @@ green; no release spam per commit.
   pinned inventory 201 → 298 declarations; post-freeze additions now
   pin-checked (removal/rename/statement-change fails for all 298).
   Depth≥2 warning regression tests (A15-5).
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #16 (CI wheel exit 0).
 
 ## v0.6.41 — 2026-12-17
 
@@ -35,6 +39,8 @@ green; no release spam per commit.
   direction), regression tests t1/t1b/t2. Delta D39-1..D39-5 doc
   fixes (STATUS checkpoint, README stale lines, CHANGELOG
   assets/receipt lines, H14/A14 label disambiguation).
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #15 (CI wheel exit 0). Counts: 298 declarations, 217 tests.
 
 ## v0.6.40 — 2026-12-17
 

@@ -39,9 +39,13 @@ def append_attempts(path: str | Path, records: list[AttemptRecord]) -> int:
     """
     for r in records:
         for field in ("statement_hash", "tactic", "outcome", "source", "detail"):
-            if not isinstance(getattr(r, field), str):
+            val = getattr(r, field, None)
+            if not isinstance(val, str):
                 raise TypeError(f"AttemptRecord.{field} must be str")
-        if not isinstance(r.depth, int) or isinstance(r.depth, bool) or r.depth < 0:
+            if field in ("statement_hash", "tactic", "outcome") and not val:
+                raise TypeError(f"AttemptRecord.{field} must be non-empty")
+        depth = getattr(r, "depth", None)
+        if not isinstance(depth, int) or isinstance(depth, bool) or depth < 0:
             raise TypeError("AttemptRecord.depth must be a non-negative int")
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
@@ -73,14 +77,20 @@ def read_attempts_tolerant(path: str | Path) -> tuple[list[dict], int, bool]:
     if not p.is_file():
         return [], 0, False
     try:
-        text = p.read_text(encoding="utf-8")
-    except UnicodeDecodeError:
-        # Auditor A16-4: invalid UTF-8 is one corrupt log, not a crash.
+        raw = p.read_bytes()
+    except OSError:
+        # Auditor A17-3: unreadable log is corrupt, never a crash.
         return [], 1, True
     out: list[dict] = []
     corrupt = 0
-    for line in text.splitlines():
-        line = line.strip()
+    # Auditor A17-3: decode per line — one bad byte must not discard
+    # the valid records before/after it.
+    for raw_line in raw.splitlines():
+        try:
+            line = raw_line.decode("utf-8").strip()
+        except UnicodeDecodeError:
+            corrupt += 1
+            continue
         if not line:
             continue
         try:
@@ -99,6 +109,11 @@ def read_attempts_tolerant(path: str | Path) -> tuple[list[dict], int, bool]:
 
 
 def _valid_record(rec: dict) -> bool:
+    # Auditor A17-2: identity fields must be present and non-empty
+    # ({} / {"outcome":"closed"} alone are not countable records).
+    for field in ("statement_hash", "tactic", "outcome"):
+        if not isinstance(rec.get(field), str) or not rec.get(field):
+            return False
     for field in ("outcome", "tactic", "source", "statement_hash", "detail"):
         if field in rec and not isinstance(rec[field], str):
             return False
@@ -127,10 +142,14 @@ def summarize_campaign(path: str | Path) -> dict:
     by_source: Counter[str] = Counter(r.get("source", "?") for r in records)
     by_depth: Counter[str] = Counter(str(r.get("depth", "?")) for r in records)
     closed = 0
+    closed_bounded = 0
     for r in records:
         by_tactic[r.get("tactic", "?")] += 1
         if r.get("outcome") == "closed":
             closed += 1
+            # Auditor A17-2: split bounded-search closed from REPL closed.
+            if str(r.get("detail", "")).startswith("bounded_refutation:"):
+                closed_bounded += 1
     total = len(records)
     return {
         "total": total, "by_outcome": dict(by_outcome),
@@ -141,6 +160,8 @@ def summarize_campaign(path: str | Path) -> dict:
         "generated_from": total,
         "close_rate_overall": (round(closed / total, 4) if total else 0.0),
         "closed": closed,
+        "closed_bounded": closed_bounded,
+        "closed_other": closed - closed_bounded,
         "note": "Closed = REPL zero-goals OR bounded-search closed "
                 "(unwarned, fidelity-ok falsification; see detail "
                 "prefix bounded_refutation:). Candidate only - not "

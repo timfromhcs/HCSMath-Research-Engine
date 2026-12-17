@@ -431,7 +431,9 @@ def audit_repo(root: Path) -> dict:
             for qname, shash in scanned:
                 key = f"{f.name}:{qname}"
                 if key in current:
+                    # Auditor A17-4: first hash wins; failure recorded.
                     failures.append(f"duplicate theorem key in freeze scan: {key}")
+                    continue
                 current[key] = shash
         if len(frozen) != 298:
             failures.append(

@@ -111,6 +111,17 @@ def main(argv=None) -> int:
     except ValueError as e:
         print(json.dumps({"error": str(e), "error_kind": "parse_error"}))
         return 2
+    ce = report.get("counterexample") or {}
+    if ce.get("status") == "evaluation_limit":
+        # Auditor F-H15: abort payload keeps warning + checked count.
+        print(json.dumps({
+            "error": ce.get("note", "evaluation limit exceeded"),
+            "error_kind": "evaluation_limit",
+            "bound_coupling_warning": ce.get("bound_coupling_warning"),
+            "checked": ce.get("checked"),
+            "lean_statement": report.get("lean_statement"),
+        }, ensure_ascii=False))
+        return 3
     print(json.dumps(report, indent=2, ensure_ascii=False))
     return 0
 

@@ -14,7 +14,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-220%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-222%20passing-success)
 ![Lean declarations](https://img.shields.io/badge/Lean%20declarations-298-blueviolet)
 
 </div>
@@ -113,7 +113,7 @@ distinction mechanical:
 ## Current status — honest numbers
 
 Version **0.6.44** (latest release). Corpus: **298** Lean declarations.
-Tests: **220** automated Python tests (1 skipped when the optional Z3
+Tests: **222** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
@@ -122,7 +122,7 @@ How to read these numbers:
 - **298 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
   works. They are not 298 discoveries, and none solves a prize problem.
-- **220 tests** check the *Python engine* (parser, checker, search, API,
+- **222 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
 - The graphics below are **regenerated from the actual files** on every
@@ -273,7 +273,7 @@ pip install -r requirements-dev.txt
 ## Quickstart
 
 ```bash
-# Python engine + full test suite (220 tests, 1 may skip without Z3)
+# Python engine + full test suite (222 tests, 1 may skip without Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
 # Full axiom sweep (298 declarations; fails on sorryAx/duplicates/non-allowlisted axioms)
@@ -462,7 +462,7 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 
 ## Known limitations
 
-- **CI:** green on `main` release commits through v0.6.40 (e.g. 49947664442, 49952350494, 49954215724 after the honest encoding-fix round, 49957392114); every release requires green CI on the exact commit (PLAN V8 gate G4).
+- **CI:** green on `main` release commits through v0.6.44 (e.g. 49947664442 … 49964000732, incl. the honest encoding-fix round 49954215724); every release requires green CI on the exact commit (PLAN V8 gate G4).
 - **Clean-worktree rebuild:** at HEAD `e1bb45f`, after `lake exe cache get` (9117 files), a full clean build succeeded (18300 jobs, 294 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep 285/285, self_audit 285/214/260 (clean tree; working tree 268/269 includes ignored build artifacts) and the full suite 214 OK (157 s) at that commit; **leanchecker 19/19 EXIT=0 in the clean tree (lc4)**. Earlier clean at `cd14980`: 18300 jobs, 149 s (historical receipt). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after dependency/cache changes.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.

@@ -108,6 +108,15 @@ class TestIngest(unittest.TestCase):
                 title="t", lean_source="theorem t : True := trivial",
                 source_url="https://example.org/x",
                 date_checked="17 Dec 2026")
+        # Auditor A17-1: hostname required; strict YYYY-MM-DD only.
+        for bad_url, bad_date in (("https://@", "2026-12-17"),
+                                  ("https://:443", "2026-12-17"),
+                                  ("https://example.org/x", "20261217"),
+                                  ("https://example.org/x", "2026-W51-4")):
+            with self.assertRaises(ValueError):
+                ingest_lean_conjecture(
+                    title="t", lean_source="theorem t : True := trivial",
+                    source_url=bad_url, date_checked=bad_date)
         target = ingest_lean_conjecture(
             title="t", lean_source="theorem t : True := trivial",
             source_url="https://example.org/x",

@@ -46,11 +46,13 @@ class TestAttemptLog(unittest.TestCase):
                 # Auditor A14-5: valid-JSON non-record lines are corrupt.
                 f.write("not json{\n123\n[]\n")
                 f.write('{"outcome": [], "depth": "x"}\n\n')
-            # Auditor A16-4: invalid UTF-8 log tolerated, not a crash.
+            # Auditor A17-3: per-line decode — valid records around a
+            # bad byte survive; the bad line counts once as corrupt.
             bad = Path(td) / "bad.jsonl"
-            bad.write_bytes(b'\xff\xfe{"outcome": "closed"}\n')
+            good = b'{"statement_hash": "h", "tactic": "omega", "outcome": "closed", "depth": 1}\n'
+            bad.write_bytes(good + b'\xff\xfe garbage\n' + good)
             recs2, corrupt2, present2 = read_attempts_tolerant(bad)
-            self.assertEqual((recs2, corrupt2, present2), ([], 1, True))
+            self.assertEqual((len(recs2), corrupt2, present2), (2, 1, True))
             with self.assertRaises(TypeError):
                 append_attempts(p, [AttemptRecord(h1, "omega", "closed", -1)])
             records, corrupt, present = read_attempts_tolerant(p)
@@ -63,6 +65,9 @@ class TestAttemptLog(unittest.TestCase):
             self.assertEqual(s["by_source"]["llm"], 1)
             self.assertEqual(s["by_depth"]["2"], 1)
             self.assertAlmostEqual(s["close_rate_overall"], 1 / 3, places=3)
+            # Auditor A17-2: REPL vs bounded closed split counters.
+            self.assertEqual(s["closed_bounded"], 0)
+            self.assertEqual(s["closed_other"], 1)
             self.assertIn("not formally verified", s["note"])
             rows = statement_rows(p)
             self.assertEqual(rows["total"], 2)

@@ -58,7 +58,7 @@ def build_research_handlers(
         # must never refute/close on bounded evidence alone.
         fidelity_ok = sel.get("fidelity_ok") is True
         if (res.status == "counterexample_found" and not warned
-                and fidelity_ok and sel["id"] is not None):
+                and fidelity_ok and sel.get("id") is not None):
             db.update_status(sel["id"], Status.REFUTED)
         return {
             "counterexample": {
@@ -80,18 +80,22 @@ def build_research_handlers(
         # the warning text is logged in detail, not dropped.
         outcome = (
             "closed"
-            if (ce["status"] == "counterexample_found" and not ce["warned"]
+            if (ce.get("status") == "counterexample_found"
+                and not ce.get("warned", True)
                 and ce.get("fidelity_ok") is True)
             else "goals"
         )
         # Auditor A16-3: bounded-search "closed" is labelled as such
         # in detail, distinct from REPL zero-goals "closed".
-        detail = (f"bounded_refutation:{ce['status']}" if outcome == "closed"
-                  else ce.get("warning") or ce["status"])
-        if ce.get("fidelity_ok") is False:
+        # Auditor A17-5: malformed ctx (missing keys / fidelity_ok
+        # absent) degrades to goals, never KeyError.
+        ce_status = ce.get("status", "unknown")
+        detail = (f"bounded_refutation:{ce_status}" if outcome == "closed"
+                  else ce.get("warning") or ce_status)
+        if ce.get("fidelity_ok") is not True:
             detail = f"fidelity_mismatch: {detail}"
         rec = AttemptRecord(
-            statement_hash=statement_hash(sel["lean"]),
+            statement_hash=statement_hash(sel.get("lean", "")),
             tactic="bounded_search",
             outcome=outcome,
             depth=1,

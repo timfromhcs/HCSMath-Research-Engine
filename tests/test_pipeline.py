@@ -53,6 +53,21 @@ class TestPipeline(unittest.TestCase):
                 self.assertEqual(rows[0]["outcome"], "goals")
                 self.assertIn("fidelity_mismatch", rows[0]["detail"])
 
+    def test_pipeline_malformed_ctx_degrades_without_keyerror(self):
+        # Auditor A17-5: missing keys / fidelity_ok absent -> goals.
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "attempts.jsonl"
+            with TheoremDB() as db:
+                handlers = build_research_handlers(db, bound=5, attempt_log=log_path)
+                out = handlers["VERIFY"]({
+                    "selected": {"lean": "∀ n : Nat, n = n"},
+                    "counterexample": {"status": "counterexample_found"},
+                })
+                self.assertEqual(out["attempts_logged"], 1)
+                rows = read_attempts(log_path)
+                self.assertEqual(rows[0]["outcome"], "goals")
+                self.assertIn("fidelity_mismatch", rows[0]["detail"])
+
     def test_pipeline_keeps_true_bounded_conjecture_as_conjecture(self):
         with tempfile.TemporaryDirectory() as td:
             log_path = Path(td) / "attempts.jsonl"

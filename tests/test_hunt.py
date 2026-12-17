@@ -74,6 +74,28 @@ class TestHunt(unittest.TestCase):
         self.assertEqual(json.loads(proc.stdout)["error_kind"],
                          "evaluation_limit")
 
+    def test_cli_evaluation_limit_shapes_exit3(self):
+        # Auditor F-H15: huge-bound message formatting (e1), uncapped
+        # exponent (e2), and abort payload context (s4) all exit 3.
+        for stmt in ("(∑ i ∈ Finset.Icc 0 (2 ^ 100000), 1) = 1",
+                     "9 ^ 9 ^ 9 = 1"):
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts/hunt.py"),
+                 "--lean", "--bound", "10", stmt],
+                capture_output=True, text=True, cwd=str(ROOT), timeout=60)
+            self.assertEqual(proc.returncode, 3, stmt)
+            self.assertEqual(json.loads(proc.stdout)["error_kind"],
+                             "evaluation_limit", stmt)
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "scripts/hunt.py"),
+             "--lean", "--bound", "10",
+             "∃ n : Nat, (∑ i ∈ Finset.Icc 0 (n + 100000), 1) = 5"],
+            capture_output=True, text=True, cwd=str(ROOT), timeout=120)
+        self.assertEqual(proc.returncode, 3)
+        payload = json.loads(proc.stdout)
+        self.assertIn("F-H8", payload["bound_coupling_warning"])
+        self.assertIn("checked", payload)
+
     def test_cli_parse_error_exit2(self):
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts/hunt.py"),

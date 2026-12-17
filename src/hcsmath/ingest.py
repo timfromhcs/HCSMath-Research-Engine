@@ -63,10 +63,17 @@ def ingest_lean_conjecture(
     source_url = _require_non_empty(source_url, "source_url")
     # Auditor A14-3/A16-2: provenance URL must be http(s) with a host.
     parsed_url = urlparse(source_url)
-    if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+    # Auditor A17-1: netloc alone passes https://@ — require hostname.
+    if (parsed_url.scheme not in ("http", "https")
+            or not parsed_url.hostname
+            or any(ch.isspace() for ch in parsed_url.hostname)):
         raise ValueError("source_url must be an http(s) URL with a host")
     date_checked = _require_non_empty(date_checked, "date_checked")
-    # Auditor A16-2: date_checked must be an ISO calendar date.
+    # Auditor A17-1: strict YYYY-MM-DD (fromisoformat also accepts
+    # basic YYYYMMDD and week dates, which the contract excludes).
+    import re as _re
+    if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_checked):
+        raise ValueError("date_checked must be an ISO date (YYYY-MM-DD)")
     try:
         import datetime as _dt
         _dt.date.fromisoformat(date_checked)
@@ -127,7 +134,8 @@ def ingest_sorrydb_task(task: dict) -> IngestedTarget:
     date_checked = _require_non_empty(task.get("date_checked"), "date_checked")
     line = task.get("line")
     title = f"{repo}:{file_path}" + (
-        f"#L{line}" if isinstance(line, int) and not isinstance(line, bool) else "")
+        f"#L{line}" if isinstance(line, int) and not isinstance(line, bool)
+        and line >= 0 else "")
     return ingest_lean_conjecture(
         title=title,
         lean_source=decl,
