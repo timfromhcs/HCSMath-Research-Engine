@@ -29,6 +29,30 @@ class TestPipeline(unittest.TestCase):
                 self.assertEqual(len(rows), 1)
                 self.assertEqual(rows[0]["outcome"], "closed")
 
+    def test_pipeline_fidelity_mismatch_never_refutes_nor_closes(self):
+        # Auditor A14-4: fidelity_ok=False gates refuted + "closed".
+        with tempfile.TemporaryDirectory() as td:
+            log_path = Path(td) / "attempts.jsonl"
+            with TheoremDB() as db:
+                rec = db.add(
+                    "false_succ_eq",
+                    parse_lean("∀ n : Nat, n + 1 = n"),
+                    status=Status.CONJECTURE,
+                )
+                handlers = build_research_handlers(db, bound=10, attempt_log=log_path)
+                ctx = {
+                    "selected": {"id": rec.id, "lean": "∀ n : Nat, n + 1 = n",
+                                 "fidelity_ok": False},
+                    "_selected_node": parse_lean("∀ n : Nat, n + 1 = n"),
+                }
+                ce_ctx = handlers["COUNTEREXAMPLE"](ctx)
+                ctx.update(ce_ctx)
+                self.assertEqual(db.get(rec.id).status, Status.CONJECTURE)
+                handlers["VERIFY"](ctx)
+                rows = read_attempts(log_path)
+                self.assertEqual(rows[0]["outcome"], "goals")
+                self.assertIn("fidelity_mismatch", rows[0]["detail"])
+
     def test_pipeline_keeps_true_bounded_conjecture_as_conjecture(self):
         with tempfile.TemporaryDirectory() as td:
             log_path = Path(td) / "attempts.jsonl"

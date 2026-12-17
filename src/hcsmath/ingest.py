@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import hashlib
 from dataclasses import asdict, dataclass
+from urllib.parse import urlparse
 
 from .ast_nodes import Node, proposition_hash
 from .audit import audit_lean_source
@@ -55,10 +56,14 @@ def ingest_lean_conjecture(
     date_checked: str,
     origin: str = "formal_conjectures",
     proposition_text: str | None = None,
+    assume_incomplete: bool = False,
 ) -> IngestedTarget:
     """Ingest a Lean 4 statement with provenance and trust-boundary audit."""
     title = _require_non_empty(title, "title")
     source_url = _require_non_empty(source_url, "source_url")
+    # Auditor A14-3: provenance URL must be http(s), not any string.
+    if urlparse(source_url).scheme not in ("http", "https"):
+        raise ValueError("source_url must be an http(s) URL")
     date_checked = _require_non_empty(date_checked, "date_checked")
     if not isinstance(lean_source, str) or not lean_source.strip():
         raise ValueError("lean_source must be a non-empty string")
@@ -66,11 +71,21 @@ def ingest_lean_conjecture(
         raise ValueError(f"unsupported origin {origin!r}; expected one of {sorted(VALID_ORIGINS)}")
 
     report = audit_lean_source(lean_source)
-    has_sorry = report.has_incomplete_proof or any(f.kind == "axiom" for f in report.findings)
+    # Auditor A14-3: every trust-boundary finding sets has_sorry
+    # (sorry/admit/sorryAx/axiom/unsafe/native_decide), not only
+    # sorry/admit + axiom declarations.
+    has_sorry = assume_incomplete or any(
+        f.kind in {"sorry", "admit", "sorryAx", "axiom", "unsafe",
+                   "native_decide"}
+        for f in report.findings)
 
     parsed_ast: Node | None = None
     prop_hash: str | None = None
     if proposition_text:
+        # Out-of-subset propositions (e.g. bare `True`) stay unparsed
+        # (parsed_ast=None) by design; provenance fields above are
+        # stored regardless. In-subset parse failures are impossible
+        # to distinguish here, so this remains tolerant — recorded.
         try:
             parsed_ast = parse_lean(proposition_text)
             prop_hash = proposition_hash(parsed_ast)
@@ -95,13 +110,15 @@ def ingest_sorrydb_task(task: dict) -> IngestedTarget:
     """Normalize a SorryDB-style task dictionary into an IngestedTarget."""
     if not isinstance(task, dict):
         raise ValueError("task must be a dictionary")
-    repo = _require_non_empty(str(task.get("repo", "")), "repo")
-    file_path = _require_non_empty(str(task.get("file", "")), "file")
-    decl = _require_non_empty(str(task.get("declaration", "")), "declaration")
-    source_url = _require_non_empty(str(task.get("source_url", "")), "source_url")
-    date_checked = _require_non_empty(str(task.get("date_checked", "")), "date_checked")
+    # Auditor A14-3: pass values through _require_non_empty directly
+    # (None fails) instead of str(None) == "None" passing checks.
+    repo = _require_non_empty(task.get("repo"), "repo")
+    file_path = _require_non_empty(task.get("file"), "file")
+    decl = _require_non_empty(task.get("declaration"), "declaration")
+    source_url = _require_non_empty(task.get("source_url"), "source_url")
+    date_checked = _require_non_empty(task.get("date_checked"), "date_checked")
     line = task.get("line")
-    title = f"{repo}:{file_path}" + (f"#L{line}" if line is not None else "")
+    title = f"{repo}:{file_path}" + (f"#L{line}" if isinstance(line, int) else "")
     return ingest_lean_conjecture(
         title=title,
         lean_source=decl,
@@ -109,6 +126,9 @@ def ingest_sorrydb_task(task: dict) -> IngestedTarget:
         date_checked=date_checked,
         origin="sorrydb",
         proposition_text=task.get("proposition_text"),
+        # A SorryDB task exists because its declaration contains a
+        # sorry; the bare declaration name alone would audit clean.
+        assume_incomplete=True,
     )
 
 

@@ -54,7 +54,11 @@ def build_research_handlers(
             return {"counterexample": None}
         res = search_counterexample(node, bound=bound)
         warned = res.bound_coupling_warning is not None
-        if res.status == "counterexample_found" and not warned and sel["id"] is not None:
+        # Auditor A14-4: fidelity_ok=False (Lean round-trip mismatch)
+        # must never refute/close on bounded evidence alone.
+        fidelity_ok = sel.get("fidelity_ok") is True
+        if (res.status == "counterexample_found" and not warned
+                and fidelity_ok and sel["id"] is not None):
             db.update_status(sel["id"], Status.REFUTED)
         return {
             "counterexample": {
@@ -62,6 +66,8 @@ def build_research_handlers(
                 "counterexample": res.counterexample,
                 "bound": res.bound,
                 "warned": warned,
+                "warning": res.bound_coupling_warning,
+                "fidelity_ok": fidelity_ok,
             }
         }
 
@@ -70,18 +76,24 @@ def build_research_handlers(
         ce = ctx.get("counterexample")
         if not sel or not ce or attempt_log is None:
             return {"attempts_logged": 0}
+        # Auditor A14-4: "closed" requires unwarned + fidelity_ok;
+        # the warning text is logged in detail, not dropped.
         outcome = (
             "closed"
-            if ce["status"] == "counterexample_found" and not ce["warned"]
+            if (ce["status"] == "counterexample_found" and not ce["warned"]
+                and ce.get("fidelity_ok") is True)
             else "goals"
         )
+        detail = ce.get("warning") or ce["status"]
+        if ce.get("fidelity_ok") is False:
+            detail = f"fidelity_mismatch: {detail}"
         rec = AttemptRecord(
             statement_hash=statement_hash(sel["lean"]),
             tactic="bounded_search",
             outcome=outcome,
             depth=1,
             source="pipeline",
-            detail=ce["status"],
+            detail=detail,
         )
         n = append_attempts(attempt_log, [rec])
         return {"attempts_logged": n}
@@ -120,7 +132,10 @@ def run_autonomous_batch(
             break
         processed += 1
         ce = runner.context.get("counterexample") or {}
-        if ce.get("status") == "counterexample_found" and not ce.get("warned"):
+        sel_ctx = runner.context.get("selected") or {}
+        if (ce.get("status") == "counterexample_found" and not ce.get("warned")
+                and ce.get("fidelity_ok") is True
+                and sel_ctx.get("id") is not None):
             refuted += 1
     remaining = len(db.list(status=Status.CONJECTURE))
     return {

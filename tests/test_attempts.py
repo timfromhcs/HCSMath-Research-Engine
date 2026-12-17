@@ -43,14 +43,16 @@ class TestAttemptLog(unittest.TestCase):
                 AttemptRecord(h2, "simp", "goals", 1),
             ])
             with p.open("a", encoding="utf-8") as f:
-                f.write("not json{\n\n")
+                # Auditor A14-5: valid-JSON non-record lines are corrupt.
+                f.write("not json{\n123\n[]\n")
+                f.write('{"outcome": [], "depth": "x"}\n\n')
             records, corrupt, present = read_attempts_tolerant(p)
             self.assertTrue(present)
-            self.assertEqual((len(records), corrupt), (3, 1))
+            self.assertEqual((len(records), corrupt), (3, 4))
             s = summarize_campaign(p)
             self.assertEqual(s["total"], 3)
             self.assertEqual(s["statements"], 2)
-            self.assertEqual(s["corrupt_lines"], 1)
+            self.assertEqual(s["corrupt_lines"], 4)
             self.assertEqual(s["by_source"]["llm"], 1)
             self.assertEqual(s["by_depth"]["2"], 1)
             self.assertAlmostEqual(s["close_rate_overall"], 1 / 3, places=3)

@@ -60,6 +60,9 @@ class FuzzRoundTripTests(unittest.TestCase):
             ast = parse_lean(text)
             printed = to_lean(ast)
             self.assertEqual(to_lean(parse_lean(printed)), printed, msg=text)
+            # Auditor A14-6: AST equality, not only printed fixpoint
+            # (printing must not silently lose node information).
+            self.assertEqual(parse_lean(printed), ast, msg=text)
 
     def test_json_roundtrip_is_stable(self) -> None:
         rng = random.Random(0xF00D)

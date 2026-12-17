@@ -180,6 +180,11 @@ def _proof_terminator(text: str, start: int, limit: int) -> int:
             depth += 1
         elif ch in ")]}⟩":
             depth -= 1
+            if depth < 0:
+                # Auditor A14-2: unbalanced source fails closed instead
+                # of silently hashing a truncated statement segment.
+                raise ValueError(
+                    f"extractor: unbalanced brackets in statement at {i}")
         elif depth == 0 and text.startswith(":=", i):
             return i
         i += 1
@@ -292,7 +297,13 @@ def _theorem_statements(blanked: str):
             idx, m = payload
             limit = thms[idx + 1].start() if idx + 1 < len(thms) else len(blanked)
             end = _proof_terminator(blanked, m.start(), limit)
-            seg = blanked[m.start():end if end > 0 else m.end()]
+            if end <= 0:
+                # Auditor A14-2: no depth-0 `:=` before the limit =
+                # malformed statement; fail closed (never hash the
+                # header alone, which can collide across statements).
+                raise ValueError(
+                    f"extractor: no proof terminator for {m.group(1)!r}")
+            seg = blanked[m.start():end]
             norm = _normalize_segment(seg)
             ns = [name for kind2, name in stack if kind2 == "ns"]
             qname = ".".join(ns + [m.group(1)]) if ns else m.group(1)
