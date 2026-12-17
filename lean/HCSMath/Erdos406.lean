@@ -8,13 +8,16 @@
     whose base 3 representation contains only the digits 0 and 1?"
     (Known examples: 2^0 = 1, 2^2 = 4 = 11_3, 2^8 = 256 = 100111_3.)
   - Status of full conjecture: OPEN (2026-12-16).
-  - Scope of this file: exact finite classification for n ≤ 480
+  - Scope of this file: exact finite classification for n ≤ 504
     (0, 2, 8 only) and structural base-3 shift lemmas ONLY.
     Erdős #406 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos406.lean
 -/
 
 namespace HCSMath
+
+set_option maxRecDepth 100000
+set_option exponentiation.threshold 100000
 
 /-- Fuel-bounded base-3 digit-2 check (structurally recursive for kernel reduction). -/
 def hasDigit2Fuel : Nat → Nat → Bool
@@ -5656,5 +5659,40 @@ theorem erdos406_le_480 :
   | 479 => decide
   | 480 => decide
   | _ + 481 => omega
+
+/-- n ≤ 504 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
+theorem erdos406_le_504 :
+    ∀ n, n ≤ 504 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
+  intro n hn
+  by_cases h : n ≤ 480
+  · exact erdos406_le_480 n h
+  · have h1 : 481 ≤ n := by omega
+    match n with
+    | 481 => decide
+    | 482 => decide
+    | 483 => decide
+    | 484 => decide
+    | 485 => decide
+    | 486 => decide
+    | 487 => decide
+    | 488 => decide
+    | 489 => decide
+    | 490 => decide
+    | 491 => decide
+    | 492 => decide
+    | 493 => decide
+    | 494 => decide
+    | 495 => decide
+    | 496 => decide
+    | 497 => decide
+    | 498 => decide
+    | 499 => decide
+    | 500 => decide
+    | 501 => decide
+    | 502 => decide
+    | 503 => decide
+    | 504 => decide
+    | _ + 505 => exfalso; omega
 
 end HCSMath
