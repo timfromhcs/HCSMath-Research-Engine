@@ -11,8 +11,8 @@
   - Scope of this file: fast O(sqrt n) powerful-number predicate,
     coprimality lemmas for consecutive integers, and exact finite
     non-existence for k=3 (1 ≤ n ≤ 30), k=4 (1 ≤ n ≤ 12), k=5
-    (1 ≤ n ≤ 20), k=6 (1 ≤ n ≤ 50), k=7 (1 ≤ n ≤ 80) and k=8
-    (1 ≤ n ≤ 120) ONLY.
+    (1 ≤ n ≤ 20), k=6 (1 ≤ n ≤ 50), k=7 (1 ≤ n ≤ 80), k=8 (1 ≤ n ≤ 120) and k=9
+    (1 ≤ n ≤ 160) ONLY.
     Erdős #137 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos137.lean
 -/
@@ -112,6 +112,13 @@ theorem erdos137_k7_le_80 :
 theorem erdos137_k8_le_120 :
     (List.range 120).all (fun i => !isPowerfulFast (
       (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8))) = true := by
+  decide
+
+/-- k=9 finite check: no powerful product of 9 consecutive integers
+    for 1 ≤ n ≤ 160 (decidable; not the full conjecture). -/
+theorem erdos137_k9_le_160 :
+    (List.range 160).all (fun i => !isPowerfulFast (
+      (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9))) = true := by
   decide
 
 end HCSMath

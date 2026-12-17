@@ -428,9 +428,9 @@ Current evidence is the checkpoint at the top of this file and the
   push before a tag was created; no v0.6.54 tag exists. Backfill or
   documented skip is a human/parallel-agent decision (no create-release
   tool available here; no force).
-- Queue updated: v0.6.56 released 2026-12-17T06:41:27Z (304/251);
-  v0.6.57 (A18-1/2/3/5, 304/251/0.6.57) merge bf618ad/7ccf6c8 pushed,
-  release pending CI; re-audit30 clean (304/251/0.6.57, suite 251 OK).
-  Erdos406 n≤56 prepared (29446fd, 305) → v0.6.58; next k=9/n≤64.
+- Queue updated: v0.6.57 released 2026-12-17T06:47:07Z (304/251);
+  v0.6.58 (Erdos406 n≤56, `erdos406_le_56`, 305/251/0.6.58) merge
+  ad8267a/6b692c9 pushed, release pending CI; re-audit30/31 clean in
+  `research/`. Next: Erdos137 k=9 or n≤64 → v0.6.59.
   SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
