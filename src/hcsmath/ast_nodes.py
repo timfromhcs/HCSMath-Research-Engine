@@ -11,6 +11,16 @@ from typing import Any, Union
 
 BIN_OPS = ("+", "*", "^", "-")
 
+# Auditor F-H29 (hunt25/Q-H4): breadth/node-count cap alongside the
+# depth cap. Depth alone left balanced trees unbounded (~524k nodes at
+# depth 18, ~1.05M at depth 19), and the uncharged pre-scans
+# (ast_depth/free_variables/detectors) scaled with breadth, so the
+# evaluation work budget did not bound total work. 20k nodes keeps all
+# pre-scans trivially bounded while staying far above any statement
+# the documented subset produces in practice.
+MAX_AST_NODES = 20_000
+MAX_AST_DEPTH = 400
+
 @dataclass(frozen=True)
 class Var:
     name: str
@@ -118,99 +128,42 @@ def to_dict(node: Node) -> dict[str, Any]:
     if isinstance(node, Not): return {"type": t, "body": to_dict(node.body)}
     raise TypeError(f"unknown node: {node!r}")
 
-def _check_dict_depth(data: dict, limit: int = 400) -> None:
-    """Iterative nesting pre-check for AST dicts (auditor F-H27).
+def _check_dict_depth(data: dict, limit: int = MAX_AST_DEPTH,
+                      max_nodes: int = MAX_AST_NODES) -> None:
+    """Iterative nesting + node-count pre-check for AST dicts.
 
-    Guards recursive ``from_dict``/``to_dict``-adjacent paths before any
-    recursion happens, so deep untrusted input raises a clean ValueError
-    instead of an uncaught RecursionError.
+    Auditor F-H27 (depth) and F-H29 (breadth): guards recursive
+    ``from_dict``/``to_dict``-adjacent paths before any recursion
+    happens, so deep or wide untrusted input raises a clean ValueError
+    instead of an uncaught RecursionError or unbounded pre-scan work.
+    Counting stops as soon as the cap is exceeded, so the check itself
+    is bounded by the cap, not by the input size.
     """
     stack = [(data, 1)]
+    count = 0
     while stack:
         cur, d = stack.pop()
         if d > limit:
             raise ValueError(f"AST nesting too deep (>{limit})")
         if not isinstance(cur, dict):
             continue
+        count += 1
+        if count > max_nodes:
+            raise ValueError(f"AST too large (>{max_nodes} nodes)")
         for key in ("left", "right", "body", "expr", "lower", "upper"):
             child = cur.get(key)
             if isinstance(child, dict):
                 stack.append((child, d + 1))
 
 
-MAX_AST_NODES = 200_000
-
-
-def _count_nodes(node: Node) -> int:
-    """Iterative node count; fails closed above MAX_AST_NODES.
-
-    Auditor F-H29/F-H28: depth alone does not bound work (a balanced
-    And/Or tree can have ~2^depth nodes with small depth). The node cap
-    bounds total pre-scan/evaluation work.
-    """
-    count = 0
-    stack = [node]
-    while stack:
-        cur = stack.pop()
-        count += 1
-        if count > MAX_AST_NODES:
-            raise ValueError(f"AST too large (>{MAX_AST_NODES} nodes)")
-        for attr in ("left", "right", "body", "expr", "lower", "upper"):
-            child = getattr(cur, attr, None)
-            if child is not None:
-                stack.append(child)
-    return count
-
-
-_NUMERIC_TYPES = {"Var", "NatLit", "IntLit", "BinOp", "Sum", "Prime", "Powerful"}
-_NUMERIC_ATTRS = ("left", "right", "body", "expr", "lower", "upper")
-_FORMULA_TYPES = {"Implies", "And", "Or", "Not", "ForAll", "Exists"}
-
-
-def validate_numeric_positions(node: Node) -> None:
-    """Reject propositional nodes in numeric positions (auditor F-H30).
-
-    The subset's Eq/Le/Lt/Divides are numeric relations; And/Or/Not/
-    Implies/ForAll/Exists are formulas. Without this, `Eq(ForAll(...), 0)`
-    produced an unchecked spurious counterexample (bool==int coercion).
-    """
-    stack = [(node, False)]  # (node, must_be_numeric)
-    while stack:
-        cur, need_num = stack.pop()
-        if isinstance(cur, (Var, NatLit, IntLit, BinOp, Sum, Prime, Powerful)):
-            if need_num:
-                for attr in _NUMERIC_ATTRS:
-                    child = getattr(cur, attr, None)
-                    if child is not None:
-                        stack.append((child, True))
-            continue
-        if isinstance(cur, (Eq, Le, Lt, Divides)):
-            if need_num:
-                raise ValueError("type error: propositional node in numeric position")
-            stack.append((cur.left, True))
-            stack.append((cur.right, True))
-            continue
-        if isinstance(cur, (Implies, And, Or, Not, ForAll, Exists)):
-            if need_num:
-                raise ValueError("type error: propositional node in numeric position")
-            for attr in _NUMERIC_ATTRS:
-                child = getattr(cur, attr, None)
-                if child is not None:
-                    stack.append((child, False))
-            continue
-        raise ValueError(f"type error: unknown node {cur!r}")
-
-
 def from_dict(data: dict[str, Any]) -> Node:
     _check_dict_depth(data)
-    node = _from_dict_unchecked(data)
-    _count_nodes(node)  # F-H29/F-H28: bound total work
-    validate_numeric_positions(node)  # F-H30: reject Prop-in-numeric
+    node = _from_dict_checked(data)
+    validate_ast_positions(node)
     return node
 
 
-def _from_dict_unchecked(data: dict[str, Any]) -> Node:
-    _check_dict_depth(data)
+def _from_dict_checked(data: dict[str, Any]) -> Node:
     if not isinstance(data, dict) or data.get("type") not in _CLASSES:
         raise ValueError(f"invalid AST dict: {data!r}")
     t = data["type"]
@@ -218,16 +171,16 @@ def _from_dict_unchecked(data: dict[str, Any]) -> Node:
         if t == "Var": return Var(data["name"])
         if t == "NatLit": return NatLit(data["value"])
         if t == "IntLit": return IntLit(data["value"])
-        if t == "BinOp": return BinOp(data["op"], _from_dict_unchecked(data["left"]), _from_dict_unchecked(data["right"]))
+        if t == "BinOp": return BinOp(data["op"], _from_dict_checked(data["left"]), _from_dict_checked(data["right"]))
         if t in ("Eq", "Le", "Lt", "Divides", "Implies", "And", "Or"):
-            return _CLASSES[t](_from_dict_unchecked(data["left"]), _from_dict_unchecked(data["right"]))
+            return _CLASSES[t](_from_dict_checked(data["left"]), _from_dict_checked(data["right"]))
         if t == "Sum":
-            return Sum(data["var"], _from_dict_unchecked(data["lower"]),
-                       _from_dict_unchecked(data["upper"]), _from_dict_unchecked(data["body"]))
-        if t in ("Prime", "Powerful"): return _CLASSES[t](_from_dict_unchecked(data["expr"]))
+            return Sum(data["var"], _from_dict_checked(data["lower"]),
+                       _from_dict_checked(data["upper"]), _from_dict_checked(data["body"]))
+        if t in ("Prime", "Powerful"): return _CLASSES[t](_from_dict_checked(data["expr"]))
         if t in ("ForAll", "Exists"):
-            return _CLASSES[t](data["var"], _from_dict_unchecked(data["body"]), data.get("domain", "Nat"))
-        if t == "Not": return Not(_from_dict_unchecked(data["body"]))
+            return _CLASSES[t](data["var"], _from_dict_checked(data["body"]), data.get("domain", "Nat"))
+        if t == "Not": return Not(_from_dict_checked(data["body"]))
     except KeyError as e:
         raise ValueError(f"missing field {e} in AST dict {data!r}") from e
     except RecursionError as e:
@@ -309,3 +262,92 @@ def ast_depth(node: Node) -> int:
             if child is not None:
                 stack.append((child, d + 1))
     return best
+
+_EXPR_CLASSES = (Var, NatLit, IntLit, BinOp, Sum)
+_STMT_CLASSES = (Eq, Le, Lt, Divides, Prime, Powerful, ForAll, Exists,
+                 Implies, And, Or, Not)
+# Child positions by node class: (attribute, expected kind).
+_CHILD_KINDS = {
+    BinOp: (("left", "expr"), ("right", "expr")),
+    Sum: (("lower", "expr"), ("upper", "expr"), ("body", "expr")),
+    Eq: (("left", "expr"), ("right", "expr")),
+    Le: (("left", "expr"), ("right", "expr")),
+    Lt: (("left", "expr"), ("right", "expr")),
+    Divides: (("left", "expr"), ("right", "expr")),
+    Prime: (("expr", "expr"),),
+    Powerful: (("expr", "expr"),),
+    ForAll: (("body", "stmt"),),
+    Exists: (("body", "stmt"),),
+    Implies: (("left", "stmt"), ("right", "stmt")),
+    And: (("left", "stmt"), ("right", "stmt")),
+    Or: (("left", "stmt"), ("right", "stmt")),
+    Not: (("body", "stmt"),),
+}
+
+
+def validate_ast_positions(node: Node) -> None:
+    """Reject Prop/statement nodes in expression positions and vice
+    versa (auditor F-H30, hunt25/Q-H4).
+
+    ``Eq(ForAll(y, y<=10), 0)`` used to evaluate via bool/int coercion
+    and manufacture an unwarned spurious counterexample; a Sum body
+    holding an Exists/Or likewise produced spurious passes. The
+    parser cannot build such trees, but ``from_dict``/direct API
+    construction could. Iterative, so it is safe on capped trees;
+    callers run the depth/node caps first. The root itself may be an
+    expression or a statement; only child positions are checked.
+    """
+    stack = [node]
+    while stack:
+        cur = stack.pop()
+        for attr, kind in _CHILD_KINDS.get(type(cur), ()):
+            child = getattr(cur, attr)
+            ok = isinstance(child, _EXPR_CLASSES if kind == "expr"
+                            else _STMT_CLASSES)
+            if not ok:
+                raise ValueError(
+                    f"invalid AST position: {type(child).__name__} in "
+                    f"{type(cur).__name__}.{attr}, expected "
+                    f"{'expression' if kind == 'expr' else 'statement'} "
+                    f"(F-H30)")
+            stack.append(child)
+
+
+def count_nodes(node: Node, limit: int = MAX_AST_NODES) -> int:
+    """Iterative node count, stopping early above ``limit`` (F-H29)."""
+    count = 0
+    stack = [node]
+    while stack:
+        cur = stack.pop()
+        count += 1
+        if count > limit:
+            return count
+        for attr in ("left", "right", "body", "expr", "lower", "upper"):
+            child = getattr(cur, attr, None)
+            if child is not None:
+                stack.append(child)
+    return count
+
+
+def check_ast_limits(node: Node, max_depth: int = MAX_AST_DEPTH,
+                     max_nodes: int = MAX_AST_NODES) -> None:
+    """Single iterative depth+node-count guard (F-H27/F-H29).
+
+    Raises a clean ValueError as soon as either cap is exceeded, so
+    the guard's own work is bounded by the caps even on adversarial
+    breadth/depth, unlike a full ``ast_depth`` traversal first.
+    """
+    count = 0
+    stack = [(node, 1)]
+    while stack:
+        cur, d = stack.pop()
+        if d > max_depth:
+            raise ValueError(f"AST nesting too deep (>{max_depth})")
+        count += 1
+        if count > max_nodes:
+            raise ValueError(f"AST too large (>{max_nodes} nodes)")
+        for attr in ("left", "right", "body", "expr", "lower", "upper"):
+            child = getattr(cur, attr, None)
+            if child is not None:
+                stack.append((child, d + 1))
+

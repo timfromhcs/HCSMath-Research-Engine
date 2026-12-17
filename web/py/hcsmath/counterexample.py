@@ -11,8 +11,8 @@ import itertools, math
 from dataclasses import dataclass, field
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
                         IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum, Var,
-                        ast_depth, free_variables, _count_nodes,
-                        validate_numeric_positions)
+                        check_ast_limits, free_variables,
+                        validate_ast_positions)
 
 class EvaluationLimitError(ValueError):
     """Bounded-evaluation cap exceeded (auditor F-H14): a subclass of
@@ -82,17 +82,33 @@ def _is_powerful_count(n: int) -> tuple[bool, int]:
     return m == 1, iters
 
 
-def _contains_expensive(node) -> bool:
-    """True iff subtree contains ^ / Prime / Powerful (auditor F-H16)."""
-    if isinstance(node, (Prime, Powerful)):
-        return True
-    if isinstance(node, BinOp) and node.op == "^":
-        return True
-    for attr in ("left", "right", "body", "expr", "lower", "upper"):
-        child = getattr(node, attr, None)
-        if child is not None and _contains_expensive(child):
-            return True
-    return False
+def _contains_expensive(node, budget: list | None = None) -> bool:
+    """True iff subtree contains ^ / Prime / Powerful (auditor F-H16).
+
+    Iterative (no recursion on wide/deep bodies) and, when a budget is
+    given, charges every visited node to it (auditor F-H28): the scan
+    used to be full and uncharged on every large-range Sum evaluation,
+    so short-circuit bodies made the scan the dominant, unbounded-by-
+    budget work. Charging makes repeated scans hit the same total-work
+    cap as evaluation itself.
+    """
+    visited = 0
+    stack = [node]
+    found = False
+    while stack:
+        cur = stack.pop()
+        visited += 1
+        if isinstance(cur, (Prime, Powerful)) or (
+                isinstance(cur, BinOp) and cur.op == "^"):
+            found = True
+            break
+        for attr in ("left", "right", "body", "expr", "lower", "upper"):
+            child = getattr(cur, attr, None)
+            if child is not None:
+                stack.append(child)
+    if budget is not None:
+        _charge(budget, visited)
+    return found
 
 
 def _charge(budget: list, units: int = 1) -> None:
@@ -173,7 +189,7 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100,
             raise EvaluationLimitError(
                 "sum range too large for bounded evaluation "
                 "(>100001 terms)")
-        if hi - lo > 1_000 and _contains_expensive(node.body):
+        if hi - lo > 1_000 and _contains_expensive(node.body, _budget):
             # Auditor F-H16 (hunt20 f3): expensive body recomputed per
             # term is uncapped total work even when range passes.
             raise EvaluationLimitError(
@@ -360,12 +376,13 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     """Search assignments (values 0..bound inclusive) to free variables --
     and, for a top-level ``forall``, to its bound variable -- that falsify
     the statement."""
-    # Auditor F-H27: recursive evaluate/detectors would overflow on deep
-    # untrusted ASTs; fail closed before any recursion.
-    if ast_depth(stmt) > 400:
-        raise ValueError("AST nesting too deep (>400)")
-    _count_nodes(stmt)  # F-H29/F-H28: bound total nodes/work
-    validate_numeric_positions(stmt)  # F-H30: reject Prop-in-numeric
+    # Auditor F-H27/F-H29: recursive evaluate/detectors would overflow
+    # or do unbounded pre-scan work on deep/wide untrusted ASTs; fail
+    # closed before any recursion, with the guard itself early-exiting
+    # at the caps. F-H30: reject Prop-in-expression positions before
+    # detectors/evaluate can coerce them into spurious results.
+    check_ast_limits(stmt)
+    validate_ast_positions(stmt)
     if bound < 0:
         raise ValueError("bound must be >= 0")
     target, names = stmt, sorted(free_variables(stmt))
