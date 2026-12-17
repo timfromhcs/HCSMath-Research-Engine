@@ -171,17 +171,46 @@ def proposition_hash(node: Node) -> str:
     return hashlib.sha256(canonical_string(node).encode("utf-8")).hexdigest()
 
 def free_variables(node: Node, bound: frozenset = frozenset()) -> set[str]:
-    if isinstance(node, Var):
-        return set() if node.name in bound else {node.name}
-    if isinstance(node, (NatLit, IntLit)): return set()
-    if isinstance(node, BinOp) or isinstance(node, (Eq, Le, Lt, Divides, Implies, And, Or)):
-        return free_variables(node.left, bound) | free_variables(node.right, bound)
-    if isinstance(node, Sum):
-        return (free_variables(node.lower, bound)
-                | free_variables(node.upper, bound)
-                | free_variables(node.body, bound | {node.var}))
-    if isinstance(node, (Prime, Powerful)): return free_variables(node.expr, bound)
-    if isinstance(node, (ForAll, Exists)):
-        return free_variables(node.body, bound | {node.var})
-    if isinstance(node, Not): return free_variables(node.body, bound)
-    raise TypeError(f"unknown node: {node!r}")
+    # Auditor F-H23 (hunt23 o1): iterative traversal — the recursive
+    # version overflowed on left-deep chains (depth 1000+) and its
+    # per-level set unions were O(N^2) in distinct variables.
+    out: set[str] = set()
+    stack = [(node, bound)]
+    while stack:
+        cur, bnd = stack.pop()
+        if isinstance(cur, Var):
+            if cur.name not in bnd:
+                out.add(cur.name)
+        elif isinstance(cur, (NatLit, IntLit)):
+            pass
+        elif isinstance(cur, BinOp) or isinstance(
+                cur, (Eq, Le, Lt, Divides, Implies, And, Or)):
+            stack.append((cur.left, bnd))
+            stack.append((cur.right, bnd))
+        elif isinstance(cur, Sum):
+            stack.append((cur.lower, bnd))
+            stack.append((cur.upper, bnd))
+            stack.append((cur.body, bnd | {cur.var}))
+        elif isinstance(cur, (Prime, Powerful)):
+            stack.append((cur.expr, bnd))
+        elif isinstance(cur, (ForAll, Exists)):
+            stack.append((cur.body, bnd | {cur.var}))
+        elif isinstance(cur, Not):
+            stack.append((cur.body, bnd))
+        else:
+            raise TypeError(f"unknown node: {cur!r}")
+    return out
+
+
+def ast_depth(node: Node) -> int:
+    """Iterative AST depth (auditor F-H23): deepest nesting level."""
+    best = 0
+    stack = [(node, 1)]
+    while stack:
+        cur, d = stack.pop()
+        best = max(best, d)
+        for attr in ("left", "right", "body", "expr", "lower", "upper"):
+            child = getattr(cur, attr, None)
+            if child is not None:
+                stack.append((child, d + 1))
+    return best

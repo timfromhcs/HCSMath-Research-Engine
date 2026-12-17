@@ -108,6 +108,12 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100,
     if isinstance(node, Sum):
         lo = int(evaluate(node.lower, env, bound, _budget))
         hi = int(evaluate(node.upper, env, bound, _budget))
+        if lo < 0 or hi < 0:
+            # Auditor F-H24 (API-level JSON ASTs only; the parser
+            # cannot produce negative bounds): Lean Nat Finset.Icc
+            # has no negative bounds, so this is out of semantics.
+            raise EvaluationLimitError(
+                "negative sum bound (Nat Finset.Icc has no negatives)")
         if hi - lo > 100_000:
             # Auditor F-H15 (hunt19 e1): never interpolate the exact
             # term count — a huge bound (2^100000) would blow Python's
@@ -121,8 +127,13 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100,
             # term is uncapped total work even when range passes.
             raise EvaluationLimitError(
                 "sum body too expensive for bounded evaluation")
-        return sum(int(evaluate(node.body, {**env, node.var: v}, bound, _budget))
-                   for v in range(lo, hi + 1))
+        # Auditor F-H22 (hunt23 n1): env copy per term costs O(|env|);
+        # charge it so Sum range cannot amplify copy work for free.
+        total = 0
+        for v in range(lo, hi + 1):
+            _charge(_budget, len(env) // 32 + 1)
+            total += int(evaluate(node.body, {**env, node.var: v}, bound, _budget))
+        return total
     if isinstance(node, Eq): return evaluate(node.left, env, bound, _budget) == evaluate(node.right, env, bound, _budget)
     if isinstance(node, Le): return evaluate(node.left, env, bound, _budget) <= evaluate(node.right, env, bound, _budget)
     if isinstance(node, Lt): return evaluate(node.left, env, bound, _budget) < evaluate(node.right, env, bound, _budget)
@@ -148,11 +159,17 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100,
         _charge(_budget, min(2 ** (n.bit_length() // 2), 10_000_000) // 1000 + 1)
         return _is_powerful(n)
     if isinstance(node, ForAll):
-        return all(evaluate(node.body, {**env, node.var: v}, bound, _budget)
-                   for v in range(bound + 1))
+        for v in range(bound + 1):
+            _charge(_budget, len(env) // 32 + 1)  # F-H22 env-copy charge
+            if not evaluate(node.body, {**env, node.var: v}, bound, _budget):
+                return False
+        return True
     if isinstance(node, Exists):
-        return any(evaluate(node.body, {**env, node.var: v}, bound, _budget)
-                   for v in range(bound + 1))
+        for v in range(bound + 1):
+            _charge(_budget, len(env) // 32 + 1)  # F-H22 env-copy charge
+            if evaluate(node.body, {**env, node.var: v}, bound, _budget):
+                return True
+        return False
     if isinstance(node, Implies):
         return (not evaluate(node.left, env, bound, _budget)) or bool(evaluate(node.right, env, bound, _budget))
     if isinstance(node, And):

@@ -151,6 +151,18 @@ class TestCounterexample(unittest.TestCase):
         res2 = search_counterexample(sums, bound=10)
         self.assertEqual(res2.status, "evaluation_limit")
 
+    def test_env_copy_and_depth_guards(self):
+        # Auditor F-H22/F-H23/F-H24 (hunt23): env-copy charged in Sum
+        # loops; deep left-chains rejected at parse; negative Sum
+        # bounds (API-level ASTs) are evaluation limits.
+        from hcsmath.ast_nodes import Sum as _Sum, IntLit as _IL, Var as _V
+        from hcsmath.translator import parse_lean as _pl
+        with self.assertRaises(ValueError):
+            _pl(" + ".join(f"x{i}" for i in range(1000)) + " = 0")
+        neg = _Sum("i", _IL(-5), _IL(0), _V("i"))
+        with self.assertRaises(EvaluationLimitError):
+            evaluate(neg, {}, bound=10)
+
     def test_evaluation_caps_raise_limit_error(self):
         # Auditor F-H16 (hunt20 f1-f4): work caps are EvaluationLimitError.
         from hcsmath.translator import parse_lean as _pl

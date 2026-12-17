@@ -33,7 +33,8 @@ Supported (anything else raises ``ValueError`` -- never guessed):
 from __future__ import annotations
 import re
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies, Le,
-                        Lt, NatLit, Not, Or, Powerful, Prime, Stmt, Sum, Var)
+                        Lt, NatLit, Not, Or, Powerful, Prime, Stmt, Sum, Var,
+                        ast_depth)
 
 _TOKEN_RE = re.compile(r"""
     \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|
@@ -202,6 +203,11 @@ def _parse_symbolic(text: str) -> Stmt:
     s = p.stmt()
     if p.peek() is not None:
         raise ValueError(f"trailing unsupported input: {p.peek()!r}")
+    # Auditor F-H23 (hunt23 o1): depth cap with clean ValueError —
+    # downstream traversals (detectors, printer, hash) are recursive
+    # and would overflow on left-deep chains.
+    if ast_depth(s) > 400:
+        raise ValueError("statement nesting too deep (>400)")
     return s
 
 def parse_lean(text: str) -> Stmt:
