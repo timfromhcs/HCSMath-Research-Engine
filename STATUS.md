@@ -415,7 +415,13 @@ Current evidence is the checkpoint at the top of this file and the
   push before a tag was created; no v0.6.54 tag exists. Backfill or
   documented skip is a human/parallel-agent decision (no create-release
   tool available here; no force).
-- Queue updated: A18 `6287f05` → v0.6.56; Erdos137 k=8 → v0.6.57;
-  re-audit26 validated fixes branch cb26aa3/f8c1a26 (302/243/0.6.53
-  clean). SorryDB live ingestion still unverified; Q8 deploy pending.
+- Queue updated: Erdos137 k=8 **merged as v0.6.56** (6fa0e76/1cfbaed,
+  304/243/0.6.56; release pending CI). A18 `6287f05` → v0.6.57;
+  next candidate Erdos406 n≤56 → v0.6.58. re-audit26/27/28 in
+  `research/` (clean, add-only).
+- **Decision (Lead 2026-12-17): v0.6.54 = documented skip.** Content
+  merged (`8d730ed` + prep `96adc8a`, 303/237) but untagged; no
+  backfill (no create-release tool/force). v0.6.55 is the current
+  release; the gap is recorded, not hidden.
+- SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
