@@ -504,3 +504,14 @@ Current evidence is the checkpoint at the top of this file and the
   corpus is 310 -> bump 0.6.63 with a count fix commit before release)
   then k=11 or n≤120. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.62 released de28cd3; k11 prep; n104 next) — CURRENT
+
+- v0.6.62 released (tag de28cd3, 07:51:10Z; 309/251/0.6.62; CI/Packaging
+  green on de28cd3). The earlier zero-step runs were cancelled by the
+  newer push (superseded), not a runner deadlock.
+- `agent/lead-erdos137-k11` @ 7829a98: `erdos137_k11_le_180` (k=11,
+  1 ≤ n ≤ 180; header updated), build/sweep/self_audit green
+  (310/251/0.6.62), docs synced (README 310, CHANGELOG Unreleased).
+  Awaiting v0.6.63 (n104) -> merge k11/bump 0.6.64/push (311).
+  Queue: k=11 or n≤120. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
