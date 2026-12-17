@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.41 — 2026-12-17
+
+- Hunt17 F-H12: negated exists under a forall now named (spurious-pass
+  direction), regression tests t1/t1b/t2. Delta D39-1..D39-5 doc
+  fixes (STATUS checkpoint, README stale lines, CHANGELOG
+  assets/receipt lines, H14/A14 label disambiguation).
+
 ## v0.6.40 — 2026-12-17
 
 - Re-audit round 14 fixes (A14-2..A14-6; A14-1 = hunt16 t4/t5, fixed
@@ -17,18 +24,26 @@ green; no release spam per commit.
   fidelity gate (no refute/close on mismatch, warning logged),
   tolerant attempts reader (non-record JSON = corrupt), AST-stable
   printer parenthesization + fuzz AST-equality. Tests: 217.
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #14 (CI wheel exit 0).
 
 ## v0.6.39 — 2026-12-17
 
-- Hunt16 fixes (A14-1/A14-2): quantifier bodies scanned collect-all —
+- Hunt16 fixes (H14-1/H14-2; not re-audit14's A14-2 terminator item,
+  fixed in v0.6.40): quantifier bodies scanned collect-all —
   inner opposite-polarity exists / negated inner forall now named
   (t4/t5 regression tests). Delta-sweep D3-1..D3-3 doc fixes.
+  Counts unchanged (298 declarations, 215 tests at release).
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #13 (CI wheel exit 0).
 
 ## v0.6.38 — 2026-12-17
 
 - C3 (V2 candidate queue): Erdős #406 finite classification extended
   to n ≤ 32 (`erdos406_le_32`, `pow2_21..32_has_digit2`; 298 kernel-
   checked declarations). Erdős #406 remains OPEN.
+- Release assets: wheel/sdist/SHA256SUMS + EXE/installer/SHA256SUMS-windows;
+  SLSA receipt #12 (CI wheel exit 0).
 
 ## v0.6.37 — 2026-12-17
 

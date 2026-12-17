@@ -152,6 +152,32 @@ def _forall_under_not(node, negative: bool = False) -> bool:
     return False
 
 
+def _neg_exists_under_forall(node, under_forall: bool = False,
+                             negative: bool = False) -> bool:
+    """F-H12 (hunt17 t1/t1b): an Exists in NEGATIVE position enclosed
+    by a ForAll. Its witnesses above the bound are invisible, so the
+    negated exists evaluates true for bounded values — a spurious
+    PASS direction generic F-H7 does not name. Positive exists under
+    forall is F-H7's domain (spurious counterexample), not F-H12."""
+    if isinstance(node, Exists):
+        if under_forall and negative:
+            return True
+        return _neg_exists_under_forall(node.body, under_forall, negative)
+    if isinstance(node, ForAll):
+        return _neg_exists_under_forall(node.body, True, negative)
+    if isinstance(node, Not):
+        return _neg_exists_under_forall(node.body, under_forall, not negative)
+    if isinstance(node, Implies):
+        return (_neg_exists_under_forall(node.left, under_forall, not negative)
+                or _neg_exists_under_forall(node.right, under_forall, negative))
+    for attr in ("left", "right", "body", "expr", "lower", "upper"):
+        child = getattr(node, attr, None)
+        if child is not None and _neg_exists_under_forall(
+                child, under_forall, negative):
+            return True
+    return False
+
+
 def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     """Search assignments (values 0..bound inclusive) to free variables --
     and, for a top-level ``forall``, to its bound variable -- that falsify
@@ -189,6 +215,12 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                          "forall: witnesses above the bound are invisible, "
                          "so a bounded pass can be a bound artefact, not "
                          "truth (F-H11)")
+    if _neg_exists_under_forall(stmt):
+        _warnings.append("negated exists under a forall (F-H12): inner "
+                         "witnesses above the bound are invisible, so the "
+                         "inner exists evaluates false and its negation "
+                         "true within the bound — a bounded pass can be a "
+                         "spurious pass, not truth")
     warning = " | ".join(_warnings) if _warnings else None
     checked = 0
     for values in itertools.product(range(bound + 1), repeat=len(names)):
