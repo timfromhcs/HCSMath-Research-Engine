@@ -51,12 +51,16 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - name: Cache elan toolchains and Lake packages
+      # Deliberately NOT caching lean/.lake: the actions/cache restore of the
+      # Lake build dir hangs on GitHub runners for heavy commits (observed
+      # 4-61m in-progress). The build step below runs `lake exe cache get`
+      # + `lake build`, which fetch/build the Mathlib oleans and project
+      # modules within the 60m step timeout.
+      - name: Cache elan toolchains (Lake build fetches Mathlib cache)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           path: |
             ~/.elan
-            lean/.lake
           key: lean-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml') }}
           restore-keys: |
             lean-${{ runner.os }}-
