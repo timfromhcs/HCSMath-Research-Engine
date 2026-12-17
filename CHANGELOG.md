@@ -13,6 +13,12 @@ green; no release spam per commit.
 - `erdos406_le_264`: classification extended n ≤ 240 → n ≤ 264
   (265 decidable cases + omega); header updated. Corpus 323. Tests: 251.
 
+## Unreleased (Q1: Erdos137 k=17 ≤ 180, on top of v0.6.73)
+
+- `erdos137_k17_le_180`: no powerful product of 17 consecutive integers
+  for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=17.
+  Corpus 324. Tests: 251.
+
 ## v0.6.73 — 2026-12-17
 
 - `erdos406_le_240`: classification extended n ≤ 216 -> n ≤ 240
