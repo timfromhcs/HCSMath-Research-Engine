@@ -15,7 +15,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-215%20passing-success)
-![Lean declarations](https://img.shields.io/badge/Lean%20declarations-285-blueviolet)
+![Lean declarations](https://img.shields.io/badge/Lean%20declarations-298-blueviolet)
 
 </div>
 
@@ -82,7 +82,7 @@ distinction mechanical:
 
 ## Features
 
-- **Kernel-verified Lean corpus** — 285 theorem/lemma declarations in
+- **Kernel-verified Lean corpus** — 298 theorem/lemma declarations in
   pinned Lean v4.36.0 / Mathlib v4.36.0, each recorded proposition-by-proposition
   in [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md).
 - **Second kernel replay in CI** — core modules are additionally replayed
@@ -112,16 +112,16 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.37** (latest release). Corpus: **285** Lean declarations.
+Version **0.6.38** (latest release). Corpus: **298** Lean declarations.
 Tests: **215** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
 How to read these numbers:
 
-- **285 declarations** counts every `theorem`/`lemma` line. Most are
+- **298 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
-  works. They are not 285 discoveries, and none solves a prize problem.
+  works. They are not 298 discoveries, and none solves a prize problem.
 - **215 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
@@ -469,7 +469,7 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
 - **Packaging smoke:** local EXE smoke can hang intermittently; clean tag worktree builds are reliable. Do not claim a hung smoke as exit 0.
 - **External services:** SorryDB direct fetch failed (transport) on 2026-12-16 → unverified; GitHub Discussions disabled; Vercel deploy needs account/approval.
-- **Scope honesty:** the 285 declarations are mostly machinery + finite/structural sub-lemmas, not 285 discoveries; no prize solution; no local-AI training without the gates.
+- **Scope honesty:** the 298 declarations are mostly machinery + finite/structural sub-lemmas, not 285 discoveries; no prize solution; no local-AI training without the gates.
 
 ## Getting help
 

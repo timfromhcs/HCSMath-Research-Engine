@@ -657,6 +657,26 @@ at the end of the file is recorded here.
   (16 ≤ n ≤ 5.9×10²¹) is not formalized.
 - Corpus total: 280 formally verified declarations.
 
+## C3 Erdős #406 n≤32 extension (2026-12-17)
+- 13 new theorems in [lean/HCSMath/Erdos406.lean](lean/HCSMath/Erdos406.lean):
+  `pow2_21_has_digit2` … `pow2_32_has_digit2` (all `= true`) and
+  `erdos406_le_32` (`∀ n, n ≤ 32 → (hasDigit2 (2 ^ n) = false ↔
+  n = 0 ∨ n = 2 ∨ n = 8)`). Candidate C3 of
+  `research/V2_CANDIDATES_2026-12-16.md`; fidelity scope in the file
+  header (erdosproblems.com/406, checked 2026-12-16) unchanged.
+- Kernel-checked locally 2026-12-17 with Lean 4.36.0
+  (`lake env lean lean/HCSMath/Erdos406.lean` exit 0);
+  `#print axioms`: `pow2_21/32_has_digit2` depend on no axioms,
+  `erdos406_le_32` on `[propext, Quot.sound]` — no `sorryAx`.
+  Independent pre-check (own arithmetic, not a proof): no
+  digit-2-free power beyond 0/2/8 for n ≤ 60. Full local
+  `lake build` exit 0 (18300 jobs) 2026-12-17; self-audit green
+  298/215. CI re-verification on the push recorded after the run.
+- Exact scope: extends the finite classification from n ≤ 20 to
+  n ≤ 32. Erdős #406 itself remains OPEN; the external Saye bound
+  is not formalized.
+- Corpus total: 298 formally verified declarations.
+
 ## V7-11 Windows cp1252 CLI fix + regression tests (2026-12-16)
 - Found by packaging Q3 smoke: wheel build/install OK, but
   `hcsmath translate` with an implication crashed under Windows cp1252
