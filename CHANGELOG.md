@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.41 — 2026-12-17
+
+- Hunt17 F-H12: negated exists under a forall now named (spurious-pass
+  direction), regression tests t1/t1b/t2. Delta D39-1..D39-5 doc
+  fixes (STATUS checkpoint, README stale lines, CHANGELOG
+  assets/receipt lines, H14/A14 label disambiguation).
+
 ## v0.6.40 — 2026-12-17
 
 - Re-audit round 14 fixes (A14-2..A14-6; A14-1 = hunt16 t4/t5, fixed
