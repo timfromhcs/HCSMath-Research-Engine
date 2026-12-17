@@ -15,7 +15,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-251%20passing-success)
-![Lean declarations](https://img.shields.io/badge/Lean%20declarations-362-blueviolet)
+![Lean declarations](https://img.shields.io/badge/Lean%20declarations-364-blueviolet)
 
 </div>
 
@@ -82,7 +82,7 @@ distinction mechanical:
 
 ## Features
 
-- **Kernel-verified Lean corpus** — 362 theorem/lemma declarations in
+- **Kernel-verified Lean corpus** — 364 theorem/lemma declarations in
   pinned Lean v4.36.0 / Mathlib v4.36.0, each recorded proposition-by-proposition
   in [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md).
 - **Second kernel replay in CI** — core modules are additionally replayed
@@ -112,16 +112,16 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.6.102** (latest release). Corpus: **362** Lean declarations.
+Version **0.6.102** (latest release). Corpus: **364** Lean declarations.
 Tests: **251** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
 How to read these numbers:
 
-- **362 declarations** counts every `theorem`/`lemma` line. Most are
+- **364 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
-  works. They are not 362 discoveries, and none solves a prize problem.
+  works. They are not 364 discoveries, and none solves a prize problem.
 - **251 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
@@ -161,7 +161,7 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 | Claim | Evidence | Status |
 |---|---|---|
-| 362 Lean declarations | full local build + `scripts/axiom_sweep.py` green; V8 integration merged to `main`, CI-verified on v0.6.37+ release lines | `formally_verified` for each exact proposition |
+| 364 Lean declarations | full local build + `scripts/axiom_sweep.py` green; V8 integration merged to `main`, CI-verified on v0.6.37+ release lines | `formally_verified` for each exact proposition |
 | 251 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
 | Prize solutions | 0 | none claimed |
 | 2026 RH / Navier–Stokes / Beal claims | MIT/Sutherland 925 modules/176,218 lines; Lean FRO + Mathlib Initiative certification; CMI 2026-12-04; no expert review/award | `claimed / unverified`; not prize-eligible |
@@ -171,7 +171,7 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 All theorems below are kernel-checked: full local `lake build` plus
 `scripts/axiom_sweep.py` (full corpus, allowed axioms only, no `sorryAx`).
-The full V7/V8 integration (285 declarations at merge, corpus 362
+The full V7/V8 integration (285 declarations at merge, corpus 364
 today) is merged to `main` and CI-verified on the v0.6.37+ release
 lines. Exact
 propositions, commands, and file hashes:
@@ -275,7 +275,7 @@ pip install -r requirements-dev.txt
 # Python engine + full test suite (251 tests, 1 may skip without Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
-# Full axiom sweep (362 declarations; fails on sorryAx/duplicates/non-allowlisted axioms)
+# Full axiom sweep (364 declarations; fails on sorryAx/duplicates/non-allowlisted axioms)
 python scripts/axiom_sweep.py
 
 # Self-audit: counts, freeze hash, badges/web data, workflows, secrets
@@ -461,13 +461,13 @@ Earlier plans: [`AGENT_PLAN_V6.md`](AGENT_PLAN_V6.md) / [`AGENT_PLAN_V7.md`](AGE
 
 ## Known limitations
 
-- **CI:** green on `main` release commits through v0.6.48 (v0.6.48: 49978362419/49978362470/49978827555 for a91e2b1 + 49979080448/49979080296/49979580487 for 9d5090e, all success; v0.6.47 … 49973103104; incl. the honest encoding-fix round 49954215724); every release requires green CI on the exact commit (PLAN V8 gate G4).
+- **CI:** green on `main` release commits through v0.6.48 (v0.6.48: 49978364419/49978364470/49978827555 for a91e2b1 + 49979080448/49979080296/49979580487 for 9d5090e, all success; v0.6.47 … 49973103104; incl. the honest encoding-fix round 49954215724); every release requires green CI on the exact commit (PLAN V8 gate G4).
 - **Clean-worktree rebuild:** at HEAD `e1bb45f`, after `lake exe cache get` (9117 files), a full clean build succeeded (18310 jobs, 294 s), including `MathlibExamples`, `Imo2010P4`, and `Imo2010P4Complex`; sweep 285/285, self_audit 285/214/260 (clean tree; working tree 268/269 includes ignored build artifacts) and the full suite 214 OK (157 s) at that commit; **leanchecker 19/19 EXIT=0 in the clean tree (lc4)**. Earlier clean at `cd14980`: 18310 jobs, 149 s (historical receipt). The first attempt at `d3a668a` hit a missing `NormLeOne.olean.private` (cache gap); re-fetching 9117 files resolved it. Rerun after dependency/cache changes.
 - **Second kernel:** `leanchecker` on Mathlib-importing modules previously segfaulted (exit 139); core replay is the evidence. Mathlib replay stays scoped/explained.
 - **REPL/Pantograph:** no upstream Pantograph build for v4.36.0; REPL adapter fallback stands.
 - **Packaging smoke:** local EXE smoke can hang intermittently; clean tag worktree builds are reliable. Do not claim a hung smoke as exit 0.
 - **External services:** SorryDB direct fetch failed (transport) on 2026-12-16 → unverified; GitHub Discussions disabled; Vercel production demo deployed from `web/` (2026-12-17; browser has no kernel and never marks anything verified).
-- **Scope honesty:** the 362 declarations are mostly machinery + finite/structural sub-lemmas, not 362 discoveries; no prize solution; no local-AI training without the gates.
+- **Scope honesty:** the 364 declarations are mostly machinery + finite/structural sub-lemmas, not 364 discoveries; no prize solution; no local-AI training without the gates.
 
 ## Getting help
 
