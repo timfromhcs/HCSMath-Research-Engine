@@ -1,7 +1,10 @@
 # v1.0.0 gate status — 2026-12-17 (supersedes the 2026-12-16 M1 matrix review)
 
 Status: **review only; no VERSION bump to v1.0.0, no push/CI/publish/deploy
-beyond the existing 0.6.45 pipeline.** `v1.0.0` is not claimable.
+beyond the existing 0.6.46 pipeline.** `v1.0.0` is not claimable.
+Updated 2026-12-17 for v0.6.46 (`1454cf3`, F-H16 caps, 225 tests) and
+docs delta45/A18 disposition (`3216bd7`); D45-1..3 fixed, D45-4 refuted,
+A18-4 fixed in `5691dfc`, A18-1/2/3/5 open.
 
 Legend: ✅ locally evidenced · ◐ partial/local evidence only · ⬜ human/CI-gated
 
@@ -71,6 +74,20 @@ replay remains scoped/explained (upstream segfault).
 `STATUS.md`, `README.md`, `VERIFIED_RESULTS.md`, `web/data.json`,
 graphics match 298/223 at `79423fc`; self_audit 0 failures/warnings.
 Old 209/189-style numbers are historical/superseded.
+
+## Update 2026-12-17 (v0.6.46 / delta45 / A18)
+- v0.6.46 `1454cf3` (code `353234c`, prep `2ac616a`): F-H16 caps;
+  CI `49969734387` green; clean clone self_audit 298/225/272, suite
+  225 OK (1 skipped); attestation #20 pending. G1/G5/G11 carry; G4 is
+  green for v0.6.46 but not for the local-only docs commit `3216bd7`.
+- Delta45: D45-1/2/3 fixed in `3216bd7` (STATUS/CHANGELOG/README);
+  D45-4 refuted (API: 6 assets per tag v0.6.37..v0.6.46).
+- Re-audit18: A18-4 fixed in `5691dfc` (v0.6.46); A18-1/2/3/5 open
+  (static, no code claims). A18-1/2/3/5 fixes, Q8/Q9/SorryDB and v1.0.0
+  remain human/agent-gated.
+- Hunt20 Runner corrections: d2/d3/d5/d6 are counterexamples (not
+  "none"), all warned; f1/f1p pre-cap 641 exponent-1 factor; F-H16 caps
+  in `353234c`. See `DELTA45_A18_DISPOSITION_2026-12-17.md`.
 
 ## Overall
 M1.1/M1.3/G1/G2/G5/G8/G9/G11/G12 are locally evidenced; G4 is green for
