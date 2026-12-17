@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.43 — 2026-12-17
+
+- Hunt18 fixes: F-H13 positive-forall-under-exists warning (spurious-pass
+  direction) and F-H14 evaluation-limit error kind (hunt.py exit 3,
+  distinct from parse exit 2). Tests: 218.
+
 ## v0.6.42 — 2026-12-17
 
 - Corpus freeze v5 extension (auditor A15-2, explicit Lead re-hash):

@@ -13,6 +13,12 @@ from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
                         IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum, Var,
                         free_variables)
 
+class EvaluationLimitError(ValueError):
+    """Bounded-evaluation cap exceeded (auditor F-H14): a subclass of
+    ValueError so existing ValueError handlers keep working, but
+    callers can distinguish evaluation limits from parse errors."""
+
+
 @dataclass
 class CounterexampleResult:
     status: str  # counterexample_found | none_within_bound
@@ -56,8 +62,9 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
         lo = int(evaluate(node.lower, env, bound))
         hi = int(evaluate(node.upper, env, bound))
         if hi - lo > 100_000:
-            raise ValueError("sum range too large for bounded evaluation "
-                             f"({hi - lo + 1} terms > 100001)")
+            raise EvaluationLimitError(
+                "sum range too large for bounded evaluation "
+                f"({hi - lo + 1} terms > 100001)")
         return sum(int(evaluate(node.body, {**env, node.var: v}, bound))
                    for v in range(lo, hi + 1))
     if isinstance(node, Eq): return evaluate(node.left, env, bound) == evaluate(node.right, env, bound)
@@ -178,6 +185,33 @@ def _neg_exists_under_forall(node, under_forall: bool = False,
     return False
 
 
+def _pos_forall_under_exists(node, under_exists: bool = False,
+                             negative: bool = False) -> bool:
+    """F-H13 (hunt18 t1/t1b/t1c): a ForAll in POSITIVE position enclosed
+    by an Exists. The inner forall is evaluated only over 0..bound,
+    so truncation can manufacture a witness for the outer exists — a
+    spurious PASS direction neither F-H7 (counterexample wording) nor
+    F-H8 ({}-counterexample wording) names. Negative forall under
+    exists stays F-H9/F-H10's domain."""
+    if isinstance(node, ForAll):
+        if under_exists and not negative:
+            return True
+        return _pos_forall_under_exists(node.body, under_exists, negative)
+    if isinstance(node, Exists):
+        return _pos_forall_under_exists(node.body, True, negative)
+    if isinstance(node, Not):
+        return _pos_forall_under_exists(node.body, under_exists, not negative)
+    if isinstance(node, Implies):
+        return (_pos_forall_under_exists(node.left, under_exists, not negative)
+                or _pos_forall_under_exists(node.right, under_exists, negative))
+    for attr in ("left", "right", "body", "expr", "lower", "upper"):
+        child = getattr(node, attr, None)
+        if child is not None and _pos_forall_under_exists(
+                child, under_exists, negative):
+            return True
+    return False
+
+
 def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     """Search assignments (values 0..bound inclusive) to free variables --
     and, for a top-level ``forall``, to its bound variable -- that falsify
@@ -221,6 +255,12 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                          "inner exists evaluates false and its negation "
                          "true within the bound — a bounded pass can be a "
                          "spurious pass, not truth")
+    if _pos_forall_under_exists(stmt):
+        _warnings.append("positive forall under an exists (F-H13): the "
+                         "inner forall is evaluated only over 0..bound, so "
+                         "truncation can manufacture a witness for the "
+                         "outer exists — a bounded pass can be a spurious "
+                         "pass, not truth")
     warning = " | ".join(_warnings) if _warnings else None
     checked = 0
     for values in itertools.product(range(bound + 1), repeat=len(names)):

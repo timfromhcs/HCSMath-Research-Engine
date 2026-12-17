@@ -95,6 +95,18 @@ class TestCounterexample(unittest.TestCase):
         resu = search_counterexample(under_not, bound=10)
         for tag in ("F-H7", "F-H9/F-H10", "F-H12"):
             self.assertIn(tag, resu.bound_coupling_warning)
+        # F-H13 (hunt18 t1/t1b/t1c): positive forall under exists.
+        for shape in (
+                "∃ n : Nat, ∀ m : Nat, m ≤ n + 11",
+                "∃ n : Nat, ¬¬ (∀ m : Nat, m ≤ n + 11)",
+                "∃ n : Nat, ((∀ m : Nat, m ≤ n + 11) → 1 = 2) → 1 = 2"):
+            res13 = search_counterexample(parse_lean(shape), bound=10)
+            self.assertIn("F-H13", res13.bound_coupling_warning, shape)
+            self.assertEqual(res13.status, "none_within_bound", shape)
+        # Negative forall under exists (t2/t3) must NOT fire F-H13.
+        neg13 = parse_lean("∃ n : Nat, ¬ (∀ m : Nat, m ≤ n)")
+        self.assertNotIn("F-H13", search_counterexample(
+            neg13, bound=10).bound_coupling_warning)
     def test_counterexample_found(self):
         ast = parse_natural_language("for all natural n, n + 1 = n")
         r = search_counterexample(ast, bound=10)
