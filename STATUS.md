@@ -578,3 +578,13 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.66 release -> merge k13/bump 0.6.67/push (315).
   Queue: n≤168 or k=14. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.66 pushed fc5631b, 314; k13 -> 0.6.67) — CURRENT
+
+- v0.6.66 (Erdos406 n≤144, 314/251/0.6.66) merged fc5631b and pushed;
+  CI/Packaging green on fc5631b; v0.6.66 TAG/RELEASE pending (G7;
+  Auto Release may need a retrigger push). `agent/lead-erdos137-k13`
+  @ 873799e: `erdos137_k13_le_180` (k=13, 1 ≤ n ≤ 180; header updated),
+  build/sweep/self_audit green (314/251/0.6.65), docs synced.
+  Awaiting v0.6.66 release -> merge k13/bump 0.6.67/push (315).
+  Queue: n≤168 or k=14. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
