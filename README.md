@@ -171,10 +171,9 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 
 All theorems below are kernel-checked: full local `lake build` plus
 `scripts/axiom_sweep.py` (full corpus, allowed axioms only, no `sorryAx`).
-The current V7-13..17 work (285 declarations) is on local branch
-`agent/lead-v8-integration` and is **not** merged/CI-verified; earlier
-V7-2..9 integration was merged/CI-verified on the v0.6.37+ release
-lines (historical). Exact
+The full V7/V8 integration (285 declarations at merge, corpus 298
+today) is merged to `main` and CI-verified on the v0.6.37+ release
+lines. Exact
 propositions, commands, and file hashes:
 [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md). No novelty is claimed —
 these are well-known results formalized to prove the pipeline end to end.
