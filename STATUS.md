@@ -1334,3 +1334,12 @@ Current evidence is the checkpoint at the top of this file and the
   then n1104+k44 (376) -> v0.6.109; n1128+k45 (378) -> v0.6.110. SorryDB live
   ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.109 merged n1104+k44, 376; n1128/k45 queue) — CURRENT
+
+- v0.6.109 (n≤1104 + k=44 bundle, 376/251/0.6.109) merged in this merge
+  (branch agent/lead-erdos406-n1104-k44: `erdos406_le_1104` +
+  `erdos137_k44_le_180`); v0.6.108 was released
+  (tag 2d66de7, 17:55:41Z; 374/251/0.6.108). Queue: v0.6.109 bundle (376);
+  then n1128+k45 (378) -> v0.6.110; n1152+k46 (380) -> v0.6.111. SorryDB live
+  ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
