@@ -619,3 +619,10 @@ Current evidence is the checkpoint at the top of this file and the
   (tag c97fe67, 08:54:32Z; 316/251/0.6.68). Queue: next n≤192 or k=15
   -> v0.6.70. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.70 merged n192, 318; k15 prep) — CURRENT
+
+- v0.6.70 (Erdos406 n≤192, 318/251/0.6.70) merged in this merge
+  (n192 branch 550cef4 `erdos406_le_192`); v0.6.69 was released
+  (tag 3c4095e, 09:00:05Z; 317/251/0.6.69). Queue: next n≤216 or k=16
+  -> v0.6.71. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
