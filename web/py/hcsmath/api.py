@@ -22,7 +22,7 @@ from .ui import render_index_html
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
          "counterexample_search", "counterexample_search_z3",
          "kernel_check", "axiom_audit", "repl_probe", "llm_propose",
-         "repl_search")
+         "repl_search", "ingest_conjecture")
 
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
@@ -43,6 +43,11 @@ def attempts_statements(params: dict, db: TheoremDB) -> dict:
     from .attempts import statement_rows
     return statement_rows(_attempts_log_path(), limit=params.get("limit", 50),
                           offset=params.get("offset", 0))
+
+
+def attempts_tracker(params: dict, db: TheoremDB) -> dict:
+    from .attempts import summarize_tracker
+    return summarize_tracker(_attempts_log_path())
 
 
 def attempts_records(params: dict, db: TheoremDB) -> dict:
@@ -156,6 +161,22 @@ def _schema(properties: dict, required: tuple = ()) -> dict:
 
 
 _STR = {"type": "string"}
+def _ingest_conjecture_tool(params: dict, db: TheoremDB) -> dict:
+    from .ingest import ingest_lean_conjecture, store_in_db
+    target = ingest_lean_conjecture(
+        title=params.get("title", ""),
+        lean_source=params.get("lean_source", ""),
+        source_url=params.get("source_url", ""),
+        date_checked=params.get("date_checked", ""),
+        origin=params.get("origin", "formal_conjectures"),
+        proposition_text=params.get("proposition_text"),
+    )
+    rec = store_in_db(db, target) if params.get("store", True) else None
+    out = target.to_dict()
+    out["stored_id"] = None if rec is None else rec.id
+    return out
+
+
 # Single registry shared by HTTP JSON-RPC, CLI and the MCP stdio server
 # (src/hcsmath/mcp_server.py). read_only=False tools spawn subprocesses.
 TOOL_REGISTRY = {
@@ -231,6 +252,14 @@ TOOL_REGISTRY = {
         "inputSchema": _schema({"source": _STR, "theorem_name": _STR,
                                 "timeout_s": {"type": "number"}},
                                ("source", "theorem_name"))},
+    "ingest_conjecture": {
+        "handler": _ingest_conjecture_tool, "read_only": False,
+        "description": "Ingest an external Lean 4 conjecture with provenance (source_url, date_checked) as conjecture; never marks formally_verified.",
+        "inputSchema": _schema({"title": _STR, "lean_source": _STR,
+                                "source_url": _STR, "date_checked": _STR,
+                                "origin": {"enum": ["formal_conjectures", "sorrydb", "compfiles", "manual"]},
+                                "proposition_text": _STR},
+                               ("title", "lean_source", "source_url", "date_checked"))},
 }
 
 
@@ -314,6 +343,8 @@ def make_handler(db: TheoremDB | None = None):
                 self._send(200, attempts_statements(qs, db))
             elif parsed.path == "/attempts/records":
                 self._send(200, attempts_records(qs, db))
+            elif parsed.path == "/attempts/tracker":
+                self._send(200, attempts_tracker(qs, db))
             else:
                 self._send(404, {"error": "not found"})
         def do_POST(self):

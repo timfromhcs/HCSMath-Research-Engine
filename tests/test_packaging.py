@@ -129,6 +129,7 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("data.json", page)
         self.assertIn("pyodide/v314.0.8", page)
         self.assertIn("py/modules.json", page)
+        self.assertIn("/attempts/tracker", page)
 
     def test_web_engine_copies_match_src(self):
         names = json.loads((ROOT / "web/py/modules.json").read_text(

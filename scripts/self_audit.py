@@ -174,9 +174,11 @@ def _proof_terminator(text: str, start: int, limit: int) -> int:
                 j += 1
             if j < limit and text[j] == "'":
                 i = j
-        elif ch in "([{":
+        elif ch in "([{⟨":
+            # Auditor A13-3: ⟨⟩ (structure-instance/anonymous-constructor
+            # notation) also encloses `:=` at statement level.
             depth += 1
-        elif ch in ")]}":
+        elif ch in ")]}⟩":
             depth -= 1
         elif depth == 0 and text.startswith(":=", i):
             return i
@@ -268,24 +270,24 @@ def _theorem_statements(blanked: str):
             stack.append(("sec", payload))
         elif kind == "end":
             if payload:
-                # Auditor A10-3/A12-1: `end Bar` closes Bar inside
-                # Foo.Bar; `end Foo.Bar` closes both components -
-                # match the payload component-suffix of the stack.
+                # Auditor A10-3/A12-1/A13-1: `end Bar` closes the inner
+                # component of `namespace Foo.Bar`; `end Foo.Bar` closes
+                # both. The match must be the stack TOP suffix and
+                # kind-consistent (multi-part = namespace components;
+                # single part = top ns or sec entry), else fail closed
+                # instead of silently popping intervening scopes.
                 parts = [p for p in payload.split(".") if p]
-                names = [name for _, name in stack]
-                matched = False
-                for j in range(len(stack) - len(parts), -1, -1):
-                    if names[j:j + len(parts)] == parts:
-                        del stack[j:]
-                        matched = True
-                        break
-                if not matched:
-                    for j in range(len(stack) - 1, -1, -1):
-                        if stack[j][1] == payload or stack[j][1].endswith("." + payload):
-                            del stack[j:]
-                            break
+                top = stack[len(stack) - len(parts):] if len(stack) >= len(parts) else []
+                names_ok = [n for _, n in top] == parts
+                kinds_ok = all(k == "ns" for k, _ in top) if len(parts) > 1 else bool(top)
+                if not (names_ok and kinds_ok):
+                    raise ValueError(
+                        f"extractor: unmatched end {payload!r} at offset {pos}")
+                del stack[len(stack) - len(parts):]
             elif stack:
                 stack.pop()
+            else:
+                raise ValueError(f"extractor: end with empty stack at {pos}")
         else:
             idx, m = payload
             limit = thms[idx + 1].start() if idx + 1 < len(thms) else len(blanked)
@@ -368,7 +370,7 @@ def audit_repo(root: Path) -> dict:
     # keys, depth-0 proof terminator): gutting/renaming a
     # frozen statement fails below. Hashing blanks comments only
     # (_blank_comments_only), so string/char literal edits also fail (A8-3).
-    _FREEZE_SHA256 = "00650396d63d70421dcda0cb8aeeb75b3ae7bc34748e7f1f7329baad2d1a2c94"
+    _FREEZE_SHA256 = "b49739dd457481b943a0ceaea3267e84996240d8536fc26cfa246b3f8753e555"
     if freeze.is_file():
         import hashlib as _hl
         # Normalize line endings: CI checkouts may be CRLF, local LF.

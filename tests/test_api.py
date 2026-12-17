@@ -16,7 +16,8 @@ class TestAPI(unittest.TestCase):
                                  "counterexample_search",
                                  "counterexample_search_z3",
                                  "kernel_check", "axiom_audit",
-                                 "repl_probe", "llm_propose", "repl_search"})
+                                 "repl_probe", "llm_propose", "repl_search",
+                                 "ingest_conjecture"})
         for t in r["result"]["tools"]:
             self.assertIn("inputSchema", t)
             self.assertIn("readOnlyHint", t["annotations"])
@@ -28,6 +29,26 @@ class TestAPI(unittest.TestCase):
                             {"name": "search_problems",
                              "arguments": {"query": "add"}}}, self.db)
         self.assertEqual(len(r["result"]["theorems"]), 1)
+
+    def test_ingest_conjecture_tool(self):
+        r = handle_request({
+            "id": 9,
+            "method": "tools/call",
+            "params": {
+                "name": "ingest_conjecture",
+                "arguments": {
+                    "title": "Erdos 373 sample",
+                    "lean_source": "theorem e373 : ∀ n : Nat, n = n := by sorry",
+                    "source_url": "https://erdosproblems.com/373",
+                    "date_checked": "2026-12-16",
+                    "proposition_text": "∀ n : Nat, n = n",
+                },
+            },
+        }, self.db)
+        res = r["result"]
+        self.assertEqual(res["status"], "conjecture")
+        self.assertTrue(res["has_sorry"])
+        self.assertIsNotNone(res["stored_id"])
 
     def test_verify_statement_never_claims_proof(self):
         r = handle_request({"method": "verify_statement", "params":

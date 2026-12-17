@@ -1,17 +1,56 @@
 #!/usr/bin/env python3
-"""Run one bounded loop iteration (all stages, recorded no-op handlers).
-Usage: python3 scripts/loop_once.py [checkpoint.json]"""
+"""Run one bounded loop iteration (recorded no-ops by default, or --research).
+
+Usage:
+  python3 scripts/loop_once.py [checkpoint.json]
+  python3 scripts/loop_once.py --research [--bound 20] [--attempt-log attempts.jsonl]
+"""
+from __future__ import annotations
+
+import argparse
 import sys
 from pathlib import Path
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from hcsmath.agents import LoopRunner
 
-if __name__ == "__main__":
-    runner = LoopRunner()
-    report = runner.loop_once(iterations=1)
+sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
+from hcsmath.agents import LoopRunner  # noqa: E402
+
+
+def run_cli(argv: list[str] | None = None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("checkpoint", nargs="?", default=None)
+    ap.add_argument("--research", action="store_true",
+                    help="wire SELECT/COUNTEREXAMPLE/VERIFY against a seeded TheoremDB")
+    ap.add_argument("--bound", type=int, default=20)
+    ap.add_argument("--attempt-log", default=None)
+    args = ap.parse_args(argv)
+
+    if args.research:
+        from hcsmath.db import Status, TheoremDB
+        from hcsmath.pipeline import build_research_handlers
+        from hcsmath.translator import parse_lean
+
+        with TheoremDB() as db:
+            db.add(
+                "seed_add_comm",
+                parse_lean("∀ a b : Nat, a + b = b + a"),
+                status=Status.CONJECTURE,
+            )
+            handlers = build_research_handlers(
+                db, bound=args.bound, attempt_log=args.attempt_log
+            )
+            runner = LoopRunner(handlers=handlers)
+            report = runner.loop_once(iterations=1)
+    else:
+        runner = LoopRunner()
+        report = runner.loop_once(iterations=1)
+
     for r in report.records:
         print(f"{r.stage}: {r.status}" + (f" ({r.error})" if r.error else ""))
-    if len(sys.argv) > 1:
-        runner.checkpoint(sys.argv[1])
-        print(f"checkpoint written: {sys.argv[1]}")
-    raise SystemExit(1 if report.failures else 0)
+    if args.checkpoint:
+        runner.checkpoint(args.checkpoint)
+        print(f"checkpoint written: {args.checkpoint}")
+    return 1 if report.failures else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(run_cli())

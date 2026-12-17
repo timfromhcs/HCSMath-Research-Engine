@@ -99,40 +99,32 @@ def _has_nested_quantifier(node, depth: int = 0) -> bool:
 
 
 def _exists_without_forall(node, under_forall: bool = False,
-                           negative: bool = False) -> str | None:
+                           negative: bool = False) -> frozenset:
     """F-H8/F-H11: an Exists not enclosed by any ForAll has no searched
     outer variable, so witnesses above the bound are invisible.
     Positive position: a {} counterexample means 'no witness within
     bound', not falsity (F-H8). Negative position (under Not or an
     implication antecedent): the artefact direction reverses - the
     bounded evaluation can manufacture a spurious PASS (F-H11).
-    Returns 'neg', 'pos', or None (first polarity found, neg wins)."""
+    Returns the frozenset of polarities present (auditor A13-2 /
+    hunt15 target 4: both polarities must be named, no elif masking)."""
     if isinstance(node, Exists):
         if under_forall:
-            return None
-        return "neg" if negative else "pos"
+            return frozenset()
+        return frozenset({"neg" if negative else "pos"})
     if isinstance(node, ForAll):
         return _exists_without_forall(node.body, True, negative)
     if isinstance(node, Not):
         return _exists_without_forall(node.body, under_forall, not negative)
     if isinstance(node, Implies):
-        # Auditor A11-2: neg wins across both sides (like And/Or below);
-        # plain `or` would mask a negative artefact behind a positive hit.
-        left = _exists_without_forall(node.left, under_forall, not negative)
-        right = _exists_without_forall(node.right, under_forall, negative)
-        if "neg" in (left, right):
-            return "neg"
-        return left or right or None
-    found = None
+        return (_exists_without_forall(node.left, under_forall, not negative)
+                | _exists_without_forall(node.right, under_forall, negative))
+    found = frozenset()
     for attr in ("left", "right", "body", "expr", "lower", "upper"):
         child = getattr(node, attr, None)
         if child is None:
             continue
-        r = _exists_without_forall(child, under_forall, negative)
-        if r == "neg":
-            return "neg"
-        if r == "pos":
-            found = "pos"
+        found = found | _exists_without_forall(child, under_forall, negative)
     return found
 
 
@@ -178,18 +170,20 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                          "forall is evaluated only over 0..bound, so a bounded "
                          "counterexample can be a bound artefact, not a "
                          "falsification (F-H9/F-H10)")
-    _pol = _exists_without_forall(stmt)
-    if _pol == "neg":
+    _pols = _exists_without_forall(stmt)
+    # Auditor A13-2: append each polarity independently (collect-all
+    # within the exists family too, not just across families).
+    if "pos" in _pols:
+        _warnings.append("top-level exists without an enclosing forall: "
+                         "witnesses above the bound are invisible; an empty "
+                         "{} counterexample means no witness within bound, "
+                         "not falsity (F-H8)")
+    if "neg" in _pols:
         _warnings.append("exists in negative position (under negation or "
                          "an implication antecedent) without an enclosing "
                          "forall: witnesses above the bound are invisible, "
                          "so a bounded pass can be a bound artefact, not "
                          "truth (F-H11)")
-    elif _pol == "pos":
-        _warnings.append("top-level exists without an enclosing forall: "
-                         "witnesses above the bound are invisible; an empty "
-                         "{} counterexample means no witness within bound, "
-                         "not falsity (F-H8)")
     warning = " | ".join(_warnings) if _warnings else None
     checked = 0
     for values in itertools.product(range(bound + 1), repeat=len(names)):

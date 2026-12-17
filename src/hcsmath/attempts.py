@@ -115,6 +115,30 @@ def summarize_campaign(path: str | Path) -> dict:
     }
 
 
+def summarize_tracker(path: str | Path) -> dict:
+    """Tracker/provenance view: totals, per-statement closed counts, mix.
+
+    Measurement on logged attempts only; a closed attempt is not
+    kernel-verified (status still decided by the kernel/axiom audit).
+    """
+    records, corrupt, present = read_attempts_tolerant(path)
+    by_outcome = Counter(r.get("outcome", "?") for r in records)
+    by_source = Counter(r.get("source", "?") for r in records)
+    hashes = {str(r.get("statement_hash", "?")) for r in records}
+    closed_hashes = {str(r.get("statement_hash", "?")) for r in records
+                    if r.get("outcome") == "closed"}
+    return {
+        "total": len(records),
+        "statements": len(hashes),
+        "closed_statements": len(closed_hashes),
+        "by_outcome": dict(by_outcome),
+        "by_source": dict(by_source),
+        "corrupt_lines": corrupt,
+        "log_present": present,
+        "note": "Tracker view of logged attempts; closed != kernel-verified.",
+    }
+
+
 def statement_rows(path: str | Path, limit=50, offset=0) -> dict:
     """Per-statement aggregates sorted attempts-desc, hash-asc (spec §3)."""
     records, corrupt, present = read_attempts_tolerant(path)

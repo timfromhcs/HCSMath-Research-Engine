@@ -5,7 +5,7 @@ from pathlib import Path
 from hcsmath.attempts import (AttemptRecord, append_attempts, read_attempts,
                               read_attempts_tolerant, records_for,
                               statement_hash, statement_rows, summarize,
-                              summarize_campaign)
+                              summarize_campaign, summarize_tracker)
 from hcsmath.search import tactic_search
 
 try:
@@ -65,6 +65,30 @@ class TestAttemptLog(unittest.TestCase):
             missing = summarize_campaign(Path(td) / "nope.jsonl")
             self.assertFalse(missing["log_present"])
             self.assertEqual(missing["total"], 0)
+
+    def test_tracker_totals_and_provenance(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "log.jsonl"
+            h1, h2 = statement_hash("a"), statement_hash("b")
+            append_attempts(p, [
+                AttemptRecord(h1, "omega", "closed", 1, source="ladder"),
+                AttemptRecord(h1, "grind", "error", 2, source="llm"),
+                AttemptRecord(h2, "simp", "goals", 1, source="z3"),
+            ])
+            t = summarize_tracker(p)
+            self.assertEqual(t["total"], 3)
+            self.assertEqual(t["statements"], 2)
+            self.assertEqual(t["closed_statements"], 1)
+            self.assertEqual(t["by_outcome"],
+                             {"closed": 1, "error": 1, "goals": 1})
+            self.assertEqual(t["by_source"],
+                             {"ladder": 1, "llm": 1, "z3": 1})
+            self.assertEqual(t["corrupt_lines"], 0)
+            self.assertTrue(t["log_present"])
+            self.assertIn("closed != kernel-verified", t["note"])
+            missing = summarize_tracker(Path(td) / "nope.jsonl")
+            self.assertEqual(missing["total"], 0)
+            self.assertFalse(missing["log_present"])
 
     def test_missing_file_is_empty(self):
         with tempfile.TemporaryDirectory() as td:

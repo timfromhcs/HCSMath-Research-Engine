@@ -1,0 +1,9 @@
+{
+  "repo": "example/lean-proj",
+  "file": "Fixture.lean",
+  "line": 7,
+  "declaration": "theorem sorrydb_fixture : forall n : Nat, 0 <= n := by sorry",
+  "source_url": "https://sorrydb.org/task/0000",
+  "date_checked": "2026-12-16",
+  "proposition_text": "forall n : Nat, 0 <= n"
+}

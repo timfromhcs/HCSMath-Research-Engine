@@ -32,6 +32,7 @@ STAGES = ("DISCOVER", "RESEARCH", "SELECT", "FORMALIZE", "EXPERIMENT",
           "CONJECTURE", "COUNTEREXAMPLE", "PROVE", "VERIFY", "ADVERSARIAL",
           "PUBLISH", "IMPROVE", "BUILD", "TEST")
 MAX_ITERATIONS = 10
+DEFAULT_MAX_STAGE_FAILURES = 3
 
 @dataclass
 class Task:
@@ -88,13 +89,19 @@ class LoopReport:
 class LoopRunner:
     """Bounded loop: ``loop_once`` runs each stage once per iteration."""
     def __init__(self, handlers: dict[str, Callable[[dict], dict]] | None = None,
-                 queue: TaskQueue | None = None):
+                 queue: TaskQueue | None = None,
+                 max_stage_failures: int = DEFAULT_MAX_STAGE_FAILURES):
+        if max_stage_failures < 1:
+            raise ValueError("max_stage_failures must be >= 1")
         self.handlers = dict(handlers or {})
         unknown = set(self.handlers) - set(STAGES)
         if unknown:
             raise ValueError(f"unknown stages: {sorted(unknown)}")
         self.queue = queue or TaskQueue()
         self.context: dict = {}
+        self.max_stage_failures = max_stage_failures
+        self.stage_failures: dict[str, int] = {}
+        self.blocked_stages: set[str] = set()
 
     def loop_once(self, iterations: int = 1) -> LoopReport:
         if not 1 <= iterations <= MAX_ITERATIONS:
@@ -102,6 +109,11 @@ class LoopRunner:
         report = LoopReport(iterations)
         for _ in range(iterations):
             for stage in STAGES:
+                if stage in self.blocked_stages:
+                    report.records.append(StageRecord(
+                        stage, "blocked",
+                        f"circuit-broken after {self.max_stage_failures} consecutive failures"))
+                    continue
                 handler = self.handlers.get(stage)
                 if handler is None:
                     report.records.append(StageRecord(stage, "noop", "no handler registered"))
@@ -111,8 +123,13 @@ class LoopRunner:
                     if not isinstance(out, dict):
                         raise TypeError("handler must return dict or None")
                     self.context.update(out)
+                    self.stage_failures[stage] = 0
                     report.records.append(StageRecord(stage, "ok", str(out)[:200]))
                 except Exception as e:  # capture + continue (self-healing)
+                    count = self.stage_failures.get(stage, 0) + 1
+                    self.stage_failures[stage] = count
+                    if count >= self.max_stage_failures:
+                        self.blocked_stages.add(stage)
                     report.records.append(StageRecord(stage, "failed", "", f"{type(e).__name__}: {e}"))
         return report
 

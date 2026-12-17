@@ -43,5 +43,21 @@ class TestAgents(unittest.TestCase):
         self.assertEqual(recovered.context, {"k": 1})
         self.assertEqual(recovered.queue.all()[0].status, TaskStatus.PENDING)
 
+    def test_loop_circuit_breaks_after_three_failures(self):
+        calls = {"prove": 0, "verify": 0}
+        def always_fail(ctx):
+            calls["prove"] += 1
+            raise RuntimeError("broken")
+        def ok_verify(ctx):
+            calls["verify"] += 1
+            return {"ok": True}
+        runner = LoopRunner({"PROVE": always_fail, "VERIFY": ok_verify})
+        report = runner.loop_once(iterations=5)
+        self.assertEqual(calls["prove"], 3)
+        self.assertEqual(calls["verify"], 5)
+        self.assertIn("PROVE", runner.blocked_stages)
+        prove_statuses = [r.status for r in report.records if r.stage == "PROVE"]
+        self.assertEqual(prove_statuses, ["failed", "failed", "failed", "blocked", "blocked"])
+
 if __name__ == "__main__":
     unittest.main()

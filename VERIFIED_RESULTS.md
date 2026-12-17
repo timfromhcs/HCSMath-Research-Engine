@@ -502,3 +502,323 @@ at the end of the file is recorded here.
   through the normalization identities. This is the complete
   formalized Euclidean statement as recorded in the repository.
 - Corpus total: 209 formally verified declarations.
+
+## V7-2 Erdős #406 base-3 digit foundation (2026-12-16)
+- 15 new theorems in [lean/HCSMath/Erdos406.lean](lean/HCSMath/Erdos406.lean):
+  `HCSMath.hasDigit2Fuel_zero_left`, `HCSMath.hasDigit2Fuel_zero_right`,
+  `HCSMath.hasDigit2Fuel_succ_ge`, `HCSMath.hasDigit2Fuel_ge`,
+  `HCSMath.hasDigit2_zero`, `HCSMath.hasDigit2_one`, `HCSMath.hasDigit2_two`,
+  `HCSMath.hasDigit2_mod3_eq_two`, `HCSMath.hasDigit2_mul_three_add_two`,
+  `HCSMath.hasDigit2_mul_three`, `HCSMath.hasDigit2_mul_three_add_one`,
+  `HCSMath.pow2_0_no_digit2`, `HCSMath.pow2_2_no_digit2`,
+  `HCSMath.pow2_8_no_digit2`, and `HCSMath.erdos406_le_16`
+  (`∀ n, n ≤ 16 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8)`).
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lean lean/HCSMath/Erdos406.lean` exit 0; `lake build HCSMath.Erdos406`
+  exit 0); `#print axioms` readout via `lake env lean` shows zero `sorryAx`
+  (only standard axioms `propext`, `Classical.choice`, `Quot.sound`, or none).
+- Exact scope: finite classification for $n \le 16$ and structural base-3
+  shift lemmas ONLY. Erdős Problem #406 itself remains OPEN.
+- Corpus total: 224 formally verified declarations.
+
+## V7-4 Erdős #137 powerful-product sub-lemmas (2026-12-16)
+- 10 new theorems in [lean/HCSMath/Erdos137.lean](lean/HCSMath/Erdos137.lean):
+  `HCSMath.isPowerfulFast_zero`, `HCSMath.isPowerfulFast_one`,
+  `HCSMath.isPowerfulFast_four`, `HCSMath.isPowerfulFast_eight`,
+  `HCSMath.isPowerfulFast_nine`, `HCSMath.isPowerfulFast_24`,
+  `HCSMath.gcd_succ_self_one`, `HCSMath.gcd_add_two_of_odd`,
+  `HCSMath.erdos137_k3_le_30`, and `HCSMath.erdos137_k4_le_12`.
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lean lean/HCSMath/Erdos137.lean` exit 0; `lake build HCSMath.Erdos137`
+  exit 0); `#print axioms` readout via `lake env lean` shows zero `sorryAx`
+  (only standard axioms `propext`, `Quot.sound` on the GCD lemmas, and no
+  axioms on the remaining 8).
+- Exact scope: finite non-existence for $k=3$ ($1 \le n \le 30$) and $k=4$
+  ($1 \le n \le 12$) plus coprimality lemmas ONLY. Erdős Problem #137
+  itself remains OPEN.
+- Corpus total: 234 formally verified declarations.
+
+## V7-5 Erdős #373 factorial-product sub-lemmas (2026-12-16)
+- 10 new theorems in [lean/HCSMath/Erdos373.lean](lean/HCSMath/Erdos373.lean):
+  `HCSMath.fact373_pos`, `HCSMath.fact373_dvd_succ`,
+  `HCSMath.fact373_dvd_of_le`, `HCSMath.dvd_fact373_of_le`,
+  `HCSMath.fact373_strict_mono`, `HCSMath.erdos373_trivial_family`,
+  `HCSMath.erdos373_example_10`, `HCSMath.erdos373_example_9`,
+  `HCSMath.erdos373_example_16`, and `HCSMath.erdos373_no_two_factor_le_5`.
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lean lean/HCSMath/Erdos373.lean` exit 0; `lake build HCSMath.Erdos373`
+  exit 0); `#print axioms` readout via `lake env lean` shows zero `sorryAx`
+  (only standard axioms `propext`, `Quot.sound`, or none).
+- Exact scope: factorial divisibility/monotonicity, the infinite trivial
+  family `(k!)! = k! * (k! - 1)!`, known non-trivial examples (`n=9, 10, 16`),
+  and non-existence of 2-factor solutions for `2 ≤ n ≤ 5` ONLY (note `6! = 5! * 3!`
+  is the `k=3` trivial solution). Erdős Problem #373 itself remains OPEN.
+- Corpus total: 244 formally verified declarations.
+
+## V7-6 Erdős #1004 totient-run sub-lemmas (2026-12-16)
+- 10 new theorems in [lean/HCSMath/Erdos1004.lean](lean/HCSMath/Erdos1004.lean):
+  `HCSMath.phi1004_zero`, `HCSMath.phi1004_one`, `HCSMath.phi1004_two`,
+  `HCSMath.phi1004_three`, `HCSMath.phi1004_four`, `HCSMath.phi1004_five`,
+  `HCSMath.phi1004_le`, `HCSMath.phi1004_pos`,
+  `HCSMath.erdos1004_run_k3_n4`, and `HCSMath.erdos1004_run_k5_n10`.
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lean lean/HCSMath/Erdos1004.lean` exit 0; `lake build HCSMath.Erdos1004`
+  exit 0); `#print axioms` readout via `lake env lean` shows zero `sorryAx`
+  (only standard axioms `propext`, `Classical.choice`, `Quot.sound`, or none).
+- Exact scope: standalone Euler totient `phi1004`, bounds (`phi1004 n ≤ n`,
+  `0 < n → 0 < phi1004 n`), and distinct-totient run witnesses up to `K=5`
+  ONLY. Erdős Problem #1004 itself remains OPEN.
+- Corpus total: 254 formally verified declarations.
+
+## V7-7 Sidon set sub-lemmas (Erdős #707 context, 2026-12-16)
+- 7 new theorems in [lean/HCSMath/Sidon.lean](lean/HCSMath/Sidon.lean):
+  `HCSMath.allDistinctSidon_append_right`, `HCSMath.isSidonList_nil`,
+  `HCSMath.isSidonList_singleton`, `HCSMath.isSidonList_tail`,
+  `HCSMath.sidon_1_2_4_8_13`, `HCSMath.not_sidon_1_2_3_4`, and
+  `HCSMath.sidon_1_2_5_10`.
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lean lean/HCSMath/Sidon.lean` exit 0; `lake build HCSMath.Sidon`
+  exit 0); `#print axioms` readout via `lake env lean` shows zero `sorryAx`
+  (only standard axioms `propext`, `Classical.choice`, `Quot.sound`, or none).
+- Exact scope: standalone Sidon predicate `isSidonList`, tail monotonicity,
+  and kernel-checked finite witnesses (`[1, 2, 4, 8, 13]`, `[1, 2, 5, 10]`,
+  `[1, 2, 3, 4]`) ONLY.
+- Corpus total: 261 formally verified declarations.
+
+## V7-8 Additive combinatorics sub-lemmas (Ben Green context, 2026-12-16)
+- 7 new theorems in [lean/HCSMath/GreenAdditive.lean](lean/HCSMath/GreenAdditive.lean):
+  `HCSMath.odd_add_odd_ne_odd`, `HCSMath.schur_odd_list_sum_free`,
+  `HCSMath.schur_1_4_5`, `HCSMath.schur_1_3_sum_free`,
+  `HCSMath.squareDiff_1_5`, `HCSMath.squareDiff_1_2_5`, and
+  `HCSMath.squareDiff_1_3`.
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lean lean/HCSMath/GreenAdditive.lean` exit 0; `lake build HCSMath.GreenAdditive`
+  exit 0); `#print axioms` readout via `lake env lean` shows zero `sorryAx`
+  (only standard axioms `propext`, `Classical.choice`, `Quot.sound`, or none).
+- Exact scope: standalone `hasSchurTriple` / `hasSquareDiff` predicates,
+  universal sum-freeness of odd-only lists (`schur_odd_list_sum_free`), and
+  finite witnesses ONLY.
+- Corpus total: 268 formally verified declarations.
+
+## V7-9 Beal structural & bounded lemmas (Tier 0 track-only, 2026-12-16)
+- 7 new theorems in [lean/HCSMath/BealBounds.lean](lean/HCSMath/BealBounds.lean):
+  `HCSMath.dvd_pow_pos`, `HCSMath.beal_common_factor_dvd_sum`,
+  `HCSMath.odd_pow_odd`, `HCSMath.beal_odd_plus_odd_even`,
+  `HCSMath.beal_example_3_6_3`, `HCSMath.beal_example_2_2_2`, and
+  `HCSMath.beal_no_coprime_le_10`.
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lean lean/HCSMath/BealBounds.lean` exit 0; `lake build HCSMath.BealBounds`
+  exit 0); `#print axioms` readout via `lake env lean` shows zero `sorryAx`.
+- Exact scope: common-divisor propagation, parity constraints, and bounded
+  coprime non-existence (`1 ≤ A,B,C ≤ 10`, `3 ≤ x,y,z ≤ 5`) ONLY. The Beal
+  Conjecture itself remains `claimed / unverified` (not solved here).
+- Corpus total: 275 formally verified declarations.
+
+## V7-3 verification receipt + corpus hygiene (2026-12-16)
+- Full Lean build: `lake build` in `lean/` → exit 0, 18300 jobs; all 275
+  declarations replayed; Mathlib-dependent modules built from the local cache.
+- Full axiom sweep: new `scripts/axiom_sweep.py` → OK (275 declarations,
+  275 printed); only `propext`, `Classical.choice`, `Quot.sound` or none;
+  zero `sorryAx`. The sweep fails on duplicate qualified names, missing
+  declarations, non-allowlisted axioms, and a partial print.
+- Python: `PYTHONPATH=src python -m unittest discover -s tests` → 203 tests
+  OK (1 skipped, optional Z3 absent).
+- Self-audit: `python scripts/self_audit.py` → `ok: true`, 0 failures/0
+  warnings, counts 275/203/v0.6.36, 262 files scanned.
+- Corpus hygiene: `Wave6.lean` redeclared `HCSMath.dvd_add_nat`, shadowing
+  Wave5's theorem under the same full name. Wave6's declaration was renamed
+  to `HCSMath.dvd_add_nat_wave6` (statement text identical apart from the
+  name; new statement hash `fd534058a52426dedbbf68fc58500b8ea33a934ec53de3cc01abf37c87464b64`;
+  freeze entry and the pinned freeze hash in `self_audit.py` were updated).
+  The old name still resolves to Wave5's theorem. Regression tests for
+  duplicate detection were added to `tests/test_axiom_sweep.py`.
+- CI: this V7 work is local/uncommitted at this receipt; no push was made
+  under AGENTS.md hard rule 4, so there is no GitHub Actions run for this
+  exact commit. The workflow now includes the new core modules in the
+  leanchecker replay and the full axiom sweep; both were verified locally
+  above (leanchecker for all seven new modules, full build, sweep, tests,
+  self-audit).
+- Scope: verification/hygiene receipt, not a new mathematical result.
+  Erdős #406/#137/#373/#1004 remain OPEN; Beal/RH/NS remain
+  `claimed / unverified` (Poincaré closed) per `PRIZE_TRACKER_DATA.md`.
+
+## V7-10 Erdős #406 n≤20 extension (2026-12-16)
+- 5 new theorems in [lean/HCSMath/Erdos406.lean](lean/HCSMath/Erdos406.lean):
+  `pow2_17_has_digit2`, `pow2_18_has_digit2`, `pow2_19_has_digit2`,
+  `pow2_20_has_digit2` (all `= true`) and
+  `erdos406_le_20` (`∀ n, n ≤ 20 → (hasDigit2 (2 ^ n) = false ↔
+  n = 0 ∨ n = 2 ∨ n = 8)`).
+- Kernel-checked locally 2026-12-16 with Lean 4.36.0
+  (`lake build HCSMath.Erdos406` and full `lake build` exit 0, 18300
+  jobs); `scripts/axiom_sweep.py` → OK 280/280, allowed axioms only,
+  zero `sorryAx`; self-audit green 280/206.
+- Exact scope: extends the finite classification from n ≤ 16 to n ≤ 20.
+  Erdős #406 itself remains OPEN; the external Saye bound
+  (16 ≤ n ≤ 5.9×10²¹) is not formalized.
+- Corpus total: 280 formally verified declarations.
+
+## V7-11 Windows cp1252 CLI fix + regression tests (2026-12-16)
+- Found by packaging Q3 smoke: wheel build/install OK, but
+  `hcsmath translate` with an implication crashed under Windows cp1252
+  (`UnicodeEncodeError` on `→`, exit 1).
+- Fix: `src/hcsmath/__main__.py` adds `_cli_safe` (ASCII fallback for
+  arrows/operators/quantifiers when the stdout codec cannot encode) and
+  uses it for `translate`/`audit`/help output; library/API output keeps
+  canonical Unicode. Web copy `web/py/hcsmath/__main__.py` synced.
+- Tests: new `tests/test_cli_encoding.py` (3 tests: UTF-8 passthrough,
+  cp1252 arrow, cp1252 quantifiers/bounds). Full suite 206 OK (1 skipped).
+- Post-fix packaging smoke: rebuilt wheel, installed in clean venv,
+  `hcsmath translate "n equals n implies n equals 0"` → exit 0 with
+  ASCII fallback `(n = n) -> (n = 0)`.
+- Corpus total unchanged: 280 formally verified declarations; tests 206.
+
+## V7-12 Erdős #373 third-factor example + 281/206 docs sync (2026-12-16)
+- New theorem in `lean/HCSMath/Erdos373.lean`:
+  `erdos373_example_10_three_factor : fact373 10 = fact373 7 * fact373 5 * fact373 3 := by decide`
+  (10! = 7!·5!·3!), alongside the existing `erdos373_example_10`
+  (10! = 7!·6!).
+- Kernel-checked: `lake build HCSMath.Erdos373` exit 0 (2.2 s) and full
+  `lake build` exit 0 (18300 jobs).
+- Evidence: `scripts/axiom_sweep.py` → OK 281/281 (allowed axioms only,
+  zero `sorryAx`); `scripts/self_audit.py` → 281/206/265 green;
+  full Python suite 206 OK (1 skipped).
+- Exact scope: a finite factorial-decomposition example; Erdős #373 itself
+  remains open and no prize/full-conjecture claim is made.
+
+## V7-13 Erdos137 k=5, Erdos1004 K=6, fuzz + offline fixture suites (2026-12-16)
+- `lean/HCSMath/Erdos137.lean`: new
+  `erdos137_k5_le_20` (products of 5 consecutive integers, n ≤ 20, all
+  non-powerful; `by decide`); header corrected to k=3 n≤30, k=4 n≤12,
+  k=5 n≤20 (the old header's 100/30 did not match the file).
+- `lean/HCSMath/Erdos1004.lean`: new
+  `erdos1004_run_k6_n16` (`distinctPhiRun 16 6 = true`; K=6 witness);
+  header updated to K=6 (n=16).
+- Kernel-checked: both modules and full `lake build` exit 0
+  (18300 jobs); `scripts/axiom_sweep.py` → OK 283/283 (allowed axioms
+  only, zero `sorryAx`); `scripts/self_audit.py` → 283/214/268 green.
+- Engine: new `tests/test_fuzz.py` (seeded 400-case parse→print→parse
+  fixpoint, 300-case JSON round-trip, 200-case acceptance; 3 tests) and
+  offline fixtures `tests/fixtures/{formal_conjectures,sorrydb,compfiles}.json`
+  plus `tests/test_fixtures.py` (5 tests: CONJECTURE status, provenance
+  hashes, no kernel check, determinism, origin rejection). Full suite
+  214 OK (1 skipped).
+- Exact scope: finite/structural sub-lemmas and engine tests only;
+  Erdős #137/#1004 full conjectures remain OPEN; no prize claim.
+
+## V7-14 Erdos137 k=6 + Erdos1004 K=7 (2026-12-16)
+- `lean/HCSMath/Erdos137.lean`: new
+  `erdos137_k6_le_50` (products of 6 consecutive integers, n ≤ 50, all
+  non-powerful; `by decide`); header extended to k=6 (1 ≤ n ≤ 50).
+- `lean/HCSMath/Erdos1004.lean`: new
+  `erdos1004_run_k7_n16` (`distinctPhiRun 16 7 = true`; K=7 witness);
+  header extended to K=7 (n=16).
+- Kernel-checked: both modules and full `lake build` exit 0
+  (18300 jobs); `scripts/axiom_sweep.py` → OK 285/285 (allowed axioms
+  only, zero `sorryAx`); full Python suite 214 OK (1 skipped).
+- Exact scope: finite/structural sub-lemmas only; Erdős #137/#1004 full
+  conjectures remain OPEN; no prize claim.
+
+## V7-15 Offline trust/provenance badges (web-only, 2026-12-16)
+- `web/index.html`: new "Trust boundary / provenance" section with
+  data-driven badges (285 Lean declarations, 214 tests, external
+  ingestion = conjecture only, no `sorryAx`/axiom sweep). No Lean
+  change; no deploy.
+- Full suite 214 OK (1 skipped, 236 s); `self_audit` 285/214/268;
+  `axiom_sweep` OK 285 (Lean unchanged at `e1bb45f`).
+- Scope: UI badges only, explicitly not a kernel verdict; Q8 draft
+  deploy remains decision-pending (Vercel account/approval).
+
+## V7-16 /attempts/tracker endpoint + test (2026-12-16)
+- `src/hcsmath/attempts.py`: new `summarize_tracker` (totals, statements,
+  closed_statements, by_outcome, by_source, corrupt_lines, log_present,
+  note "closed != kernel-verified").
+- `src/hcsmath/api.py`: new `attempts_tracker` and GET
+  `/attempts/tracker`; `web/py/hcsmath` copies synced.
+- `tests/test_attempts.py`: new tracker test (3 records / 2 statements /
+  1 closed, sources ladder/llm/z3, missing file).
+- Suite 215 OK (1 skipped, 317 s under concurrent load); self_audit
+  285/215/269 (working; 268 clean archive, 260 clean worktree); sweep OK 285; no Lean change; no deploy.
+- Scope: measurement on logged attempts; closed != kernel-verified.
+
+## V7-17 Attempts tracker UI in web demo (web-only, 2026-12-16)
+- `web/index.html`: new "Attempts tracker (local API)" section with a
+  button that fetches `/attempts/tracker` and renders the JSON; graceful
+  fallback message to start `python -m hcsmath serve`. The tracker note
+  states closed != kernel-verified.
+- `tests/test_packaging.py`: assertion for `/attempts/tracker` in the
+  web demo page. No Lean change, no deploy.
+- Suite 215 OK (1 skipped, 209 s); self_audit 285/215/269 working (268 clean archive, 260 clean worktree); sweep OK 285.
+- Scope: UI for the local measurement endpoint; not a kernel verdict.
+
+## Final V8 receipts 2026-12-16 (docs-only; no code/Lean change)
+- Independent final sign-off: PASS at `a8c6564` (docs-only on top of
+  `10ae85d`); code HEAD `10ae85d` (V7-17 tracker UI; Lean `e1bb45f`,
+  285 declarations / 215 tests, 1 skipped). Audit session
+  `ses_d7f972fffffeivl91YC9QzUemD`; author != auditor.
+- Final clean-tree verification at `5582916` (docs-only Q2 addendum):
+  full `lake build` 18300 jobs green; sweep 285/285; `self_audit`
+  285/215/260 clean; full suite 215 OK (1 skipped, 223 s).
+- Q2 final: SorryDB static `data/leaderboard.json` HTTP 200 (13
+  approaches; Aleph Prover pass@1 57.2; combined 63.2) and Cloud Run
+  API reachable with a 60 s timeout (`/leaderboard?limit=5`); task
+  endpoint `/sorries/` verified (total 3139; schema captured,
+  `/sorries/{id}` routed). No live task ingested (goal -> declaration
+  mapping not performed), so task ingestion remains `unverified`.
+- Docs addenda (research-only, no code/Lean): `f12cade` (root HTTP
+  200), `0ee4aa0` (static leaderboard), `f4c7562` (API 60 s),
+  `d607648` (`/sorries/` schema), `5582916` (plan/STATUS/Q2 final).
+- No push/CI/publish/deploy; no v1.0.0/v2.0.0/prize claims.
+  Remaining human-gated: Q5 (push/merge + one CI run), Q8 (draft
+  deploy vs. offline-only), Q9 (v2.0.0 gate), SorryDB live ingestion.
+
+## Q3 dedicated mutation/property/fuzz/packaging smoke 2026-12-16
+- At final docs HEAD `c588149` (code `10ae85d`, Lean `e1bb45f`):
+  `python -m unittest tests.test_mutations tests.test_properties
+  tests.test_fuzz tests.test_packaging` → **30 tests OK in 3.2 s,
+  exit 0** (working tree; 16 mutation/property + 14 fuzz/packaging).
+- Covers mutation detection, hash/kernel guards, translator round-trip,
+  fuzz/fixture paths and packaging smoke; no new failures, no
+  regression needed. Full suite remains 215 OK (1 skipped; 5 green
+  runs at 84–236 s). Q3's dedicated smoke item is closed; the full
+  suite and clean build/sweep/self_audit remain green.
+
+## Q5 packaging gate review 2026-12-16 (no v1.0.0 claim)
+- 0.6.36 wheel `dist-test/q3-final/hcsmath-0.6.36-py3-none-any.whl`
+  (69394 B, SHA256 `35474973E9A819BB30770D80FC0A44DE3E60B4ABA145B8D9FF5E9720CC8238C6`)
+  installs in a clean venv; `python -m hcsmath translate "n equals n implies n equals 0"`
+  prints `(n = n) -> (n = 0)`, exit 0.
+- `dist-installer/HCSMath-Setup.exe` (13161576 B) and
+  `dist-exe/HCSMath.exe` (11334333 B) with SHA256SUMS;
+  `python scripts/checksums.py --strict --verify dist-installer/SHA256SUMS.txt`
+  → `CHECKSUMS OK`.
+- Remaining for v1.0.0 (human-gated): CI run/push, freeze window,
+  SLSA attestations, coverage-by-CI. Local packaging is therefore
+  partially evidenced, but v1.0.0 is not claimable.
+## Final clean-tree verification (docs-only receipts through 5768517; final closeout 814b2a5; code HEAD 10ae85d, 2026-12-16)
+- Clean worktree at `055a295` (parent; full build/sweep/suite): full
+  `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;
+  axiom sweep OK 285/285; full suite 215 OK (1 skipped, 218.9 s,
+  exit 0).
+- Clean worktree at `8b7bbcb` (docs-only receipt): full `lake build`
+  18300 jobs green; `self_audit` 285/215/260 clean (`ok: true`,
+  0 failures/warnings); suite/sweep carry from `055a295` (docs-only
+  delta).
+- Clean worktree at `6a3c24d` (docs-only Q5 receipt): build/self_audit
+  carry from `8b7bbcb` (docs-only delta); suite/sweep carry from
+  `055a295`.
+- Clean worktree at `5768517`/`814b2a5` (adds tracked
+  `research/V2_CANDIDATES_2026-12-16.md`): full `lake build` 18300
+  jobs green at `814b2a5`; `self_audit` 285/215/261 clean (`ok: true`,
+  0 failures/warnings; 261 includes the candidate research file,
+  260 before it). Suite 215 OK, sweep 285/285 and leanchecker 19/19
+  carry from `9ddbd98` (docs-only/research-only deltas).
+- Working tree at `055a295`/`8b7bbcb`/`6a3c24d`/`5768517`/`814b2a5`:
+  `self_audit` ok 285/215 (files_scanned 268–269 depending on the
+  ignored build/tool artifact set; 260 clean worktree before the
+  candidate research file, 261 at `814b2a5`), sweep OK 285; Lean
+  unchanged since `e1bb45f`; sign-off PASS at `a8c6564`; no
+  push/CI/publish/deploy.
+- Final clean-HEAD leanchecker replay at `9ddbd98` (clean worktree,
+  LEAN_NUM_THREADS=1): **19/19 modules, FAILED: empty**;
+  `5768517` adds only research/V2_CANDIDATES_2026-12-16.md (no Lean
+  changes), so the 19/19 carries.

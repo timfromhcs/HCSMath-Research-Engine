@@ -63,6 +63,31 @@ class TestSelfAudit(unittest.TestCase):
         self.assertIn("Foo.Bar.a", got)
         self.assertIn("Foo.b", got)
         self.assertNotEqual(got["Foo.b"], got["Foo.c"])
+        # A12-1: `end Foo.Bar` closes both components.
+        src2 = ("namespace Foo.Bar\ntheorem a : True := trivial\n"
+                "end Foo.Bar\ntheorem b : True := trivial\n")
+        got2 = dict(mod._theorem_statements(mod._blank_comments_only(src2)))
+        self.assertIn("b", got2)
+        # A12-2: phantom theorem/end inside a string literal ignored.
+        src3 = ('theorem a : "theorem phony : True := trivial\\nend Foo" = "x" := rfl\n'
+                "theorem b : True := trivial\n")
+        got3 = dict(mod._theorem_statements(mod._blank_comments_only(src3)))
+        self.assertEqual(set(got3), {"a", "b"})
+        # A12-3: literal whitespace is statement content (hash differs).
+        src4 = ('theorem a : "a b" = "a b" := rfl\n'
+                'theorem b : "a  b" = "a  b" := rfl\n')
+        got4 = dict(mod._theorem_statements(mod._blank_comments_only(src4)))
+        self.assertNotEqual(got4["a"], got4["b"])
+        # A13-1: non-top / kind-mismatched end fails closed.
+        for bad in ("namespace A\nsection B\nend A\n",
+                    "section S\nnamespace A\nend S\n"):
+            with self.assertRaises(ValueError):
+                list(mod._theorem_statements(mod._blank_comments_only(bad)))
+        # A13-3: `:=` inside ⟨⟩ does not terminate the statement.
+        text = "theorem x : P ⟨a := 1⟩ := pf"
+        idx = mod._proof_terminator(text, 0, len(text))
+        self.assertEqual(text[idx:idx + 2], ":=")
+        self.assertGreater(idx, text.index("⟩"))
 
     def test_yaml_permissions_all_forms(self):
         # Auditor S3-1: quoted/flow/anchored grants must be detected.

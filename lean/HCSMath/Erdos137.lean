@@ -1,0 +1,101 @@
+/-
+  HCSMath.Erdos137 — Powerful-number check & finite/structural
+  sub-lemmas for Erdős Problem #137.
+
+  Statement fidelity record (per AGENTS.md rule 8 & AGENT_PLAN_V7):
+  - Source: https://erdosproblems.com/137 (checked 2026-12-16)
+  - Verbatim conjecture: "Can the product of k ≥ 3 consecutive integers
+    ever be powerful?" (A positive integer n is powerful if p^2 ∣ n for
+    every prime p ∣ n.)
+  - Status of full conjecture: OPEN (2026-12-16).
+  - Scope of this file: fast O(sqrt n) powerful-number predicate,
+    coprimality lemmas for consecutive integers, and exact finite
+    non-existence for k=3 (1 ≤ n ≤ 30), k=4 (1 ≤ n ≤ 12), k=5
+    (1 ≤ n ≤ 20) and k=6 (1 ≤ n ≤ 50) ONLY. Erdős #137 is NOT solved here.
+  - Check standalone: lean lean/HCSMath/Erdos137.lean
+-/
+
+namespace HCSMath
+
+/-- Divide `m` by `p` as long as `p ∣ m`, bounded by `fuel`. -/
+def divOutFuel : Nat → Nat → Nat → Nat
+  | 0, _, m => m
+  | _ + 1, 0, m => m
+  | _ + 1, 1, m => m
+  | fuel + 1, p, m =>
+    if m % p == 0 then divOutFuel fuel p (m / p) else m
+
+/-- O(sqrt m) check that every prime factor of `m` appears with exponent ≥ 2.
+    For `m < 2`, returns `true` (vacuously powerful). -/
+def isPowerfulAux : Nat → Nat → Nat → Bool
+  | 0, _, _ => false
+  | _ + 1, 0, _ => true
+  | _ + 1, 1, _ => true
+  | fuel + 1, m, p =>
+    if p * p > m then false
+    else if m % p == 0 then
+      if (m / p) % p == 0 then
+        isPowerfulAux fuel (divOutFuel 64 p m) (p + 1)
+      else false
+    else isPowerfulAux fuel m (p + 1)
+
+/-- Fast kernel-reducible powerful-number predicate (for n ≤ 40_000). -/
+def isPowerfulFast (n : Nat) : Bool :=
+  isPowerfulAux (Nat.min n 200 + 2) n 2
+
+theorem isPowerfulFast_zero : isPowerfulFast 0 = true := rfl
+
+theorem isPowerfulFast_one : isPowerfulFast 1 = true := rfl
+
+theorem isPowerfulFast_four : isPowerfulFast 4 = true := by decide
+
+theorem isPowerfulFast_eight : isPowerfulFast 8 = true := by decide
+
+theorem isPowerfulFast_nine : isPowerfulFast 9 = true := by decide
+
+theorem isPowerfulFast_24 : isPowerfulFast 24 = false := by decide
+
+theorem gcd_succ_self_one (n : Nat) : Nat.gcd n (n + 1) = 1 := by
+  have h1 : Nat.gcd n (n + 1) ∣ n := Nat.gcd_dvd_left n (n + 1)
+  have h2 : Nat.gcd n (n + 1) ∣ n + 1 := Nat.gcd_dvd_right n (n + 1)
+  have hsub : Nat.gcd n (n + 1) ∣ (n + 1) - n := Nat.dvd_sub h2 h1
+  simp only [Nat.add_sub_cancel_left] at hsub
+  exact Nat.eq_one_of_dvd_one hsub
+
+theorem gcd_add_two_of_odd (n : Nat) (hodd : n % 2 = 1) :
+    Nat.gcd n (n + 2) = 1 := by
+  have h1 : Nat.gcd n (n + 2) ∣ n := Nat.gcd_dvd_left n (n + 2)
+  have h2 : Nat.gcd n (n + 2) ∣ n + 2 := Nat.gcd_dvd_right n (n + 2)
+  have hsub : Nat.gcd n (n + 2) ∣ (n + 2) - n := Nat.dvd_sub h2 h1
+  simp only [Nat.add_sub_cancel_left] at hsub
+  have hdvd2 : Nat.gcd n (n + 2) ∣ 2 := hsub
+  have hle : Nat.gcd n (n + 2) ≤ 2 := Nat.le_of_dvd (by decide) hdvd2
+  have hne0 : Nat.gcd n (n + 2) ≠ 0 := by
+    intro hz
+    rw [hz] at h1
+    rcases h1 with ⟨k, hk⟩
+    omega
+  have hne2 : Nat.gcd n (n + 2) ≠ 2 := by
+    intro h2eq
+    rw [h2eq] at h1
+    rcases h1 with ⟨k, hk⟩
+    omega
+  omega
+
+theorem erdos137_k3_le_30 :
+    (List.range 30).all (fun i => !isPowerfulFast ((i + 1) * (i + 2) * (i + 3))) = true := by
+  decide
+
+theorem erdos137_k4_le_12 :
+    (List.range 12).all (fun i => !isPowerfulFast ((i + 1) * (i + 2) * (i + 3) * (i + 4))) = true := by
+  decide
+
+theorem erdos137_k5_le_20 :
+    (List.range 20).all (fun i => !isPowerfulFast ((i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5))) = true := by
+  decide
+
+theorem erdos137_k6_le_50 :
+    (List.range 50).all (fun i => !isPowerfulFast ((i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6))) = true := by
+  decide
+
+end HCSMath
