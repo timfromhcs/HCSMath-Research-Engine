@@ -373,3 +373,18 @@ Current evidence is the checkpoint at the top of this file and the
   Erdos137 k=7, Erdos406 n≤40); SorryDB live ingestion still unverified;
   Q8 deploy decision pending; F-H28 not demonstrated.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+
+## Checkpoint 2026-12-17 (v0.6.52/v0.6.53, Q1 Erdos406 n≤40, re-audits 19–23) — CURRENT
+
+- v0.6.52 released 2026-12-17T05:56:55Z (tag `605b06b`; k7, 301; merge
+  `10ea801` + err-removal `605b06b`).
+- v0.6.53 (Erdos406 n≤40, `erdos406_le_40`, 302): merge `522cf89` +
+  prep `c9a7a33` pushed 2026-12-17; auto-release pending CI
+  confirmation. Local gate: build/sweep/self_audit 302/237/0.6.53 ok;
+  leanchecker HCSMath.Erdos406 exit 0; clean rebuild queued (re-audit24).
+- Re-audit22/23 (parallel sessions) merged with the v0.6.53 merge;
+  re-audit19/20/21 already in `research/` (clean, add-only, no sorry/admit).
+- A18 `6287f05` deferred to v0.6.54 (merge conflicts; no force).
+- Next Q1: Erdos406 n≤48 or Erdos137 k=8; re-audit24 on v0.6.53;
+  SorryDB live ingestion still unverified; Q8 deploy decision pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
