@@ -814,32 +814,19 @@ at the end of the file is recorded here.
 - Remaining for v1.0.0 (human-gated): CI run/push, freeze window,
   SLSA attestations, coverage-by-CI. Local packaging is therefore
   partially evidenced, but v1.0.0 is not claimable.
-## 93def71 freeze v5 / A15-2 / A15-5 (v0.6.42, 2026-12-17)
-- Merge `2f5e314`+`7b41338` → `93def71` (v0.6.42): freeze inventory
-  v5 201→298 pinned with explicit Lead re-hash (A15-2), SHA256
-  `a1453caaca8a8e74b2dc5164373ec039ce3896f29b1085b717ad032c854e185b`;
-  self_audit count 201→298 and freeze-scan updates; A15-5 depth
-  regression tests (F-H7/F-H8/F-H11 and F-H7/F-H9/F-H10/F-H12 shapes)
-  in `tests/test_counterexample.py`; README/freeze/web/VERSION updates.
-- Local gates: build 18300 green; suite 217 OK (1 skipped, 93.7 s,
-  exit 0); sweep OK 298/298; self_audit 298/217/276 ok.
-- leanchecker 19/19 replay at `441cc8d` (pre-merge fix; Lean unchanged
-  through `079d2d0`) running in background; CI 49960293594 green for
-  v0.6.42, tag `v0.6.42` at `93def71`, attestation #16 at `ca47411`.
-
-## 4f7256f / 079d2d0 hunt18 / v0.6.43 (2026-12-17)
-- Merge `ca47411`+`8ecad30` → `4f7256f` (v0.6.43): hunt18 F-H13
-  positive-forall-under-exists and F-H14 evaluation-limit exit-kind
-  fixes in `src/hcsmath/counterexample.py` / `web/py` copy, regression
-  tests in `tests/test_counterexample.py`/`test_hunt.py`, `hunt.py`
-  exit-kind, `research/HUNT18_LEAD_2026-12-17.md`, graphics/README/
-  CHANGELOG/VERSION updates.
-- Local gates at `079d2d0` (attestation #17): suite 218 OK (1 skipped,
-  81.7 s, exit 0); self_audit 298/218/276 ok; sweep OK 298/298;
-  build 18300 green (Lean unchanged); leanchecker 19/19 replay at
-  `441cc8d` (Lean unchanged) running.
-- CI 49961840337 green for v0.6.43, tag `v0.6.43` at `4f7256f`,
-  attestation #17 at `079d2d0`.
+## 60f6a87 re-audit16 / v0.6.43+ (2026-12-17)
+- HEAD `60f6a87` on `agent/lead-a16-fixes` (1 commit after attestation
+  #17 `079d2d0`): re-audit16 A16-1..A16-5 residuals fixed — freeze-scan
+  failures recorded (no crash, duplicate/non-hex explicit), ingest
+  source_url/date_checked validation, attempts UTF-8/validation,
+  bounded-closed `bounded_refutation:` labelling, semantics tests
+  (Divides-by-zero, truncated Nat subtraction); generator depth≤2
+  documented as subset-only; `research/REAUDIT16_LEAD_2026-12-17.md`.
+- Local gates: build 18300 green (Lean unchanged); suite 220 OK
+  (1 skipped, 80.4 s, exit 0); sweep OK 298/298; self_audit
+  298/220/277 ok. leanchecker 19/19 replay at `441cc8d` (Lean
+  unchanged) running; CI 49961840337 green for v0.6.43, tag `v0.6.43`
+  at `4f7256f`, attestation #17 at `079d2d0`.
 - Earlier 285/215/f5a4ed2 receipts are historical/superseded.
 
 ## Final clean-tree verification (docs-only receipts through 5768517; final closeout 814b2a5; code HEAD 10ae85d, 2026-12-16)

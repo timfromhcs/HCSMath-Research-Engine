@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.44 — 2026-12-17
+
+- Re-audit16 residuals (A16-1..A16-5): freeze scan records failures
+  instead of crashing (duplicate/non-hex keys explicit), ingest
+  URL-host + ISO-date validation, attempts UTF-8 tolerance +
+  append validation, bounded-closed labelling, semantics tests.
+  Tests: 220.
+
 ## v0.6.43 — 2026-12-17
 
 - Hunt18 fixes: F-H13 positive-forall-under-exists warning (spurious-pass
