@@ -874,3 +874,13 @@ Current evidence is the checkpoint at the top of this file and the
   n≤576 or k=30 -> v0.6.87. SorryDB live ingestion still unverified;
   Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.86 pushed 468acfc, 338; n576 prep) — CURRENT
+
+- v0.6.86 (Erdos406 n≤552, 338/251/0.6.86) merged 468acfc/2961c00 and
+  pushed; CI/Packaging running, tag/release pending (G7).
+  `agent/lead-erdos406-n576` @ e3691f5: `erdos406_le_576` (n ≤ 552 -> n ≤ 576,
+  by_cases on n≤552 + 24 explicit cases; 577 decidable cases + omega;
+  header updated), build/sweep green (339/251/0.6.86), docs synced.
+  Awaiting v0.6.86 release -> merge n576/bump 0.6.87/push (339).
+  Queue: n≤576 or k=30. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
