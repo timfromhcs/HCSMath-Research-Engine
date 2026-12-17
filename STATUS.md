@@ -798,3 +798,10 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.80 release -> merge n432/bump 0.6.81/push (332).
   Queue: n≤432 or k=24. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.81 merged n432, 332; n456/k25 queue) — CURRENT
+
+- v0.6.81 (Erdos406 n≤432, 332/251/0.6.81) merged in this merge
+  (n432 branch 85c103c `erdos406_le_432`); v0.6.80 was released
+  (tag 93944cc, 10:38:45Z; 331/251/0.6.80). Queue: next n≤456 or k=25
+  -> v0.6.82. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
