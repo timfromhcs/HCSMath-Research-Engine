@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.55 — 2026-12-17
+
+- F-H29/F-H28: AST node cap (200k, iterative) in `from_dict`/`_parse_symbolic`/`search_counterexample`; bounds balanced-tree total work.
+- F-H30: `validate_numeric_positions` rejects propositional nodes in numeric positions (no more unchecked `Eq(Prop, Nat)` spurious counterexamples); applied in parser/from_dict/search.
+- 6 regression tests (`tests/test_fh29_fh30.py`); tests 243. Corpus 302.
+
 ## v0.6.54 — 2026-12-17
 
 - `erdos406_le_48`: classification extended n ≤ 40 → n ≤ 48

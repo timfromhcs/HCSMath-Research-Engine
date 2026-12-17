@@ -405,3 +405,17 @@ Current evidence is the checkpoint at the top of this file and the
   re-audit25/26; SorryDB live ingestion still unverified; Q8 deploy
   decision pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+
+## Addendum 2026-12-17 (v0.6.55 pushed; v0.6.54 untagged gap) — CURRENT
+
+- v0.6.55 (F-H29/F-H28 node cap + F-H30 type checks, 303/243): merge
+  `7f98351` pushed; CI pending (auto-release).
+- **v0.6.54 gap (honest):** content merged (`8d730ed` + prep `96adc8a`,
+  303/237) but its auto-release was superseded/cancelled by the v0.6.55
+  push before a tag was created; no v0.6.54 tag exists. Backfill or
+  documented skip is a human/parallel-agent decision (no create-release
+  tool available here; no force).
+- Queue updated: A18 `6287f05` → v0.6.56; Erdos137 k=8 → v0.6.57;
+  re-audit26 validated fixes branch cb26aa3/f8c1a26 (302/243/0.6.53
+  clean). SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
