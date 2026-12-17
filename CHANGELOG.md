@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.39 — 2026-12-17
+
+- Hunt16 fixes (A14-1/A14-2): quantifier bodies scanned collect-all —
+  inner opposite-polarity exists / negated inner forall now named
+  (t4/t5 regression tests). Delta-sweep D3-1..D3-3 doc fixes.
+
 ## v0.6.38 — 2026-12-17
 
 - C3 (V2 candidate queue): Erdős #406 finite classification extended
