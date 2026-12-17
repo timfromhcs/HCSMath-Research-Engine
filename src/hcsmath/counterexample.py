@@ -49,6 +49,19 @@ def _is_powerful(n: int) -> bool:
     # Any remainder m > 1 is a prime factor with exponent exactly 1.
     return m == 1
 
+def _contains_expensive(node) -> bool:
+    """True iff subtree contains ^ / Prime / Powerful (auditor F-H16)."""
+    if isinstance(node, (Prime, Powerful)):
+        return True
+    if isinstance(node, BinOp) and node.op == "^":
+        return True
+    for attr in ("left", "right", "body", "expr", "lower", "upper"):
+        child = getattr(node, attr, None)
+        if child is not None and _contains_expensive(child):
+            return True
+    return False
+
+
 def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
     if isinstance(node, Var):
         if node.name not in env:
@@ -65,7 +78,15 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
                 raise EvaluationLimitError(
                     "exponentiation too large for bounded evaluation")
             return a ** b
-        return {"+" : a + b, "*": a * b, "-": max(0, a - b)}[node.op]
+        if node.op == "*":
+            # Auditor F-H16 (hunt20 f2): uncapped multiplication of
+            # many large factors builds unbounded integers.
+            if (isinstance(a, int) and isinstance(b, int)
+                    and a.bit_length() + b.bit_length() > 1_000_000):
+                raise EvaluationLimitError(
+                    "multiplication result too large for bounded evaluation")
+            return a * b
+        return {"+" : a + b, "-": max(0, a - b)}[node.op]
     if isinstance(node, Sum):
         lo = int(evaluate(node.lower, env, bound))
         hi = int(evaluate(node.upper, env, bound))
@@ -77,6 +98,11 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
             raise EvaluationLimitError(
                 "sum range too large for bounded evaluation "
                 "(>100001 terms)")
+        if hi - lo > 1_000 and _contains_expensive(node.body):
+            # Auditor F-H16 (hunt20 f3): expensive body recomputed per
+            # term is uncapped total work even when range passes.
+            raise EvaluationLimitError(
+                "sum body too expensive for bounded evaluation")
         return sum(int(evaluate(node.body, {**env, node.var: v}, bound))
                    for v in range(lo, hi + 1))
     if isinstance(node, Eq): return evaluate(node.left, env, bound) == evaluate(node.right, env, bound)
@@ -85,8 +111,22 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
     if isinstance(node, Divides):
         a, b = evaluate(node.left, env, bound), evaluate(node.right, env, bound)
         return b == 0 if a == 0 else b % a == 0
-    if isinstance(node, Prime): return _is_prime(int(evaluate(node.expr, env, bound)))
-    if isinstance(node, Powerful): return _is_powerful(int(evaluate(node.expr, env, bound)))
+    if isinstance(node, Prime):
+        n = int(evaluate(node.expr, env, bound))
+        # Auditor F-H16 (hunt20 f1): trial division to sqrt(n) is
+        # infeasible for huge n; cap at 40 bits (~2^20 iterations).
+        # Runner note: small factors are found fast, worst case
+        # (prime near cap) is the hang this bound prevents.
+        if n.bit_length() > 40:
+            raise EvaluationLimitError(
+                "primality input too large for bounded evaluation")
+        return _is_prime(n)
+    if isinstance(node, Powerful):
+        n = int(evaluate(node.expr, env, bound))
+        if n.bit_length() > 40:
+            raise EvaluationLimitError(
+                "powerful input too large for bounded evaluation")
+        return _is_powerful(n)
     if isinstance(node, ForAll):
         return all(evaluate(node.body, {**env, node.var: v}, bound)
                    for v in range(bound + 1))
@@ -274,6 +314,16 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                          "outer exists — a bounded pass can be a spurious "
                          "pass, not truth")
     warning = " | ".join(_warnings) if _warnings else None
+    # Auditor F-H16 (hunt20 f4): cap total assignments (bound+1)^vars.
+    total = 1
+    for _ in range(len(names)):
+        total *= bound + 1
+        if total > 2_000_000:
+            return CounterexampleResult(
+                "evaluation_limit", bound, None, 0,
+                note="search space too large for bounded evaluation "
+                     "(>2000000 assignments)",
+                bound_coupling_warning=warning)
     checked = 0
     for values in itertools.product(range(bound + 1), repeat=len(names)):
         env = dict(zip(names, values)); checked += 1

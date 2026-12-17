@@ -1,5 +1,5 @@
 import unittest
-from hcsmath.counterexample import evaluate, search_counterexample
+from hcsmath.counterexample import EvaluationLimitError, evaluate, search_counterexample
 from hcsmath.translator import parse_natural_language
 
 class TestCounterexample(unittest.TestCase):
@@ -137,6 +137,19 @@ class TestCounterexample(unittest.TestCase):
         self.assertTrue(evaluate(_pl("3 ∣ 0"), {}))
         self.assertTrue(evaluate(_pl("2 - 5 = 0"), {}))
         self.assertTrue(evaluate(_pl("5 - 2 = 3"), {}))
+
+    def test_evaluation_caps_raise_limit_error(self):
+        # Auditor F-H16 (hunt20 f1-f4): work caps are EvaluationLimitError.
+        from hcsmath.translator import parse_lean as _pl
+        with self.assertRaises(EvaluationLimitError):
+            evaluate(_pl("Nat.Prime (2 ^ 100000 + 1)"), {}, bound=10)
+        with self.assertRaises(EvaluationLimitError):
+            evaluate(_pl("(∑ i ∈ Finset.Icc 0 100000, 3 ^ 60000) = 1"),
+                     {}, bound=10)
+        big = _pl(" ∧ ".join(f"{v} = {v}" for v in "abcdefghijkl"))
+        res = search_counterexample(big, bound=10)
+        self.assertEqual(res.status, "evaluation_limit")
+        self.assertEqual(res.checked, 0)
 
     def test_evaluate_divides_zero(self):
         from hcsmath.ast_nodes import Divides, NatLit
