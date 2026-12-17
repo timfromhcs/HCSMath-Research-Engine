@@ -11,7 +11,8 @@ import itertools, math
 from dataclasses import dataclass, field
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
                         IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum, Var,
-                        ast_depth, free_variables)
+                        ast_depth, free_variables, _count_nodes,
+                        validate_numeric_positions)
 
 class EvaluationLimitError(ValueError):
     """Bounded-evaluation cap exceeded (auditor F-H14): a subclass of
@@ -363,6 +364,8 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     # untrusted ASTs; fail closed before any recursion.
     if ast_depth(stmt) > 400:
         raise ValueError("AST nesting too deep (>400)")
+    _count_nodes(stmt)  # F-H29/F-H28: bound total nodes/work
+    validate_numeric_positions(stmt)  # F-H30: reject Prop-in-numeric
     if bound < 0:
         raise ValueError("bound must be >= 0")
     target, names = stmt, sorted(free_variables(stmt))

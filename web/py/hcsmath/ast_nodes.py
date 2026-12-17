@@ -138,7 +138,78 @@ def _check_dict_depth(data: dict, limit: int = 400) -> None:
                 stack.append((child, d + 1))
 
 
+MAX_AST_NODES = 200_000
+
+
+def _count_nodes(node: Node) -> int:
+    """Iterative node count; fails closed above MAX_AST_NODES.
+
+    Auditor F-H29/F-H28: depth alone does not bound work (a balanced
+    And/Or tree can have ~2^depth nodes with small depth). The node cap
+    bounds total pre-scan/evaluation work.
+    """
+    count = 0
+    stack = [node]
+    while stack:
+        cur = stack.pop()
+        count += 1
+        if count > MAX_AST_NODES:
+            raise ValueError(f"AST too large (>{MAX_AST_NODES} nodes)")
+        for attr in ("left", "right", "body", "expr", "lower", "upper"):
+            child = getattr(cur, attr, None)
+            if child is not None:
+                stack.append(child)
+    return count
+
+
+_NUMERIC_TYPES = {"Var", "NatLit", "IntLit", "BinOp", "Sum", "Prime", "Powerful"}
+_NUMERIC_ATTRS = ("left", "right", "body", "expr", "lower", "upper")
+_FORMULA_TYPES = {"Implies", "And", "Or", "Not", "ForAll", "Exists"}
+
+
+def validate_numeric_positions(node: Node) -> None:
+    """Reject propositional nodes in numeric positions (auditor F-H30).
+
+    The subset's Eq/Le/Lt/Divides are numeric relations; And/Or/Not/
+    Implies/ForAll/Exists are formulas. Without this, `Eq(ForAll(...), 0)`
+    produced an unchecked spurious counterexample (bool==int coercion).
+    """
+    stack = [(node, False)]  # (node, must_be_numeric)
+    while stack:
+        cur, need_num = stack.pop()
+        if isinstance(cur, (Var, NatLit, IntLit, BinOp, Sum, Prime, Powerful)):
+            if need_num:
+                for attr in _NUMERIC_ATTRS:
+                    child = getattr(cur, attr, None)
+                    if child is not None:
+                        stack.append((child, True))
+            continue
+        if isinstance(cur, (Eq, Le, Lt, Divides)):
+            if need_num:
+                raise ValueError("type error: propositional node in numeric position")
+            stack.append((cur.left, True))
+            stack.append((cur.right, True))
+            continue
+        if isinstance(cur, (Implies, And, Or, Not, ForAll, Exists)):
+            if need_num:
+                raise ValueError("type error: propositional node in numeric position")
+            for attr in _NUMERIC_ATTRS:
+                child = getattr(cur, attr, None)
+                if child is not None:
+                    stack.append((child, False))
+            continue
+        raise ValueError(f"type error: unknown node {cur!r}")
+
+
 def from_dict(data: dict[str, Any]) -> Node:
+    _check_dict_depth(data)
+    node = _from_dict_unchecked(data)
+    _count_nodes(node)  # F-H29/F-H28: bound total work
+    validate_numeric_positions(node)  # F-H30: reject Prop-in-numeric
+    return node
+
+
+def _from_dict_unchecked(data: dict[str, Any]) -> Node:
     _check_dict_depth(data)
     if not isinstance(data, dict) or data.get("type") not in _CLASSES:
         raise ValueError(f"invalid AST dict: {data!r}")
@@ -147,16 +218,16 @@ def from_dict(data: dict[str, Any]) -> Node:
         if t == "Var": return Var(data["name"])
         if t == "NatLit": return NatLit(data["value"])
         if t == "IntLit": return IntLit(data["value"])
-        if t == "BinOp": return BinOp(data["op"], from_dict(data["left"]), from_dict(data["right"]))
+        if t == "BinOp": return BinOp(data["op"], _from_dict_unchecked(data["left"]), _from_dict_unchecked(data["right"]))
         if t in ("Eq", "Le", "Lt", "Divides", "Implies", "And", "Or"):
-            return _CLASSES[t](from_dict(data["left"]), from_dict(data["right"]))
+            return _CLASSES[t](_from_dict_unchecked(data["left"]), _from_dict_unchecked(data["right"]))
         if t == "Sum":
-            return Sum(data["var"], from_dict(data["lower"]),
-                       from_dict(data["upper"]), from_dict(data["body"]))
-        if t in ("Prime", "Powerful"): return _CLASSES[t](from_dict(data["expr"]))
+            return Sum(data["var"], _from_dict_unchecked(data["lower"]),
+                       _from_dict_unchecked(data["upper"]), _from_dict_unchecked(data["body"]))
+        if t in ("Prime", "Powerful"): return _CLASSES[t](_from_dict_unchecked(data["expr"]))
         if t in ("ForAll", "Exists"):
-            return _CLASSES[t](data["var"], from_dict(data["body"]), data.get("domain", "Nat"))
-        if t == "Not": return Not(from_dict(data["body"]))
+            return _CLASSES[t](data["var"], _from_dict_unchecked(data["body"]), data.get("domain", "Nat"))
+        if t == "Not": return Not(_from_dict_unchecked(data["body"]))
     except KeyError as e:
         raise ValueError(f"missing field {e} in AST dict {data!r}") from e
     except RecursionError as e:
