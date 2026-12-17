@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.38 — 2026-12-17
+
+- C3 (V2 candidate queue): Erdős #406 finite classification extended
+  to n ≤ 32 (`erdos406_le_32`, `pow2_21..32_has_digit2`; 298 kernel-
+  checked declarations). Erdős #406 remains OPEN.
+
 ## v0.6.37 — 2026-12-17
 
 - V8 integration branch merged: Erdos/Sidon/Green/Beal sub-lemma waves,
