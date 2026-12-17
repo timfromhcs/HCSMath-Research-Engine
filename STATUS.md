@@ -891,3 +891,15 @@ Current evidence is the checkpoint at the top of this file and the
   (tag 468acfc, 11:21:42Z; 338/251/0.6.86). Queue: next n≤600 or k=30
   -> v0.6.88. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.87 released 41faf14, 339; n600+k30 prep) — CURRENT
+
+- v0.6.87 (Erdos406 n≤576, 339/251/0.6.87) released (tag 41faf14, 11:28:40Z).
+  `agent/lead-erdos406-n600-k30`: `erdos406_le_600` (n≤576->n≤600, by_cases + 24 cases,
+  601 decidable + omega) and `erdos137_k30_le_180` (30-factor product, n≤180;
+  maxRecDepth/exponentiation options at file top), build/sweep green
+  (341/251/0.6.87), docs synced (README 341, CHANGELOG Unreleased).
+  Awaiting v0.6.87 release confirmed -> merge n600-k30/bump 0.6.88/push (341).
+  Queue: v0.6.88 = n600+k30 bundle (341); then n624 (342) -> v0.6.89;
+  n648+k31 (344) -> v0.6.90. SorryDB live ingestion still unverified;
+  Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
