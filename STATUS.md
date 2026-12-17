@@ -1380,3 +1380,14 @@ Current evidence is the checkpoint at the top of this file and the
   bundle (380); then n1176+k47 (382) -> v0.6.112; n1200+k48 (384) -> v0.6.113.
   SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.111 merged via prep 266f9a6, 380; n1176+k47 prep) — CURRENT
+
+- v0.6.111 (n≤1152 + k=46 bundle, 380/251/0.6.111) merged and pushed;
+  CI/Packaging running, tag/release pending (G7).
+  Next prep n1176+k47 (382) -> v0.6.112: generator gen_n1176_k47.py to be
+  written (le_1176 + k47); build/sweep/docs after release.
+  Queue: v0.6.112 = n1176+k47 bundle (382); then n1200+k48 (384) -> v0.6.113.
+  NOTE: v0.6.109/v0.6.110 tags missing (see recovery); workflow fixed — merge
+  commits are final (prep SHA in STATUS), no post-merge fix commits.
+  SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
