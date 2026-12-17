@@ -721,3 +721,13 @@ Current evidence is the checkpoint at the top of this file and the
   n≤312 or k=19 -> v0.6.76. SorryDB live ingestion still unverified;
   Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.75 pushed ec35fb2, 325; n312 prep) — CURRENT
+
+- v0.6.75 (Erdos406 n≤288, 325/251/0.6.75) merged ec35fb2/5b4779a and
+  pushed; CI/Packaging running, tag/release pending (G7).
+  `agent/lead-erdos406-n312` @ 157fe72: `erdos406_le_312` (n ≤ 288 -> n ≤ 312,
+  313 decidable cases + omega; header updated), build/sweep green
+  (326/251/0.6.75), docs synced.
+  Awaiting v0.6.75 release -> merge n312/bump 0.6.76/push (326).
+  Queue: n≤312 or k=19. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
