@@ -669,3 +669,11 @@ Current evidence is the checkpoint at the top of this file and the
   CI on 80c0db0 was stuck zero-step; retrigger via this docs push.
   SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.72 CI green @5e534d8; n240 prep) — CURRENT
+
+- CI/Packaging green @ 5e534d8 (v0.6.72 content: n≤216 + k=16, 321);
+  Auto Release had run skipped before CI finished -> retrigger via this
+  docs push. `agent/lead-erdos406-n240` @ 8f5b65d: combined prep
+  (k16 + le_240, 322/251/0.6.72), docs synced; v0.6.73 after release.
+  SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
