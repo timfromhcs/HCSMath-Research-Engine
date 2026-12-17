@@ -8,7 +8,7 @@
     whose base 3 representation contains only the digits 0 and 1?"
     (Known examples: 2^0 = 1, 2^2 = 4 = 11_3, 2^8 = 256 = 100111_3.)
   - Status of full conjecture: OPEN (2026-12-16).
-  - Scope of this file: exact finite classification for n ≤ 648
+  - Scope of this file: exact finite classification for n ≤ 672
     (0, 2, 8 only) and structural base-3 shift lemmas ONLY.
     Erdős #406 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos406.lean
@@ -18,6 +18,7 @@ namespace HCSMath
 
 set_option maxRecDepth 100000
 set_option exponentiation.threshold 100000
+set_option maxHeartbeats 1000000
 
 /-- Fuel-bounded base-3 digit-2 check (structurally recursive for kernel reduction). -/
 def hasDigit2Fuel : Nat → Nat → Bool
@@ -5904,5 +5905,40 @@ theorem erdos406_le_648 :
     | 647 => decide
     | 648 => decide
     | _ + 649 => exfalso; omega
+
+/-- n ≤ 672 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
+theorem erdos406_le_672 :
+    ∀ n, n ≤ 672 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
+  intro n hn
+  by_cases h : n ≤ 648
+  · exact erdos406_le_648 n h
+  · have h1 : 649 ≤ n := by omega
+    match n with
+    | 649 => decide
+    | 650 => decide
+    | 651 => decide
+    | 652 => decide
+    | 653 => decide
+    | 654 => decide
+    | 655 => decide
+    | 656 => decide
+    | 657 => decide
+    | 658 => decide
+    | 659 => decide
+    | 660 => decide
+    | 661 => decide
+    | 662 => decide
+    | 663 => decide
+    | 664 => decide
+    | 665 => decide
+    | 666 => decide
+    | 667 => decide
+    | 668 => decide
+    | 669 => decide
+    | 670 => decide
+    | 671 => decide
+    | 672 => decide
+    | _ + 673 => exfalso; omega
 
 end HCSMath

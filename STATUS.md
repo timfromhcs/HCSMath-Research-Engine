@@ -953,3 +953,16 @@ Current evidence is the checkpoint at the top of this file and the
   then n672 (345) -> v0.6.91; n696+k32 (347) -> v0.6.92. SorryDB live
   ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.90 pushed 7c6a7bc, 344; n672 prep) — CURRENT
+
+- v0.6.90 (n≤648 + k=31 bundle, 344/251/0.6.90) merged 7c6a7bc and pushed;
+  CI/Packaging running, tag/release pending (G7).
+  `agent/lead-erdos406-n672` prep: `erdos406_le_672` (n ≤ 648 -> n ≤ 672,
+  by_cases on n≤648 + 24 explicit cases; 673 decidable + omega; note:
+  maxHeartbeats 1000000 added at file top for the heavier decidable cases),
+  build/sweep green (345/251/0.6.90), docs synced (README 345,
+  CHANGELOG Unreleased).
+  Awaiting v0.6.90 release -> merge n672/bump 0.6.91/push (345).
+  Queue: v0.6.91 = n672 (345); then n696+k32 (347) -> v0.6.92. SorryDB
+  live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
