@@ -181,5 +181,37 @@ class TestCounterexample(unittest.TestCase):
         self.assertTrue(evaluate(Divides(NatLit(0), NatLit(0)), {}))
         self.assertFalse(evaluate(Divides(NatLit(0), NatLit(3)), {}))
 
+    def test_fh18_count_helpers_match_originals(self):
+        # Auditor F-H18 (hunt22): the counting variants used for the
+        # Prime/Powerful sub-budget must return identical results.
+        from hcsmath.counterexample import (_is_prime, _is_powerful,
+                                            _is_prime_count, _is_powerful_count)
+        for n in list(range(0, 500)) + [1099511627689, 618475290624,
+                                        2147483647, 549755813881]:
+            self.assertEqual(_is_prime_count(n)[0], _is_prime(n), n)
+            self.assertEqual(_is_powerful_count(n)[0], _is_powerful(n), n)
+
+    def test_fh18_sub_budget_bounds_expensive_prime_and_powerful(self):
+        # Auditor F-H18: a 40-bit prime/powerful eval must raise the
+        # F-H18 sub-budget error when the pp budget is exhausted, while
+        # the global (F-H17) budget behavior is unchanged.
+        from hcsmath.translator import parse_lean as _pl
+        with self.assertRaises(EvaluationLimitError) as cm:
+            evaluate(_pl("Nat.Prime 1099511627689"), {}, bound=10,
+                     _budget=[500_000, 1_000])
+        self.assertIn("F-H18", str(cm.exception))
+        with self.assertRaises(EvaluationLimitError) as cm2:
+            evaluate(_pl("Nat.Powerful 1099511627689"), {}, bound=10,
+                     _budget=[500_000, 1_000])
+        self.assertIn("F-H18", str(cm2.exception))
+
+    def test_fh18_small_prime_heavy_search_still_completes(self):
+        # Auditor F-H18: small primes are cheap and must not be
+        # over-aborted by the new sub-budget (h3-style guard).
+        from hcsmath.translator import parse_lean as _pl
+        res = search_counterexample(
+            _pl("∀ n : Nat, Nat.Prime 2147483647"), bound=50)
+        self.assertEqual(res.status, "none_within_bound")
+
 if __name__ == "__main__":
     unittest.main()

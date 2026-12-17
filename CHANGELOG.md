@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## Unreleased (F-H18 fix, on top of v0.6.48, local branch, pending push/CI)
+
+- Prime/Powerful budget: charge by actual trial-division iterations in a
+  separate sub-budget (`budget[1]`, PP_BUDGET=150M) instead of the static
+  `//1000` estimate; global F-H17 budget unchanged. Bounds expensive
+  40-bit Prime/Powerful searches (hang -> bounded abort) while small
+  primes still complete (h3). Adds 3 regression tests. Tests: 230.
+
 ## v0.6.48 — 2026-12-17
 
 - Hunt23: env-copy work charged in Sum/quantifier loops (F-H22),
