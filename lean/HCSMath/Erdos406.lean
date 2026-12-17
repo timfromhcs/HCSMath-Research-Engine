@@ -8,7 +8,7 @@
     whose base 3 representation contains only the digits 0 and 1?"
     (Known examples: 2^0 = 1, 2^2 = 4 = 11_3, 2^8 = 256 = 100111_3.)
   - Status of full conjecture: OPEN (2026-12-16).
-  - Scope of this file: exact finite classification for n ≤ 1104
+  - Scope of this file: exact finite classification for n ≤ 1128
     (0, 2, 8 only) and structural base-3 shift lemmas ONLY.
     Erdős #406 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos406.lean
@@ -6570,5 +6570,40 @@ theorem erdos406_le_1104 :
     | 1103 => decide
     | 1104 => decide
     | _ + 1105 => exfalso; omega
+
+/-- n ≤ 1128 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
+theorem erdos406_le_1128 :
+    ∀ n, n ≤ 1128 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
+  intro n hn
+  by_cases h : n ≤ 1104
+  · exact erdos406_le_1104 n h
+  · have h1 : 1105 ≤ n := by omega
+    match n with
+    | 1105 => decide
+    | 1106 => decide
+    | 1107 => decide
+    | 1108 => decide
+    | 1109 => decide
+    | 1110 => decide
+    | 1111 => decide
+    | 1112 => decide
+    | 1113 => decide
+    | 1114 => decide
+    | 1115 => decide
+    | 1116 => decide
+    | 1117 => decide
+    | 1118 => decide
+    | 1119 => decide
+    | 1120 => decide
+    | 1121 => decide
+    | 1122 => decide
+    | 1123 => decide
+    | 1124 => decide
+    | 1125 => decide
+    | 1126 => decide
+    | 1127 => decide
+    | 1128 => decide
+    | _ + 1129 => exfalso; omega
 
 end HCSMath

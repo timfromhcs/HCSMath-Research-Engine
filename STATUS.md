@@ -1343,7 +1343,7 @@ Current evidence is the checkpoint at the top of this file and the
   then n1128+k45 (378) -> v0.6.110; n1152+k46 (380) -> v0.6.111. SorryDB live
   ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
-## Addendum 2026-12-17 (v0.6.109 pushed 5b66d8d, 376; n1128+k45 prep) — CURRENT
+## Addendum 2026-12-17 (v0.6.109 pushed 6563b73, 376; n1128+k45 prep) — CURRENT
 
 - v0.6.109 (n≤1104 + k=44 bundle, 376/251/0.6.109) merged 5b66d8d and pushed;
   CI/Packaging running, tag/release pending (G7).
