@@ -455,3 +455,15 @@ Current evidence is the checkpoint at the top of this file and the
   patch text. Local full rebuild/leanchecker/sweep 305 not re-run
   (no .lake); merge/push/tag v0.6.58 pending (G7). A18 deferred.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+
+## Addendum 2026-12-17 (v0.6.60 on origin/main @ a7779f1; re-audit33 clean) — CURRENT
+
+- v0.6.60 (Erdos406 n<=72, 307) merged+pushed to origin/main @ 7779f1
+  (includes the adopted Q-H4 dedupe 92a36c7: 20k cap, translator
+  check_ast_limits, charged _contains_expensive, fixture fixes — not the
+  200k cb26aa3 version). Re-audit33 clean @ 2496420/a7779f1 content:
+  self_audit OK 307/251/0.6.60 (298 files), suite 251 OK (1 skipped),
+  no sorry/admit, gates ALL PASS. v0.6.60 TAG/RELEASE pending (G7);
+  REAUDIT33 + this addendum committed on main (see commit). origin/main
+  was @ v0.6.59 (61ee05f) before this merge. A18 deferred.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
