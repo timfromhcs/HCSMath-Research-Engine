@@ -56,3 +56,5 @@ Tenth verification (2026-12-16): Packaging run 49790431918 wheel
 `hcsmath-0.6.36-py3-none-any.whl` downloaded and
 `gh attestation verify ... --repo timfromhcs/HCSMath-Research-Engine`
 again exit 0.
+
+Eleventh verification (2026-12-17): Packaging run 49947664286 (main 76f117b, v0.6.37) wheel `hcsmath-0.6.37-py3-none-any.whl` downloaded from CI artifact and `gh attestation verify ... --repo timfromhcs/HCSMath-Research-Engine` exit 0. Note: the release asset of the same name is built separately by the Auto Release job (digest sha256:ddd2c8ee...589, size 69026) and carries no SLSA attestation (verify 404); its integrity evidence is SHA256SUMS.txt plus the GitHub asset digest. EXE/installer assets on v0.6.37 were built by Lead from the clean v0.6.37 tag worktree; remote digests match local SHA256SUMS-windows.txt (HCSMath.exe sha256:6ecd72c9...570, HCSMath-Setup.exe sha256:e9aa2154...cd5).
