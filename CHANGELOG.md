@@ -11,7 +11,7 @@ green; no release spam per commit.
 ## v0.6.62 — 2026-12-17
 
 - `erdos406_le_88`: classification extended n ≤ 72 -> n ≤ 88
-  (89 decidable cases + omega); header updated. Corpus 308. Tests: 251.
+  (89 decidable cases + omega); header updated. Corpus 309. Tests: 251.
 
 ## v0.6.61 — 2026-12-17
 
