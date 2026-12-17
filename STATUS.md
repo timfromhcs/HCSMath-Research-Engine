@@ -482,3 +482,20 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.60 tag/release → merge/bump 0.6.61/push. Queue: n≤88 or
   k=11. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.61 pushed 1c0cf69; CI hung; n104 prep) — CURRENT
+
+- v0.6.61 (Erdos137 k=10 ≤180, 308/251/0.6.61) merged 1c0cf69/f8edce6 and
+  pushed. CI runs 50002517931 (CI) + 50002517711 (Packaging) for 1c0cf69 are
+  stuck in_progress since 07:38:30Z with ZERO steps on the Lean build and
+  Windows Python jobs (runner/queue deadlock; other jobs completed) — no
+  v0.6.61 tag/Release yet (G7). BLOCKER, exact decision needed: cancel the
+  stale run and re-run (CI compute cost) or restart the runner — not done
+  without human approval (no cost/push/release without approval). Local
+  gates on 1c0cf69 content are green (self_audit 308/251/0.6.61, suite 251 OK,
+  k10 build/sweep clean).
+- `agent/lead-erdos406-n104` (from 1c0cf69): `erdos406_le_104` (n ≤ 88 -> n ≤ 104,
+  105 decidable cases + omega; header updated), build/sweep OK (309), README 309
+  + CHANGELOG Unreleased synced, self_audit 309/251/0.6.61 OK.
+  Awaiting v0.6.61 release -> merge n88/bump 0.6.62/push, then n104/bump 0.6.63/push.
+  Queue: k=11 or n≤120. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
