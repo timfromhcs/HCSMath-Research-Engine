@@ -482,3 +482,12 @@ Current evidence is the checkpoint at the top of this file and the
   Awaiting v0.6.60 tag/release → merge/bump 0.6.61/push. Queue: n≤88 or
   k=11. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.62 merged n88; v0.6.61 release confirmed) — CURRENT
+
+- v0.6.61 released (tag 1c0cf69, 07:42:21Z; 308/251/0.6.61). v0.6.62
+  (Erdos406 n≤88, `erdos406_le_88`, 308/251/0.6.62) merged in this merge
+  (n88 branch 3e7a946); docs conflicts resolved in favor of main docs +
+  n88 theorem, graphics/data regenerated. self_audit 308/251/0.6.62 OK;
+  suite 251 OK (1 skipped). Next: n104 (`erdos406_le_104`, 309) -> v0.6.63,
+  then k=11 or n≤120. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
