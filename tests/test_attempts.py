@@ -1,6 +1,8 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from hcsmath.attempts import (AttemptRecord, append_attempts, read_attempts,
                               read_attempts_tolerant, records_for,
@@ -49,7 +51,9 @@ class TestAttemptLog(unittest.TestCase):
             # Auditor A17-3: per-line decode — valid records around a
             # bad byte survive; the bad line counts once as corrupt.
             bad = Path(td) / "bad.jsonl"
-            good = b'{"statement_hash": "h", "tactic": "omega", "outcome": "closed", "depth": 1}\n'
+            good = (b'{"statement_hash": "h", "tactic": "omega", '
+            b'"outcome": "closed", "source": "ladder", "detail": "", '
+            b'"depth": 1}\n')
             bad.write_bytes(good + b'\xff\xfe garbage\n' + good)
             recs2, corrupt2, present2 = read_attempts_tolerant(bad)
             self.assertEqual((len(recs2), corrupt2, present2), (2, 1, True))
@@ -79,6 +83,47 @@ class TestAttemptLog(unittest.TestCase):
             missing = summarize_campaign(Path(td) / "nope.jsonl")
             self.assertFalse(missing["log_present"])
             self.assertEqual(missing["total"], 0)
+
+    def test_append_attempts_rejects_whitespace_and_unknown_outcome(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "log.jsonl"
+            h = statement_hash("a")
+            for bad in (
+                AttemptRecord("   ", "omega", "closed", 1),
+                AttemptRecord(h, "omega", "   ", 1),
+                AttemptRecord(h, "omega", "verified", 1),
+                AttemptRecord(h, "omega", "closed", 1, source="  "),
+            ):
+                with self.assertRaises((ValueError, TypeError)):
+                    append_attempts(p, [bad])
+            with self.assertRaises(TypeError):
+                append_attempts(p, [{"statement_hash": h}])  # type: ignore[list-item]
+            self.assertFalse(p.exists())
+
+    def test_tolerant_reader_requires_complete_records(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "log.jsonl"
+            good = {"statement_hash": "h", "tactic": "omega",
+                    "outcome": "closed", "source": "ladder",
+                    "detail": "", "depth": 0}
+            lines = [
+                json.dumps(good),
+                json.dumps({"outcome": "closed"}),
+                json.dumps({k: v for k, v in good.items() if k != "depth"}),
+                json.dumps({**good, "statement_hash": "   "}),
+                json.dumps({**good, "outcome": "verified"}),
+            ]
+            p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            recs, corrupt, present = read_attempts_tolerant(p)
+            self.assertEqual((len(recs), corrupt, present), (1, 4, True))
+
+    def test_unreadable_log_is_absent_not_corrupt(self):
+        with tempfile.TemporaryDirectory() as td:
+            p = Path(td) / "log.jsonl"
+            p.write_text("{}", encoding="utf-8")
+            with mock.patch.object(Path, "read_bytes",
+                                   side_effect=OSError("denied")):
+                self.assertEqual(read_attempts_tolerant(p), ([], 0, False))
 
     def test_tracker_totals_and_provenance(self):
         with tempfile.TemporaryDirectory() as td:

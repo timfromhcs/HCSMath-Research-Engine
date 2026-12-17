@@ -8,6 +8,8 @@ with a verbatim source URL, check date, and SHA-256 hash.
 from __future__ import annotations
 
 import hashlib
+import ipaddress
+import re
 from dataclasses import asdict, dataclass
 from urllib.parse import urlparse
 
@@ -61,18 +63,35 @@ def ingest_lean_conjecture(
     """Ingest a Lean 4 statement with provenance and trust-boundary audit."""
     title = _require_non_empty(title, "title")
     source_url = _require_non_empty(source_url, "source_url")
-    # Auditor A14-3/A16-2: provenance URL must be http(s) with a host.
+    # Auditor A14-3/A16-2/A18-1: provenance URL must be http(s) with a
+    # valid host, no credentials, a valid port, and a valid hostname/IP.
     parsed_url = urlparse(source_url)
-    # Auditor A17-1: netloc alone passes https://@ — require hostname.
-    if (parsed_url.scheme not in ("http", "https")
-            or not parsed_url.hostname
-            or any(ch.isspace() for ch in parsed_url.hostname)):
+    host = parsed_url.hostname
+    if (parsed_url.scheme not in ("http", "https") or not host
+            or any(ch.isspace() for ch in host)):
         raise ValueError("source_url must be an http(s) URL with a host")
+    if parsed_url.username is not None or parsed_url.password is not None:
+        raise ValueError("source_url must not contain credentials")
+    try:
+        port = parsed_url.port
+    except ValueError:
+        raise ValueError(
+            "source_url port must be between 0 and 65535") from None
+    if port is not None and not 0 <= port <= 65535:
+        raise ValueError("source_url port must be between 0 and 65535")
+    try:
+        ipaddress.ip_address(host)
+        host_ok = True
+    except ValueError:
+        host_ok = all(
+            re.fullmatch(r"(?!-)[A-Za-z0-9-]{1,63}(?<!-)", label)
+            for label in host.split("."))
+    if not host_ok:
+        raise ValueError("source_url host is not a valid hostname/IP")
     date_checked = _require_non_empty(date_checked, "date_checked")
-    # Auditor A17-1: strict YYYY-MM-DD (fromisoformat also accepts
+    # Auditor A17-1/A18-1: strict YYYY-MM-DD (fromisoformat also accepts
     # basic YYYYMMDD and week dates, which the contract excludes).
-    import re as _re
-    if not _re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_checked):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}", date_checked):
         raise ValueError("date_checked must be an ISO date (YYYY-MM-DD)")
     try:
         import datetime as _dt
@@ -135,7 +154,7 @@ def ingest_sorrydb_task(task: dict) -> IngestedTarget:
     line = task.get("line")
     title = f"{repo}:{file_path}" + (
         f"#L{line}" if isinstance(line, int) and not isinstance(line, bool)
-        and line >= 0 else "")
+        and line > 0 else "")
     return ingest_lean_conjecture(
         title=title,
         lean_source=decl,

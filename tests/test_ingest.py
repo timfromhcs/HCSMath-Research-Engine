@@ -123,6 +123,30 @@ class TestIngest(unittest.TestCase):
             date_checked="2026-12-17", proposition_text=123)
         self.assertIsNone(target.parsed_ast)
 
+    def test_ingest_a18_provenance_edges(self):
+        # Auditor A18-1: port range, credentials, hostname labels and
+        # 1-based SorryDB line=0.
+        for url in ("https://example.org:99999/x",
+                    "https://user:pass@example.org/x",
+                    "https://exa_mple.org/x",
+                    "https://-bad-.org/x"):
+            with self.assertRaises(ValueError):
+                ingest_lean_conjecture(
+                    title="t", lean_source="theorem t : True := trivial",
+                    source_url=url, date_checked="2026-12-17")
+        for url in ("https://example.org:8080/x", "https://[::1]/x",
+                    "https://localhost/x"):
+            target = ingest_lean_conjecture(
+                title="t", lean_source="theorem t : True := trivial",
+                source_url=url, date_checked="2026-12-17")
+            self.assertEqual(target.source_url, url)
+        target = ingest_sorrydb_task({
+            "repo": "r", "file": "F.lean", "line": 0,
+            "declaration": "theorem bare_thm",
+            "source_url": "https://example.org/x",
+            "date_checked": "2026-12-17"})
+        self.assertNotIn("#L", target.title)
+
     def test_ingest_rejects_missing_provenance_or_unknown_origin(self):
         with self.assertRaises(ValueError):
             ingest_lean_conjecture(
