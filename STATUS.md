@@ -1353,3 +1353,15 @@ Current evidence is the checkpoint at the top of this file and the
   n1176+k47 (382) -> v0.6.112. SorryDB live ingestion still unverified; Q8
   deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.109 final via rec109 6563b73; prep 5372b62 n1104-k44; ci fixed) — CURRENT
+
+- CORRECTION: heavy-corpus CI Lean build ~7m warm; 60m job/step timeout
+  sufficient. Earlier ">60m" observations were superseded/cancelled runs
+  (concurrency) or the invalid -j1 commit (be5abbd), not a real hang.
+  ci.yml here is replaced with the fixed 60m/plain/core-replay version
+  from main 4ba1860 (the old rec109 ci had an unrestricted replay loop).
+- v0.6.109 final: content 376 (n<=1104 + k44) == 6563b73; prep 5372b62
+  (n1104-k44, VERSION 0.6.108). This commit is FINAL for v0.6.109;
+  re-point v0.6.109 tag/release to it on green CI (per the 2026-12-17
+  recovery instruction). No post-merge fix commits.
+- SorryDB live ingestion still unverified; Q8 deploy pending.
