@@ -4,7 +4,7 @@ JSON-RPC error, from_dict/search guards)."""
 import unittest
 
 from hcsmath.api import call_tool, handle_request
-from hcsmath.ast_nodes import And, NatLit, Var, from_dict
+from hcsmath.ast_nodes import And, Eq, NatLit, Var, from_dict
 from hcsmath.db import TheoremDB
 from hcsmath.translator import parse_lean
 
@@ -14,16 +14,19 @@ def _deep_parens(depth: int) -> str:
 
 
 def _deep_and_dict(depth: int) -> dict:
-    node = {"type": "Var", "name": "x"}
+    # Well-typed leaves (F-H30): And children must be statements.
+    leaf = {"type": "Eq", "left": {"type": "Var", "name": "x"},
+            "right": {"type": "NatLit", "value": 0}}
+    node = leaf
     for _ in range(depth):
-        node = {"type": "And", "left": node, "right": {"type": "NatLit", "value": 0}}
+        node = {"type": "And", "left": node, "right": leaf}
     return node
 
 
 def _deep_and_node(depth: int) -> And:
-    node = Var("x")
+    node = Eq(Var("x"), NatLit(0))
     for _ in range(depth):
-        node = And(node, NatLit(0))
+        node = And(node, Eq(Var("x"), NatLit(0)))
     return node
 
 

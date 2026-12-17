@@ -34,7 +34,7 @@ from __future__ import annotations
 import re
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies, Le,
                         Lt, NatLit, Not, Or, Powerful, Prime, Stmt, Sum, Var,
-                        ast_depth, _count_nodes, validate_numeric_positions)
+                        check_ast_limits)
 
 _TOKEN_RE = re.compile(r"""
     \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|
@@ -222,13 +222,14 @@ def _parse_symbolic(text: str) -> Stmt:
     s = p.stmt()
     if p.peek() is not None:
         raise ValueError(f"trailing unsupported input: {p.peek()!r}")
-    # Auditor F-H23 (hunt23 o1): depth cap with clean ValueError —
-    # downstream traversals (detectors, printer, hash) are recursive
-    # and would overflow on left-deep chains.
-    if ast_depth(s) > 400:
-        raise ValueError("statement nesting too deep (>400)")
-    _count_nodes(s)  # F-H29/F-H28: bound total nodes/work
-    validate_numeric_positions(s)  # F-H30: reject Prop-in-numeric
+    # Auditor F-H23 (hunt23 o1) depth cap + F-H29 node-count cap,
+    # clean ValueError — downstream traversals (detectors, printer,
+    # hash) are recursive/breadth-scaling and would overflow or do
+    # unbounded work on deep/wide chains.
+    try:
+        check_ast_limits(s)
+    except ValueError as e:
+        raise ValueError(str(e).replace("AST", "statement", 1)) from e
     return s
 
 def parse_lean(text: str) -> Stmt:

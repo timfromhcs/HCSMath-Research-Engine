@@ -434,3 +434,24 @@ Current evidence is the checkpoint at the top of this file and the
   `research/`. Next: Erdos137 k=9 or n≤64 → v0.6.59.
   SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+
+## Addendum 2026-12-17 (Q-H4 dedupe; strengthened v0.6.58 candidate 92a36c7) — CURRENT
+
+- Helper msg 7797370768 decrypted; Q-H4 deduped: ADOPT the Helper's patch
+  as the single v0.6.58 fix (supersedes cb26aa3's 200k version; one fix,
+  not both). Lead verified cb26aa3 lacked the Helper's (2) charged
+  _contains_expensive, (3) translator node-cap, (4) test_deep_input
+  fixture fixes. Helper patch (b26668b, not pushed) validated
+  independently on 115aea5 (suite 243 OK, self_audit 302/243/0.6.53 OK,
+  gates ALL PASS).
+- Strengthened candidate 92a36c7 on agent/lead-erdos406-n56
+  (cherry-pick of fa8b4a1; content identical on the 8 Q-H4 files; diff vs
+  99e26a8 = those 8 files only; counts stay 305/251/0.6.57).
+  Re-audit32 clean @ 92a36c7: self_audit OK 305/251/0.6.57 (297 files),
+  suite 251 OK (1 skipped), no sorry/admit, gates ALL PASS.
+  RECOMMEND owner merge 92a36c7 (not 99e26a8/4f1dc76) for v0.6.58;
+  v0.6.55/56/57 retain the 200k version (not weakened). REAUDIT32 in
+  research/. Helper b26668b not pushed — lead integrated the signed
+  patch text. Local full rebuild/leanchecker/sweep 305 not re-run
+  (no .lake); merge/push/tag v0.6.58 pending (G7). A18 deferred.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
