@@ -602,3 +602,13 @@ Current evidence is the checkpoint at the top of this file and the
   (tag d2de247, 08:48:30Z; 315/251/0.6.67). Queue: next n≤192 or k=15
   -> v0.6.69. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.68 pushed c97fe67, 316; k14 prep) — CURRENT
+
+- v0.6.68 (Erdos406 n≤168, 316/251/0.6.68) merged c97fe67/aeaa14d and
+  pushed; CI/Packaging green on c97fe67, Auto Release queued (G7).
+  `agent/lead-erdos137-k14` @ f79a2cf: `erdos137_k14_le_180` (k=14,
+  1 ≤ n ≤ 180; header updated), build/sweep/self_audit green
+  (317/251/0.6.68), docs synced.
+  Awaiting v0.6.68 release -> merge k14/bump 0.6.69/push (317).
+  Queue: n≤192 or k=15. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
