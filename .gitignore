@@ -54,3 +54,5 @@ credentials*
 
 tmp_helper*
 tmp_qh4.patch
+
+lean/.axiom_dbg/
