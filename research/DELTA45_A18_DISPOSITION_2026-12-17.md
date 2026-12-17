@@ -47,9 +47,10 @@ tree (through `353234c`/`1454cf3`, v0.6.46). Nothing here is a proof.
 ### A18 fix evidence (`ff7d69c`, branch `agent/lead-a18-fixes`)
 - Suite **233 OK** (1 skipped, 91.1 s, exit 0); `self_audit`
   **298/233/282 ok** (0 failures/warnings); `axiom_sweep` **OK 298**.
-- `web/py` mirrors synced; README/web counts 233. Branch is local and
-  ahead 1 of `main` `4742cc0` (attestation #20); not pushed/released;
-  CI/clean release remains the pipeline/human gate.
+- `web/py` mirrors synced; README/web counts 233. Clean clone at
+  `c710874`: self_audit 298/233/273, suite 233 OK (1 skipped, 18.4 s).
+  Branch is local and ahead 2 of `main` `4742cc0` (attestation #20);
+  not pushed/released; CI/clean release remains the pipeline/human gate.
 
 ## Hunt20 Runner corrections (Lead execution)
 - c1–c8 exact. f2-512/f3-full/f4-12-tautology TIMEOUT >20 s confirmed;

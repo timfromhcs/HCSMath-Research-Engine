@@ -81,10 +81,11 @@ Old 209/189-style numbers are historical/superseded.
   CI `49969734387` green; clean clone self_audit 298/225/272, suite
   225 OK (1 skipped); attestation #20 at `4742cc0`. G1/G5/G11 carry;
   G4 is green for v0.6.46 but not for the local-only `ff7d69c` branch.
-- A18 fixes `ff7d69c` (branch `agent/lead-a18-fixes`, ahead 1 of
-  `4742cc0`): A18-1/2/3/5 fixed; suite 233 OK, self_audit 298/233/282,
-  sweep 298; not pushed/released, CI/clean release pending. Delta45:
-  D45-1/2/3 fixed in `3216bd7`; D45-4 refuted (6 assets per tag).
+- A18 fixes `ff7d69c` (branch `agent/lead-a18-fixes`, ahead 2 of
+  `4742cc0`): A18-1/2/3/5 fixed; suite 233 OK, self_audit 298/233/282
+  working / 298/233/273 clean, sweep 298; not pushed/released, CI/clean
+  release pending. Delta45: D45-1/2/3 fixed in `3216bd7`; D45-4 refuted
+  (6 assets per tag).
 - Hunt20 Runner corrections: d2/d3/d5/d6 are counterexamples (not
   "none"), all warned; f1/f1p pre-cap 641 exponent-1 factor; F-H16 caps
   in `353234c`. See `DELTA45_A18_DISPOSITION_2026-12-17.md`.

@@ -59,10 +59,12 @@ Checkpoint: **2026-12-17 (A18 fixes `ff7d69c`, branch
 attempts: complete typed records, outcome enum, required depth, unreadable
 log absent-not-corrupt; pipeline: non-dict/non-str/bool-id guards).
 Suite 233 OK (1 skipped, 91.1 s, exit 0), self_audit 298/233/282 ok,
-sweep OK 298; web/py mirrors and README/web counts 233 synced. Branch
-local, ahead 1 of main `4742cc0` (attestation #20 for v0.6.46); not
-pushed/released, CI/clean release pending. A18-4 fixed in `5691dfc`
-(v0.6.46). Earlier receipts are historical and superseded by this line.
+sweep OK 298; web/py mirrors and README/web counts 233 synced. Clean
+clone at `c710874`: self_audit 298/233/273, suite 233 OK (1 skipped,
+18.4 s). Branch local, ahead 2 of main `4742cc0` (attestation #20 for
+v0.6.46); not pushed/released, CI/clean release pending. A18-4 fixed in
+`5691dfc` (v0.6.46). Earlier receipts are historical and superseded by
+this line.
 
 ## Wave status
 
