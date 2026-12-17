@@ -491,3 +491,16 @@ Current evidence is the checkpoint at the top of this file and the
   suite 251 OK (1 skipped). Next: n104 (`erdos406_le_104`, 309) -> v0.6.63,
   then k=11 or n≤120. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.62 head a85ce69, 309; CI in progress) — CURRENT
+
+- v0.6.62 (Erdos406 n≤88, 309/251/0.6.62): merge 59da379 said 308 but
+  actually brought k10 (from main) + le_88 (from n88) = 309; README/
+  CHANGELOG corrected to 309 in a85ce69 (pushed). CI/Packaging for
+  59da379 were cancelled by the newer push (superseded); CI/Packaging for
+  a85ce69 in_progress since 07:45:23Z; Auto Release skipped. v0.6.62
+  TAG/RELEASE pending CI (G7). Local gates green: self_audit
+  309/251/0.6.62 OK, suite 251 OK (1 skipped). Next: n104
+  (`erdos406_le_104`, branch 5b19e23, 309 on its base; after merge the
+  corpus is 310 -> bump 0.6.63 with a count fix commit before release)
+  then k=11 or n≤120. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
