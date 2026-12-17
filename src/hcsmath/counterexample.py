@@ -11,7 +11,7 @@ import itertools, math
 from dataclasses import dataclass, field
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
                         IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum, Var,
-                        free_variables)
+                        ast_depth, free_variables)
 
 class EvaluationLimitError(ValueError):
     """Bounded-evaluation cap exceeded (auditor F-H14): a subclass of
@@ -359,6 +359,10 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     """Search assignments (values 0..bound inclusive) to free variables --
     and, for a top-level ``forall``, to its bound variable -- that falsify
     the statement."""
+    # Auditor F-H27: recursive evaluate/detectors would overflow on deep
+    # untrusted ASTs; fail closed before any recursion.
+    if ast_depth(stmt) > 400:
+        raise ValueError("AST nesting too deep (>400)")
     if bound < 0:
         raise ValueError("bound must be >= 0")
     target, names = stmt, sorted(free_variables(stmt))

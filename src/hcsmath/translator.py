@@ -196,9 +196,28 @@ class _Parser:
         if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", t): return Var(t)
         raise ValueError(f"unsupported expression atom {t!r}")
 
+def _text_depth(text: str, limit: int = 400) -> None:
+    """Cheap pre-scan of bracket nesting before recursive descent.
+
+    Auditor F-H26: the old cap ran AFTER parsing, so deeply nested input
+    overflowed the evaluator/parser first (uncaught RecursionError at the
+    API entry points). Now fail closed with a clean ValueError up front.
+    """
+    depth = 0
+    for ch in text:
+        if ch in "([{":
+            depth += 1
+            if depth > limit:
+                raise ValueError(f"statement nesting too deep (>{limit})")
+        elif ch in ")]}":
+            depth -= 1
+            if depth < 0:
+                raise ValueError("unbalanced brackets in statement")
+
 def _parse_symbolic(text: str) -> Stmt:
     if not text or not text.strip():
         raise ValueError("empty statement")
+    _text_depth(text)  # F-H26: before any recursion
     p = _Parser(_tokenize(text))
     s = p.stmt()
     if p.peek() is not None:
