@@ -57,14 +57,26 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
     if isinstance(node, (NatLit, IntLit)): return node.value
     if isinstance(node, BinOp):
         a, b = evaluate(node.left, env, bound), evaluate(node.right, env, bound)
-        return {"+" : a + b, "*": a * b, "^": a ** b, "-": max(0, a - b)}[node.op]
+        if node.op == "^":
+            # Auditor F-H15 (hunt19 e2): exponentiation was uncapped —
+            # 9^9^9 hangs forever. Cap by estimated result bit-length.
+            if b < 0 or b > 100_000 or (
+                    abs(a) > 1 and b * max(1, abs(a).bit_length()) > 1_000_000):
+                raise EvaluationLimitError(
+                    "exponentiation too large for bounded evaluation")
+            return a ** b
+        return {"+" : a + b, "*": a * b, "-": max(0, a - b)}[node.op]
     if isinstance(node, Sum):
         lo = int(evaluate(node.lower, env, bound))
         hi = int(evaluate(node.upper, env, bound))
         if hi - lo > 100_000:
+            # Auditor F-H15 (hunt19 e1): never interpolate the exact
+            # term count — a huge bound (2^100000) would blow Python's
+            # int->str digit limit inside the message and mistag the
+            # cap as a parse error.
             raise EvaluationLimitError(
                 "sum range too large for bounded evaluation "
-                f"({hi - lo + 1} terms > 100001)")
+                "(>100001 terms)")
         return sum(int(evaluate(node.body, {**env, node.var: v}, bound))
                    for v in range(lo, hi + 1))
     if isinstance(node, Eq): return evaluate(node.left, env, bound) == evaluate(node.right, env, bound)
@@ -265,7 +277,16 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     checked = 0
     for values in itertools.product(range(bound + 1), repeat=len(names)):
         env = dict(zip(names, values)); checked += 1
-        if not evaluate(target, env, bound):
+        try:
+            falsified = not evaluate(target, env, bound)
+        except EvaluationLimitError as e:
+            # Auditor F-H15 (hunt19 s4): cap abort keeps warning +
+            # progress instead of losing all search context.
+            return CounterexampleResult(
+                "evaluation_limit", bound, None, checked,
+                note=f"Evaluation limit exceeded: {e}",
+                bound_coupling_warning=warning)
+        if falsified:
             return CounterexampleResult("counterexample_found", bound, env,
                                         checked, bound_coupling_warning=warning)
     return CounterexampleResult("none_within_bound", bound, None, checked,
