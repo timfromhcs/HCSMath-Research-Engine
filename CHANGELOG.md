@@ -8,12 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## Unreleased (Q1: Erdos406 n ≤ 216, on top of v0.6.71)
+## v0.6.72 — 2026-12-17
 
-- `erdos406_le_216`: classification extended n ≤ 192 → n ≤ 216
+- `erdos406_le_216`: classification extended n ≤ 192 -> n ≤ 216
   (217 decidable cases + omega); header updated. Corpus 320. Tests: 251.
 
-## v0.6.71 — 2026-12-17
+## v0.6.71## v0.6.71 — 2026-12-17
 
 - `erdos137_k15_le_180`: no powerful product of 15 consecutive integers
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=15.
