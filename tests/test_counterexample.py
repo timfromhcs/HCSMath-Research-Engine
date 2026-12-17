@@ -138,6 +138,19 @@ class TestCounterexample(unittest.TestCase):
         self.assertTrue(evaluate(_pl("2 - 5 = 0"), {}))
         self.assertTrue(evaluate(_pl("5 - 2 = 3"), {}))
 
+    def test_global_work_budget_caps_repeated_work(self):
+        # Auditor F-H17 (hunt21 h1/h2): nested repetition trips the
+        # total-work budget even when per-operation caps pass.
+        from hcsmath.translator import parse_lean as _pl
+        nested = _pl("∀ a : Nat, ∀ b : Nat, ∀ c : Nat, ∀ d : Nat, "
+                     "∀ e : Nat, ∀ f : Nat, 0 ≤ a + b + c + d + e + f")
+        res = search_counterexample(nested, bound=20)
+        self.assertEqual(res.status, "evaluation_limit")
+        sums = _pl("(∑ i ∈ Finset.Icc 0 100000, "
+                   "∑ j ∈ Finset.Icc 0 100000, 1) = 1")
+        res2 = search_counterexample(sums, bound=10)
+        self.assertEqual(res2.status, "evaluation_limit")
+
     def test_evaluation_caps_raise_limit_error(self):
         # Auditor F-H16 (hunt20 f1-f4): work caps are EvaluationLimitError.
         from hcsmath.translator import parse_lean as _pl

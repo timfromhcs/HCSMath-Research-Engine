@@ -62,14 +62,29 @@ def _contains_expensive(node) -> bool:
     return False
 
 
-def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
+def _charge(budget: list, units: int = 1) -> None:
+    """Auditor F-H17 (hunt21): global work budget — nested quantifiers,
+    sums and repetition multiply per-operation costs; counting every
+    evaluate() call (plus weighted expensive-op charges) bounds total
+    work, not just single-operation size."""
+    budget[0] -= units
+    if budget[0] < 0:
+        raise EvaluationLimitError(
+            "evaluation work budget exceeded (total-work cap)")
+
+
+def evaluate(node: Node, env: dict[str, int], bound: int = 100,
+             _budget: list | None = None) -> bool | int:
+    if _budget is None:
+        _budget = [500_000]
+    _charge(_budget)
     if isinstance(node, Var):
         if node.name not in env:
             raise ValueError(f"unbound variable {node.name!r}")
         return env[node.name]
     if isinstance(node, (NatLit, IntLit)): return node.value
     if isinstance(node, BinOp):
-        a, b = evaluate(node.left, env, bound), evaluate(node.right, env, bound)
+        a, b = evaluate(node.left, env, bound, _budget), evaluate(node.right, env, bound, _budget)
         if node.op == "^":
             # Auditor F-H15 (hunt19 e2): exponentiation was uncapped —
             # 9^9^9 hangs forever. Cap by estimated result bit-length.
@@ -77,6 +92,7 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
                     abs(a) > 1 and b * max(1, abs(a).bit_length()) > 1_000_000):
                 raise EvaluationLimitError(
                     "exponentiation too large for bounded evaluation")
+            _charge(_budget, (b * max(1, abs(a).bit_length())) // 256 + 1)
             return a ** b
         if node.op == "*":
             # Auditor F-H16 (hunt20 f2): uncapped multiplication of
@@ -85,11 +101,13 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
                     and a.bit_length() + b.bit_length() > 1_000_000):
                 raise EvaluationLimitError(
                     "multiplication result too large for bounded evaluation")
+            if isinstance(a, int) and isinstance(b, int):
+                _charge(_budget, (a.bit_length() + b.bit_length()) // 256 + 1)
             return a * b
         return {"+" : a + b, "-": max(0, a - b)}[node.op]
     if isinstance(node, Sum):
-        lo = int(evaluate(node.lower, env, bound))
-        hi = int(evaluate(node.upper, env, bound))
+        lo = int(evaluate(node.lower, env, bound, _budget))
+        hi = int(evaluate(node.upper, env, bound, _budget))
         if hi - lo > 100_000:
             # Auditor F-H15 (hunt19 e1): never interpolate the exact
             # term count — a huge bound (2^100000) would blow Python's
@@ -103,16 +121,16 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
             # term is uncapped total work even when range passes.
             raise EvaluationLimitError(
                 "sum body too expensive for bounded evaluation")
-        return sum(int(evaluate(node.body, {**env, node.var: v}, bound))
+        return sum(int(evaluate(node.body, {**env, node.var: v}, bound, _budget))
                    for v in range(lo, hi + 1))
-    if isinstance(node, Eq): return evaluate(node.left, env, bound) == evaluate(node.right, env, bound)
-    if isinstance(node, Le): return evaluate(node.left, env, bound) <= evaluate(node.right, env, bound)
-    if isinstance(node, Lt): return evaluate(node.left, env, bound) < evaluate(node.right, env, bound)
+    if isinstance(node, Eq): return evaluate(node.left, env, bound, _budget) == evaluate(node.right, env, bound, _budget)
+    if isinstance(node, Le): return evaluate(node.left, env, bound, _budget) <= evaluate(node.right, env, bound, _budget)
+    if isinstance(node, Lt): return evaluate(node.left, env, bound, _budget) < evaluate(node.right, env, bound, _budget)
     if isinstance(node, Divides):
-        a, b = evaluate(node.left, env, bound), evaluate(node.right, env, bound)
+        a, b = evaluate(node.left, env, bound, _budget), evaluate(node.right, env, bound, _budget)
         return b == 0 if a == 0 else b % a == 0
     if isinstance(node, Prime):
-        n = int(evaluate(node.expr, env, bound))
+        n = int(evaluate(node.expr, env, bound, _budget))
         # Auditor F-H16 (hunt20 f1): trial division to sqrt(n) is
         # infeasible for huge n; cap at 40 bits (~2^20 iterations).
         # Runner note: small factors are found fast, worst case
@@ -120,26 +138,28 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100) -> bool | int:
         if n.bit_length() > 40:
             raise EvaluationLimitError(
                 "primality input too large for bounded evaluation")
+        _charge(_budget, min(2 ** (n.bit_length() // 2), 10_000_000) // 1000 + 1)
         return _is_prime(n)
     if isinstance(node, Powerful):
-        n = int(evaluate(node.expr, env, bound))
+        n = int(evaluate(node.expr, env, bound, _budget))
         if n.bit_length() > 40:
             raise EvaluationLimitError(
                 "powerful input too large for bounded evaluation")
+        _charge(_budget, min(2 ** (n.bit_length() // 2), 10_000_000) // 1000 + 1)
         return _is_powerful(n)
     if isinstance(node, ForAll):
-        return all(evaluate(node.body, {**env, node.var: v}, bound)
+        return all(evaluate(node.body, {**env, node.var: v}, bound, _budget)
                    for v in range(bound + 1))
     if isinstance(node, Exists):
-        return any(evaluate(node.body, {**env, node.var: v}, bound)
+        return any(evaluate(node.body, {**env, node.var: v}, bound, _budget)
                    for v in range(bound + 1))
     if isinstance(node, Implies):
-        return (not evaluate(node.left, env, bound)) or bool(evaluate(node.right, env, bound))
+        return (not evaluate(node.left, env, bound, _budget)) or bool(evaluate(node.right, env, bound, _budget))
     if isinstance(node, And):
-        return bool(evaluate(node.left, env, bound)) and bool(evaluate(node.right, env, bound))
+        return bool(evaluate(node.left, env, bound, _budget)) and bool(evaluate(node.right, env, bound, _budget))
     if isinstance(node, Or):
-        return bool(evaluate(node.left, env, bound)) or bool(evaluate(node.right, env, bound))
-    if isinstance(node, Not): return not evaluate(node.body, env, bound)
+        return bool(evaluate(node.left, env, bound, _budget)) or bool(evaluate(node.right, env, bound, _budget))
+    if isinstance(node, Not): return not evaluate(node.body, env, bound, _budget)
     raise TypeError(f"unknown node: {node!r}")
 
 def _has_nested_quantifier(node, depth: int = 0) -> bool:
@@ -325,10 +345,11 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                      "(>2000000 assignments)",
                 bound_coupling_warning=warning)
     checked = 0
+    _budget = [500_000]  # Auditor F-H17: shared across assignments.
     for values in itertools.product(range(bound + 1), repeat=len(names)):
         env = dict(zip(names, values)); checked += 1
         try:
-            falsified = not evaluate(target, env, bound)
+            falsified = not evaluate(target, env, bound, _budget)
         except EvaluationLimitError as e:
             # Auditor F-H15 (hunt19 s4): cap abort keeps warning +
             # progress instead of losing all search context.
