@@ -1,10 +1,17 @@
 # v1.0.0 gate status — 2026-12-17 (supersedes the 2026-12-16 M1 matrix review)
 
 Status: **review only; no VERSION bump to v1.0.0, no push/CI/publish/deploy
-beyond the existing 0.6.46 pipeline.** `v1.0.0` is not claimable.
-Updated 2026-12-17 for v0.6.46 (`1454cf3`, F-H16 caps, 225 tests) and
-docs delta45/A18 disposition (`3216bd7`); D45-1..3 fixed, D45-4 refuted,
-A18-4 fixed in `5691dfc`, A18-1/2/3/5 open.
+beyond the existing pipeline.** `v1.0.0` is not claimable.
+Updated 2026-12-17 for v0.6.46 (`1454cf3`, F-H16 caps, 225 tests),
+v0.6.47 (`f62e975`, F-H17 `2535ce8`, 226 tests, attestation #21, 6
+assets, A18 NOT included; prepared A18 merge `6287f05` on
+`a18-onto-v0647`, not pushed, re-audit19 blocked on the A18 push),
+docs delta46 (`D47-1..3` fixed on `47426e4`, DN-1 on main `1e153da`) and v0.6.48 (`9d5090e`, attestation #22, hunt23 `a5b2897`, F-H18 branch `b5502ef` not pushed) and
+hunt22 Runner rounds 1–3 (`research/HUNT22_RUNNER_2026-12-17.md`:
+F-H19 not reproduced as a timeout; F-H20 k1/k2 CLI argv limit; `l1`/
+`l2` early bound-coupling warning aborts). D45-1..3 fixed, D45-4
+refuted, A18-4 fixed in `5691dfc`, A18-1/2/3/5 in `6287f05` (pending
+push).
 
 Legend: ✅ locally evidenced · ◐ partial/local evidence only · ⬜ human/CI-gated
 
@@ -25,15 +32,18 @@ A17-1..A17-5; `7f00e13` + follow-up `5691dfc` address them (A17-4
 unreadable-source residual closed in `5691dfc`). A fresh independent
 audit of `5691dfc` is still owed before any v1.0.0 claim.
 
-## G4 CI — ⬜ for the exact follow-up commit; ✅ for v0.6.45
-v0.6.45 merge `d91a899` (prep `8af7d02`) has branch CI
-49966839124 green and attestation #19 (`a45515e`). `5691dfc`/
-`79423fc` are local-only (not pushed), so no CI run exists on that
-exact commit; a push + CI run is a human gate (G7).
+## G4 CI — ✅ for v0.6.47; ⬜ for the exact A18 follow-up commit
+v0.6.47 `f62e975` CI 49973839996 (main) + 49973839988 (Packaging) +
+49974270608 (AutoRelease) all success; attestation #21
+(`e193a9b`-equivalent content in `f62e975`). Prepared A18 merge
+`6287f05` (on `75ee875`) is local-only (not pushed), so no CI run
+exists on that exact commit; a push + CI run is a human gate (G7).
 
 ## G5 Self-audit — ✅
-`scripts/self_audit.py` ok at `79423fc`: 298 theorems / 223 tests /
-279 files scanned, 0 failures/warnings. README/web counts synced.
+`scripts/self_audit.py` ok at `f62e975`/after `b3df857`: 298 theorems /
+226 tests / 282 files scanned (0.6.47), 0 failures/warnings. The
+prepared `6287f05` (with A18) self_audits 298/234/274 ok (local
+worktree). README/web counts synced.
 
 ## G6 No fake green — ✅
 No weakened tests/silenced audits; the new A17-4/F-H15 regressions are
@@ -88,6 +98,16 @@ Old 209/189-style numbers are historical/superseded.
 - Hunt20 Runner corrections: d2/d3/d5/d6 are counterexamples (not
   "none"), all warned; f1/f1p pre-cap 641 exponent-1 factor; F-H16 caps
   in `353234c`. See `DELTA45_A18_DISPOSITION_2026-12-17.md`.
+
+## Update 2026-12-17 (v0.6.49 prep / F-H26-F-H27)
+- Branch `agent/lead-fh18-fix` @ `6fdfb3c`: v0.6.49 prep (`VERSION` 0.6.49,
+  CHANGELOG/README) + F-H26/F-H27 fix `11cc6df` (parser bracket pre-scan,
+  iterative `from_dict` guard, RecursionError→ValueError at the API
+  boundary, 7 regression tests). Suite 237 OK (1 skipped), self_audit
+  298/237/0.6.49 ok (0 failures/warnings), g6 Not-chain exit3
+  `recursion_limit` preserved; CLI deep bracket input → exit2
+  `parse_error` (documented). Not pushed (G7); no CI run yet. F-H28 not
+  demonstrated.
 
 ## Overall
 M1.1/M1.3/G1/G2/G5/G8/G9/G11/G12 are locally evidenced; G4 is green for

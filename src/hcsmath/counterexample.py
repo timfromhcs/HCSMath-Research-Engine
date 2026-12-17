@@ -11,7 +11,7 @@ import itertools, math
 from dataclasses import dataclass, field
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
                         IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum, Var,
-                        free_variables)
+                        ast_depth, free_variables)
 
 class EvaluationLimitError(ValueError):
     """Bounded-evaluation cap exceeded (auditor F-H14): a subclass of
@@ -49,6 +49,38 @@ def _is_powerful(n: int) -> bool:
     # Any remainder m > 1 is a prime factor with exponent exactly 1.
     return m == 1
 
+
+def _is_prime_count(n: int) -> tuple[bool, int]:
+    """_is_prime plus the actual short-circuit iteration count (F-H18)."""
+    if n < 2:
+        return False, 0
+    iters = 0
+    for d in range(2, math.isqrt(n) + 1):
+        iters += 1
+        if n % d == 0:
+            return False, iters
+    return True, iters
+
+
+def _is_powerful_count(n: int) -> tuple[bool, int]:
+    """_is_powerful plus the actual outer-loop iteration count (F-H18)."""
+    if n < 2:
+        return True, 0
+    iters = 0
+    m = n
+    p = 2
+    while p * p <= m:
+        iters += 1
+        if m % p == 0:
+            exp = 0
+            while m % p == 0:
+                m //= p; exp += 1
+            if exp < 2:
+                return False, iters
+        p += 1 if p == 2 else 2
+    return m == 1, iters
+
+
 def _contains_expensive(node) -> bool:
     """True iff subtree contains ^ / Prime / Powerful (auditor F-H16)."""
     if isinstance(node, (Prime, Powerful)):
@@ -73,10 +105,28 @@ def _charge(budget: list, units: int = 1) -> None:
             "evaluation work budget exceeded (total-work cap)")
 
 
+# Auditor F-H18 (hunt22): Prime/Powerful charge by ACTUAL trial-division
+# iterations in a separate budget (budget[1]); the global budget above keeps
+# bounding eval count + ^/* (F-H17) unchanged. See research/FH18_FIX_DESIGN_2026-12-17.md.
+PP_BUDGET = 150_000_000
+
+
+def _charge_pp(budget: list, units: int) -> None:
+    """Charge actual Prime/Powerful trial-iteration work to budget[1]."""
+    while len(budget) < 2:
+        budget.append(PP_BUDGET)
+    budget[1] -= units
+    if budget[1] < 0:
+        raise EvaluationLimitError(
+            "prime/powerful work budget exceeded (F-H18)")
+
+
 def evaluate(node: Node, env: dict[str, int], bound: int = 100,
              _budget: list | None = None) -> bool | int:
     if _budget is None:
-        _budget = [500_000]
+        _budget = [500_000, PP_BUDGET]
+    elif len(_budget) == 1:
+        _budget.append(PP_BUDGET)
     _charge(_budget)
     if isinstance(node, Var):
         if node.name not in env:
@@ -150,14 +200,18 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100,
             raise EvaluationLimitError(
                 "primality input too large for bounded evaluation")
         _charge(_budget, min(2 ** (n.bit_length() // 2), 10_000_000) // 1000 + 1)
-        return _is_prime(n)
+        ok, iters = _is_prime_count(n)
+        _charge_pp(_budget, iters)
+        return ok
     if isinstance(node, Powerful):
         n = int(evaluate(node.expr, env, bound, _budget))
         if n.bit_length() > 40:
             raise EvaluationLimitError(
                 "powerful input too large for bounded evaluation")
         _charge(_budget, min(2 ** (n.bit_length() // 2), 10_000_000) // 1000 + 1)
-        return _is_powerful(n)
+        ok, iters = _is_powerful_count(n)
+        _charge_pp(_budget, iters)
+        return ok
     if isinstance(node, ForAll):
         for v in range(bound + 1):
             _charge(_budget, len(env) // 32 + 1)  # F-H22 env-copy charge
@@ -305,6 +359,10 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     """Search assignments (values 0..bound inclusive) to free variables --
     and, for a top-level ``forall``, to its bound variable -- that falsify
     the statement."""
+    # Auditor F-H27: recursive evaluate/detectors would overflow on deep
+    # untrusted ASTs; fail closed before any recursion.
+    if ast_depth(stmt) > 400:
+        raise ValueError("AST nesting too deep (>400)")
     if bound < 0:
         raise ValueError("bound must be >= 0")
     target, names = stmt, sorted(free_variables(stmt))
@@ -362,7 +420,7 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                      "(>2000000 assignments)",
                 bound_coupling_warning=warning)
     checked = 0
-    _budget = [500_000]  # Auditor F-H17: shared across assignments.
+    _budget = [500_000, PP_BUDGET]  # F-H17 global + F-H18 sub-budget.
     for values in itertools.product(range(bound + 1), repeat=len(names)):
         env = dict(zip(names, values)); checked += 1
         try:

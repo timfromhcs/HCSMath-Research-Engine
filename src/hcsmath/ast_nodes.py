@@ -118,7 +118,28 @@ def to_dict(node: Node) -> dict[str, Any]:
     if isinstance(node, Not): return {"type": t, "body": to_dict(node.body)}
     raise TypeError(f"unknown node: {node!r}")
 
+def _check_dict_depth(data: dict, limit: int = 400) -> None:
+    """Iterative nesting pre-check for AST dicts (auditor F-H27).
+
+    Guards recursive ``from_dict``/``to_dict``-adjacent paths before any
+    recursion happens, so deep untrusted input raises a clean ValueError
+    instead of an uncaught RecursionError.
+    """
+    stack = [(data, 1)]
+    while stack:
+        cur, d = stack.pop()
+        if d > limit:
+            raise ValueError(f"AST nesting too deep (>{limit})")
+        if not isinstance(cur, dict):
+            continue
+        for key in ("left", "right", "body", "expr", "lower", "upper"):
+            child = cur.get(key)
+            if isinstance(child, dict):
+                stack.append((child, d + 1))
+
+
 def from_dict(data: dict[str, Any]) -> Node:
+    _check_dict_depth(data)
     if not isinstance(data, dict) or data.get("type") not in _CLASSES:
         raise ValueError(f"invalid AST dict: {data!r}")
     t = data["type"]
@@ -138,6 +159,9 @@ def from_dict(data: dict[str, Any]) -> Node:
         if t == "Not": return Not(from_dict(data["body"]))
     except KeyError as e:
         raise ValueError(f"missing field {e} in AST dict {data!r}") from e
+    except RecursionError as e:
+        # Belt-and-braces: the pre-check should already have stopped this.
+        raise ValueError("AST nesting too deep (>400)") from e
     raise ValueError(f"unsupported AST type {t!r}")  # pragma: no cover
 
 def to_json(node: Node) -> str:

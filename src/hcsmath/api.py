@@ -276,7 +276,12 @@ def call_tool(name: str, params: dict, db: TheoremDB) -> dict:
     """Dispatch one tool by name; raises ValueError on unknown/bad input."""
     meta = TOOL_REGISTRY.get(name) or (_ for _ in ()).throw(
         ValueError(f"unknown tool {name!r}"))
-    return meta["handler"](params or {}, db)
+    try:
+        return meta["handler"](params or {}, db)
+    except RecursionError as e:
+        # F-H27: deep untrusted input must not surface an uncaught
+        # RecursionError through the JSON-RPC/MCP boundary.
+        raise ValueError("input too deep (RecursionError)") from e
 
 def _verify_statement(params: dict) -> dict:
     text = params.get("statement", "")

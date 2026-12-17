@@ -8,12 +8,29 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.49 — 2026-12-17
+
+- F-H18: Prime/Powerful actual-work sub-budget (PP_BUDGET) on top of
+  v0.6.48; 3 regression tests.
+- F-H26/F-H27: pre-parse bracket-depth cap (400) with clean ValueError;
+  iterative depth pre-check in `ast_nodes.from_dict`; `RecursionError` ->
+  clean ValueError / JSON-RPC -32602 at the API boundary; `search_counterexample`
+  depth guard. 7 regression tests (`tests/test_deep_input.py`).
+- Docs/web sync: counts 298/237; AGENT_PLAN_V9 masterplan added.
+- A18 fixes (6287f05) local/pending merge (deferred to v0.6.50 on conflict).
+- Tests: 237. Corpus: 298 Lean declarations.
+
 ## v0.6.48 — 2026-12-17
 
 - Hunt23: env-copy work charged in Sum/quantifier loops (F-H22),
   iterative free_variables + parse depth cap 400 (F-H23), negative
   Sum bounds guarded at API level (F-H24). F-H21 parser backtracking
   not reproduced at Runner (no parser rewrite). Tests: 227.
+  Corpus: 298 Lean declarations. Release v0.6.48 published
+  2026-12-17T04:50:46Z (6 assets); CI a91e2b1
+  49978342419/49978342470/49978827555 + 9d5090e
+  49979080448/49979080296/49979580487 success; attestation #22
+  (9d5090e).
 
 ## v0.6.47 — 2026-12-17
 
