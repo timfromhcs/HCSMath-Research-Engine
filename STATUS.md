@@ -1343,3 +1343,13 @@ Current evidence is the checkpoint at the top of this file and the
   then n1128+k45 (378) -> v0.6.110; n1152+k46 (380) -> v0.6.111. SorryDB live
   ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.109 pushed 5b66d8d, 376; n1128+k45 prep) — CURRENT
+
+- v0.6.109 (n≤1104 + k=44 bundle, 376/251/0.6.109) merged 5b66d8d and pushed;
+  CI/Packaging running, tag/release pending (G7).
+  Next prep n1128+k45 (378) -> v0.6.110: generator gen_n1128_k45.py written
+  (`erdos406_le_1128` + `erdos137_k45_le_180`); build/sweep/docs after release.
+  Queue: v0.6.110 = n1128+k45 bundle (378); then n1152+k46 (380) -> v0.6.111;
+  n1176+k47 (382) -> v0.6.112. SorryDB live ingestion still unverified; Q8
+  deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
