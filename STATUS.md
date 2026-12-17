@@ -467,3 +467,15 @@ Current evidence is the checkpoint at the top of this file and the
   REAUDIT33 + this addendum committed on main (see commit). origin/main
   was @ v0.6.59 (61ee05f) before this merge. A18 deferred.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (CI green @ a7779f1, v0.6.60 tag pending; k10b 85415ec + n88 prep) — CURRENT
+
+- CI + Packaging green @ a7779f1 (v0.6.60 content, 307/251/0.6.60); Auto Release
+  still only on 61ee05f (v0.6.59) — v0.6.60 TAG/RELEASE pending (G7).
+  `agent/lead-erdos137-k10b` @ 85415ec: `erdos137_k10_le_180` (k=10, 1 ≤ n ≤ 180;
+  header updated), build/sweep/self_audit green (308/251/0.6.60).
+  `agent/lead-erdos406-n88` (from 3ac0bd7): `erdos406_le_88` (n ≤ 72 -> n ≤ 88,
+  89 decidable cases + omega; header updated), build/sweep green (308),
+  README 308 + CHANGELOG Unreleased synced, self_audit 308/251/0.6.60 OK.
+  Awaiting v0.6.60 release -> merge k10b/bump 0.6.61/push, then n88/bump 0.6.62/push.
+  Queue: k=11 or n≤104. SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
