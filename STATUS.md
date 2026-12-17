@@ -350,3 +350,25 @@ Current evidence is the checkpoint at the top of this file and the
   (proved via interior+final implication, or explicitly descoped).
 - Blockers unchanged: GitHub Discussions disabled (Tim, Settings);
   Pantograph no v4.36.0 build upstream.
+
+## Checkpoint 2026-12-17 (v0.6.49/v0.6.50 releases, Q0/Q1, AGENT_PLAN_V9) — CURRENT
+
+- v0.6.49 released 2026-12-17T05:39:10Z (F-H18 PP_BUDGET + F-H26/F-H27
+  API depth caps; 237 tests; merge `1b29e03`; self_audit
+  298/237/0.6.49; sweep 298).
+- v0.6.50 released 2026-12-17T05:42:59Z (Q1: `erdos373_six_factor_two`
+  6! = 5!·3!; the ≤6 non-existence claim is FALSE — header corrected to
+  ≤5; corpus 299; merge `0e1915d`; self_audit 299/237/0.6.50; sweep 299;
+  full lake build 18300 green; leanchecker HCSMath.Erdos373 exit 0).
+- A18 (`6287f05`) deferred to v0.6.51 (merge conflicts in
+  README/V1_GATE_STATUS/web/data.json; no force; circuit-break deferral
+  recorded).
+- AGENT_PLAN_V9.md added 2026-12-17: multi-stable roadmap (Stable-A
+  v0.7.0, Stable-B v1.0.0, Stable-C v1.4.0, Stable-D v2.0.0), HARD gates
+  G1–G14 (added G13 release integrity, G14 prize-proof scope),
+  build/test/fix loop, queue Q0–Q15, sources. 3-minute reminder
+  automation active (reminder only, not a wait).
+- Next: re-audit19/20 on v0.6.50; Q1 next candidates (Erdos1004 k=8,
+  Erdos137 k=7, Erdos406 n≤40); SorryDB live ingestion still unverified;
+  Q8 deploy decision pending; F-H28 not demonstrated.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
