@@ -8,6 +8,16 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.40 — 2026-12-17
+
+- Re-audit round 14 fixes (A14-2..A14-6; A14-1 = hunt16 t4/t5, fixed
+  in v0.6.39): freeze extractor fails closed on unbalanced/missing
+  terminator, ingest trust-boundary (sorryAx/unsafe/native_decide,
+  None fields, http(s) URLs, SorryDB assume-incomplete), pipeline
+  fidelity gate (no refute/close on mismatch, warning logged),
+  tolerant attempts reader (non-record JSON = corrupt), AST-stable
+  printer parenthesization + fuzz AST-equality. Tests: 217.
+
 ## v0.6.39 — 2026-12-17
 
 - Hunt16 fixes (A14-1/A14-2): quantifier bodies scanned collect-all —
