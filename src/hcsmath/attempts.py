@@ -32,7 +32,17 @@ def statement_hash(text: str) -> str:
 
 
 def append_attempts(path: str | Path, records: list[AttemptRecord]) -> int:
-    """Append records as JSONL; returns how many were written."""
+    """Append records as JSONL; returns how many were written.
+
+    Auditor A16-4: field types are validated — a wrong-typed record
+    raises TypeError instead of poisoning the log for readers.
+    """
+    for r in records:
+        for field in ("statement_hash", "tactic", "outcome", "source", "detail"):
+            if not isinstance(getattr(r, field), str):
+                raise TypeError(f"AttemptRecord.{field} must be str")
+        if not isinstance(r.depth, int) or isinstance(r.depth, bool) or r.depth < 0:
+            raise TypeError("AttemptRecord.depth must be a non-negative int")
     p = Path(path)
     p.parent.mkdir(parents=True, exist_ok=True)
     with p.open("a", encoding="utf-8") as f:
@@ -62,9 +72,14 @@ def read_attempts_tolerant(path: str | Path) -> tuple[list[dict], int, bool]:
     p = Path(path)
     if not p.is_file():
         return [], 0, False
+    try:
+        text = p.read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        # Auditor A16-4: invalid UTF-8 is one corrupt log, not a crash.
+        return [], 1, True
     out: list[dict] = []
     corrupt = 0
-    for line in p.read_text(encoding="utf-8").splitlines():
+    for line in text.splitlines():
         line = line.strip()
         if not line:
             continue
@@ -88,7 +103,8 @@ def _valid_record(rec: dict) -> bool:
         if field in rec and not isinstance(rec[field], str):
             return False
     depth = rec.get("depth")
-    return depth is None or (isinstance(depth, int) and not isinstance(depth, bool))
+    return depth is None or (isinstance(depth, int)
+                             and not isinstance(depth, bool) and depth >= 0)
 
 
 def _clamp_limit_offset(limit, offset, default_limit=50, max_limit=200):
@@ -125,9 +141,10 @@ def summarize_campaign(path: str | Path) -> dict:
         "generated_from": total,
         "close_rate_overall": (round(closed / total, 4) if total else 0.0),
         "closed": closed,
-        "note": "Closed = REPL reported zero goals during search. "
-                "Candidate only - not formally verified until kernel "
-                "check + axiom audit pass.",
+        "note": "Closed = REPL zero-goals OR bounded-search closed "
+                "(unwarned, fidelity-ok falsification; see detail "
+                "prefix bounded_refutation:). Candidate only - not "
+                "formally verified until kernel check + axiom audit pass.",
     }
 
 

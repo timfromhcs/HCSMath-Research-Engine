@@ -84,7 +84,10 @@ def build_research_handlers(
                 and ce.get("fidelity_ok") is True)
             else "goals"
         )
-        detail = ce.get("warning") or ce["status"]
+        # Auditor A16-3: bounded-search "closed" is labelled as such
+        # in detail, distinct from REPL zero-goals "closed".
+        detail = (f"bounded_refutation:{ce['status']}" if outcome == "closed"
+                  else ce.get("warning") or ce["status"])
         if ce.get("fidelity_ok") is False:
             detail = f"fidelity_mismatch: {detail}"
         rec = AttemptRecord(

@@ -61,10 +61,17 @@ def ingest_lean_conjecture(
     """Ingest a Lean 4 statement with provenance and trust-boundary audit."""
     title = _require_non_empty(title, "title")
     source_url = _require_non_empty(source_url, "source_url")
-    # Auditor A14-3: provenance URL must be http(s), not any string.
-    if urlparse(source_url).scheme not in ("http", "https"):
-        raise ValueError("source_url must be an http(s) URL")
+    # Auditor A14-3/A16-2: provenance URL must be http(s) with a host.
+    parsed_url = urlparse(source_url)
+    if parsed_url.scheme not in ("http", "https") or not parsed_url.netloc:
+        raise ValueError("source_url must be an http(s) URL with a host")
     date_checked = _require_non_empty(date_checked, "date_checked")
+    # Auditor A16-2: date_checked must be an ISO calendar date.
+    try:
+        import datetime as _dt
+        _dt.date.fromisoformat(date_checked)
+    except ValueError:
+        raise ValueError("date_checked must be an ISO date (YYYY-MM-DD)") from None
     if not isinstance(lean_source, str) or not lean_source.strip():
         raise ValueError("lean_source must be a non-empty string")
     if origin not in VALID_ORIGINS:
@@ -89,7 +96,8 @@ def ingest_lean_conjecture(
         try:
             parsed_ast = parse_lean(proposition_text)
             prop_hash = proposition_hash(parsed_ast)
-        except ValueError:
+        except (ValueError, AttributeError, TypeError):
+            # Auditor A16-2: non-string proposition_text must not crash.
             parsed_ast = None
 
     return IngestedTarget(
@@ -118,7 +126,8 @@ def ingest_sorrydb_task(task: dict) -> IngestedTarget:
     source_url = _require_non_empty(task.get("source_url"), "source_url")
     date_checked = _require_non_empty(task.get("date_checked"), "date_checked")
     line = task.get("line")
-    title = f"{repo}:{file_path}" + (f"#L{line}" if isinstance(line, int) else "")
+    title = f"{repo}:{file_path}" + (
+        f"#L{line}" if isinstance(line, int) and not isinstance(line, bool) else "")
     return ingest_lean_conjecture(
         title=title,
         lean_source=decl,
@@ -133,7 +142,13 @@ def ingest_sorrydb_task(task: dict) -> IngestedTarget:
 
 
 def store_in_db(db: TheoremDB, target: IngestedTarget) -> TheoremRecord | None:
-    """Store an ingested target with a parsed AST in TheoremDB as CONJECTURE."""
+    """Store an ingested target with a parsed AST in TheoremDB as CONJECTURE.
+
+    Auditor A16-2 (recorded decision): provenance (source_url,
+    date_checked, statement_hash, has_sorry) lives on the
+    IngestedTarget, not in TheoremDB's record schema; with no parsed
+    AST there is nothing storeable, so this returns None by contract.
+    """
     if target.parsed_ast is None:
         return None
     return db.add(

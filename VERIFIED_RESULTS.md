@@ -814,6 +814,21 @@ at the end of the file is recorded here.
 - Remaining for v1.0.0 (human-gated): CI run/push, freeze window,
   SLSA attestations, coverage-by-CI. Local packaging is therefore
   partially evidenced, but v1.0.0 is not claimable.
+## 60f6a87 re-audit16 / v0.6.43+ (2026-12-17)
+- HEAD `60f6a87` on `agent/lead-a16-fixes` (1 commit after attestation
+  #17 `079d2d0`): re-audit16 A16-1..A16-5 residuals fixed — freeze-scan
+  failures recorded (no crash, duplicate/non-hex explicit), ingest
+  source_url/date_checked validation, attempts UTF-8/validation,
+  bounded-closed `bounded_refutation:` labelling, semantics tests
+  (Divides-by-zero, truncated Nat subtraction); generator depth≤2
+  documented as subset-only; `research/REAUDIT16_LEAD_2026-12-17.md`.
+- Local gates: build 18300 green (Lean unchanged); suite 220 OK
+  (1 skipped, 80.4 s, exit 0); sweep OK 298/298; self_audit
+  298/220/277 ok. leanchecker 19/19 replay at `441cc8d` (Lean
+  unchanged) running; CI 49961840337 green for v0.6.43, tag `v0.6.43`
+  at `4f7256f`, attestation #17 at `079d2d0`.
+- Earlier 285/215/f5a4ed2 receipts are historical/superseded.
+
 ## Final clean-tree verification (docs-only receipts through 5768517; final closeout 814b2a5; code HEAD 10ae85d, 2026-12-16)
 - Clean worktree at `055a295` (parent; full build/sweep/suite): full
   `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;
