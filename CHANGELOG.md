@@ -8,6 +8,16 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.37 — 2026-12-17
+
+- V8 integration branch merged: Erdos/Sidon/Green/Beal sub-lemma waves,
+  autonomous ingest + LoopRunner, attempts tracker, offline web badges,
+  packaging smokes (285 kernel-checked declarations, 215 tests).
+- Auditor round-13 fixes (A13-1..A13-4): freeze extractor `end` must be
+  stack-top/kind-consistent (fail-closed), both exists polarities named
+  in bound-coupling warnings, `⟨⟩` in proof-terminator depth, regression
+  tests. Hunt round 15 Runner-executed (6/6 targets as expected).
+
 ## v0.6.36 — 2026-12-16
 
 - Auditor round-12 fixes: freeze end-suffix component pop,
