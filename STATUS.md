@@ -23,6 +23,16 @@ v0.6.38 follow-up in the same pipeline.
 
 Checkpoint: **2026-12-17 (v0.6.43+ / `60f6a87`, re-audit16)** — HEAD `60f6a87` on `agent/lead-a16-fixes` (1 commit after attestation #17 `079d2d0`): re-audit16 A16-1..A16-5 residuals fixed (freeze-scan failures recorded, ingest URL/date validation, attempts UTF-8/validation, bounded-closed labelling, semantics tests), with `research/REAUDIT16_LEAD_2026-12-17.md`; base `079d2d0` v0.6.43, freeze v5 298-pin at `93def71` (A15-2 re-hash `a1453caaca8a8e74b2dc5164373ec039ce3896f29b1085b717ad032c854e185b`), A15-5 depth tests, hunt18 at `4f7256f`. Local: build 18300 green, suite 220 OK (1 skipped, 80.4 s, exit 0), sweep OK 298/298, self_audit 298/220/277 ok; leanchecker 19/19 replay at `441cc8d` (Lean unchanged through `60f6a87`) running; CI 49961840337 green for v0.6.43; tag `v0.6.43` at `4f7256f`; attestation #17 at `079d2d0`. Earlier 285/215/f5a4ed2 receipts are historical and superseded by this line.
 
+Checkpoint: **2026-12-17 (v0.6.44 / `0040299`, attestation #18)** — HEAD
+`0040299` on main (1 commit after `c545a6b`, v0.6.44 prep/merge,
+CI 49963472620 green; tag `v0.6.44` at `0040299`): attestation #18
+docs-only. Clean-tree verification: build 18300 green, self_audit
+298/220/269 clean, sweep OK 298/298, suite 220 OK (1 skipped, 121.6 s,
+exit 0); leanchecker 19/19 replay at `441cc8d` (Lean unchanged through
+`0040299`) completed FAILED empty; working-tree self_audit 298/220/277
+ok. Earlier 285/215/f5a4ed2/60f6a87 receipts are historical and
+superseded by this line.
+
 ## Wave status
 
 | Wave | Scope | Status |

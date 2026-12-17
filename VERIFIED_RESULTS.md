@@ -829,6 +829,16 @@ at the end of the file is recorded here.
   at `4f7256f`, attestation #17 at `079d2d0`.
 - Earlier 285/215/f5a4ed2 receipts are historical/superseded.
 
+## 0040299 v0.6.44 / attestation #18 / clean-tree (2026-12-17)
+- HEAD `0040299` on main (1 commit after `c545a6b`, v0.6.44 prep/merge,
+  CI 49963472620 green; tag `v0.6.44` at `0040299`): attestation #18
+  docs-only (0.6.44 CI wheel exit 0).
+- Clean-tree gates: build 18300 green; self_audit 298/220/269 clean;
+  sweep OK 298/298; suite 220 OK (1 skipped, 121.6 s, exit 0).
+  leanchecker 19/19 replay at `441cc8d` (Lean unchanged) completed
+  FAILED empty. Working-tree self_audit 298/220/277 ok.
+- Earlier 285/215/f5a4ed2/60f6a87 receipts are historical/superseded.
+
 ## Final clean-tree verification (docs-only receipts through 5768517; final closeout 814b2a5; code HEAD 10ae85d, 2026-12-16)
 - Clean worktree at `055a295` (parent; full build/sweep/suite): full
   `lake build` 18300 jobs green; `self_audit` 285/215/260 clean;
