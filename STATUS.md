@@ -1371,3 +1371,12 @@ Current evidence is the checkpoint at the top of this file and the
   Queue: v0.6.111 = n1152+k46 bundle (380); then n1176+k47 (382) -> v0.6.112.
   SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.111 merged n1152+k46, 380; n1176/k47 queue) — CURRENT
+
+- v0.6.111 (n≤1152 + k=46 bundle, 380/251/0.6.111) merged in this merge
+  (branch agent/lead-erdos406-n1152-k46: `erdos406_le_1152` +
+  `erdos137_k46_le_180`); v0.6.110 was merged
+  (tag PENDING_SHA/TIME; 378/251/0.6.110), release pending CI. Queue: v0.6.111
+  bundle (380); then n1176+k47 (382) -> v0.6.112; n1200+k48 (384) -> v0.6.113.
+  SorryDB live ingestion still unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
