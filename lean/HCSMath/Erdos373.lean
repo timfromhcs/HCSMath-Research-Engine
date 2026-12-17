@@ -12,7 +12,8 @@
   - Scope of this file: exact factorial divisibility/monotonicity
     lemmas, the infinite trivial family, known non-trivial examples
     (n=9, 10, 16), and non-existence of 2-factor solutions for
-    2 ≤ n ≤ 6 ONLY. Erdős #373 is NOT solved here.
+    2 ≤ n ≤ 5 ONLY. n=6 is an explicit exception: 6! = 5!·3!
+    (`erdos373_six_factor_two`). Erdős #373 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos373.lean
 -/
 
@@ -106,6 +107,12 @@ theorem erdos373_no_two_factor_le_5 :
       (List.range n).all (fun a =>
         (List.range (a + 1)).all (fun b =>
           !(2 ≤ b && a < n && fact373 n == fact373 a * fact373 b)))) = true := by
+  decide
+
+/-- Explicit exception to the ≤6 extension: 6! = 5!·3! is a genuine
+    2-factor solution (nontrivial, not of the (m!)! = m!(m!-1)! form). -/
+theorem erdos373_six_factor_two :
+    fact373 6 = fact373 5 * fact373 3 := by
   decide
 
 end HCSMath

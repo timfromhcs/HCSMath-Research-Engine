@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## Unreleased (Q1: Erdos373 n=6 two-factor exception, on top of v0.6.49)
+
+- `erdos373_six_factor_two`: 6! = 5!·3! documented as an explicit
+  exception; the ≤6 non-existence claim is FALSE (decide), so the header
+  was corrected to 2 ≤ n ≤ 5. Corpus 299. Tests: 237.
+
 ## v0.6.49 — 2026-12-17
 
 - F-H18: Prime/Powerful actual-work sub-budget (PP_BUDGET) on top of
