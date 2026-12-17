@@ -738,3 +738,11 @@ Current evidence is the checkpoint at the top of this file and the
   (tag ebb0e62, 09:59:27Z; 325/251/0.6.75). Queue: next n≤336 or k=20
   -> v0.6.77. SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-17 (v0.6.77 merged n336+k20 bundle, 328; n360/k21 queue) — CURRENT
+
+- v0.6.77 (n≤336 + k=20 bundle, 328/251/0.6.77) merged in this merge
+  (k20 branch f59e019 `erdos137_k20_le_180` + le_336 from main @ 839b4f6);
+  v0.6.76 was released (tag 8eeccfd, 10:04:29Z; 326/251/0.6.76).
+  Queue: next n≤360 or k=21 -> v0.6.78. SorryDB live ingestion still
+  unverified; Q8 deploy pending.
+- No v1.0.0/v2.0.0/prize claims. No external publishing.
