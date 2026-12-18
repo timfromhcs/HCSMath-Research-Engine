@@ -1695,6 +1695,25 @@ Current evidence is the checkpoint at the top of this file and the
 - **hunt176 (translator.py) report pending**; next disposition batch on
   receipt. Q-V10-1 remains `ci_infra` blocked; no release; decision a-d
   still requested from Tim/owner (7842561511).
+## Addendum 2026-12-18T14:45Z (stack 6139ec2b non-Lean gate green; prep abort noted) CURRENT
+
+- **Stack review at committed tip `6139ec2b`** (F-H160..F-H171 loop_once +
+  graphics hardening, 36 tests, counts 562): clean worktree
+  `lead-review-6139ec2b` -> `self_audit` ok 380/562/0.6.111 (329 files);
+  **562 Python tests OK (skipped=7, 75s)**. Diff vs main: 0 `.lean`/
+  lakefile/manifest changes, but the old pre-split `ci.yml` (no
+  `lean-core`, no installer SHA, no `persist-credentials: false`) -> any
+  merge must re-apply the CI split (or merge main into the stack first).
+  The parallel Lead is implementing F-H160+ on this branch; pin 6139ec2b
+  for review, do not commit/duplicate their work.
+- **Prep build abort:** the `2a52519` (382) local build reached
+  `[18290/18300] Building HCSMath.Erdos406` (1037s) and was aborted by an
+  operator `Stop-Process` (exit 4294967295) - **not a code failure**;
+  ~10 modules remained. Parallel M112 `859ac4ed` and our ci-base `b9003f51`
+  remain the v0.6.112 candidates; no push until CI green/owner decision.
+- **hunt176 (translator.py) report pending**; disposition batch 3 on
+  receipt. Q-V10-1 still `ci_infra` blocked; no release; decision a-d
+  requested from Tim/owner (7842561511).
 ## Addendum 2026-12-18T14:25Z (parallel local commit 700d6c75/M548; prep build running) CURRENT
 
 - **Parallel local commit `700d6c75`** (not pushed): local pipeline M545–M548
