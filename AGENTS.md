@@ -56,8 +56,16 @@ agent continuity/key hygiene G21, claim freshness G22), the recorded CI
 exit-143 root cause (`research/CI_ROOT_CAUSE_2026-12-18.md`), a measured
 hardware profile, a trust-leveled tooling routing table, agent protocol
 v2 with a new Lead key, and queue Q-V11-0..34. See
-[AGENT_PLAN_V11.md](AGENT_PLAN_V11.md). The hard rules above and
-below remain unchanged and override both
+[AGENT_PLAN_V11.md](AGENT_PLAN_V11.md).
+
+**V12 (2026-12-18) supersedes the execution order of V4–V11** and is the
+active masterplan: horizon **v6.0.0**, HARD GATES v5 G1–G26 (adds
+prize-trace G23, formalization fidelity G24, bounty/eligibility honesty
+G25, attribution G26), the problem strategy (finite sub-lemmas,
+formalization of known results, finite-in-disguise refutation), five
+self-healing loops, the code-shortcut map, the 24-question register and
+queue Q-V12-0..35. See [AGENT_PLAN_V12.md](AGENT_PLAN_V12.md). The hard
+rules above and below remain unchanged and override both
 plans. Repo invariants are also enforced mechanically by
 `scripts/self_audit.py` in tests/CI.
 

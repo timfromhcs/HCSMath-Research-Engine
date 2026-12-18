@@ -36,6 +36,18 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          # F-H217 (2026-12-18): on a workflow_run event the default checkout is
+          # the default-branch HEAD, which may be *newer* than the commit CI
+          # validated. Pin the release to the exact tested commit; a manual
+          # dispatch keeps the ref that was dispatched.
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+      - name: Verify checkout matches the validated commit
+        run: |
+          echo "checked-out: $(git rev-parse HEAD)"
+          if [ "${{ github.event_name }}" = "workflow_run" ]; then
+            test "$(git rev-parse HEAD)" = "${{ github.event.workflow_run.head_sha }}" \
+              || { echo "::error::release checkout does not match the CI head_sha"; exit 1; }
+          fi
       - name: Read VERSION and check tag
         id: ver
         run: |

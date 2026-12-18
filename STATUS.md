@@ -1709,3 +1709,37 @@ Current evidence is the checkpoint at the top of this file and the
   (encrypted + signed), T4 claimed. No push/tag/release from the helper.
 - No v1.0.0/v2.0.0/prize claims. No external publishing beyond the standing
   auto-release line.
+
+## Addendum 2026-12-18T20:40Z (Plan V12 bis v6.0.0, Prize-Landscape, F-H217) CURRENT
+
+- **Plan V12 aktiv** (`AGENT_PLAN_V12.md`): ersetzt die Ausführungsreihenfolge von
+  V4–V11, Horizont **v6.0.0** (neu: v4.0 „Proof Factory", v5.0 „Bounty-Ready",
+  v6.0 „Autonomous Research Engine"). Neue Gates **G23 Prize-Trace**, **G24
+  Formalization-Fidelity** (Beweis-Schritt → Lean-Deklaration-Mapping), **G25
+  Bounty/Eligibility-Honesty**, **G26 Attribution**. Enthält Problem-Strategie
+  (A: endliche Sub-Lemmata, B: Formalisierung *bekannter* Lösungen, C:
+  finite-in-disguise-Refutation), Code-Shortcut-Map, fünf Self-Healing-Loops
+  (A Build/CI, B Parser/Fidelity, C Claim-Freshness, D Release-Integrität, E
+  Research/Prize-Watch), 24-Fragen-Register, Queue Q-V12-0..35.
+- **Neues Preis-Programm gefunden und dokumentiert (G23-Baseline):**
+  **Justin Sun Prize** (est. 2026, `hejustinsun.com/prize`, Seite publiziert
+  2026-12-16): USD 1.000.000 pro Pinnacle-Problem (RH, P/NP, BSD, Hodge, NS,
+  Yang–Mills, Global Langlands), Bounty-Liste auf MathDB, **Einreichung per
+  GitHub-PR mit vollständigem Lean-Beweis**, ausdrücklich **keine Unterscheidung
+  Mensch/KI**, „proved, then paid", öffentliche Review-Periode; Laureaten
+  2026-10-05 für #650/#369/#457/#469/#1044/#1196 (Sekundärquelle Cointelegraph).
+  Formalisierung ist damit ein **erstklassiges** Deliverable → Strategie B.
+  Details: `research/PRIZE_LANDSCAPE_2026-12-18.md`. Keine Einreichung ohne
+  menschliche Freigabe; Labels nur `potentially_eligible_pending_review`.
+- **Formal-Conjectures-Stand (2026-12-18):** 6.078 Statements, 2.314 offen,
+  2.172 formal bewiesen; Erdős 1.104 Dateien / 4.255 Statements; Millennium
+  5 Dateien / 34 Statements. Erdős-Preisindex: USD 59.733, 1.107 Probleme bei $0.
+- **F-H217 gefixt** (Q-V12-1): `auto-release.yml` checkt jetzt exakt den
+  `workflow_run.head_sha` aus (nicht den Default-Branch-HEAD) und prüft per
+  Assertion, dass der ausgecheckte Commit dem validierten CI-Commit entspricht.
+  Damit kann ein Tag nie mehr auf einen ungetesteten Commit zeigen.
+- Offene Entscheidungen, die Kategorie-B-Arbeit blockieren: OQ-14 (Ziel mit
+  publizierter Lösung *ohne* existierende Lean-Formalisierung), OQ-15 (akzeptiert
+  der Preis Dritt-Formalisierungen?), OQ-19 (genügt `omega`/`decide`?),
+  OQ-20 (Nachweis „keine bestehende Formalisierung").
+- Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation.
