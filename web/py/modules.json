@@ -13,6 +13,7 @@
   "fidelity.py",
   "ingest.py",
   "kernel.py",
+  "kernel_check.py",
   "mcp_server.py",
   "mutations.py",
   "pipeline.py",
