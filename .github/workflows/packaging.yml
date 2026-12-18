@@ -25,6 +25,8 @@ jobs:
       attestations: write
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -56,23 +58,40 @@ jobs:
   repl-smoke:
     name: Build pinned Lean REPL and smoke probe
     runs-on: ubuntu-latest
+    # F-H208/F-H215 (2026-12-18): the previous job built the REPL (which
+    # depends on Mathlib) from source without `lake exe cache get` in
+    # third_party/repl, so it spent ~54 min compiling Mathlib and failed
+    # (run 50235883488, 05:55:42Z..06:49:43Z). Oleans are now fetched for
+    # both projects and the job is time-bounded so it fails loudly instead
+    # of silently burning the runner.
+    timeout-minutes: 50
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: leanprover-community/repl
           ref: 1b9fdf8ab81e52ba8651207c07e405129de2ffbe
           path: third_party/repl
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install elan with the pinned toolchain
+      - name: Cache elan toolchains and Lake packages
+        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            ~/.elan
+            lean/.lake
+            third_party/repl/.lake
+          key: lean-repl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}
+      - name: Install elan (SHA-pinned installer) with the pinned toolchain
         run: |
           TOOLCHAIN="$(cat lean/lean-toolchain)"
-          if [ ! -x "$HOME/.elan/bin/elan" ]; then
-            curl -sSf https://elan.lean-lang.org/elan-init.sh \
-              | sh -s -- -y --default-toolchain "$TOOLCHAIN"
-          fi
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o /tmp/elan-init.sh
+          echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
+          sh /tmp/elan-init.sh -y --default-toolchain "$TOOLCHAIN"
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Verify REPL toolchain pin matches this repo
         run: |
@@ -80,23 +99,20 @@ jobs:
           OUR_TC="$(cat lean/lean-toolchain)"
           echo "repl=$REPL_TC ours=$OUR_TC"
           test "$REPL_TC" = "$OUR_TC"
-      - name: Build REPL
+      - name: Fetch oleans and build REPL (memory-bounded)
         working-directory: third_party/repl
-        run: lake build
-      - name: Cache elan toolchains and Lake packages
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
-        with:
-          path: |
-            ~/.elan
-            lean/.lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml') }}
-          restore-keys: |
-            lean-${{ runner.os }}-
-      - name: Build this project including Mathlib oleans
-        working-directory: lean
+        timeout-minutes: 30
         run: |
-          lake exe cache get
+          lake exe cache get || echo "note: repl cache get not applicable (no Mathlib cache exe)"
           lake build
+      - name: Fetch Mathlib oleans for this project
+        working-directory: lean
+        timeout-minutes: 20
+        run: lake exe cache get
+      - name: Build this project (Mathlib oleans cached)
+        working-directory: lean
+        timeout-minutes: 40
+        run: lake build
       - name: Run REPL smoke probe through the adapter
         env:
           PYTHONPATH: src
@@ -122,6 +138,8 @@ jobs:
     runs-on: windows-latest
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
