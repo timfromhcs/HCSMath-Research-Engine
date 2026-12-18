@@ -1477,12 +1477,12 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M532 (0.6.442–0.6.532, 1042–1222) prep/final
+- **Local pipeline:** M442–M538 (0.6.442–0.6.538, 1042–1234) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
-## Addendum 2026-12-18T06:00Z (hunt80-82 findings; CI rerun; stack dirty) CURRENT
+## Addendum 2026-12-18T05:48Z (hunt80-82 findings; CI rerun; stack dirty) CURRENT
 
 - **Main Python gate green:** 251 tests OK (skipped=1, 124.7s) on `4ba1860`;
   `self_audit` ok 380/251/0.6.111, 323 files, 0/0. (Log:
@@ -1517,7 +1517,7 @@ Current evidence is the checkpoint at the top of this file and the
 - **Decisions still open:** tag surgery for v0.6.109 (human-gated); Q8 Vercel
   deploy; SorryDB live ingestion vs `unverified`; merge-vs-hold of the moving
   hardening stack at a pinned committed tip.
-## Addendum 2026-12-18T06:10Z (claim posted; stack snapshot; rerun attempt 2; gate112) CURRENT
+## Addendum 2026-12-18T05:52Z (claim posted; stack snapshot; rerun attempt 2; gate112) CURRENT
 
 - **Q-V10-1/2 claim posted and signature-verified:** Lead clearsigned comment
   7831659623 on issue #1 (claim for the CI exit-143 diagnosis and the

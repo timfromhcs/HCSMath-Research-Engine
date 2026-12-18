@@ -317,7 +317,7 @@ Until then, version claims stay at the actual released state; nothing in this pl
 
 ---
 
-## Status addendum 2026-12-18T06:00Z
+## Status addendum 2026-12-18T05:48Z
 
 - Main Python gate green: 251 tests OK (skipped=1, 124.7s) on `4ba1860`;
   `self_audit` ok 380/251/0.6.111 (323 files, 0/0).
