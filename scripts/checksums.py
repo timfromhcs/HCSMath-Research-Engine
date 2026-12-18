@@ -46,12 +46,26 @@ def write_checksums(files, out: Path) -> Path:
         p = Path(f)
         if not p.is_file():
             raise FileNotFoundError(f"artifact not found: {p}")
-        if "\n" in p.name or "\r" in p.name:
-            raise ValueError(f"filename contains newline, refusing: {p!r}")
         rel = os.path.relpath(p.resolve(), base)
+        # F-H674 (SHWTY T2): a newline anywhere in the *relative path* (not just
+        # the basename) would inject extra manifest lines.
+        if "\n" in rel or "\r" in rel:
+            raise ValueError(f"artifact path contains newline, refusing: {p!r}")
+        # F-H674: generate/verify symmetry - only emit entries that the verifier
+        # would accept (contained in base or in an allowlisted sibling dir).
+        if not _contained(p, base):
+            raise ValueError(
+                f"artifact escapes the artifact roots and would fail "
+                f"verification: {p!r} -> {rel!r}")
         lines.append(f"{sha256_file(p)}  {Path(rel).as_posix()}")
+    if not lines:
+        raise ValueError("refusing to write an empty manifest")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    # F-H674: atomic write - a crash can no longer leave a truncated manifest
+    # that verifies a subset of the artifacts.
+    tmp = out.with_name(out.name + ".tmp")
+    tmp.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    os.replace(tmp, out)
     return out
 
 
@@ -88,6 +102,7 @@ def verify_checksums(manifest: Path, strict: bool = False,
     except UnicodeDecodeError as e:
         return [f"manifest is not valid UTF-8: {e}"]
     entries = 0
+    seen: dict[str, str] = {}
     for raw in text.splitlines():
         line = raw.strip()
         if not line or line.startswith("#"):
@@ -104,6 +119,14 @@ def verify_checksums(manifest: Path, strict: bool = False,
         if not _HEX64.match(expected):
             failures.append(f"malformed digest for {rel!r}")
             continue
+        # F-H674: a duplicate entry could hide a second, different digest.
+        if rel in seen:
+            if seen[rel] != expected:
+                failures.append(f"conflicting duplicate entry: {rel}")
+            else:
+                failures.append(f"duplicate entry: {rel}")
+            continue
+        seen[rel] = expected
         rel_path = Path(rel)
         # Auditor C-R1: Windows drive-relative "C:foo" is not is_absolute()
         # on POSIX paths but escapes on Windows - reject any drive part.
