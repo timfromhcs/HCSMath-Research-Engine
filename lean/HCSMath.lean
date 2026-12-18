@@ -30,6 +30,11 @@ import HCSMath.Imo2010P4
 import HCSMath.Imo2010P4Complex
 import HCSMath.Imo2010P4Bridge
 import HCSMath.Erdos406
+import HCSMath.Erdos406B
+import HCSMath.Erdos406C
+import HCSMath.Erdos406D
+import HCSMath.Erdos406E
+import HCSMath.Erdos406F
 import HCSMath.Erdos137
 import HCSMath.Erdos373
 import HCSMath.Erdos1004

@@ -18,6 +18,12 @@ copied from GitHub Actions logs fetched with `gh run view --log`.
 | F8 | The same signature (exit 143, "Built HCSMath.Erdos137", no compile error) occurred in runs `50218720132` and `50200292681`. This is a **recurring pattern**, not a one-off flake. | STATUS addenda + prior logs |
 | F9 | Packaging run `50235883488` also failed: `Build pinned Lean REPL and smoke probe` ran 05:55:42 → 06:49:43 (**54m01s**). The job checked out `leanprover-community/repl` and ran `lake build` in it **without `lake exe cache get`**, i.e. it rebuilt Mathlib from source. | job record + `.github/workflows/packaging.yml` (pre-fix) |
 | F10 | Because the Lean job dies before completion, `actions/cache`'s post-step never saves `lean/.lake`; that is why F3 repeats on every subsequent run (self-reinforcing cold cache). | F2/F3 + cache action semantics |
+| F11 | **Measured locally (2026-12-18, pinned 4.36.0, Mathlib-free module):** `lean lean/HCSMath/Erdos406.lean` at the pre-extension state exits 0 in **324 s** wall; the extended `n <= 1176` state runs with a **peak working set of ~13.7 GB** for the single Lean process (measured via `Get-Process` on the same module; CPU time ~1,528 s over ~5 min wall, i.e. multi-threaded elaboration). | local runs `%TEMP%\opencode\erdos406_baseline.log` and `erdos406_1176.log` |
+
+F11 is the missing number: the heavy module alone approaches the 16 GB class
+runner's memory. It also explains why a *parallel* build dies and a *sequential*
+build has a realistic chance: with one module at a time the 13.7 GB peak is not
+stacked on top of Mathlib-loading sibling processes.
 
 ## 2. Causal chain (best supported explanation)
 

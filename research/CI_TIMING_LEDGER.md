@@ -1,0 +1,73 @@
+# CI timing & flake ledger
+
+Gate: **G19** (failure capture) / **G20** (capacity honesty) / **G22** (freshness).
+Append-only. One row per workflow run that reached a conclusion. Times are UTC
+as reported by the GitHub API; durations are derived from job `startedAt` /
+`completedAt`. A `cancelled` run is **not** evidence of green or red.
+
+Generator (manual until Q-V11-20 lands):
+`gh run list --limit 20 --json databaseId,name,status,conclusion,headSha,createdAt,updatedAt`
+
+## 2026-12-18
+
+| Run | Workflow | Commit | Conclusion | Window (UTC) | Duration | Notes |
+|---|---|---|---|---|---|---|
+| 50200292681 | CI | `84d1b37` | failure | 01:20:34 → 02:45:21 | ~85 min | exit 143 in the Lean job; runner restart signature |
+| 50200292694 | Packaging | `84d1b37` | failure | 01:20:34 → 01:32:10 | ~12 min | exit 143 |
+| 50218720132 | CI (dispatch) | `4ba1860` | cancelled | 03:38:48 → 05:53:39 | ~135 min | rerun; Lean job kept a stale `updatedAt`; no conclusion |
+| 50220373495 | Auto Release | `4ba1860` | skipped | 03:52:11 | — | CI not green |
+| 50235883488 | Packaging | `f0a8f92` | failure | 05:55:19 → 06:49:44 | ~54 min | `repl-smoke` built Mathlib from source (no oleans), 54m01s |
+| 50235883539 | CI | `f0a8f92` | failure | 05:55:19 → 06:07:49 | ~12 min | Lean job 12m21s, exit 143 after `Built HCSMath.Erdos137`, cold cache (`Cache not found`) |
+| 50356407276 | Packaging | `2420bd6` | cancelled | 18:04:45 → 18:13:52 | ~9 min | superseded by the next push (concurrency `cancel-in-progress`) |
+| 50356407372 | CI | `2420bd6` | cancelled | 18:04:46 → 18:13:53 | ~9 min | attempt 3 of the exit-143 slice was **cancelled**, not failed — no verdict on the fix |
+| 50358045096 | CI | `4d7d885` | in progress | 18:13:35 → | — | docs-only diff on top of `2420bd6`; same Lean content, so this run carries the verdict |
+| 50358045312 | Packaging | `4d7d885` | in progress | 18:13:35 → | — | repl-smoke with olean cache |
+| 50358107534 | Auto Release | `4d7d885` | skipped | 18:13:55 | — | correct: CI not concluded |
+
+### 2026-12-18T18:24Z — attempt 3 verdict (`50358045096`, commit `4d7d885`)
+
+| Job | Conclusion | Window | Note |
+|---|---|---|---|
+| Python tests (Linux) | success | 18:14:00–18:14:22 | |
+| Python tests (Windows) | success | 18:13:54–18:14:25 | |
+| Lean core (no Mathlib) | success | 18:14:00–18:14:24 | |
+| sorry/admit audit | success | 18:13:59–18:14:03 | |
+| **Lean build** | **failure** | 18:13:59–18:24:39 | **exit 143** after `== build HCSMath.Erdos406 (t+120s, free before:)` at 18:17:15, i.e. 7m21s into the single heavy module |
+
+The sequential strategy worked as designed for the other 22 modules (all built
+in 120 s, cache got fetched, `free -m` telemetry present: 15,700 MB total /
+13,370 MB available before `Erdos406`). The single remaining module exceeded the
+runner. Local measurement of the same module: **~13.2–13.7 GB peak RSS**
+(`%TEMP%\opencode\erdos406_*.log`).
+
+**New information (why this is not a blind retry):** `Erdos406.lean` enumerated
+*every* case 0..N inside each of its 53 theorems (O(N²) proof terms, 6,645
+lines). Rewriting all theorems to the already-used incremental pattern (new
+cases + previous theorem) is statement-preserving (frozen statement hashes
+unchanged) and reduces the module to 1,860 lines. Attempt 4 tests exactly that.
+
+## Structural finding (F-H216, new)
+
+`concurrency: {group: ci-${{ github.ref }}, cancel-in-progress: true}` combined
+with a cold cache and a 10–45 min Lean build means **every push on `main`
+restarts the Lean gate from zero and destroys the previous verdict**. Consequences:
+
+1. A single-commit verdict is only obtainable if nobody pushes while CI runs —
+   impossible for a loop that works continuously.
+2. The cache is never saved when runs are cancelled mid-build, so the cold-cache
+   chain (see `research/CI_ROOT_CAUSE_2026-12-18.md`) is sustained by the
+   concurrency policy itself.
+3. Any "green CI" claim becomes a race rather than a property.
+
+Fix (Q-V11-1b): cancel superseded runs only for `pull_request`; pushes to
+`main` **queue** instead (`cancel-in-progress: ${{ github.event_name == 'pull_request' }}`).
+GitHub keeps one pending run per group and cancels the older *pending* run, so
+queueing does not pile up. Additionally: batch pushes so that one push carries a
+whole slice.
+
+## Rules (unchanged from plan §8.3)
+
+- An unexplained exit 143 is a P0.
+- Two consecutive identical failures block the release train.
+- A timing regression > 30% for a job triggers a capacity review.
+- Nothing is released on a cancelled or skipped run.

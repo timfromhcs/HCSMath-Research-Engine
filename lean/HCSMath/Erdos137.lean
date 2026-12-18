@@ -3,11 +3,11 @@
   sub-lemmas for Erdős Problem #137.
 
   Statement fidelity record (per AGENTS.md rule 8 & AGENT_PLAN_V7):
-  - Source: https://erdosproblems.com/137 (checked 2026-12-16)
+  - Source: https://erdosproblems.com/137 (checked 2026-12-18)
   - Verbatim conjecture: "Can the product of k ≥ 3 consecutive integers
     ever be powerful?" (A positive integer n is powerful if p^2 ∣ n for
     every prime p ∣ n.)
-  - Status of full conjecture: OPEN (2026-12-16).
+  - Status of full conjecture: OPEN (2026-12-18).
   - Scope of this file: fast O(sqrt n) powerful-number predicate,
     coprimality lemmas for consecutive integers, and exact finite
     non-existence for k=3 (1 ≤ n ≤ 30), k=4 (1 ≤ n ≤ 12), k=5
@@ -15,7 +15,7 @@
     (1 ≤ n ≤ 160), k=10 (1 ≤ n ≤ 180), k=11 (1 ≤ n ≤ 180), k=12
     (1 ≤ n ≤ 180), k=13 (1 ≤ n ≤ 180), k=14 (1 ≤ n ≤ 180), k=15
     (1 ≤ n ≤ 180), k=16 (1 ≤ n ≤ 180), k=17 (1 ≤ n ≤ 180), k=20
-    (1 ≤ n ≤ 180) and k=28 (1 ≤ n ≤ 180), k=30 (1 ≤ n ≤ 180), k=31 (1 ≤ n ≤ 180), k=32 (1 ≤ n ≤ 180), k=33 (1 ≤ n ≤ 180), k=34 (1 ≤ n ≤ 180), k=35 (1 ≤ n ≤ 180), k=36 (1 ≤ n ≤ 180), k=37 (1 ≤ n ≤ 180), k=38 (1 ≤ n ≤ 180), k=39 (1 ≤ n ≤ 180), k=40 (1 ≤ n ≤ 180), k=41 (1 ≤ n ≤ 180), k=42 (1 ≤ n ≤ 180), k=43 (1 ≤ n ≤ 180), k=44 (1 ≤ n ≤ 180), k=45 (1 ≤ n ≤ 180), k=46 (1 ≤ n ≤ 180) ONLY.
+    (1 ≤ n ≤ 180) and k=28 (1 ≤ n ≤ 180), k=30 (1 ≤ n ≤ 180), k=31 (1 ≤ n ≤ 180), k=32 (1 ≤ n ≤ 180), k=33 (1 ≤ n ≤ 180), k=34 (1 ≤ n ≤ 180), k=35 (1 ≤ n ≤ 180), k=36 (1 ≤ n ≤ 180), k=37 (1 ≤ n ≤ 180), k=38 (1 ≤ n ≤ 180), k=39 (1 ≤ n ≤ 180), k=40 (1 ≤ n ≤ 180), k=41 (1 ≤ n ≤ 180), k=42 (1 ≤ n ≤ 180), k=43 (1 ≤ n ≤ 180), k=44 (1 ≤ n ≤ 180), k=45 (1 ≤ n ≤ 180), k=46 (1 ≤ n ≤ 180), k=47 (1 ≤ n ≤ 180) ONLY.
     Erdős #137 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos137.lean
 -/
@@ -314,6 +314,13 @@ theorem erdos137_k45_le_180 :
 theorem erdos137_k46_le_180 :
     (List.range 180).all (fun i => !isPowerfulFast (
       (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9) * (i + 10) * (i + 11) * (i + 12) * (i + 13) * (i + 14) * (i + 15) * (i + 16) * (i + 17) * (i + 18) * (i + 19) * (i + 20) * (i + 21) * (i + 22) * (i + 23) * (i + 24) * (i + 25) * (i + 26) * (i + 27) * (i + 28) * (i + 29) * (i + 30) * (i + 31) * (i + 32) * (i + 33) * (i + 34) * (i + 35) * (i + 36) * (i + 37) * (i + 38) * (i + 39) * (i + 40) * (i + 41) * (i + 42) * (i + 43) * (i + 44) * (i + 45) * (i + 46))) = true := by
+  decide
+
+/-- k=47 finite check: no powerful product of 47 consecutive integers
+    for 1 ≤ n ≤ 180 (decidable; not the full conjecture). -/
+theorem erdos137_k47_le_180 :
+    (List.range 180).all (fun i => !isPowerfulFast (
+      (i + 1) * (i + 2) * (i + 3) * (i + 4) * (i + 5) * (i + 6) * (i + 7) * (i + 8) * (i + 9) * (i + 10) * (i + 11) * (i + 12) * (i + 13) * (i + 14) * (i + 15) * (i + 16) * (i + 17) * (i + 18) * (i + 19) * (i + 20) * (i + 21) * (i + 22) * (i + 23) * (i + 24) * (i + 25) * (i + 26) * (i + 27) * (i + 28) * (i + 29) * (i + 30) * (i + 31) * (i + 32) * (i + 33) * (i + 34) * (i + 35) * (i + 36) * (i + 37) * (i + 38) * (i + 39) * (i + 40) * (i + 41) * (i + 42) * (i + 43) * (i + 44) * (i + 45) * (i + 46) * (i + 47))) = true := by
   decide
 
 end HCSMath

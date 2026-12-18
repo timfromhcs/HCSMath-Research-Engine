@@ -1596,3 +1596,51 @@ Current evidence is the checkpoint at the top of this file and the
   (SorryDB), OQ-6 (Lean 4.37 spike), OQ-8 (next Erdős target), OQ-12 (cache
   split).
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+
+## Addendum 2026-12-18T18:50Z (v0.6.112 prep, exit-143 attempt 4, F-H652, split+freeze) CURRENT
+
+- **CI attempt 3 verdict (run `50358045096`, commit `4d7d885`):** failure. The
+  sequential memory-bounded build worked for 22 modules (120 s, olean cache
+  fetched, `free -m` telemetry captured: 15,700 MB total / 13,370 MB available),
+  then the job died 7m21s into `HCSMath.Erdos406` with exit 143 — the single
+  heavy module exceeded the runner. This is a **capacity** signature, not a
+  flake (research/CI_ROOT_CAUSE_2026-12-18.md F11 + CI_TIMING_LEDGER).
+- **Attempt 4 (new information, not a blind retry):** `Erdos406.lean` enumerated
+  every case 0..N in each of its 53 theorems (O(N²) proof terms, 6,645 lines).
+  Rewritten to the already-used **incremental** pattern (each theorem proves only
+  its own chunk and cites the previous one): 6,645 -> 1,806 lines, statements
+  byte-identical (frozen statement hashes unchanged). Local kernel check of the
+  single incremental module: **exit 0 in 183 s** (vs 324 s before).
+  Measurements: `research/ERDOS406_MEMORY_2026-12-18.md`.
+- **Module split for elaboration memory:** the finite-check chain is now split
+  into **six** modules — `Erdos406` (defs/structural lemmas + n ≤ 480),
+  `Erdos406B` (504–672), `Erdos406C` (696–840), `Erdos406D` (864–984),
+  `Erdos406E` (1008–1104), `Erdos406F` (1128–1152) — partitioned so that the
+  **sum of the exponents per module** is roughly equal, because peak RSS tracks
+  that sum. Local kernel check (`lean -o <m>.olean <m>.lean`): **exit 0 for all
+  six**, elapsed 46/73/114/149/168/99 s, peak 2.66/3.66/4.85/5.97/6.18/3.03 GB
+  (max 6.18 GB, i.e. well under the 13.37 GB the runner had available).
+  Statements are unchanged; only file boundaries moved, and the freeze inventory
+  needed **no** content change (it pins only early declarations; entry count 298,
+  hash unchanged). `self_audit` confirms 381/262/0.6.112 with 0/0.
+- **Content:** `erdos137_k47_le_180` added (no powerful product of 47 consecutive
+  integers for 1 ≤ n ≤ 180; header k-list extended to 47). Corpus 381.
+  The attempted `erdos406_le_1176` extension was **reverted** — its local kernel
+  check did not complete (memory thrash at ~13.7 GB) and nothing unverified is
+  shipped.
+- **F-H652 fixed with regression tests:** generated LaTeX/NL is parseable again
+  (`\operatorname{Powerful}(e)`, `"e is powerful"`, fully parenthesised
+  `(A) and (B)` / `(A) or (B)`), unparenthesised English connectives still
+  rejected. 11 tests in `tests/test_fh652_roundtrip.py`; suite now 262 tests.
+- **F-H661/F-H662/F-H663 fixed:** the CI module list is derived from
+  `HCSMath.lean` imports (no drift), the packaging cache key covers the REPL pin
+  and both manifests and no longer caches `~/.elan`, `lake exe cache get` fails
+  closed in `repl-smoke`, and the step budgets (25+15+25) now sum below the
+  70-minute job cap. F-H216: pushes to `main` queue instead of cancelling a
+  running Lean build.
+- **Still blocked on a decision (OQ-1):** the 16 GB runner cannot be assumed to
+  compile the Erdos406 chain (peak ~13–14 GB per elaboration, 13.37 GB
+  available). Options: (a) larger runner (paid), (b) accept a documented gate
+  exception with local kernel evidence, (c) further engineering to cut peak
+  memory. No release until CI is green on the exact commit (G4/G13).
+- No v1.0.0/v2.0.0/prize claims. No external publishing.

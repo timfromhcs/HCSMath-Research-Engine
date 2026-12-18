@@ -10,9 +10,15 @@ permissions:
 
 # 3-minute endless loop: cancel superseded CI runs on same ref,
 # keep only the newest. Pushes are bundled into one commit per loop.
+# F-H216 (2026-12-18): cancel superseded runs for pull requests only.
+# Pushes to main must QUEUE, not cancel: a cancelled Lean build destroys the
+# verdict of the exact commit and never saves lean/.lake, which recreates the
+# cold-cache chain documented in research/CI_ROOT_CAUSE_2026-12-18.md. GitHub
+# keeps one pending run per group and replaces the older *pending* one, so
+# queueing cannot pile up.
 concurrency:
   group: ci-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   python-tests:
@@ -129,13 +135,22 @@ jobs:
         timeout-minutes: 45
         run: |
           set -euo pipefail
-          MODULES="Basic Wave5 Wave6 Wave7 Wave8 Wave9 Wave10 Wave11 Wave12 Wave13 Wave14 Wave15 MathlibExamples AmGm Imo2010P4 Imo2010P4Complex Imo2010P4Bridge Erdos137 Erdos373 Erdos1004 Sidon GreenAdditive BealBounds Erdos406"
+          # F-H661: derive the module list from the root imports instead of
+          # hand-maintaining it. A module added to HCSMath.lean but missing
+          # here would otherwise be built only by the final parallel
+          # `lake build`, silently reintroducing the peak-RSS failure mode.
+          MODULES=$(sed -n 's/^import HCSMath\.\([A-Za-z0-9_.]*\)$/\1/p' HCSMath.lean)
+          if [ -z "$MODULES" ]; then
+            echo "::error::no HCSMath imports parsed from HCSMath.lean"; exit 1
+          fi
+          echo "modules from root imports ($(echo "$MODULES" | wc -l)):"
+          echo "$MODULES" | tr '\n' ' '; echo
           START=$SECONDS
           for m in $MODULES; do
             echo "== build HCSMath.$m (t+$((SECONDS-START))s, free before:)"; free -m | sed -n '2p'
             lake build "HCSMath.$m"
           done
-          echo "== parallel build finished in $((SECONDS-START))s (sequential by design)"
+          echo "== sequential build finished in $((SECONDS-START))s"
           echo "== default target (must be a no-op if the list above is complete)"
           lake build
           echo "== free after build:"; free -m | sed -n '2p'

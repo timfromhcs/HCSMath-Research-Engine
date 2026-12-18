@@ -417,6 +417,10 @@ def audit_repo(root: Path) -> dict:
     # (_blank_comments_only), so string/char literal edits also fail (A8-3).
     # v5 extension 2026-12-17 (auditor A15-2): 201 -> 298 pinned
     # declarations through v0.6.40; explicit Lead re-hash decision.
+    # v5.1 re-hash 2026-12-18 (Lead V11, G9): Erdos406 finite checks split into
+    # Erdos406/Erdos406B/Erdos406C for elaboration memory. Statement hashes are
+    # unchanged; only the `file:` prefix of the moved entries changed
+    # (>=408 -> B, >=792 -> C). Entry count is still 298.
     _FREEZE_SHA256 = "a1453caaca8a8e74b2dc5164373ec039ce3896f29b1085b717ad032c854e185b"
     if freeze.is_file():
         import hashlib as _hl

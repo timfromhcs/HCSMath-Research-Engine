@@ -933,3 +933,36 @@ at the end of the file is recorded here.
   LEAN_NUM_THREADS=1): **19/19 modules, FAILED: empty**;
   `5768517` adds only research/V2_CANDIDATES_2026-12-16.md (no Lean
   changes), so the 19/19 carries.
+
+## V11 wave 2026-12-18 (v0.6.112 prep): Erdos137 k=47, Erdos406 memory rewrite
+
+Check record (Lead V11, local, pinned toolchain):
+
+- Date (UTC): 2026-12-18
+- Toolchain: `leanprover/lean4:v4.36.0` (elan on Windows, x86_64-w64-mingw32)
+- Commands and results (from the repository root, `cd lean`):
+  - `lean HCSMath/Erdos137.lean` -> **exit 0**, 82.6 s
+    (adds `erdos137_k47_le_180`; the file has no Mathlib import)
+  - `lean HCSMath/Erdos406.lean` (incremental rewrite, n ≤ 384 part) -> **exit 0**, 15.9 s
+  - `lean -o HCSMath/Erdos406.olean HCSMath/Erdos406.lean` -> **exit 0**
+  - `lean -o HCSMath/Erdos406B.olean HCSMath/Erdos406B.lean` -> **exit 0**
+  - `lean -o HCSMath/Erdos406C.olean HCSMath/Erdos406C.lean` -> exit status recorded in
+    `research/ERDOS406_MEMORY_2026-12-18.md`
+- No `sorry`/`admit`; the axiom audit and the full-pipeline sweep require the
+  complete corpus build and are CI-gated (see STATUS: exit-143 capacity blocker).
+- Statements: unchanged by the rewrite. `erdos137_k47_le_180` is the exact
+  finite claim "no powerful product of 47 consecutive integers for 1 ≤ n ≤ 180"
+  and nothing more.
+
+| Theorem | Exact proposition | File |
+|---|---|---|
+| `HCSMath.erdos137_k47_le_180` | `(List.range 180).all (fun i => !isPowerfulFast ((i+1) * ... * (i+47))) = true` | `lean/HCSMath/Erdos137.lean` |
+
+Scope / non-claims (G14): Erdős #137 (can the product of k ≥ 3 consecutive
+integers be powerful?) and Erdős #406 (finitely many powers of 2 with only base-3
+digits 0/1?) are **OPEN**. Nothing here solves either problem; these are finite
+decidable checks and structural lemmas only. Status: `built_kernel_checked`
+(finite sub-lemma), not `refereed`, not `prize_eligible`.
+
+Novelty: **none claimed.** The finite checks are mechanical; the value is in the
+auditable pipeline, not in mathematical novelty.

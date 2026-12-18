@@ -11,9 +11,10 @@ permissions:
 # Build-only pipeline: wheel + Windows EXE + Inno installer as runner
 # artifacts. Nothing is published from here (no PyPI, no releases, no
 # secrets) - publishing stays a human-approved step (AGENTS.md rule 4).
+# F-H216: same policy as ci.yml — queue pushes on main, cancel only PR runs.
 concurrency:
   group: packaging-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   wheel:
@@ -64,7 +65,12 @@ jobs:
     # (run 50235883488, 05:55:42Z..06:49:43Z). Oleans are now fetched for
     # both projects and the job is time-bounded so it fails loudly instead
     # of silently burning the runner.
-    timeout-minutes: 50
+    # F-H661/F-H662/F-H663 (2026-12-18): the REPL pin and both projects'
+    # toolchain/manifest files are part of the cache key, ~/.elan is not
+    # cached, cache fetching fails closed instead of falling back to a
+    # from-source Mathlib build, and the step budgets sum below the job cap
+    # (25 + 15 + 25 = 65 min < 70 min job timeout).
+    timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -78,14 +84,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Cache elan toolchains and Lake packages
+      - name: Cache Lake build dirs (exact key incl. the REPL pin)
         uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
+          # F-H662: the pin of the REPL checkout and its own toolchain/manifest
+          # are part of the key, otherwise a REPL bump restores stale oleans.
+          # ~/.elan is deliberately NOT cached (same rationale as ci.yml: a
+          # restored toolchain must never shadow the SHA-verified installer).
           path: |
-            ~/.elan
             lean/.lake
             third_party/repl/.lake
-          key: lean-repl-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}
+          key: lean-repl-${{ runner.os }}-1b9fdf8ab81e52ba8651207c07e405129de2ffbe-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json', 'third_party/repl/lean-toolchain', 'third_party/repl/lakefile.toml', 'third_party/repl/lake-manifest.json') }}
       - name: Install elan (SHA-pinned installer) with the pinned toolchain
         run: |
           TOOLCHAIN="$(cat lean/lean-toolchain)"
@@ -101,18 +110,27 @@ jobs:
           test "$REPL_TC" = "$OUR_TC"
       - name: Fetch oleans and build REPL (memory-bounded)
         working-directory: third_party/repl
-        timeout-minutes: 30
+        timeout-minutes: 25
         run: |
-          lake exe cache get || echo "note: repl cache get not applicable (no Mathlib cache exe)"
+          lake exe cache get
           lake build
       - name: Fetch Mathlib oleans for this project
         working-directory: lean
-        timeout-minutes: 20
+        timeout-minutes: 15
         run: lake exe cache get
-      - name: Build this project (Mathlib oleans cached)
+      - name: Build this project (Mathlib oleans cached, sequential)
         working-directory: lean
-        timeout-minutes: 40
-        run: lake build
+        timeout-minutes: 25
+        run: |
+          # Same memory-bounded strategy as ci.yml (F-H214/F-H661): build
+          # modules one at a time, derived from the root imports.
+          set -euo pipefail
+          MODULES=$(sed -n 's/^import HCSMath\.\([A-Za-z0-9_.]*\)$/\1/p' HCSMath.lean)
+          test -n "$MODULES"
+          for m in $MODULES; do
+            echo "== build HCSMath.$m"; free -m | sed -n '2p'
+            lake build "HCSMath.$m"
+          done
       - name: Run REPL smoke probe through the adapter
         env:
           PYTHONPATH: src

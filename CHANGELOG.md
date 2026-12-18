@@ -8,7 +8,36 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## v0.6.111 — 2026-12-17
+## v0.6.112 - 2026-12-18
+
+- **CI / capacity (F-H214, F-H215, F-H216, F-H661, F-H662, F-H663)**:
+  - `ci.yml` Lean job now fetches the Mathlib oleans in their own step and then
+    builds the corpus **sequentially**, one module at a time, with `free -m`
+    and elapsed-time telemetry per module (45 min step budget). The module list
+    is **derived from `HCSMath.lean` imports**, so adding a module cannot
+    silently fall back to a parallel build.
+  - `concurrency.cancel-in-progress` is now true only for pull requests; pushes
+    to `main` **queue** instead of cancelling a running Lean build (a cancelled
+    build never saves `lean/.lake`, which was the root of the cold-cache chain).
+  - `packaging.yml` `repl-smoke` fetches oleans for **both** `third_party/repl`
+    and `lean/` before building (it previously rebuilt Mathlib from source for
+    54m01s and failed), SHA-pins the elan installer, drops `~/.elan` from the
+    cache, keys the cache on the REPL pin + both manifests, fails closed if
+    `lake exe cache get` fails, and uses step budgets that sum below the job cap.
+  - `erdos406` finite-check chain rewritten to **incremental proofs**
+    (statement-identical; 6645 -> 1860 lines) to cut O(N^2) proof terms, which
+    is what pushed the single module past the 16 GB runner.
+- `erdos137_k47_le_180`: no powerful product of 47 consecutive integers for
+  1 <= n <= 180 (decidable finite check); header k-list extended to 47.
+- **F-H652 (translator round-trip)**: generated text is parseable again —
+  `\operatorname{Powerful}(e)`, `"e is powerful"`, and fully parenthesised
+  NL `(A) and (B)` / `(A) or (B)` reparse to the same canonical AST, while
+  unparenthesised English connectives stay rejected. 11 regression tests.
+- Docs: `AGENT_PLAN_V11.md` (gates G1-G22, queue Q-V11-0..34), CI root-cause
+  record, hardware profile, tooling routing, web/prize re-check, CI timing
+  ledger, Lead V11 identity.
+
+## v0.6.111 - 2026-12-17
 
 - `erdos406_le_1152`: classification extended n ≤ 1128 -> n ≤ 1152
   (1153 decidable cases + omega); header updated. Corpus 380. Tests: 251.
@@ -16,7 +45,7 @@ green; no release spam per commit.
   for 1 ≤ n ≤ 180 (decidable finite check); header updated to k=46.
   Corpus 380 (combined). Tests: 251.
 
-## v0.6.110## v0.6.110 — 2026-12-17
+## v0.6.110 - 2026-12-17
 
 - `erdos406_le_1128`: classification extended n ≤ 1104 -> n ≤ 1128
   (1129 decidable cases + omega); header updated. Corpus 378. Tests: 251.
