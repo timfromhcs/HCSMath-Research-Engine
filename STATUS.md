@@ -1667,6 +1667,27 @@ Current evidence is the checkpoint at the top of this file and the
   no BUILD_EXIT yet. Remaining sweep/audit/leanchecker/tests after it.
 - **No release; Q-V10-1 still `ci_infra` blocked; disposition 7842794127
   and blocker 7842561511 posted.**
+## Addendum 2026-12-18T14:25Z (parallel local commit 700d6c75/M548; prep build running) CURRENT
+
+- **Parallel local commit `700d6c75`** (not pushed): local pipeline M545–M548
+  (0.6.545–0.6.548, 1248–1254 declarations) prep/final chain, plus Q-V10-3
+  non-Lean gate note at committed tip `28c3267`. Local main is 8 commits
+  ahead of `origin/main` (`f0a8f928`), including our docs/CI commits and
+  theirs; no force-push, no overwrite. Pushing will include both; owner to
+  coordinate the next main writer.
+- **v0.6.112 local preparations (both unpushed):**
+  - parallel `agent/lead-v06112` @ `859ac4ed` (382, VERSION 0.6.112,
+    old pre-split ci.yml, based on 2a52519/4ba1860);
+  - our `agent/lead-v06112-ci-base` @ `b9003f51` (based on `f0a8f928`
+    CI split + 382 content + VERSION/pyproject/CHANGELOG 0.6.112,
+    self_audit ok 382/251/0.6.112, 305 files).
+  Owner/parallel lead to choose one for the eventual release; our ci-base
+  carries the CI split and is ready when CI is green.
+- **prep112-review build (`2a52519`, 382):** still running (warm `.lake`,
+  lean CPU-active); log `%TEMP%\opencode\gate112_build.log`; no BUILD_EXIT
+  yet. Remaining sweep/audit/leanchecker/tests after completion.
+- **No release; Q-V10-1 still `ci_infra` blocked; blocker 7842561511 and
+  disposition 7842794127 posted.**
 ## Addendum 2026-12-18T15:25Z (local pipeline M545–M548; Q-V10-3 non-Lean gate at 28c3267) CURRENT
 
 - **Local prep/final chain (not pushed):** M545 prep `41c55762`/final
