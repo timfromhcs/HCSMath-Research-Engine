@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HCSMath Research Engine — Observatory</title>
+<style>
+  :root { color-scheme: light dark; }
+  body { font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 52rem;
+         padding: 1.5rem; }
+  h1 { font-size: 1.6rem; }
+  h2 { font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid #8884; }
+  table { border-collapse: collapse; width: 100%; }
+  th, td { text-align: left; padding: .3rem .5rem; border-bottom: 1px solid #8884; }
+  td { font-variant-numeric: tabular-nums; }
+  .hash { font-family: ui-monospace, monospace; word-break: break-all; }
+  .badge { display: inline-block; padding: .1rem .5rem; border-radius: .3rem;
+            background: #2b6; color: #fff; font-size: .85rem; }
+  .note { color: #666; font-size: .9rem; }
+</style>
+</head>
+<body>
+<header>
+  <h1>HCSMath Research Engine — Observatory</h1>
+  <p><span class="badge">counts are measurements, not proof claims</span></p>
+  <p class="note">Generated deterministically from committed artefacts
+  (<code>web/data.json</code>, the freeze inventory and the attempt ledger).
+  No network resources, no timestamps.</p>
+</header>
+
+<main>
+<section aria-labelledby="corpus">
+  <h2 id="corpus">Corpus</h2>
+  <p>Kernel-checked declarations (build + axiom sweep in CI): <strong>381</strong></p>
+  <table>
+    <caption>Declarations per Lean module</caption>
+    <thead><tr><th scope="col">Module</th><th scope="col">Declarations</th></tr></thead>
+    <tbody>
+<tr><th scope="row">AmGm</th><td>22</td></tr>
+<tr><th scope="row">Basic</th><td>13</td></tr>
+<tr><th scope="row">BealBounds</th><td>7</td></tr>
+<tr><th scope="row">Erdos1004</th><td>13</td></tr>
+<tr><th scope="row">Erdos137</th><td>43</td></tr>
+<tr><th scope="row">Erdos373</th><td>12</td></tr>
+<tr><th scope="row">Erdos406</th><td>55</td></tr>
+<tr><th scope="row">Erdos406B</th><td>8</td></tr>
+<tr><th scope="row">Erdos406C</th><td>7</td></tr>
+<tr><th scope="row">Erdos406D</th><td>6</td></tr>
+<tr><th scope="row">Erdos406E</th><td>5</td></tr>
+<tr><th scope="row">Erdos406F</th><td>2</td></tr>
+<tr><th scope="row">GreenAdditive</th><td>7</td></tr>
+<tr><th scope="row">Imo2010P4Bridge</th><td>19</td></tr>
+<tr><th scope="row">Imo2010P4Complex</th><td>9</td></tr>
+<tr><th scope="row">MathlibExamples</th><td>4</td></tr>
+<tr><th scope="row">Sidon</th><td>7</td></tr>
+<tr><th scope="row">Wave10</th><td>12</td></tr>
+<tr><th scope="row">Wave11</th><td>12</td></tr>
+<tr><th scope="row">Wave12</th><td>12</td></tr>
+<tr><th scope="row">Wave13</th><td>12</td></tr>
+<tr><th scope="row">Wave14</th><td>12</td></tr>
+<tr><th scope="row">Wave15</th><td>12</td></tr>
+<tr><th scope="row">Wave5</th><td>20</td></tr>
+<tr><th scope="row">Wave6</th><td>12</td></tr>
+<tr><th scope="row">Wave7</th><td>14</td></tr>
+<tr><th scope="row">Wave8</th><td>12</td></tr>
+<tr><th scope="row">Wave9</th><td>12</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<section aria-labelledby="tests">
+  <h2 id="tests">Engine tests</h2>
+  <p>Automated Python tests: <strong>435</strong></p>
+</section>
+
+<section aria-labelledby="freeze">
+  <h2 id="freeze">Freeze inventory (v7)</h2>
+  <p>Pinned declarations: <strong>381</strong></p>
+  <p>Inventory sha256: <span class="hash">6f62311c8c8b82a41bd4793faec23449b8bf039075e9f6f6be1b386cf6cf8c14</span></p>
+  <p class="note">A changed statement hash fails <code>self_audit</code>; new
+  declarations are allowed and stay unpinned until the next explicit re-hash.</p>
+</section>
+
+<section aria-labelledby="ledger">
+  <h2 id="ledger">Attempt ledger</h2>
+  <p>Ledger files: 1 · rows: 7 · closed outcomes: 5</p>
+  <p class="note">Analytics over logged attempts only. A closed outcome is a
+  kernel-checked success; it is never a prize claim.</p>
+</section>
+
+<section aria-labelledby="prizes">
+  <h2 id="prizes">Prize stance</h2>
+  <p>Zero prize problems solved. Tracked claims remain
+  <code>claimed / unverified</code>; see <code>PRIZE_TRACKER.md</code>.</p>
+</section>
+</main>
+
+<footer>
+  <p class="note">HCSMath Research Engine · MIT · HCSMEDIA and TimFromHCS</p>
+</footer>
+</body>
+</html>
