@@ -1467,6 +1467,20 @@ Current evidence is the checkpoint at the top of this file and the
   `2a52519` (382: n<=1176+k47) release after CI green, then v0.6.113
   prep `bbf5041` (384). Q8 Vercel deploy and SorryDB live ingestion
   remain decisions (`unverified` until dated live run).
+- **V10 Q-V10-3 evidence (2026-12-18):** hardened stack
+  `agent/lead-z3-mcp-agents-hardening` @ `0ca24c5` — self_audit OK
+  (380/521/0.6.111, 326 files), unittest 521 tests OK (skipped=6,
+  36.6s), `test_packaging` 11/11 OK. The log lines "FAIL unexpected
+  artifacts: ['b.txt']" / "FAIL path escapes artifact roots:
+  ../dist-exe/app.exe" are expected negative-test output of the hardened
+  `scripts/checksums.py` (it must reject unexpected artifacts/parent
+  escapes), not gate failures. Remaining Q-V10-3 gate: Lean
+  build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
+  pending. No merge.
+- **Local pipeline:** M442–M532 (0.6.442–0.6.532, 1042–1222) prep/final
+  built locally, self_audit OK, NOT pushed; no tags/releases past
+  v0.6.109. CI on main still red 50218720132 (exit 143); decision
+  (a) larger runner vs (c) documented gate exception still pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
 ## Addendum 2026-12-18T06:00Z (hunt80-82 findings; CI rerun; stack dirty) CURRENT
 
@@ -1503,3 +1517,27 @@ Current evidence is the checkpoint at the top of this file and the
 - **Decisions still open:** tag surgery for v0.6.109 (human-gated); Q8 Vercel
   deploy; SorryDB live ingestion vs `unverified`; merge-vs-hold of the moving
   hardening stack at a pinned committed tip.
+## Addendum 2026-12-18T06:10Z (claim posted; stack snapshot; rerun attempt 2; gate112) CURRENT
+
+- **Q-V10-1/2 claim posted and signature-verified:** Lead clearsigned comment
+  7831659623 on issue #1 (claim for the CI exit-143 diagnosis and the
+  tag/release anomaly record; no tag move/release/external publishing; <=3
+  evidenced attempts then blocked). Plan/STATUS commits: 13a36a9, 9cfbd68.
+- **Stack snapshot `97b626d` (committed, clean):** `self_audit` ok
+  380/519/0.6.111 (326 files); 519 Python tests OK (skipped=5, 37.4s).
+  Diff vs main contains 0 `.lean`/`.toml`/`.yml` files, so Lean/CI are
+  unaffected by the stack; Python/self_audit gate green at this pinned tip.
+  The worktree `z3mcaph` is dirty (`M kernel.py`, untracked
+  `test_kernel_hardening2.py`) -> not gate-able/mergeable; pin 97b626d
+  for any merge review. Branch still moving (new commits expected).
+- **CI rerun attempt 2:** previous attempt (05:40:51Z) was stale and
+  canceled at 05:50:19Z without a conclusion; rerun `50218720132` started
+  05:51:25Z. No conclusion yet; not red/green. If it exits 143 again ->
+  attempt 3 = split fast-core/heavy + pinned elan-installer SHA
+  (`4E745B036B1B79A11C88EFD607032CF10BF81ED51EADA7A8428078975CB26727`
+  fetched 2026-12-18) + cache key includes `lake-manifest.json`, no prefix
+  restore-key, toolchain version check, `persist-credentials: false`.
+- **v0.6.112 prep gate:** clean detached worktree at `2a52519` (382) is
+  running `gate112.ps1` (self_audit -> 251 tests -> lake cache/get/build
+  -> AxiomAudit -> axiom sweep -> leanchecker core); log
+  `%TEMP%\opencode\gate112.log`. Release still blocked on CI green.
