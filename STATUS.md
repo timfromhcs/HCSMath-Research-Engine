@@ -1477,7 +1477,7 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M551 (0.6.442–0.6.551, 1042–1260) prep/final
+- **Local pipeline:** M442–M553 (0.6.442–0.6.553, 1042–1264) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
@@ -1799,7 +1799,7 @@ Current evidence is the checkpoint at the top of this file and the
   yet. Remaining sweep/audit/leanchecker/tests after completion.
 - **No release; Q-V10-1 still `ci_infra` blocked; blocker 7842561511 and
   disposition 7842794127 posted.**
-## Addendum 2026-12-18T15:50Z (local pipeline M545–M551; Q-V10-3 non-Lean gate at 28c3267) CURRENT
+## Addendum 2026-12-18T16:20Z (local pipeline M545–M553; Q-V10-3 non-Lean gate at 28c3267; gate112 Lean build failed at Erdos406) CURRENT
 
 - **Local prep/final chain (not pushed):** M545 prep `41c55762`/final
   `567cf50c` (1248/251/0.6.545); M546 prep `d8d15a0`/final `e7d2d21a`
@@ -1807,10 +1807,11 @@ Current evidence is the checkpoint at the top of this file and the
   M548 prep `41b1698`/final `5e7547ba` (1254/0.6.548); M549 prep
   `ae30fc7d`/final `d5663e2a` (1256/0.6.549); M550 prep `bb6c0b5f`/final
   `e52dae8d` (1258/0.6.550); M551 prep `53bc5ff`/final `9fb46046`
-  (1260/0.6.551). Each: self_audit OK (0 warnings, 304 files),
-  README/web/CHANGELOG synced, branches `agent/lead-erdos406-n*` /
-  `agent/lead-v0654*`; no push/tag/release; no tags/releases past
-  v0.6.109.
+  (1260/0.6.551); M552 prep `76404e0`/final `9b6339f7` (1262/0.6.552);
+  M553 prep `439edd5`/final `34927d43` (1264/0.6.553). Each: self_audit
+  OK (0 warnings, 304 files), README/web/CHANGELOG synced, branches
+  `agent/lead-erdos406-n*` / `agent/lead-v0654*`; no push/tag/release;
+  no tags/releases past v0.6.109.
 - **Q-V10-3 non-Lean gate at committed tip `28c3267`:** clean worktree
   `z3mcaph_clean` — self_audit OK 380/526/0.6.111 (327 files, 0
   warnings); unittest 526 OK (skipped=5, 151.4s, exit 0). Diff vs main:
@@ -1821,12 +1822,16 @@ Current evidence is the checkpoint at the top of this file and the
   shutdown at 18294/18300, not a compile error). Merge-vs-hold still
   pending (ack234/238); no merge. Before any merge: rebase/merge with
   main and re-apply the CI split (stack has the old pre-split ci.yml).
-- **gate112 (prep `2a52519`, 382):** full `lake build` still running
-  (lake PIDs 3556/14456, lean PIDs 9480/14312/19064; no completion/error
-  marker in `%TEMP%\opencode\gate112_build.log` as of 15:35Z). No
-  conclusion yet; the hardened stack has 0 Lean delta vs main, so this
-  does not block the Q-V10-3 non-Lean gate. A green build would complete
-  the Lean carry evidence for 382; the 380 Lean corpus is a subset.
+- **gate112 (prep `2a52519`, 382):** full local `lake build` FAILED:
+  after all other targets built (to ~18295/18300), `HCSMath.Erdos406`
+  exited -1 (4294967295, no Lean compile error); `lake build` exit 1
+  (`BUILD_EXIT=1`, log `gate112_build.log`). Retry of the single module
+  with `LEAN_NUM_THREADS=1` started 16:05Z in background (PID 10148),
+  no conclusion yet; the module took ~1037s in the parallel build, so a
+  full retry is hours on 1 CPU. Not a fake green; Lean gate remains
+  open. The hardened stack has 0 Lean delta vs main, so this does not
+  block the Q-V10-3 non-Lean gate; a green build would complete the
+  Lean carry evidence for 382; the 380 Lean corpus is a subset.
 - **Q-V10-4:** unchanged — F-H466..F-H489 candidates only (disposition
   batch 7842794127), no status upgrades, no helper pushes/tags/releases.
 - **Q-V10-1/2:** unchanged — Q-V10-1 `ci_infra` blocked (decision a-d
