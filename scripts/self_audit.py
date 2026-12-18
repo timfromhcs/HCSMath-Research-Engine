@@ -41,7 +41,14 @@ SECRET_PATTERNS = [
 SCAN_SUFFIXES = {".py", ".md", ".yml", ".yaml", ".toml", ".lean", ".html",
                  ".json", ".ps1", ".iss", ".txt", ".env", ".sh", ".js",
                  ".ts", ".cfg", ".ini", ".key", ".pem"}
-USES_RE = re.compile(r"^\s*-\s+uses:\s*(\S+)", re.M)
+# F-H678: scopes whose write grant is worth an explicit warning.
+_SENSITIVE_PERMISSION_SCOPES = {
+    "contents", "actions", "packages", "id-token", "attestations",
+    "deployments", "security-events", "statuses", "checks", "issues",
+    "pull-requests", "discussions", "pages",
+}
+# F-H678: also match job-level reusable-workflow `uses:` (no dash).
+USES_RE = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)", re.M)
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
 
@@ -350,8 +357,15 @@ def _yaml_permissions(text: str):
     def walk(node):
         if isinstance(node, dict):
             for k, v in node.items():
-                if k == "permissions" and isinstance(v, str):
-                    values.append(v)
+                if k == "permissions":
+                    if isinstance(v, str):
+                        values.append(v)
+                    elif isinstance(v, dict):
+                        # F-H678 (SHWTY T2): mapping grants were never
+                        # inspected, so `contents: write` passed silently.
+                        for scope, grant in v.items():
+                            if isinstance(grant, str):
+                                values.append(f"{scope}:{grant}")
                 walk(v)
         elif isinstance(node, list):
             for item in node:
@@ -535,6 +549,10 @@ def audit_repo(root: Path) -> dict:
 
     wf_files = sorted((root / ".github/workflows").glob("*.yml")) + \
         sorted((root / ".github/workflows").glob("*.yaml"))
+    _permission_notes: list[str] = []
+    if not wf_files:
+        failures.append("no workflow files found under .github/workflows "
+                        "(the supply-chain scan would pass vacuously)")
     for wf in wf_files:
         text = _read_text(wf, failures, wf.name)
         try:
@@ -550,6 +568,11 @@ def audit_repo(root: Path) -> dict:
             if any(v == "write-all" for v in perm_values):
                 failures.append(
                     f"workflow with write-all permissions: {wf.name}")
+            for value in perm_values:
+                scope, _, grant = value.partition(":")
+                if grant == "write" and scope in _SENSITIVE_PERMISSION_SCOPES:
+                    _permission_notes.append(
+                        f"write permission '{scope}' in {wf.name}")
         else:
             # Fallback regex scan (no PyYAML): block/flow/quoted/tagged.
             perm = re.search(r"^permissions:[ \t]*(\S*)", text, re.M)
@@ -609,6 +632,7 @@ def audit_repo(root: Path) -> dict:
         failures.append("secret scan scanned 0 files (refusing silent pass)")
 
     return {"ok": not failures, "failures": failures, "warnings": warnings,
+            "notes": _permission_notes,
             "counts": {"theorems": theorems, "tests": tests,
                        "version": version, "files_scanned": scanned}}
 
