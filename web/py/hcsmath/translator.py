@@ -307,19 +307,57 @@ def parse_natural_language(text: str) -> Stmt:
         raise ValueError(f"unsupported natural-language phrasing: {text!r}")
     return _parse_symbolic(s)
 
-_LATEX = [(r"\\operatorname\{Prime\}", "Prime"), (r"\\operatorname\{Powerful\}", "Powerful"), (r"\\geq?\b", ">="), (r"\\gt\b", ">"), (r"\\mathbb\{N\}", "Nat"),
-          (r"\\forall", "forall"), (r"\\exists", "exists"), (r"\\in", ":"),
-          (r"\\leq?\b", "<="), (r"\\lt\b", "<"), (r"\\mid", "|"),
-          (r"\\cdot|\\times", "*"), (r"\\implies|\\Rightarrow|\\rightarrow", "->"),
-          (r"\\land|\\wedge", "and"), (r"\\lor|\\vee", "or"),
-          (r"\\lnot|\\neg", "not"), (r"\\,", " "), (r"\$", "")]
+# F-H654: whole-token LaTeX handling. Every command is validated before any
+# substitution, so a longer command (\infty, \middle, \forallx) can never be
+# partially rewritten into a shorter one; \in is folded to the binder colon only
+# in quantifier position (membership keeps its own meaning elsewhere); stray "$"
+# is rejected instead of being stripped anywhere.
+_LATEX_COMMANDS = frozenset({
+    "forall", "exists", "in", "le", "leq", "ge", "geq", "lt", "gt", "mid",
+    "cdot", "times", "implies", "Rightarrow", "rightarrow", "land", "wedge",
+    "lor", "vee", "lnot", "neg", "mathbb", "operatorname", "sum", "N",
+})
+
+_LATEX = [
+    (r"\\operatorname\{Prime\}", "Prime"),
+    (r"\\operatorname\{Powerful\}", "Powerful"),
+    (r"\\mathbb\{N\}", "Nat"),
+    (r"\\geq(?![A-Za-z])", ">="),
+    (r"\\leq(?![A-Za-z])", "<="),
+    (r"\\ge(?![A-Za-z])", ">="),
+    (r"\\le(?![A-Za-z])", "<="),
+    (r"\\gt(?![A-Za-z])", ">"),
+    (r"\\lt(?![A-Za-z])", "<"),
+    (r"\\forall(?![A-Za-z])", "forall"),
+    (r"\\exists(?![A-Za-z])", "exists"),
+    (r"\\mid(?![A-Za-z])", "|"),
+    (r"\\cdot(?![A-Za-z])|\\times(?![A-Za-z])", "*"),
+    (r"\\implies(?![A-Za-z])|\\Rightarrow(?![A-Za-z])|\\rightarrow(?![A-Za-z])", "->"),
+    (r"\\land(?![A-Za-z])|\\wedge(?![A-Za-z])", "and"),
+    (r"\\lor(?![A-Za-z])|\\vee(?![A-Za-z])", "or"),
+    (r"\\lnot(?![A-Za-z])|\\neg(?![A-Za-z])", "not"),
+    (r"\\,", " "),
+]
 
 def parse_latex(text: str) -> Stmt:
     s = text.strip()
+    # Reject stray math delimiters instead of silently stripping them.
+    if "$" in s:
+        if s.startswith("$") and s.endswith("$") and s.count("$") == 2:
+            s = s[1:-1].strip()
+        else:
+            raise ValueError(f"unsupported '$' placement in LaTeX: {text!r}")
+    # Validate every command before rewriting anything (F-H654).
+    for m in re.finditer(r"\\([A-Za-z]+)", s):
+        if m.group(1) not in _LATEX_COMMANDS:
+            raise ValueError(f"unsupported LaTeX command \\{m.group(1)} in {text!r}")
     s = re.sub(r"\\sum_\{\s*([A-Za-z_]\w*)\s*=\s*([^{}]+?)\s*\}"
                r"\^\{\s*([^{}]+?)\s*\}",
                lambda m: (f"∑ {m.group(1)} ∈ Finset.Icc ({m.group(2)}) "
                           f"({m.group(3)}),"), s)
+    # \in is a binder annotation only in quantifier position.
+    s = re.sub(r"(\b(?:forall|exists)\s+[A-Za-z_]\w*)\s*\\in(?![A-Za-z])\s*",
+               r"\1 : ", s)
     for pat, rep in _LATEX:
         s = re.sub(pat, rep, s)
     if "\\" in s or "{" in s or "}" in s:
