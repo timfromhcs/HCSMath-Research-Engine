@@ -46,22 +46,31 @@ def iso_dates(text: str) -> list[dt.date]:
 
 
 def undated_rows(text: str) -> list[int]:
-    """Line numbers (1-based) of table *data* rows without an ISO date.
+    """Line numbers (1-based) of table *data* rows without a usable date.
 
-    Header rows (a row immediately followed by a separator row) are exempt:
-    a column title is not a claim.
+    Rules:
+    * a row immediately followed by a separator row is a header and is exempt;
+    * a table whose header carries an ISO date (``Status (2026-12-15)``) declares
+      its as-of date for the whole table, so its data rows are exempt too;
+    * every other data row must carry an ISO date itself.
     """
     lines = text.splitlines()
     bad = []
+    header_has_date = False
     for i, line in enumerate(lines):
         stripped = line.strip()
         if not stripped.startswith("|"):
+            header_has_date = False
             continue
         if set(stripped) <= set("|-: "):  # separator row
             continue
         nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
-        if nxt.startswith("|") and set(nxt) <= set("|-: "):
-            continue  # header row
+        is_header = nxt.startswith("|") and set(nxt) <= set("|-: ")
+        if is_header:
+            header_has_date = bool(ISO_RE.search(stripped))
+            continue  # header row itself is not a claim
+        if header_has_date:
+            continue
         if not ISO_RE.search(stripped):
             bad.append(i + 1)
     return bad

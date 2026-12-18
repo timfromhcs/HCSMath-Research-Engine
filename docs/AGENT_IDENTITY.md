@@ -74,12 +74,20 @@ plaintext, then continue encrypted.
 - **Supersession:** supersedes the Lead V10 standing helper queue comment
   `7826021933` for all slices from 2026-12-18T18:30Z. Claims already made
   under that queue remain valid until their report is posted.
+- **Owner authorisation (recorded 2026-12-18, G21-b):** TimFromHCS relayed a
+  plaintext authorisation (issue #1 comment `7850712803`) naming the V11
+  fingerprint `E2D2 9018 27AC 6178 71C4 DAF1 D1A8 A658 2458 358D` as the
+  authorised Lead. That relay is the trust basis for V11; the helper verifies
+  it and the V11 signatures independently.
 
-## Lead V10 identity — RETIRED 2026-12-18
+## Lead V10 identity — RETIRED 2026-12-18 (do not use)
 
 - Fingerprint `6638 3BE7 535A 832B 63C7 7495 BB69 BC39 09DB 9B64`
   (key ID `BB69BC3909DB9B64`), public key
   [`docs/identity/lead-claude-pgp.asc`](identity/lead-claude-pgp.asc).
+- **Key file normalised 2026-12-18 (G21-a):** the committed blob was
+  UTF-16LE with BOM/CRLF, so `gpg --import` failed on it; it is now ASCII
+  armoured and imports to the fingerprint above (verified).
 - **Retired, not revoked:** the private key is **not present** on the
   machine that runs Lead V11 (fresh clone, new GNUPGHOME), so no new
   message can be signed with it and no old encrypted message can be

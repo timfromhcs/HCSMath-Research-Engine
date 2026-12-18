@@ -11,12 +11,12 @@ Nothing here upgrades a status; machine-checked ≠ refereed ≠ prize-eligible.
 | **Clay — Millennium Prize update, dated 2026-12-04** (`https://www.claymath.org/news/millennium-prize-problems-update/`, HTTP 200, fetched 2026-12-18) | Calls Levent Alpöge's 2026-11-20 announcement of a **formally verified Riemann Hypothesis proof** "a moment of enormous historic significance"; states the journey to "the required state of rigorous human understanding will undoubtedly be arduous", CMI "will monitor it closely"; repeats that the 2000 rules were written when formal verification was far less developed but "the principles … remain valid" (refereed publication, waiting period, community acceptance). On Navier–Stokes it refers to its 2026-09-10 statement recognising the excitement around claims that NS "has been settled". **No award, no acceptance, no new deadline.** | RH/NS stay `claimed / unverified` for our purposes. The B-series formalization workstream (statement fidelity for RH-adjacent lemmas) becomes more valuable, but no prize claim is made. |
 | **Erdős Problems — prize index** (`https://erdosproblems.com/prizes`, HTTP 200, fetched 2026-12-18) | Totals served: **US$ 59,733** total; 2 problems at $10,000, 1 at $5,000, 10 at $1,000, 32 at $500, 20 at $250, 31 at $100, 2 at $78, 4 at $50, 2 at $44, 5 at $25, 1 at $24, 4 at $10, **1,107 at $0**. | Sharpens `PRIZE_TRACKER.md`: only 113 of 1,220 listed problems carry money; the formalization track (this repo's actual niche) is almost entirely the $0 tier. No change to eligibility rules. |
 | **Erdős #406** (`https://erdosproblems.com/406`, HTTP 200, fetched 2026-12-18) | Statement: finitely many powers of 2 with only digits 0/1 in base 3. Known: 1, 4, 256. Saye verified all ternary digits appear for 16 ≤ n ≤ 5.9·10^21. Narkiewicz bound N(x) ≤ 1.62·x^{log_3 2}. **Proof claims (0)**; page last edited **13 April 2026**; "Formalised statement? Yes"; comments 5 (one contributor: "Looks tractable"). | Our `erdos406_le_*` finite classifications remain sub-lemmas; the conjecture is open; our scope record (G14) stays correct. |
-| **Erdős #137** (`/137`, HTTP 200) | Last edited **15 Dec 2026**; **proof claims 0**; formalised Yes. | `erdos137_k46_le_180` stays a finite sub-lemma. |
-| **Erdős #373** (`/373`, HTTP 200) | Last edited **15 Dec 2026**; **proof claims 0**; formalised Yes. | unchanged |
-| **Erdős #1004** (`/1004`, HTTP 200) | Last edited **12 April 2026**; **proof claims 0**; formalised Yes. | unchanged |
-| **Erdős #595** (`/595`, HTTP 200) | Last edited **15 Dec 2026**; **proof claims 0**. | new candidate for the Tier-1 queue (structural, graph/set theory) |
-| **Erdős #367** (`/367`, HTTP 200) | Last edited **15 Dec 2026**; **proof claims 0**; "powerful" numbers, upper/lower bounds for r ≥ 3 requested. | strong candidate for a *bounded, honestly-scoped* lemma (bounds are the stated open sub-question) |
-| **Erdős #1196** (`/1196`, HTTP 200) | Last edited **12 May 2026**; **proof claims 0**; Lichtman [Li23] proved the conjectured bound with e^γ replacing e^{γ}·something (page text). A 2024 amateur AI-assisted claim exists (**secondary sources only, unverified**). | Do **not** target: literature state is delicate and secondary claims exist. Record as a trap. |
+| **Erdős #137** (`https://erdosproblems.com/137`, HTTP 200, fetched 2026-12-18) | Last edited **15 Dec 2026**; **proof claims 0**; formalised Yes. | `erdos137_k47_le_180` is a finite sub-lemma (k=47 since 2026-12-18); the conjecture stays open. |
+| **Erdős #373** (`https://erdosproblems.com/373`, HTTP 200, fetched 2026-12-18) | Last edited **15 Dec 2026**; **proof claims 0**; formalised Yes. | unchanged |
+| **Erdős #1004** (`https://erdosproblems.com/1004`, HTTP 200, fetched 2026-12-18) | Last edited **12 April 2026**; **proof claims 0**; formalised Yes. | unchanged |
+| **Erdős #595** (`https://erdosproblems.com/595`, HTTP 200, fetched 2026-12-18) | Last edited **15 Dec 2026**; **proof claims 0**. | new candidate for the Tier-1 queue (structural, graph/set theory) |
+| **Erdős #367** (`https://erdosproblems.com/367`, HTTP 200, fetched 2026-12-18) | Last edited **15 Dec 2026**; **proof claims 0**; "powerful" numbers, upper/lower bounds for r ≥ 3 requested. | strong candidate for a *bounded, honestly-scoped* lemma (bounds are the stated open sub-question) |
+| **Erdős #1196** (`https://erdosproblems.com/1196`, HTTP 200, fetched 2026-12-18) | Last edited **12 May 2026**; **proof claims 0**; Lichtman [Li23] proved the conjectured bound with e^γ replacing e^{γ}·something (page text). A 2024 amateur AI-assisted claim exists (**secondary sources only, unverified**). | Do **not** target: literature state is delicate and secondary claims exist. Record as a trap. |
 | **Beal / FLT verification page** (`https://math.mit.edu/~drew/beal/`, HTTP 200, fetched 2026-12-18) | Served title "Beal's conjecture and Fermat's Last Theorem: verification status"; content matches the previously recorded 2026-12-15 state (925 modules / 176,218 lines, Lean 4.34.1, Mathlib d13f23b7; all checks pass; statements checked are the challenge files; human review is a separate question). | Still no AMS award, no referee verdict. `claimed / unverified`. |
 
 **New prize-problem candidates surfaced by the 2026-12-18 scan** (all
@@ -24,10 +24,13 @@ Nothing here upgrades a status; machine-checked ≠ refereed ≠ prize-eligible.
 not targeted*):
 
 1. **Hodge Conjecture** — secondary reports of an OpenAI claim were circulating
-   on 2026-12-18 (aggregator/rumour tier). No CMI statement, no verification
-   page. Status: `unverified rumour`. Do not cite, do not formalize from it.
+   on 2026-12-18 (aggregator/rumour tier; **no primary URL recorded** — the
+   aggregator page was not archived, so this row carries no citable link).
+   No CMI statement, no verification page. Status: `unverified rumour`. Do not
+   cite, do not formalize from it.
 2. **Erdős unit-distance conjecture** — secondary reports of an AI-produced
-   disproof (2026). The erdosproblems entries we fetched show no proof claims;
+   disproof (2026; **no primary URL recorded** in this scan). The erdosproblems
+   entries we fetched show no proof claims;
    treat as `claimed / unverified` until the relevant problem page changes.
 3. **Erdős problem solved by a startup (2026)** — secondary reporting
    ("open for 30 years"); no primary identification of the problem number in the
