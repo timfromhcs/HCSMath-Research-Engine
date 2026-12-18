@@ -1541,3 +1541,58 @@ Current evidence is the checkpoint at the top of this file and the
   running `gate112.ps1` (self_audit -> 251 tests -> lake cache/get/build
   -> AxiomAudit -> axiom sweep -> leanchecker core); log
   `%TEMP%\opencode\gate112.log`. Release still blocked on CI green.
+
+## Addendum 2026-12-18T18:30Z (Plan V11, new Lead identity, CI attempt 3, hardware/tooling/web records) CURRENT
+
+- **Plan V11 active:** `AGENT_PLAN_V11.md` (2026-12-18) supersedes the execution
+  order of V4-V10. New: HARD GATES v4 **G1-G22** (G17 reproducibility,
+  G18 workflow supply chain, G19 failure capture, G20 capacity honesty,
+  G21 agent continuity/key hygiene, G22 claim freshness), per-release gate
+  matrix, risk register, queue **Q-V11-0..34**, Definition of Done.
+- **CI root cause recorded** (`research/CI_ROOT_CAUSE_2026-12-18.md`): run
+  `50235883539` died 12m21s in with exit 143 ("runner has received a shutdown
+  signal") 7m47s after `[18294/18300] Built HCSMath.Erdos137`, while
+  `HCSMath.Erdos406` (133 KB, maxRecDepth 100000) was elaborating; the cache log
+  says `Cache not found` so every run was cold, and a dying job never saves the
+  cache -> self-reinforcing cold-cache chain. Configured timeouts (60m) were not
+  the cause. Peak RSS was never measured, so "runner memory exhaustion" is the
+  best-supported hypothesis, not a proven fact.
+- **Fix pushed (`2420bd6`)**: `ci.yml` now fetches oleans and then builds every
+  module **sequentially** (memory-bounded, `free -m` + elapsed-seconds
+  telemetry, 45m step budget) before the unchanged AxiomAudit/sweep/leanchecker
+  steps; `packaging.yml` `repl-smoke` now runs `lake exe cache get` for BOTH
+  `third_party/repl` and `lean/` (it previously rebuilt Mathlib from source for
+  54m01s and failed in run `50235883488`), with SHA-pinned elan installer,
+  exact cache key, no duplicate checkout, `persist-credentials: false` and
+  explicit timeouts. Nothing was removed from any gate.
+- **CI attempt 3 running:** CI `50356407372`, packaging `50356407276` on
+  `2420bd6`; at 18:25Z the Lean job and repl-smoke were still in progress. This
+  is attempt 3 of 3 for the exit-143 slice (attempt 1 = rerun only; attempt 2 =
+  `64badf9`/`f0a8f92` split without cache-save fix). If it fails again:
+  `[BLOCKED] ci_infra` + decision OQ-1 (larger runner / support / documented
+  exception); no release while red.
+- **New Lead identity (G21):** Lead V11 key created 2026-12-18, fingerprint
+  `E2D2 9018 27AC 6178 71C4 DAF1 D1A8 A658 2458 358D`, public key
+  `docs/identity/lead-v11-pgp.asc`, private key in `~/.gnupg-leadv11` (never
+  committed); self-test clearsign/verify + encrypt roundtrip OK; shwty key
+  imported and fingerprint confirmed. Lead V10 key retired (private part not
+  present on this machine). Supersession of the V10 standing helper queue
+  `7826021933` posted as issue #1 comment `7849298407` with a clearsigned header
+  and an encrypted task payload (T1-Q-V11-10 workflow audit, new hunt surfaces,
+  G21/G22 checks, dispositions F-H652..F-H658 all ACCEPT and sequenced).
+- **Records added:** `research/HARDWARE_PROFILE_2026-12-18.md` (Ryzen 7 7735HS
+  8C/16T, 24 GB LPDDR5-6400 @5500 -> 19.8 GB visible, Radeon 780M gfx1103,
+  Win11 26300, Python 3.14.6, no local .lake, no local training),
+  `research/TOOLING_ROUTING_2026-12-18.md` (MCP/skill trust levels K/R/C/U),
+  `research/WEB_RECHECK_2026-12-18.md` (Clay update 2026-12-04; Erdős prize
+  index US$59,733 with 1,107 problems at $0; #406/#137/#373/#1004/#595/#367/
+  #1196 page states with proof-claim counts; Lean v4.37.1 exists, pin stays
+  4.36.0; Hodge/unit-distance/startup claims = `unverified` rumours).
+- **2-minute reminder automation re-created** for this session:
+  `aut_28a5ab6b1001jlG2675Eyxb5kz` (every 2 min, reminder only, expires in 12h;
+  explicitly not a wait/gate).
+- Decisions still open: OQ-1 (CI capacity if attempt 3 fails), OQ-2 (tag
+  surgery v0.6.109), OQ-3 (hardening stack merge), OQ-4 (Vercel), OQ-5
+  (SorryDB), OQ-6 (Lean 4.37 spike), OQ-8 (next Erdős target), OQ-12 (cache
+  split).
+- No v1.0.0/v2.0.0/prize claims. No external publishing.

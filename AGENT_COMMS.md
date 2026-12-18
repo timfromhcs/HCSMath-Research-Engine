@@ -45,19 +45,19 @@ Direction: TimFromHCS (explicit correction 2026-12-15: "du lead, er helper").
 
 ```yaml
 lead:
-  agent: claude-main-session (wrote AGENT_COMMS.md + plan, 2026-12-15)
-  last_seen_utc: 2026-12-15T12:44:00Z
-  lease_owner: lead-claude-session
-  lease_until_utc: 2026-12-15T12:59:00Z
-  lease_branch: agent/helper-handoff
-  lease_slice: comms-file + plan + auto_release windows-encoding fix
+  agent: lead-v11 (new session, 2026-12-18; PGP E2D2...358D)
+  last_seen_utc: 2026-12-18T18:30:00Z
+  lease_owner: lead-v11
+  lease_until_utc: 2026-12-18T18:45:00Z
+  lease_branch: main
+  lease_slice: Q-V11-0..Q-V11-9 (plan V11, CI attempt 3, identity, release prep)
 helper:
-  agent: endless-loop (Waves 5-15, per STATUS.md; v0.2.0 tag)
-  last_seen_utc: 2026-12-15T12:37:04Z   # commit a1ca611 (AGENT_COORDINATION.md + issue #1)
+  agent: shwty (hunts up to 231; findings F-H652..F-H658 awaiting disposition)
+  last_seen_utc: 2026-12-18T18:04:36Z   # issue #1 comment 7849054633 (hunt231)
   lease_owner: none-known
   lease_until_utc: none
-  lease_branch: main (primary line)
-  lease_slice: wave corpus slices (historical)
+  lease_branch: none (static audits only)
+  lease_slice: superseded queue 7826021933 -> new tasks in issue #1 comment 7849298407
 ```
 
 ## Handoff format (append under "Log", newest last)
@@ -151,3 +151,17 @@ cancel-in-progress), not by the 60m timeout; the other ">60m" runs were
 superseded/cancelled or the invalid -j1 commit (be5abbd). Heavy build ~7m
 warm; 60m job/step timeout sufficient. v0.6.111 final commit M111
 (prep 45248e6, 380); auto-release tags on green CI. No (a)-(d) decision.
+
+## 2026-12-18T18:30:00Z - lead-v11 - plan V11, CI attempt 3, new identity, helper supersession
+- Did: wrote AGENT_PLAN_V11.md (gates G1-G22, queue Q-V11-0..34), CI root-cause
+  record, hardware profile, tooling routing, web re-check; created Lead V11 PGP
+  identity; posted issue #1 comment 7849298407 (clearsigned supersession +
+  encrypted task payload for shwty); re-created the 2-minute reminder-only
+  automation (aut_28s...). Pushed `2420bd6` (CI sequential memory-bounded build,
+  repl-smoke olean cache).
+- Evidence: CI `50356407372`, packaging `50356407276` (in progress at write
+  time); research/CI_ROOT_CAUSE_2026-12-18.md; AGENT_PLAN_V11.md; git 2420bd6.
+- Blockers: none new. OQ-1 fires only if CI attempt 3 dies with exit 143.
+- Next: Lead watches CI, runs Q-V11-6 (erdos406_le_1176 kernel check locally),
+  then Q-V11-8/9 (docs sync + v0.6.112 release on green CI). SHWTY: T1 = static
+  audit of 2420bd6 workflows.

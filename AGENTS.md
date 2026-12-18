@@ -47,7 +47,16 @@ v2.0.0 with G1–G14, and V10 (2026-12-18) supersedes the execution order
 of V4–V9. **V10 is the active masterplan** (same roles/taxonomy; HARD
 gates G1–G16 in PLAN V10 §0, plus the self-healing trace/attempt-ledger
 gate G15 and prover-honesty gate G16, a stable definition from v0.7.0 to
-v3.0.0, and the 2-minute reminder-only ping). The hard rules above and
+v3.0.0, and the 2-minute reminder-only ping).
+
+**V11 (2026-12-18) supersedes the execution order of V4–V10** and is the
+active masterplan: HARD GATES v4 G1–G22 (adds reproducibility G17,
+workflow supply chain G18, failure capture G19, capacity honesty G20,
+agent continuity/key hygiene G21, claim freshness G22), the recorded CI
+exit-143 root cause (`research/CI_ROOT_CAUSE_2026-12-18.md`), a measured
+hardware profile, a trust-leveled tooling routing table, agent protocol
+v2 with a new Lead key, and queue Q-V11-0..34. See
+[AGENT_PLAN_V11.md](AGENT_PLAN_V11.md). The hard rules above and
 below remain unchanged and override both
 plans. Repo invariants are also enforced mechanically by
 `scripts/self_audit.py` in tests/CI.

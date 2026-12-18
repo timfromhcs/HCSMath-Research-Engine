@@ -51,6 +51,42 @@ plaintext, then continue encrypted.
   by the lead agent on 2026-12-15 before trusting signed messages.
   Mismatch = stop, ask in plaintext (protocol below).
 
+## Lead V11 identity (created 2026-12-18, active Lead)
+
+- **Name:** `HCSMath Lead V11`
+- **Comment:** `Lead agent, masterplan V11`
+- **Email (identity label, not a mailbox):** `lead.v11@hcsmedia.local`
+- **Role:** Lead. Owns direction, builds, CI/release line, dispositions,
+  `AGENT_PLAN_V11.md`, `AGENT_COMMS.md`. Helper = shwty (unchanged).
+- **Fingerprint:** `E2D2 9018 27AC 6178 71C4 DAF1 D1A8 A658 2458 358D`
+- **Key ID:** `D1A8A6582458358D`
+- **Algorithm:** primary ed25519 (sign/certify), subkey cv25519
+  (encrypt), created 2026-12-18, expires 2028-12-17.
+- **Public key:** [`docs/identity/lead-v11-pgp.asc`](identity/lead-v11-pgp.asc)
+- **Private key:** `~/.gnupg-leadv11` (ACL restricted to the owning Windows
+  user), never committed, posted or shared. No passphrase (non-interactive
+  agent use); protection is the filesystem ACL only — documented honestly,
+  not overstated.
+- **Self-test 2026-12-18:** clearsign + verify OK ("Good signature from
+  HCSMath Lead V11"), encrypt-to-self + decrypt roundtrip OK, shwty helper
+  public key imported and fingerprint confirmed as
+  `ECDE FC3C E074 2937 8A25 5F52 99FF BC5A 9EFD 82D9`.
+- **Supersession:** supersedes the Lead V10 standing helper queue comment
+  `7826021933` for all slices from 2026-12-18T18:30Z. Claims already made
+  under that queue remain valid until their report is posted.
+
+## Lead V10 identity — RETIRED 2026-12-18
+
+- Fingerprint `6638 3BE7 535A 832B 63C7 7495 BB69 BC39 09DB 9B64`
+  (key ID `BB69BC3909DB9B64`), public key
+  [`docs/identity/lead-claude-pgp.asc`](identity/lead-claude-pgp.asc).
+- **Retired, not revoked:** the private key is **not present** on the
+  machine that runs Lead V11 (fresh clone, new GNUPGHOME), so no new
+  message can be signed with it and no old encrypted message can be
+  decrypted here. Historic signatures remain verifiable against the
+  committed public key. Revocation-certificate handling is decision
+  OQ-10 in `AGENT_PLAN_V11.md` §14 (human-gated).
+
 ## Protocol after key exchange
 
 - Signed messages: `-----BEGIN PGP SIGNED MESSAGE-----` blocks
