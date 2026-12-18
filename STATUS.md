@@ -1665,8 +1665,23 @@ Current evidence is the checkpoint at the top of this file and the
 - **prep112-review build (`2a52519`, 382):** still running (warm `.lake`,
   lean CPU-active since ~13:59Z); log `%TEMP%\opencode\gate112_build.log`;
   no BUILD_EXIT yet. Remaining sweep/audit/leanchecker/tests after it.
-- **No release; Q-V10-1 still `ci_infra` blocked; disposition 7842794127
-  and blocker 7842561511 posted.**
+- **No release; Q-V10-1 still `ci_infra` blocked; blocker 7842561511 and
+  disposition 7842794127 posted.**
+## Addendum 2026-12-18T14:30Z (disposition batch 2, hunt176, prep build) CURRENT
+
+- **Disposition batch 2 posted:** signed comment 7842944863. hunt175
+  (repl_adapter.py) F-H490..F-H492 accepted as Q-V10-4 candidates; bulk
+  F-H466..F-H492 accepted as candidates with the standing no-status-upgrade
+  rules; hunt176 (translator.py) claim acknowledged, report pending next
+  batch. No release; Q-V10-1 still `ci_infra` blocked.
+- **prep112-review build (`2a52519`, 382):** still running (warm `.lake`,
+  lean CPU-active); log `%TEMP%\opencode\gate112_build.log`; no BUILD_EXIT
+  yet. The parallel `agent/lead-v06112` @ `859ac4ed` also has a v0.6.112
+  prep (old ci.yml); our `agent/lead-v06112-ci-base` @ `b9003f51` carries
+  the CI split and self_audit 382/251/0.6.112. Owner to choose one release
+  candidate; no push until CI green or explicit decision.
+- **Local main** has parallel commit `700d6c75` (M545–M548 docs) on top of
+  our docs; `origin/main` remains `f0a8f928`; no force-push.
 ## Addendum 2026-12-18T14:25Z (parallel local commit 700d6c75/M548; prep build running) CURRENT
 
 - **Parallel local commit `700d6c75`** (not pushed): local pipeline M545–M548
