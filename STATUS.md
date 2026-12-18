@@ -1609,3 +1609,24 @@ Current evidence is the checkpoint at the top of this file and the
 - **gate112 local build** (prep `2a52519`, 382) restarted with a warm
   `.lake`; full-build log `%TEMP%\opencode\gate112_build.log`; remaining
   sweep/audit/leanchecker/tests after it completes.
+## Addendum 2026-12-18T14:05Z (stack 28c3267 review, old ci.yml conflict, prep build running) CURRENT
+
+- **Q-V10-1 blocked `ci_infra`:** signed blocker comment 7842561511 posted
+  on issue #1 with options (a) larger runner, (b) tail-split job for the
+  remaining 6 modules with its own 60m budget, (c) GitHub support/runner
+  investigation, (d) local-only exception (not preferred). No release;
+  Auto Release skipped. Three heavy failures; G15 circuit breaker.
+- **Stack review `28c3267` (F-H199..F-H201, 526 tests):** clean worktree
+  `lead-review-28c3267`: self_audit ok 380/526/0.6.111 (327 files);
+  526 tests OK (skipped=5, 110.7s). 78-file diff vs main, 0 `.lean`
+  files, BUT the old pre-split `ci.yml` (no `lean-core`, old `~/.elan`
+  cache, no installer SHA, no `persist-credentials: false`) -> merging as-is
+  would revert the CI split; rebase/merge with main and re-apply the split
+  first. Worktree `z3mcaph` dirty (`loop_once.py`, `agents.py`, web copy,
+  new test) -> not gate-able; branch moving.
+- **Prep `2a52519` (382):** full local `lake build` restarted 13:58Z
+  (14:58 local) with warm `.lake`, still running (CPU-active); log
+  `%TEMP%\opencode\gate112_build.log`. Remaining sweep/audit/leanchecker/
+  tests after completion.
+- **Helper backlog:** F-H466..F-H487 (hunts ~165-174) awaiting disposition;
+  Q-V10-4 extended; no status upgrades.

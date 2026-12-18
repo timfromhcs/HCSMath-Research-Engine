@@ -237,10 +237,10 @@ Analytics (measurements only): success rate per tactic/strategy, median attempts
 | ID | Owner | Slice | Exit criteria | State |
 |---|---|---|---|---|
 | **Q-V10-0** | Lead | Write `AGENT_PLAN_V10.md`; update pointers in `AGENTS.md`/STATUS; create 2-minute reminder-only automation | Plan committed; automation listed; reminder explicitly not a wait/gate | In progress this session |
-| **Q-V10-1** | Lead | Diagnose main CI run `50218720132` (exit 143, lean-build) with <=3 evidenced attempts; fix/split/warm-cache; rerun CI; if blocked write exact decision | Green CI on main commit or `ci_infra` blocked with evidence | Open (P0) |
+| **Q-V10-1** | Lead | CI exit-143 diagnosis: runs `50218720132` and `50235883539` (split fast-core/heavy, pinned elan SHA, exact cache key, toolchain/manifest checks) | **Blocked `ci_infra`** (G15): heavy build reaches 18294/18300 then runner shutdown exit 143 (06:07:45Z); 3+ heavy failures, no code fix; fast core green. Exact decision (a) larger runner (b) tail-split job for remaining 6 modules with own 60m (c) GitHub support (d) local-only exception, not preferred; posted issue #1 7842561511. No release | Blocked (P0) |
 | **Q-V10-2** | Lead | Release/tag anomaly: document `v0.6.109` tag mismatch + missing 0.6.110/0.6.111 tags; forward release or ask for tag surgery decision | Exact decision record; no silent tag move; releases only on green CI | Open (blocked on CI + G7 for surgery) |
 | **Q-V10-3** | Lead + Auditor | Review hardened stack `agent/lead-z3-mcp-agents-hardening` (`0ca24c5`, 521 tests) vs main; run full local gate; merge in bounded batches per owner merge-vs-hold decision / standing line | Green CI on main; tests/self_audit/build/sweep/leanchecker/audit | Local only |
-| **Q-V10-4** | Lead | SHWTY findings F-H184..F-H213 (reserved) dispositions + implementations with regression tests (adversarial, build_packaging.ps1, status_page.py, init, experiments, kernel, ci.yml, packaging.yml, auto-release.yml) | Each accepted finding has test + fix + receipt; rejected ones documented; no weakening of G4/G13 | Pending dispositions |
+| **Q-V10-4** | Lead | SHWTY findings F-H184..F-H487 (helper backlog through hunt ~174) dispositions + implementations with regression tests (adversarial, build_packaging.ps1, status_page.py, init, experiments, kernel, ci.yml, packaging.yml, auto-release.yml, search, counterexample, z3backend) | Each accepted finding has test + fix + receipt; rejected ones documented; no weakening of G4/G13 | Pending dispositions |
 | **Q-V10-5** | Lead | v0.6.112 prep `2a52519` (382: n<=1176 + k47) -> release after CI green; then v0.6.113 prep `bbf5041` (384) | Full local gate + docs sync + release via auto-release + G13 | Prep local |
 | **Q-V10-6** | Lead/Helper | Prover + attempts/try ledger v2 design + implementation (schema, atomic append, canonical hashing, analytics, tests) on a branch | Tests green; no status upgrade; ledger receipts; audited | Design in section 6 |
 | **Q-V10-7** | Lead/Helper | LoopRunner v2 (warm REPL, bounded retries, counterexample/Z3, kernel gate, circuit breaker, quarantine) + Tier-1 sub-lemma sprints | >=5 kernel-checked sub-lemmas with fidelity/scope/audit; CI green | Queued |
@@ -343,3 +343,34 @@ Until then, version claims stay at the actual released state; nothing in this pl
 - Open decisions: tag surgery for `v0.6.109` (human-gated), Q8 Vercel
   deploy, SorryDB live ingestion vs `unverified`, and pinning a stable
   committed tip of the hardening stack before merge.
+
+---
+
+## Status addendum 2026-12-18T14:05Z
+
+- **Q-V10-1 BLOCKED `ci_infra` (G15):** heavy build reached
+  `[18294/18300] Built HCSMath.Erdos137` at 05:59:58Z, then the runner
+  shutdown signal/exit 143 at 06:07:45Z; the split workflow's fast-core
+  job and Python/audit jobs are green, but the full corpus build cannot
+  complete on the runner. Three heavy failures (03:52, 05:51 stale, 06:07)
+  with no code fix; exact decision (a) larger runner, (b) tail-split job
+  for the remaining 6 modules with its own 60m budget, (c) GitHub support,
+  (d) local-only exception (not preferred) posted as signed comment
+  7842561511 on issue #1. Auto Release skipped; no release.
+- **Stack review at committed tip `28c3267` (F-H199..F-H201, 526 tests):**
+  clean worktree `lead-review-28c3267`: `self_audit` ok 380/526/0.6.111
+  (327 files); 526 Python tests OK (skipped=5, 110.7s). Diff vs main:
+  78 files, **0 `.lean` files**, but it contains the **pre-split old
+  `ci.yml`** (old cache `~/.elan` + `lean/.lake`, no pinned installer
+  SHA, no `lean-core` job, no `persist-credentials: false`). Merging the
+  stack as-is would revert the CI split; rebase/merge with main and
+  re-apply the CI split first. Worktree `z3mcaph` is dirty
+  (`loop_once.py`, `agents.py`, web copy, new test) -> not gate-able;
+  pin 28c3267 for review; branch moving.
+- **v0.6.112 prep gate:** clean worktree at `2a52519` (382) has a warm
+  `.lake`; full `lake build` restarted 13:58Z (14:58 local) and is still
+  running (log `%TEMP%\opencode\gate112_build.log`, CPU-active lean
+  processes). Remaining sweep/audit/leanchecker/tests after it completes.
+- **Helper backlog:** new findings F-H466..F-H487 (hunts ~165-174,
+  search/__init__/counterexample/z3backend) await Lead disposition;
+  Q-V10-4 extended. No status upgrades.
