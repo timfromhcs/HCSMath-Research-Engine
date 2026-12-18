@@ -1796,3 +1796,33 @@ Current evidence is the checkpoint at the top of this file and the
 - Offen: F-H677-Rest (Secret-Scan-OSError), Q-V12-19b (F-H217-Nachbartest),
   v0.6.114-Release, dann v0.7.0-Gate und Kategorie-B-Zielwahl (OQ-14/15).
 - Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation.
+
+## Addendum 2026-12-18T21:30Z (v0.6.114 released; Lint-Gate, Contracts, Ledger v3, LoopRunner) CURRENT
+
+- **`v0.6.114` veröffentlicht** (Tag → `8648324`, VERSION 0.6.114, Assets
+  Wheel/sdist/`SHA256SUMS`). CI `50385845990` grün **inklusive des neuen
+  `lint`-Jobs**, Packaging `50385846079` grün. Der Auto-Release-Pfad lief
+  erstmals vollständig über die F-H217/F-H220-Fixes (validierter `head_sha`,
+  CI-Assertion vor dem Release, `--target`). Receipt:
+  `research/RELEASE_v0.6.114_2026-12-18.md`.
+- **Neue Gates G27–G30** (Plan V12 §19, Quellen-Digest
+  `research/ENGINEERING_PRACTICES_2026-12-18.md`): Slice-Contract
+  (`templates/slice_contract.md` + `scripts/slice_gate.py`, 9 Tests, im
+  Release-Gate verdrahtet), deterministisches Lint-Gate (`ruff==0.16.9`,
+  Regelsatz `E9,F63,F7,F82,F401,W292,E401`, CI-Job), Test-Orakel-Disziplin,
+  Dependency/API-Verifikation. Bewusste Nicht-Adoption: `ruff format`,
+  `mypy`, Coverage-/Mutations-Schwellen (mit Begründung im Plan).
+- **Ledger v3** (`15d6c9b`): optionale Felder `loop`, `prize_trace_id`,
+  `eligibility`, `source_snapshot_hash`, `capacity_peak_gb`, `duration_ms`,
+  `evidence_paths`; Validierung nur bei gesetzten Werten (alte Logs bleiben
+  lesbar); `summarize_campaign` liefert `by_loop`, `by_eligibility`,
+  `max_capacity_gb`, `median_duration_ms` (nur Messungen). 9 Tests.
+- **LoopRunner v3** (`92e929f`): `src/hcsmath/runner.py` mit `Target`,
+  `StrategyResult`, `run_loop(...)`; der **injizierte Kernel-Check** ist die
+  einzige Quelle für „closed", jeder Versuch landet im Ledger, Circuit-Breaker
+  nach `max_attempts`. 12 Tests. Warm-REPL-Anbindung bleibt offen.
+- **Stand:** Corpus 381, Tests **383**, `self_audit` 381/383/0.6.114 (0/0),
+  `ruff` clean, Slice-Contract für v0.6.114 validiert.
+- Offen: Warm-REPL/LoopRunner-Anbindung an echtes Lean, Observatory (Q-V12-11),
+  Freeze v7 (Q-V12-9), v0.7.0-Gate, Kategorie-B-Zielwahl (OQ-14/15).
+- Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation.
