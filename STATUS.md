@@ -1477,7 +1477,7 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M548 (0.6.442–0.6.548, 1042–1254) prep/final
+- **Local pipeline:** M442–M550 (0.6.442–0.6.550, 1042–1258) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
@@ -1682,6 +1682,19 @@ Current evidence is the checkpoint at the top of this file and the
   candidate; no push until CI green or explicit decision.
 - **Local main** has parallel commit `700d6c75` (M545–M548 docs) on top of
   our docs; `origin/main` remains `f0a8f928`; no force-push.
+## Addendum 2026-12-18T14:35Z (prep build aborted by operator kill; not a code failure) CURRENT
+
+- **prep112-review build (`2a52519`, 382):** reached
+  `[18290/18300] Building HCSMath.Erdos406` after 1037s, then was aborted
+  by an operator `Stop-Process` on the lean child (exit 4294967295) -
+  **not a code failure**; ~10 modules remained. Resource contention with
+  parallel builds in other worktrees. The Lean content is identical to the
+  parallel M112 branch `859ac4ed` and to our ci-base `b9003f51`; their
+  build/CI evidence will cover it. Do not retry the full build while
+  parallel builds run; resume later only if needed.
+- **hunt176 (translator.py) report pending**; next disposition batch on
+  receipt. Q-V10-1 remains `ci_infra` blocked; no release; decision a-d
+  still requested from Tim/owner (7842561511).
 ## Addendum 2026-12-18T14:25Z (parallel local commit 700d6c75/M548; prep build running) CURRENT
 
 - **Parallel local commit `700d6c75`** (not pushed): local pipeline M545–M548
