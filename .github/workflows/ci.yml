@@ -195,7 +195,14 @@ jobs:
         # `lake build` passes. They are verified by `lake build` + axiom audit +
         # the axiom sweep instead. See AGENT_PLAN_V6.md.
         run: |
-          for m in Basic Wave5 Wave6 Wave7 Wave8 Wave9 Wave10 Wave11 Wave12 Wave13 Wave14 Wave15; do
+          # Scope: core-Lean modules only (no Mathlib import). The heavy
+          # Mathlib-dependent modules (Erdos137/373/1004, Sidon, GreenAdditive,
+          # BealBounds) are covered by `lake build` + axiom audit + sweep.
+          # 2026-12-18 (Q-V12-21 pilot): the first module of the split Erdos406
+          # chain is Mathlib-free and small enough for a kernel replay (2.66 GB
+          # peak locally); the remaining five chain modules stay build+sweep
+          # only until the replay cost is measured.
+          for m in Basic Wave5 Wave6 Wave7 Wave8 Wave9 Wave10 Wave11 Wave12 Wave13 Wave14 Wave15 Erdos406; do
             echo "leanchecker HCSMath.$m"
             lake env leanchecker "HCSMath.$m"
           done

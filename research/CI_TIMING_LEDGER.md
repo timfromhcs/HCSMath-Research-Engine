@@ -106,6 +106,23 @@ Remediation: rerun the failed jobs once GitHub connectivity is stable; if a
 release run fails again, keep retrying on new commits (the retry is infra, not a
 gate exception).
 
+### 2026-12-18T21:40Z — release train after the quality gate (runs 50385x–50389x)
+
+| Run | Workflow | Commit | Conclusion | Note |
+|---|---|---|---|---|
+| 50385845990 | CI | `8648324` (v0.6.114) | success | first run including the new `lint` job |
+| 50385846079 | Packaging | `8648324` | success | |
+| 50386459688 | CI | `15d6c9b` | queued→superseded | cancelled as the older *pending* run when a new commit arrived |
+| 50386459734 | Packaging | `15d6c9b` | in progress at write time | |
+| 50388280898 | CI | `70c3447` | cancelled | superseded (pending-run replacement) |
+| 50389401535 | CI | `436cefa` | in progress | Python Linux/Windows, lint, sorry audit, lean-core green; Lean build running |
+
+Observation: rapid successive pushes replace the *pending* CI run in the
+concurrency group. That is expected GitHub behaviour (not `cancel-in-progress`
+on a running job) and costs no verdict — the newest commit is always the one
+tested. It does mean the repo must batch pushes when a verdict on a specific
+commit matters (e.g. before a release).
+
 ## Rules (unchanged from plan §8.3)
 
 - An unexplained exit 143 is a P0.
