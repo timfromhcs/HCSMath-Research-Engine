@@ -74,22 +74,44 @@ def count_theorems(root: Path) -> int:
     return n
 
 
-def count_tests(root: Path) -> int:
-    # AST-based (auditor S3): a "def test_" inside a string literal in a
-    # test file must not inflate the recount.
+def count_tests(root: Path, failures: list[str] | None = None) -> int:
+    """Count collected test methods the way unittest collects them.
+
+    F-H676 (SHWTY T2): the old version AST-walked the whole tree, so a
+    `def test_*` nested inside another function inflated the count, and the
+    regex fallback counted occurrences inside string literals/comments. It also
+    used ``_safe_read`` (empty on error), so an unreadable test file silently
+    undercounted. Now: top-level functions and class methods only, strict reads,
+    and parse/IO errors are recorded as failures.
+    """
     import ast
     n = 0
-    for f in (root / "tests").glob("test_*.py"):
-        text = _safe_read(f)
+    for f in sorted((root / "tests").glob("test_*.py")):
+        try:
+            text = f.read_text(encoding="utf-8")
+        except (OSError, UnicodeDecodeError) as exc:
+            msg = f"unreadable test file: {f.name}: {exc}"
+            if failures is not None:
+                failures.append(msg)
+                continue
+            raise ValueError(msg) from exc
         try:
             tree = ast.parse(text)
-        except SyntaxError:
-            n += len(re.findall(r"^\s*(?:async\s+)?def test_",
-                                text, re.M))
-            continue
-        n += sum(1 for node in ast.walk(tree)
-                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
-                 and node.name.startswith("test_"))
+        except SyntaxError as exc:
+            msg = f"test file does not parse: {f.name}: {exc}"
+            if failures is not None:
+                failures.append(msg)
+                continue
+            raise ValueError(msg) from exc
+        for node in tree.body:
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) \
+                    and node.name.startswith("test_"):
+                n += 1
+            elif isinstance(node, ast.ClassDef):
+                for sub in node.body:
+                    if isinstance(sub, (ast.FunctionDef, ast.AsyncFunctionDef)) \
+                            and sub.name.startswith("test_"):
+                        n += 1
     return n
 
 
@@ -399,8 +421,13 @@ def audit_repo(root: Path) -> dict:
                                "VERIFIED_RESULTS.md")
     amgm_path = root / "lean/HCSMath/AmGm.lean"
     if amgm_path.is_file():
-        names = re.findall(r"^theorem\s+(\w+)",
-                           _read_text(amgm_path, failures, "AmGm.lean"), re.M)
+        # F-H677 (SHWTY T2): the old ^theorem-only regex missed `lemma`,
+        # private/protected theorems and unicode identifiers, so those escaped
+        # the VERIFIED_RESULTS.md citation check. Names are allowed to contain
+        # arbitrary non-space characters up to the binder/colon.
+        names = re.findall(
+            r"(?m)^\s*(?:private\s+|protected\s+)?(?:theorem|lemma)\s+([^\s:({]+)",
+            _read_text(amgm_path, failures, "AmGm.lean"))
         for name in names:
             if not re.search(rf"(?<![A-Za-z0-9_]){re.escape(name)}(?![A-Za-z0-9_])",
                              verified_text):
@@ -468,7 +495,7 @@ def audit_repo(root: Path) -> dict:
                 failures.append(
                     f"frozen corpus theorem statement changed: {name}")
 
-    theorems, tests = count_theorems(root), count_tests(root)
+    theorems, tests = count_theorems(root), count_tests(root, failures)
     readme = _read_text(root / "README.md", failures, "README.md")
     badges = re.findall(r"declarations-(\d+)-blueviolet", readme)
     if not badges or any(int(b) != theorems for b in badges):
@@ -496,8 +523,13 @@ def audit_repo(root: Path) -> dict:
         failures.append("web/py/modules.json drift vs src/hcsmath")
     else:
         for name in names:
-            if (root / "web/py/hcsmath" / name).read_bytes() != \
-                    (root / "src/hcsmath" / name).read_bytes():
+            try:  # F-H677: an unreadable copy is a failure, not a traceback
+                web_bytes = (root / "web/py/hcsmath" / name).read_bytes()
+                src_bytes = (root / "src/hcsmath" / name).read_bytes()
+            except OSError as e:
+                failures.append(f"web copy unreadable: {name}: {e}")
+                continue
+            if web_bytes != src_bytes:
                 failures.append(f"web copy drift: {name}")
                 break
 
