@@ -1764,3 +1764,35 @@ Current evidence is the checkpoint at the top of this file and the
 - Offen für Kategorie-B-Arbeit: OQ-14 (Zielwahl), OQ-15 (akzeptiert der Justin
   Sun Prize Dritt-Formalisierungen?), OQ-19, OQ-20.
 - Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation.
+
+## Addendum 2026-12-18T21:20Z (SHWTY-Findings-Feuer abgearbeitet, 350 Tests) CURRENT
+
+- **v0.6.113 veröffentlicht** (Tag `v0.6.113` → `480484a`, VERSION 0.6.113,
+  Assets Wheel/sdist/`SHA256SUMS`, Receipt `research/RELEASE_v0.6.113_2026-12-18.md`).
+  CI grün (`50379503675`), Packaging grün (`50381925676`). Prozess-Anomalie
+  F-H220 (Release-Tag landete auf Default-Branch-HEAD statt auf dem validierten
+  Commit) ist dokumentiert und **gefixt** (Pre-Release-CI-Assertion + `--target`).
+- **SHWTY-Findings F-H672…F-H679 (T2-Audit) abgearbeitet:**
+  - F-H672/F-H673 (`axiom_sweep`): strikte Reads, nested-dir-Refusal, Duplikat-
+    Erkennung, 3600 s Child-Timeout (`8a36d03`, 6 Tests).
+  - F-H674 (`checksums`): Newline in Pfadkomponenten, atomarer Write, leeres
+    Manifest, Generate/Verify-Symmetrie, Duplikate (`6730f8f`, 8 Tests).
+  - F-H675 (`attempts`): `source`-Enum (ladder/llm/human/z3/pipeline/hunt),
+    sha256-Digest-Format, klarer Fehler im Strict-Reader (`8d36ec1`, 7 Tests).
+  - F-H676 (`self_audit`): Test-Recount wie unittest sammelt; Parse-/IO-Fehler
+    werden als Audit-Failures erfasst (`4ae29d2`, 6 Tests).
+  - F-H677: AmGm-Coverage-Regex deckt `lemma`/`private`/Unicode; Web-Copy-IO
+    als Failure (Secret-Scan-OSError noch offen).
+  - F-H678 (Workflows): Mapping-Permissions (`contents: write` etc.) werden als
+    Notes berichtet, job-level `uses:` wird auf SHA-Pin geprüft, null
+    Workflow-Dateien = Failure (`376f285`, 6 Tests).
+  - F-H679 (`templates/statement_record.md`): strukturierte Felder (Theoremname,
+    Commit, Run-ID, Axiom-Footprint, Statement-Hash, Source-Locator,
+    Novelty-Datum, Verdict) + G24-Mapping-Tabelle Schritt→Deklaration.
+- **Stand:** Corpus 381, Tests **350**, `self_audit` 381/350/0.6.113
+  (0 Failures, 0 Warnings, 4 informative Permission-Notes).
+- **Helper:** läuft T5–T7 (Audit der neuen Scripts, Statement-Gleichheit der
+  sechs Erdős-406-Module, Web-Row-Recheck).
+- Offen: F-H677-Rest (Secret-Scan-OSError), Q-V12-19b (F-H217-Nachbartest),
+  v0.6.114-Release, dann v0.7.0-Gate und Kategorie-B-Zielwahl (OQ-14/15).
+- Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation.
