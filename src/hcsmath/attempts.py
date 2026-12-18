@@ -34,14 +34,53 @@ def _validate_source_and_hash(source: str, statement_hash_value: str) -> None:
             "AttemptRecord.statement_hash must be a lowercase sha256 hex digest")
 
 
+# Ledger v3 (plan V12 section 8 / Q-V12-13): the record grows *optionally* so
+# existing logs stay readable and old writers keep working. Enum-valued fields
+# are validated only when present.
+VALID_LOOPS = frozenset({"A", "B", "C", "D", "E"})
+VALID_ELIGIBILITY = frozenset({
+    "ineligible", "potentially_eligible_pending_review",
+    "submitted_pending", "rejected", "awarded",
+})
+
+
 @dataclass
 class AttemptRecord:
     statement_hash: str
     tactic: str
     outcome: str  # closed | goals | error | unknown
     depth: int
-    source: str = "ladder"  # ladder | llm | human | z3
+    source: str = "ladder"  # ladder | llm | human | z3 | pipeline | hunt
     detail: str = ""  # optional: e.g. bound_coupling_warning (auditor A5-1)
+    # --- ledger v3 (all optional; absent = not recorded) -------------------
+    loop: str = ""  # A..E, see AGENT_PLAN_V12 section 7
+    prize_trace_id: str = ""  # research/prize_trace/<id>.md (G23)
+    eligibility: str = ""  # G25 enum when the record concerns a bounty target
+    source_snapshot_hash: str = ""  # upstream fixture/snapshot digest
+    capacity_peak_gb: float = 0.0  # measured peak RSS, 0.0 = unknown
+    duration_ms: int = -1  # -1 = unknown
+    evidence_paths: str = ""  # comma-separated log paths
+
+
+def _validate_v3_fields(r: "AttemptRecord") -> None:
+    """Ledger v3 field validation (only when a value is present)."""
+    if r.loop and r.loop not in VALID_LOOPS:
+        raise ValueError(f"AttemptRecord.loop must be one of {sorted(VALID_LOOPS)}")
+    if r.eligibility and r.eligibility not in VALID_ELIGIBILITY:
+        raise ValueError(
+            f"AttemptRecord.eligibility must be one of {sorted(VALID_ELIGIBILITY)}")
+    if r.source_snapshot_hash and not _HEX64.match(r.source_snapshot_hash):
+        raise ValueError(
+            "AttemptRecord.source_snapshot_hash must be a sha256 hex digest")
+    if not isinstance(r.capacity_peak_gb, (int, float)) or isinstance(
+            r.capacity_peak_gb, bool) or r.capacity_peak_gb < 0:
+        raise ValueError("AttemptRecord.capacity_peak_gb must be >= 0")
+    if not isinstance(r.duration_ms, int) or isinstance(r.duration_ms, bool) \
+            or r.duration_ms < -1:
+        raise ValueError("AttemptRecord.duration_ms must be >= -1")
+    for field in ("prize_trace_id", "evidence_paths"):
+        if not isinstance(getattr(r, field), str):
+            raise TypeError(f"AttemptRecord.{field} must be str")
 
 
 def statement_hash(text: str) -> str:
@@ -71,6 +110,7 @@ def append_attempts(path: str | Path, records: list[AttemptRecord]) -> int:
                 f"{sorted(VALID_OUTCOMES)}")
         # F-H675: closed enum + digest format, not just non-empty strings.
         _validate_source_and_hash(r.source, r.statement_hash)
+        _validate_v3_fields(r)
         depth = r.depth
         if not isinstance(depth, int) or isinstance(depth, bool) or depth < 0:
             raise TypeError("AttemptRecord.depth must be a non-negative int")
@@ -196,10 +236,24 @@ def summarize_campaign(path: str | Path) -> dict:
             if str(r.get("detail", "")).startswith("bounded_refutation:"):
                 closed_bounded += 1
     total = len(records)
+    # Ledger v3 analytics (measurements only, never proof): loop and eligibility
+    # distributions plus the recorded capacity/time when present.
+    by_loop = Counter((r.get("loop") or "?") for r in records)
+    by_eligibility = Counter((r.get("eligibility") or "?") for r in records)
+    capacities = [r["capacity_peak_gb"] for r in records
+                  if isinstance(r.get("capacity_peak_gb"), (int, float))
+                  and r.get("capacity_peak_gb")]
+    durations = [r["duration_ms"] for r in records
+                 if isinstance(r.get("duration_ms"), int)
+                 and r.get("duration_ms", -1) >= 0]
     return {
         "total": total, "by_outcome": dict(by_outcome),
         "by_tactic": dict(by_tactic), "by_source": dict(by_source),
         "by_depth": dict(by_depth),
+        "by_loop": dict(by_loop), "by_eligibility": dict(by_eligibility),
+        "max_capacity_gb": max(capacities) if capacities else None,
+        "median_duration_ms": (sorted(durations)[len(durations) // 2]
+                               if durations else None),
         "statements": len({r.get("statement_hash", "?") for r in records}),
         "log_present": present, "corrupt_lines": corrupt,
         "generated_from": total,
