@@ -1709,6 +1709,19 @@ Current evidence is the checkpoint at the top of this file and the
 - **Stack `6139ec2b`** non-Lean gate green (562 tests OK, self_audit
   380/562/329), old pre-split ci.yml -> merge must re-apply the CI split.
   **No release; Q-V10-1 still `ci_infra` blocked.**
+## Addendum 2026-12-18T14:28Z (disposition batch 4, timestamp note) CURRENT
+
+- **Disposition batch 4 posted:** signed comment 7843300022. hunt177
+  (api.py) F-H496..F-H498 accepted as Q-V10-4 candidates (schema-enforcing
+  dispatch, fail-closed HTTP/body caps/bind guard/timeouts, envelope
+  provenance + honest annotations); bulk F-H466..F-H498 accepted as
+  candidates with standing no-status-upgrade rules. hunt178 in flight;
+  batch 5 on report.
+- **Timestamp note:** some addendum headings are local Berlin time or
+  approximate; commit `%cI` (UTC) is authoritative. Parallel addenda headed
+  15:35Z/15:50Z correspond to commits at 14:17Z/14:18Z (+01:00 local).
+- **No owner decision on Q-V10-1 yet** (blocker 7842561511); CI still
+  `ci_infra` blocked; no release; Auto Release skipped.
 ## Addendum 2026-12-18T14:45Z (stack 6139ec2b non-Lean gate green; prep abort noted) CURRENT
 
 - **Stack review at committed tip `6139ec2b`** (F-H160..F-H171 loop_once +
