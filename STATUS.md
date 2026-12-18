@@ -1477,7 +1477,7 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M543 (0.6.442–0.6.543, 1042–1244) prep/final
+- **Local pipeline:** M442–M544 (0.6.442–0.6.544, 1042–1246) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
@@ -1586,3 +1586,26 @@ Current evidence is the checkpoint at the top of this file and the
 - **Parallel work preserved:** local pipeline note advanced to M538
   (0.6.538, 1234) by another agent; STATUS/plan commits are local/pushed
   as recorded; no force-push/overwrite.
+## Addendum 2026-12-18T14:00Z (stack tip 28c3267; new hunt findings F-H466+; CI blocked) CURRENT
+
+- **Hardening stack committed tip `28c3267`** (F-H199..F-H201 kernel
+  follow-up, 7 tests, counts 526; previous 97b626d 519). The worktree
+  `z3mcaph` is dirty (`M scripts/loop_once.py`, `M src/hcsmath/agents.py`,
+  `M web/py/hcsmath/agents.py`, `?? tests/test_loop_once_hardening.py`),
+  so the committed tip is the reviewable snapshot; the branch is still
+  moving and the dirty worktree is not gate-able/mergeable.
+- **New helper findings awaiting Lead disposition** (issue #1 comments
+  ~929-943, hunts ~165-174): F-H466..F-H487 across `search.py`,
+  `__init__.py`, `counterexample.py`, `z3backend.py` (e.g. F-H478 search
+  evidence unbound to theorem_cmd/hash; F-H481 stale `__version__`
+  provenance; F-H484 counterexample evidence unbound/mutable; plus
+  F-H466..F-H477). Q-V10-4 extended to F-H466..F-H487; all are candidates
+  only, no status upgrades, no helper pushes/tags/releases.
+- **CI/main state:** main `f0a8f928` unchanged; heavy build still
+  `ci_infra` blocked (runner shutdown at 18294/18300, 06:07:45Z); Auto
+  Release skipped; helper reports CI total 1516 with the known lead-owned
+  failures (CI 50235883539, Packaging 50235883488, AutoRelease
+  50237488388). No release; exact decision (a-d) as recorded 13:57Z.
+- **gate112 local build** (prep `2a52519`, 382) restarted with a warm
+  `.lake`; full-build log `%TEMP%\opencode\gate112_build.log`; remaining
+  sweep/audit/leanchecker/tests after it completes.
