@@ -8,6 +8,21 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.115 - 2026-12-18
+
+- **Freeze v7 (G9, Q-V12-9)**: the corpus inventory now pins **all 381 live
+  declarations** (including the six-module Erdos406 chain and
+  `erdos137_k47_le_180`) — `research/CORPUS_FREEZE_v7_2026-12-18.txt`, generated
+  by the new `scripts/freeze_inventory.py` (generator + `--check` drift mode,
+  6 tests). `self_audit` pins the new inventory hash and the 381 entry count; the
+  v5 inventory stays as history.
+- **Second kernel**: `Erdos406` joined the `leanchecker` core replay in CI
+  (green in run `50390902850`); the other five chain modules stay on
+  `lake build` + axiom sweep until their replay cost is measured.
+- **Prize trace (G23)**: `templates/prize_trace.md` + `scripts/prize_trace_gate.py`
+  (11 tests) and the first real trace `research/prize_trace/erdos-406.md`
+  (label `ineligible`, no submission planned).
+
 ## v0.6.114 - 2026-12-18
 
 - **Quality gate (G28)**: `ruff==0.16.9` pinned, curated rule set in
