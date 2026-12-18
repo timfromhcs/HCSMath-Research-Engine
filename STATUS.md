@@ -1692,9 +1692,23 @@ Current evidence is the checkpoint at the top of this file and the
   parallel M112 branch `859ac4ed` and to our ci-base `b9003f51`; their
   build/CI evidence will cover it. Do not retry the full build while
   parallel builds run; resume later only if needed.
-- **hunt176 (translator.py) report pending**; next disposition batch on
-  receipt. Q-V10-1 remains `ci_infra` blocked; no release; decision a-d
+- **hunt176 (translator.py) report pending**; disposition batch 3 on
+  receipt. Q-V10-1 still `ci_infra` blocked; no release; decision a-d
   still requested from Tim/owner (7842561511).
+## Addendum 2026-12-18T14:50Z (disposition batch 3, local parallel commit) CURRENT
+
+- **Disposition batch 3 posted:** signed comment 7843138779. hunt176
+  (translator.py) F-H493..F-H495 accepted as Q-V10-4 candidates (bounded
+  parsers/input caps, reserved-word/AST validation before Lean emission,
+  NL/LaTeX round-trip); bulk F-H466..F-H495 accepted as candidates with
+  standing no-status-upgrade rules. hunt177 in flight; batch 4 on report.
+- **Local main** has parallel unpushed commit `d34d53fe` (M551 docs) on top
+  of our docs; `origin/main` remains `f0a8f928`; no force-push. Next main
+  writer/owner to coordinate pushes (parallel commits include M545–M551
+  pipeline notes and Q-V10-3 notes).
+- **Stack `6139ec2b`** non-Lean gate green (562 tests OK, self_audit
+  380/562/329), old pre-split ci.yml -> merge must re-apply the CI split.
+  **No release; Q-V10-1 still `ci_infra` blocked.**
 ## Addendum 2026-12-18T14:45Z (stack 6139ec2b non-Lean gate green; prep abort noted) CURRENT
 
 - **Stack review at committed tip `6139ec2b`** (F-H160..F-H171 loop_once +
