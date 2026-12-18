@@ -240,7 +240,7 @@ Analytics (measurements only): success rate per tactic/strategy, median attempts
 | **Q-V10-1** | Lead | Diagnose main CI run `50218720132` (exit 143, lean-build) with <=3 evidenced attempts; fix/split/warm-cache; rerun CI; if blocked write exact decision | Green CI on main commit or `ci_infra` blocked with evidence | Open (P0) |
 | **Q-V10-2** | Lead | Release/tag anomaly: document `v0.6.109` tag mismatch + missing 0.6.110/0.6.111 tags; forward release or ask for tag surgery decision | Exact decision record; no silent tag move; releases only on green CI | Open (blocked on CI + G7 for surgery) |
 | **Q-V10-3** | Lead + Auditor | Review hardened stack `agent/lead-z3-mcp-agents-hardening` (`0ca24c5`, 521 tests) vs main; run full local gate; merge in bounded batches per owner merge-vs-hold decision / standing line | Green CI on main; tests/self_audit/build/sweep/leanchecker/audit | Local only |
-| **Q-V10-4** | Lead | SHWTY findings F-H184..F-H198 dispositions + implementations with regression tests (adversarial, build_packaging.ps1, status_page.py, init, experiments, kernel) | Each accepted finding has test + fix + receipt; rejected ones documented | Pending dispositions |
+| **Q-V10-4** | Lead | SHWTY findings F-H184..F-H213 (reserved) dispositions + implementations with regression tests (adversarial, build_packaging.ps1, status_page.py, init, experiments, kernel, ci.yml, packaging.yml, auto-release.yml) | Each accepted finding has test + fix + receipt; rejected ones documented; no weakening of G4/G13 | Pending dispositions |
 | **Q-V10-5** | Lead | v0.6.112 prep `2a52519` (382: n<=1176 + k47) -> release after CI green; then v0.6.113 prep `bbf5041` (384) | Full local gate + docs sync + release via auto-release + G13 | Prep local |
 | **Q-V10-6** | Lead/Helper | Prover + attempts/try ledger v2 design + implementation (schema, atomic append, canonical hashing, analytics, tests) on a branch | Tests green; no status upgrade; ledger receipts; audited | Design in section 6 |
 | **Q-V10-7** | Lead/Helper | LoopRunner v2 (warm REPL, bounded retries, counterexample/Z3, kernel gate, circuit breaker, quarantine) + Tier-1 sub-lemma sprints | >=5 kernel-checked sub-lemmas with fidelity/scope/audit; CI green | Queued |
@@ -314,3 +314,32 @@ A 2-minute reminder automation runs in this session as a **pure reminder**:
 - [ ] Issue #1 receipt + STATUS/README/VERIFIED_RESULTS/PUBLICATION_INDEX updated with actual SHAs, run IDs and dates.
 
 Until then, version claims stay at the actual released state; nothing in this plan is itself a proof, novelty claim, prize claim, or release.
+
+---
+
+## Status addendum 2026-12-18T06:00Z
+
+- Main Python gate green: 251 tests OK (skipped=1, 124.7s) on `4ba1860`;
+  `self_audit` ok 380/251/0.6.111 (323 files, 0/0).
+- CI rerun of `50218720132` started 2026-12-18T05:40:51Z (Lean job
+  05:40:55Z); as of ~06:00Z still `in_progress` with a stale
+  `updatedAt`; this is neither red nor green. If it fails again with
+  exit 143 -> evidenced attempt 2 (split + warm cache); if green, the
+  original failure is recorded as an infra/runner flake with the
+  rerun ID as evidence, and the diagnosis loop closes for now.
+- Hardening stack committed tip `97b626d` (F-H196..F-H198, 519 tests);
+  its worktree is dirty (`M src/hcsmath/kernel.py`, untracked
+  `tests/test_kernel_hardening2.py`) and shows 2 packaging failures in
+  that dirty state -> not gate-able and not to be merged; pin a
+  committed tip for review. Earlier tip `0ca24c5` had 521 committed
+  tests.
+- New hunt findings awaiting Lead disposition: F-H205..F-H210
+  (`ci.yml` / `packaging.yml`), reserved F-H211..F-H213
+  (`auto-release.yml`). Q-V10-4 extended accordingly; implementation
+  must not weaken G4/G13 or the exit-143 diagnosis.
+- v0.6.112 prep `2a52519` (382) `self_audit` ok (382/251/0.6.111,
+  304 files); full local gate still pending; release blocked until CI
+  is green.
+- Open decisions: tag surgery for `v0.6.109` (human-gated), Q8 Vercel
+  deploy, SorryDB live ingestion vs `unverified`, and pinning a stable
+  committed tip of the hardening stack before merge.

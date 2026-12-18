@@ -1468,3 +1468,38 @@ Current evidence is the checkpoint at the top of this file and the
   prep `bbf5041` (384). Q8 Vercel deploy and SorryDB live ingestion
   remain decisions (`unverified` until dated live run).
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-18T06:00Z (hunt80-82 findings; CI rerun; stack dirty) CURRENT
+
+- **Main Python gate green:** 251 tests OK (skipped=1, 124.7s) on `4ba1860`;
+  `self_audit` ok 380/251/0.6.111, 323 files, 0/0. (Log:
+  `%TEMP%\opencode\tests_main.log`.)
+- **CI rerun of 50218720132:** rerun started 2026-12-18T05:40:51Z, Lean job
+  started 05:40:55Z; at ~06:00Z still `in_progress` with a stale
+  `updatedAt` (~05:40:56Z). This is NOT a second failed observation and
+  NOT green: no conclusion until the run finishes. If it fails again with
+  exit 143, that is evidenced attempt 2 of Q-V10-1 (split + warm cache).
+- **Hardening stack:** committed tip `97b626d` (F-H196..F-H198, counts 519);
+  worktree `z3mcaph` has UNCOMMITTED changes (`M src/hcsmath/kernel.py`,
+  `?? tests/test_kernel_hardening2.py`, 526 tests in dirty tree, 2 packaging
+  failures from the dirty kernel change) -> not gate-able and NOT to be
+  merged; the branch is moving, so merge review must pin a committed tip.
+  Earlier tip `0ca24c5` had 521 committed tests. No force-push/overwrite.
+- **New SHWTY findings (awaiting Lead disposition, add to Q-V10-4):**
+  hunt80 `ci.yml` -> F-H205 (cache key/restore-keys/unpinned elan installer/
+  cached-toolchain trust), F-H206 (declaration coverage: hardcoded core lists
+  vs leanchecker list, default-target-only build, sorry scan fails open),
+  F-H207 (persist-credentials + floating pip/build supply chain in jobs that
+  execute repo code); hunt81 `packaging.yml` -> F-H208 (attestation scope only
+  wheel/sdist, floating build tools, attestation on any non-PR event),
+  F-H209 (smoke weak: no version/count/formal assertion, glob wheel, hung EXE),
+  F-H210 (workflow trigger scope, credential persistence, packaging on all
+  branches/tags); hunt82 `auto-release.yml` -> F-H211..F-H213 reserved
+  (report pending). These directly affect the CI/release integrity workstream;
+  implementation must not weaken the exit-143 diagnosis or G4/G13.
+- **v0.6.112 prep:** `2a52519` (382 = n<=1176 + k47) `self_audit` ok
+  382/251/0.6.111, 304 files, commit "docs sync; v0.6.112 prep queued".
+  Full local gate (build/sweep/leanchecker/delta/clean rebuild) still to be
+  run; release blocked until CI green (G4/G13).
+- **Decisions still open:** tag surgery for v0.6.109 (human-gated); Q8 Vercel
+  deploy; SorryDB live ingestion vs `unverified`; merge-vs-hold of the moving
+  hardening stack at a pinned committed tip.
