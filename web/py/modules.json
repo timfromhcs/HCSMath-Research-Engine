@@ -18,6 +18,7 @@
   "pipeline.py",
   "proposer.py",
   "repl_adapter.py",
+  "runner.py",
   "search.py",
   "translator.py",
   "ui.py",
