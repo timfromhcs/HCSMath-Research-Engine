@@ -14,6 +14,14 @@ from .repl_adapter import LeanReplSession, ReplError, find_repl_cmd
 
 DEFAULT_LADDER = ("exact trivial", "omega", "grind", "decide", "simp", "aesop")
 
+# Auditor F-H31 (hunt26): work parameters are clamped at the search
+# boundary (the API layer previously passed them through unchecked,
+# unlike sibling tools' bound/timeout clamps).
+MAX_DEPTH = 2
+MAX_BUDGET = 256
+MAX_LADDER = 32
+MAX_TIMEOUT_S = 600
+
 
 def _outcome(resp: dict) -> tuple[str, int]:
     messages = resp.get("messages") or []
@@ -34,6 +42,18 @@ def tactic_search(theorem_cmd: str, ladder=DEFAULT_LADDER, max_depth: int = 2,
     ``theorem_cmd`` must contain a placeholder proof so the REPL
     returns a proofState. Returns an evidence dict with every attempt
     logged; ``found`` is a candidate tactic list or None."""
+    # Auditor F-H31: reject out-of-range work parameters before any
+    # REPL/frontier work (bool is not an acceptable int here).
+    if (isinstance(max_depth, bool) or not isinstance(max_depth, int)
+            or not 1 <= max_depth <= MAX_DEPTH):
+        raise ValueError(f"max_depth must be an int in 1..{MAX_DEPTH}")
+    if (isinstance(budget, bool) or not isinstance(budget, int)
+            or not 1 <= budget <= MAX_BUDGET):
+        raise ValueError(f"budget must be an int in 1..{MAX_BUDGET}")
+    if len(ladder) > MAX_LADDER:
+        raise ValueError(f"ladder must have at most {MAX_LADDER} entries")
+    if not (0 < float(timeout_s) <= MAX_TIMEOUT_S):
+        raise ValueError(f"timeout_s must be in (0, {MAX_TIMEOUT_S}]")
     ev = {"status": "pending_verification", "formally_verified": False,
           "attempts": [], "found": None, "budget": int(budget)}
     if session_factory is None:

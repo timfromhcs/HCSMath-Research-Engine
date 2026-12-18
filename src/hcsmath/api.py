@@ -239,12 +239,17 @@ TOOL_REGISTRY = {
     "repl_search": {
         "handler": _repl_search, "read_only": False,
         "description": "Budgeted tactic-ladder search over a live Lean REPL (depth 1-2). Returns candidate tactics + attempt log; never formally_verified.",
+        # Auditor F-H31: schema bounds mirror search.py clamps.
         "inputSchema": _schema({"theorem": _STR,
-                                "ladder": {"type": "array",
+                                "ladder": {"type": "array", "maxItems": 32,
                                            "items": {"type": "string"}},
-                                "max_depth": {"type": "integer"},
-                                "budget": {"type": "integer"},
-                                "timeout_s": {"type": "number"}},
+                                "max_depth": {"type": "integer",
+                                              "minimum": 1, "maximum": 2},
+                                "budget": {"type": "integer",
+                                           "minimum": 1, "maximum": 256},
+                                "timeout_s": {"type": "number",
+                                              "minimum": 0.001,
+                                              "maximum": 600}},
                                ("theorem",))},
     "axiom_audit": {
         "handler": _axiom_audit, "read_only": False,

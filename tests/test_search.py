@@ -48,6 +48,17 @@ class TestTacticSearch(unittest.TestCase):
                            budget=8, session_factory=factory)
         self.assertEqual(ev["found"], ["intro x", "omega"])
 
+    def test_out_of_range_work_params_rejected(self):
+        # Auditor F-H31 (hunt26): repl_search work parameters clamp.
+        for kwargs in ({"max_depth": 10 ** 6}, {"max_depth": 0},
+                       {"max_depth": True}, {"budget": 10 ** 9},
+                       {"budget": 0}, {"timeout_s": 10 ** 9},
+                       {"timeout_s": 0},
+                       {"ladder": tuple(["omega"] * 33)}):
+            with self.assertRaises(ValueError, msg=str(kwargs)):
+                tactic_search("theorem t : True := by sorry",
+                              session_factory=factory, **kwargs)
+
     def test_budget_exhausted_records_all_attempts(self):
         ev = tactic_search("theorem t : True := by sorry",
                            ladder=("bad1", "bad2"), max_depth=1, budget=2,

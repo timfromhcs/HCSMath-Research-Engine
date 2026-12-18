@@ -14,7 +14,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-251%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-252%20passing-success)
 ![Lean declarations](https://img.shields.io/badge/Lean%20declarations-380-blueviolet)
 
 </div>
@@ -113,7 +113,7 @@ distinction mechanical:
 ## Current status — honest numbers
 
 Version **0.6.111** (latest release). Corpus: **380** Lean declarations.
-Tests: **251** automated Python tests (1 skipped when the optional Z3
+Tests: **252** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
@@ -122,7 +122,7 @@ How to read these numbers:
 - **380 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
   works. They are not 380 discoveries, and none solves a prize problem.
-- **251 tests** check the *Python engine* (parser, checker, search, API,
+- **252 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
 - The graphics below are **regenerated from the actual files** on every
@@ -162,7 +162,7 @@ This is the short form of [AGENT_PLAN_V8.md](AGENT_PLAN_V8.md); that plan is aut
 | Claim | Evidence | Status |
 |---|---|---|
 | 380 Lean declarations | full local build + `scripts/axiom_sweep.py` green; V8 integration merged to `main`, CI-verified on v0.6.37+ release lines | `formally_verified` for each exact proposition |
-| 251 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
+| 252 Python tests | unittest OK (1 skipped, optional Z3 absent) | engine behavior, not proofs |
 | Prize solutions | 0 | none claimed |
 | 2026 RH / Navier–Stokes / Beal claims | MIT/Sutherland 925 modules/176,218 lines; Lean FRO + Mathlib Initiative certification; CMI 2026-12-04; no expert review/award | `claimed / unverified`; not prize-eligible |
 | Erdős #406/#137/#373/#1004 | pages OPEN; partial lemmas only in `lean/HCSMath` | OPEN; our files are finite/structural sub-results |
@@ -272,7 +272,7 @@ pip install -r requirements-dev.txt
 ## Quickstart
 
 ```bash
-# Python engine + full test suite (251 tests, 1 may skip without Z3)
+# Python engine + full test suite (252 tests, 1 may skip without Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
 # Full axiom sweep (380 declarations; fails on sorryAx/duplicates/non-allowlisted axioms)
