@@ -15,7 +15,8 @@ from dataclasses import dataclass
 
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
                         IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum,
-                        Var, free_variables)
+                        Var, check_ast_limits, free_variables,
+                        validate_ast_positions)
 from .counterexample import CounterexampleResult, evaluate
 
 MAX_BOUND = 1000
@@ -110,6 +111,18 @@ def z3_counterexample_search(stmt: Node, bound: int = 50, seed: int = 0,
     z3 = _import_z3()
     if bound < 0 or bound > MAX_BOUND:
         raise ValueError(f"bound must be 0..{MAX_BOUND}")
+    # F-H658: the Z3 path must apply the same fail-closed guards as the Python
+    # engine. Without them an expression root (Var/BinOp/NatLit) reached
+    # z3.Not(formula) as an Int term, and Prop-in-expression positions were
+    # never validated, so a nonsense "counterexample" could be produced.
+    check_ast_limits(stmt)
+    validate_ast_positions(stmt)
+    _STATEMENT_TYPES = (Eq, Le, Lt, Divides, Prime, Powerful, ForAll, Exists,
+                        Implies, And, Or, Not)
+    if not isinstance(stmt, _STATEMENT_TYPES):
+        raise ValueError(
+            "z3_counterexample_search expects a statement root, got "
+            f"{type(stmt).__name__}")
     target, top_var = stmt, None
     if isinstance(stmt, ForAll):
         target, top_var = stmt.body, stmt.var
