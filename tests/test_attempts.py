@@ -4,6 +4,8 @@ import unittest
 from pathlib import Path
 from unittest import mock
 
+VALID_DIGEST = "a" * 64
+
 from hcsmath.attempts import (AttemptRecord, append_attempts, read_attempts,
                               read_attempts_tolerant, records_for,
                               statement_hash, statement_rows, summarize,
@@ -51,9 +53,11 @@ class TestAttemptLog(unittest.TestCase):
             # Auditor A17-3: per-line decode — valid records around a
             # bad byte survive; the bad line counts once as corrupt.
             bad = Path(td) / "bad.jsonl"
-            good = (b'{"statement_hash": "h", "tactic": "omega", '
-            b'"outcome": "closed", "source": "ladder", "detail": "", '
-            b'"depth": 1}\n')
+            # F-H675: statement_hash must be a sha256 hex digest and source a
+            # closed enum value; the fixture uses a realistic digest.
+            good = (b'{"statement_hash": "' + b"a" * 64 + b'", '
+            b'"tactic": "omega", "outcome": "closed", "source": "ladder", '
+            b'"detail": "", "depth": 1}\n')
             bad.write_bytes(good + b'\xff\xfe garbage\n' + good)
             recs2, corrupt2, present2 = read_attempts_tolerant(bad)
             self.assertEqual((len(recs2), corrupt2, present2), (2, 1, True))
@@ -103,7 +107,7 @@ class TestAttemptLog(unittest.TestCase):
     def test_tolerant_reader_requires_complete_records(self):
         with tempfile.TemporaryDirectory() as td:
             p = Path(td) / "log.jsonl"
-            good = {"statement_hash": "h", "tactic": "omega",
+            good = {"statement_hash": VALID_DIGEST, "tactic": "omega",
                     "outcome": "closed", "source": "ladder",
                     "detail": "", "depth": 0}
             lines = [

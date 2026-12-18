@@ -67,6 +67,16 @@ jobs:
             --mathlib-status "Mathlib v4.36.0 built in CI, see STATUS.md" \
             --notes-out release-notes.md
           cat release-notes.md
+      - name: Verify CI for the checked-out commit is green
+        if: steps.ver.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          SHA="$(git rev-parse HEAD)"
+          CONCL="$(gh run list --workflow CI --limit 60 --json headSha,conclusion \
+                    -q ".[] | select(.headSha==\"$SHA\") | .conclusion" | head -1)"
+          echo "CI conclusion for $SHA: '${CONCL:-<none>}'"
+          test "$CONCL" = "success" || { echo "::error::CI for $SHA is '${CONCL:-none}', not success"; exit 1; }
       - name: Create release
         if: steps.ver.outputs.exists == 'false'
         env:
@@ -74,7 +84,13 @@ jobs:
         run: |
           PRERELEASE=""
           if [ "${{ inputs.prerelease }}" = "true" ]; then PRERELEASE="--prerelease"; fi
+          # F-H220 (2026-12-18): without --target, `gh release create` puts the
+          # tag on the *default branch HEAD*, not on the validated checkout.
+          # That tagged 480484a while CI had validated 8a36d03 (v0.6.113).
+          TARGET="$(git rev-parse HEAD)"
+          echo "tagging $TARGET"
           gh release create "v${{ steps.ver.outputs.version }}" \
+            --target "$TARGET" \
             --title "HCSMath Research Engine v${{ steps.ver.outputs.version }}" \
             --notes-file release-notes.md $PRERELEASE
       - name: Build wheel/sdist and SHA256SUMS for the release

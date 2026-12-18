@@ -12,11 +12,26 @@ from __future__ import annotations
 
 import hashlib
 import json
+import re
 from collections import Counter
 from dataclasses import asdict, dataclass
 from pathlib import Path
 
 VALID_OUTCOMES = frozenset({"closed", "goals", "error", "unknown"})
+# F-H675 (SHWTY T2): `source` was documented but never enum-validated, so any
+# string could enter the ledger; the hash format was unchecked for the same
+# reason. Both are now closed enums/formats.
+VALID_SOURCES = frozenset({"ladder", "llm", "human", "z3", "pipeline", "hunt"})
+_HEX64 = re.compile(r"[0-9a-f]{64}\Z")
+
+
+def _validate_source_and_hash(source: str, statement_hash_value: str) -> None:
+    if source not in VALID_SOURCES:
+        raise ValueError(
+            f"AttemptRecord.source must be one of {sorted(VALID_SOURCES)}")
+    if not _HEX64.match(statement_hash_value):
+        raise ValueError(
+            "AttemptRecord.statement_hash must be a lowercase sha256 hex digest")
 
 
 @dataclass
@@ -54,6 +69,8 @@ def append_attempts(path: str | Path, records: list[AttemptRecord]) -> int:
             raise ValueError(
                 f"AttemptRecord.outcome must be one of "
                 f"{sorted(VALID_OUTCOMES)}")
+        # F-H675: closed enum + digest format, not just non-empty strings.
+        _validate_source_and_hash(r.source, r.statement_hash)
         depth = r.depth
         if not isinstance(depth, int) or isinstance(depth, bool) or depth < 0:
             raise TypeError("AttemptRecord.depth must be a non-negative int")
@@ -70,10 +87,16 @@ def read_attempts(path: str | Path) -> list[dict]:
     if not p.is_file():
         return []
     out = []
-    for line in p.read_text(encoding="utf-8").splitlines():
+    for lineno, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1):
         line = line.strip()
-        if line:
-            out.append(json.loads(line))
+        if not line:
+            continue
+        rec = json.loads(line)
+        # F-H675: the strict reader is used for audits; a non-dict record used to
+        # crash downstream summarisers instead of raising a clear error here.
+        if not isinstance(rec, dict):
+            raise ValueError(f"attempt log {p}:{lineno}: record is not an object")
+        out.append(rec)
     return out
 
 
@@ -135,6 +158,10 @@ def _valid_record(rec: dict) -> bool:
             or not rec["outcome"].strip() or not rec["source"].strip()):
         return False
     if rec["outcome"] not in VALID_OUTCOMES:
+        return False
+    try:  # F-H675: unknown source or a malformed hash is a corrupt record
+        _validate_source_and_hash(rec["source"], rec["statement_hash"])
+    except ValueError:
         return False
     depth = rec.get("depth")
     return isinstance(depth, int) and not isinstance(depth, bool) and depth >= 0
