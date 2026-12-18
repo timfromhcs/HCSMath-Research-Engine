@@ -1722,6 +1722,17 @@ Current evidence is the checkpoint at the top of this file and the
   15:35Z/15:50Z correspond to commits at 14:17Z/14:18Z (+01:00 local).
 - **No owner decision on Q-V10-1 yet** (blocker 7842561511); CI still
   `ci_infra` blocked; no release; Auto Release skipped.
+## Addendum 2026-12-18T14:30Z (ci-base non-Lean gate green) CURRENT
+
+- **Our v0.6.112 ci-base `b9003f51`:** non-Lean gate green - 251 Python
+  tests OK (skipped=1, 34.2s) and `self_audit` ok 382/251/0.6.112
+  (305 files). Lean content is the same 382 as the parallel M112 branch
+  `859ac4ed`; the full local build reached 18290/18300 (Erdos406) before
+  an operator kill (not a code failure). ci-base carries the CI split
+  (`f0a8f928`) and is ready to push/merge when CI is green or the owner
+  decides; no push yet.
+- **No hunt178 report and no owner decision** in issue #1 yet; Q-V10-1
+  still `ci_infra` blocked (7842561511). No release; Auto Release skipped.
 ## Addendum 2026-12-18T14:45Z (stack 6139ec2b non-Lean gate green; prep abort noted) CURRENT
 
 - **Stack review at committed tip `6139ec2b`** (F-H160..F-H171 loop_once +
