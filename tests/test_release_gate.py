@@ -82,6 +82,34 @@ class Worktree(unittest.TestCase):
                                 for f in failures), failures)
 
 
+class Contract(unittest.TestCase):
+    def test_missing_contract_is_a_note_by_default(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            root = make_repo(Path(d))
+            notes: list[str] = []
+            failures: list[str] = []
+            release_gate.check_contract(root, "1.2.3", False, failures, notes)
+            self.assertEqual([], failures)
+            self.assertTrue(any("slice contract" in n for n in notes), notes)
+
+    def test_missing_contract_fails_when_required(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            root = make_repo(Path(d))
+            failures: list[str] = []
+            release_gate.check_contract(root, "1.2.3", True, failures, [])
+            self.assertTrue(any("slice contract" in f for f in failures), failures)
+
+    def test_incomplete_contract_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            root = make_repo(Path(d))
+            cdir = root / "research" / "contracts"
+            cdir.mkdir(parents=True)
+            (cdir / "v1.2.3.md").write_text("# empty\n", encoding="utf-8")
+            failures: list[str] = []
+            release_gate.check_contract(root, "1.2.3", True, failures, [])
+            self.assertTrue(any("incomplete" in f for f in failures), failures)
+
+
 class Checksums(unittest.TestCase):
     def test_missing_assets_dir_fails(self) -> None:
         with tempfile.TemporaryDirectory() as d:

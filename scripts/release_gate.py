@@ -135,9 +135,27 @@ def check_self_audit(root: Path, failures: list[str]) -> None:
         failures.append(f"self_audit warnings: {report['warnings']}")
 
 
+def check_contract(root: Path, version: str, require: bool,
+                   failures: list[str], notes: list[str]) -> None:
+    """G27: a release slice must have a filled contract if one is expected."""
+    path = root / "research" / "contracts" / f"v{version}.md"
+    if not path.is_file():
+        msg = f"no slice contract at research/contracts/v{version}.md"
+        (failures if require else notes).append(msg)
+        return
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
+    import slice_gate  # local script module
+    problems = slice_gate.validate(path.read_text(encoding="utf-8"))
+    if problems:
+        failures.append(f"slice contract incomplete ({path.name}): {problems}")
+
+
 def run_gate(root: Path, repo: str | None, assets: Path | None,
-             offline: bool, allow_existing_tag: bool) -> list[str]:
+             offline: bool, allow_existing_tag: bool,
+             require_contract: bool = False,
+             notes: list[str] | None = None) -> list[str]:
     failures: list[str] = []
+    notes = notes if notes is not None else []
     version = check_version_sync(root, failures)
     check_changelog(root, version, failures)
     check_clean_tree(root, failures)
@@ -150,6 +168,7 @@ def run_gate(root: Path, repo: str | None, assets: Path | None,
             check_ci(root, sha, repo, failures)
     check_checksums(root, assets, failures)
     check_self_audit(root, failures)
+    check_contract(root, version, require_contract, failures, notes)
     return failures
 
 
@@ -160,10 +179,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--assets", type=Path, default=None)
     ap.add_argument("--offline", action="store_true", help="skip the CI check")
     ap.add_argument("--allow-existing-tag", action="store_true")
+    ap.add_argument("--require-contract", action="store_true",
+                    help="fail when research/contracts/v<VERSION>.md is missing")
     args = ap.parse_args(argv)
 
+    notes: list[str] = []
     failures = run_gate(args.root.resolve(), args.repo, args.assets,
-                        args.offline, args.allow_existing_tag)
+                        args.offline, args.allow_existing_tag,
+                        args.require_contract, notes)
+    for n in notes:
+        print(f"note: {n}")
     if failures:
         print("release gate: BLOCKED")
         for f in failures:

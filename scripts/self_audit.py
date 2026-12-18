@@ -620,7 +620,12 @@ def audit_repo(root: Path) -> dict:
                 failures.append(
                     f"undecodable file in secret scan: {p.relative_to(root)}")
             continue
-        except OSError:
+        except OSError as exc:
+            # F-H677 remainder (Q-V12-50): an unreadable known-suffix file could
+            # hide a credential, so it is a failure, not a silent skip.
+            if known:
+                failures.append(
+                    f"unreadable file in secret scan: {p.relative_to(root)}: {exc}")
             continue
         if not known and ("�" in text[:200] or "\x00" in text[:200]):
             continue  # binary-looking unknown-suffix file: not text

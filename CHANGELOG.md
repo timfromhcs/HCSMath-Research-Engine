@@ -8,6 +8,27 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.114 - 2026-12-18
+
+- **Quality gate (G28)**: `ruff==0.16.9` pinned, curated rule set in
+  `pyproject.toml` (`E9,F63,F7,F82,F401,W292,E401`), new CI `lint` job; 49 safe
+  autofixes applied (unused imports, trailing newlines, one-line imports,
+  f-string placeholder); repo clean under the selected rules.
+- **Slice contracts (G27)**: `templates/slice_contract.md` (goal, non-goals,
+  invariants, allowed files/deps, risk lane, evidence, rollback) +
+  `scripts/slice_gate.py` validator (9 tests); the release gate now validates
+  `research/contracts/v<VERSION>.md` (note by default, failure with
+  `--require-contract`; 3 tests). First real contract: `research/contracts/v0.6.114.md`.
+- **Engineering standards v2** (`AGENT_PLAN_V12.md` §19 + sourced digest
+  `research/ENGINEERING_PRACTICES_2026-12-18.md`): slice loop, test-oracle
+  discipline, dependency verification, deliberate non-adoptions (no formatter
+  mandate, no typing gate, no coverage/mutation thresholds yet).
+- **Findings F-H674..F-H679** (SHWTY T2) shipped: checksum manifest hardening,
+  attempt-ledger validation, test recount like unittest, AmGm coverage regex +
+  web-copy IO, workflow permission/pin coverage, structured statement records.
+- **Secret scan**: unreadable known-suffix files are now failures (F-H677
+  remainder), `.ruff_cache`/`.pytest_cache` are skip dirs.
+
 ## v0.6.113 - 2026-12-18
 
 - **F-H217 (release integrity)**: `auto-release.yml` checks out the exact
