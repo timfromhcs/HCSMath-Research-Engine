@@ -436,6 +436,15 @@ memory notes, cache hit/miss) to `research/CI_TIMING_LEDGER.md`. Rules:
 
 ### 8.4 Release integrity automation (fail-closed script)
 
+**Known gap (F-H217, 2026-12-18):** `auto-release.yml` runs on `workflow_run`
+and checks out the repository without an explicit `ref`, so it gets the
+default-branch HEAD rather than the CI run's `head_sha`. If `main` advanced
+between the green run and the release job, the tag can point at a commit whose
+CI never finished. Fix: pin `ref: ${{ github.event.workflow_run.head_sha }}` for
+the event path and keep `main` for `workflow_dispatch`, then assert that the
+tagged commit's VERSION matches the tag. Until the fix lands, never push to
+`main` while a release job is running.
+
 `scripts/release_gate.py` (to be written) must check, in order:
 1. Clean worktree at the commit; `VERSION` == `pyproject.toml` version.
 2. `git tag` for `v<VERSION>` absent (forward release) or pointing at HEAD
@@ -576,6 +585,7 @@ compute is human-gated.
 | **OQ-10** | Retire the V10 Lead key formally (revocation certificate published) or leave it as historical? | Key hygiene (G21) | human | open |
 | **OQ-11** | Should `auto-release.yml` also attach the Windows EXE/installer (not only wheel/sdist)? | G10 completeness | Lead (proposal) | open |
 | **OQ-12** | Cache split (`oleans` + `hcsmath-arts`) before or after 0.7.0? | CI capacity | Lead | open, low priority |
+| **OQ-13** | **Lead V10 → V11 transition**: the helper's standing authorisation requires a transition statement signed by the *retired* V10 key, whose private part is not on this machine. Only the human owner can authorise the V11 key in plaintext. | Helper cannot execute V11 tasks (it fails closed, correctly) | human | **open — needs TimFromHCS plaintext authorisation** |
 
 ---
 
@@ -610,15 +620,15 @@ names its exit criteria; nothing is "done" without evidence.
 | ID | Owner | Slice | Exit criteria | State |
 |---|---|---|---|---|
 | **Q-V11-0** | Lead | Write `AGENT_PLAN_V11.md`, hardware/tooling/web/CI-research records, update `AGENTS.md` pointer + STATUS addendum | Files committed; counts unchanged; self_audit 0/0 | in progress |
-| **Q-V11-1** | Lead | CI exit-143 repair (attempt 3): sequential memory-bounded build + olean cache + telemetry | Green CI on the exact commit, or `[BLOCKED] ci_infra` with exact decision | in progress (run `50356407372`) |
-| **Q-V11-2** | Lead | Packaging `repl-smoke` repair (olean cache, pinned installer, no duplicate checkout, timeouts) | Packaging green; job ≤ 50 min | in progress (run `50356407276`) |
+| **Q-V11-1** | Lead | CI exit-143 repair (attempt 3): sequential memory-bounded build + olean cache + telemetry | Green CI on the exact commit, or `[BLOCKED] ci_infra` with exact decision | **done** — run `50367811038` green on `65a6b8d` |
+| **Q-V11-2** | Lead | Packaging `repl-smoke` repair (olean cache, pinned installer, no duplicate checkout, timeouts) | Packaging green; job ≤ 50 min | **in progress** — wheel/EXE/web green; repl-smoke fails on "no cache exe" (fix staged) |
 | **Q-V11-3** | Lead | Record CI root cause + attempt ledger | `research/CI_ROOT_CAUSE_2026-12-18.md` committed | done |
-| **Q-V11-4** | Lead | New Lead identity (key `E2D2…358D`), identity doc update, supersession of standing queue `7826021933` | Key published + self-test + issue-#1 plaintext supersession + encrypted task message | in progress |
-| **Q-V11-5** | Lead | 2-minute reminder-only automation | Automation listed, `runCount` increments, text says "reminder, not a wait" | in progress |
-| **Q-V11-6** | Lead | `v0.6.112` content: `erdos406_le_1176` (finite extension) with kernel check + fidelity/scope notes | `lean lean/HCSMath/Erdos406.lean` exit 0; no sorry/admit; scope block present; count +1 | open |
-| **Q-V11-7** | Lead | `v0.6.112` content: `erdos137_k47_le_180` if structurally feasible | kernel check green; counts synced | open |
-| **Q-V11-8** | Lead | Docs/web/graphics sync for `v0.6.112` (README, web/data.json, VERIFIED_RESULTS, CHANGELOG) | `self_audit` 0/0; `test_packaging` green | open |
-| **Q-V11-9** | Lead | Release `v0.6.112` via auto-release after green CI | Tag == VERSION == commit; assets + checksums + SLSA; receipt | open (blocked on Q-V11-1) |
+| **Q-V11-4** | Lead | New Lead identity (key `E2D2…358D`), identity doc update, supersession of standing queue `7826021933` | Key published + self-test + issue-#1 plaintext supersession + encrypted task message | **done (payload posted); helper acceptance blocked on OQ-13 (human)** |
+| **Q-V11-5** | Lead | 2-minute reminder-only automation | Automation listed, `runCount` increments, text says "reminder, not a wait" | done (`aut_28a5ab6b1001jlG2675Eyxb5kz`) |
+| **Q-V11-6** | Lead | `v0.6.112` content: `erdos406_le_1176` (finite extension) with kernel check + fidelity/scope notes | `lean lean/HCSMath/Erdos406.lean` exit 0; no sorry/admit; scope block present; count +1 | **deferred** — attempted, local check did not complete (memory), reverted; nothing unverified shipped |
+| **Q-V11-7** | Lead | `v0.6.112` content: `erdos137_k47_le_180` if structurally feasible | kernel check green; counts synced | **done** — exit 0, 82.6 s |
+| **Q-V11-8** | Lead | Docs/web/graphics sync for `v0.6.112` (README, web/data.json, VERIFIED_RESULTS, CHANGELOG) | `self_audit` 0/0; `test_packaging` green | **done** — 381/262/0.6.112 |
+| **Q-V11-9** | Lead | Release `v0.6.112` via auto-release after green CI | Tag == VERSION == commit; assets + checksums + SLSA; receipt | **done** — `research/RELEASE_v0.6.112_2026-12-18.md` |
 | **Q-V11-10** | SHWTY | Audit the CI/packaging fix diff (`2420bd6`) statically: coverage of every module imported by `HCSMath.lean`, timeouts, SHA pins, credential persistence | Report with per-file verdict + any missed module | in progress |
 | **Q-V11-11** | Lead | Dispositions for F-H652–F-H658 (translator round-trip, identifier validation, LaTeX tokenisation, counterexample warnings/accounting, Z3 AST validation) | Each finding `ACCEPT/DEFER/REJECT` + slice ID, posted signed | open |
 | **Q-V11-12** | Lead | Implement F-H652 (round-trip asymmetry) + property test over AST × style | Failing test first, then green; round-trip property holds | open |
@@ -629,6 +639,7 @@ names its exit criteria; nothing is "done" without evidence.
 | **Q-V11-17** | Lead | Backlog dispositions F-H184–F-H213 (batch of ≤3 per wave) | Each accepted finding has test + fix + receipt | open |
 | **Q-V11-18** | Lead | Hardening stack review at a pinned committed tip; full local gate; bounded merge batches | Tests ≥521, self_audit, build, sweep, leanchecker, packaging; green CI after each batch | open (OQ-3) |
 | **Q-V11-19** | Lead | `scripts/release_gate.py` fail-closed release checks (§8.4) + tests | Script fails on each of the seven conditions; green on a good tree | open |
+| **Q-V11-19b** | Lead | **F-H217**: `auto-release.yml` checks out the default-branch HEAD on a `workflow_run` event, not the run's `head_sha`, so a tag can point at a commit whose CI has not finished. Pin `ref: ${{ github.event.workflow_run.head_sha }}` (dispatch keeps `main`) and assert `tag^{} == VERSION commit`. | Release-integrity test/receipt; no tag ever points at an untested commit | open (next slice) |
 | **Q-V11-20** | Lead | CI timing/flake ledger `research/CI_TIMING_LEDGER.md` + generator | Rows for the last N runs; regressions flagged | open |
 | **Q-V11-21** | Lead | Stale-claim checker (G22) as a test/script: every tracker row has `checked YYYY-MM-DD`; >14 days flagged | Fails on an undated row | open |
 | **Q-V11-22** | Lead | `v0.6.113`/`v0.6.114` patches for the finding batches | Green CI + release per train | open |

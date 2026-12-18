@@ -65,6 +65,18 @@ GitHub keeps one pending run per group and cancels the older *pending* run, so
 queueing does not pile up. Additionally: batch pushes so that one push carries a
 whole slice.
 
+### 2026-12-18T19:10Z — attempt 4/5 (`65a6b8d`): capacity split
+
+| Run | Workflow | Commit | Conclusion | Note |
+|---|---|---|---|---|
+| 50367811038 | CI | `65a6b8d` | in progress at write time | Python Linux/Windows, sorry/admit and Lean-core jobs green; the Lean build job carries the verdict |
+| 50367810912 | Packaging | `65a6b8d` | pending (queued) | F-H216 works: queued behind `50358045312` instead of cancelling it |
+
+Change under test: the Erdos406 chain is now **six modules partitioned by the
+sum of the exponents each module checks** (locally: peaks 2.66–6.18 GB, all
+`lean -o` exit 0, total 649 s), so the ~14 GB single-elaboration peak that
+killed the 16 GB runner no longer occurs.
+
 ## Rules (unchanged from plan §8.3)
 
 - An unexplained exit 143 is a P0.

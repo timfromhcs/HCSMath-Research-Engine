@@ -1644,3 +1644,29 @@ Current evidence is the checkpoint at the top of this file and the
   exception with local kernel evidence, (c) further engineering to cut peak
   memory. No release until CI is green on the exact commit (G4/G13).
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+
+## Addendum 2026-12-18T19:22Z (v0.6.112 RELEASED, CI GREEN) CURRENT
+
+- **CI is GREEN on the release commit.** Run `50367811038` (commit `65a6b8d`)
+  = success, all jobs; the Lean job finished 19:07:28 -> 19:20:25 (13m). The
+  exit-143 slice is **closed**: the root cause (a single-module elaboration peak
+  of ~13-14 GB on a 16 GB runner, plus an O(N^2) proof chain) was fixed by the
+  incremental rewrite and a six-way capacity split, not by retrying.
+- **`v0.6.112` released** (auto-release run `50370252792`, success): tag
+  `v0.6.112` -> `65a6b8d`, `VERSION` at tag = `0.6.112`, assets
+  `hcsmath-0.6.112-py3-none-any.whl`, `hcsmath-0.6.112.tar.gz`,
+  `SHA256SUMS.txt`. Receipt: `research/RELEASE_v0.6.112_2026-12-18.md`
+  (G4/G10/G12/G13/G17/G18/G19/G20).
+- **Packaging caveat (recorded, not hidden):** packaging run `50367810912`
+  failed only in `repl-smoke` because the REPL package exposes no `cache`
+  executable and the new fail-closed check fired (18 s). Fix staged: distinguish
+  "no cache exe" (build from source) from "cache fetch failed" (fail loudly). The
+  wheel, sdist, Windows EXE and web-smoke jobs of that run were green, and the
+  released artifacts are unaffected.
+- **Corpus 381, tests 262, `self_audit` 381/262/0.6.112 (0 failures / 0
+  warnings).**
+- Still open: OQ-2 (`v0.6.109` tag anomaly), OQ-3 (hardening stack), OQ-4/OQ-5
+  (Vercel / SorryDB), **OQ-13 (human plaintext authorisation of the Lead V11 key
+  so the helper can resume V11 tasks)**.
+- No v1.0.0/v2.0.0/prize claims. No external publishing beyond the standing
+  auto-release line.

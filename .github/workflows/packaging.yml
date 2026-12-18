@@ -112,7 +112,20 @@ jobs:
         working-directory: third_party/repl
         timeout-minutes: 25
         run: |
+          # F-H663: distinguish "this package has no cache executable" (fine:
+          # build from source) from "cache get failed" (must fail loudly).
+          set +e
           lake exe cache get
+          rc=$?
+          set -e
+          if [ "$rc" -ne 0 ]; then
+            if lake exe cache 2>&1 | grep -qi "unknown executable"; then
+              echo "::notice::third_party/repl exposes no 'cache' executable; building from source"
+            else
+              echo "::error::lake exe cache get failed for third_party/repl"
+              exit 1
+            fi
+          fi
           lake build
       - name: Fetch Mathlib oleans for this project
         working-directory: lean
