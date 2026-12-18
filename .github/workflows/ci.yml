@@ -1,7 +1,10 @@
 name: CI
 
 on:
+  # F-H218: tag pushes do not need a second full build (CI already ran on the
+  # tagged commit); they used to start redundant CI/packaging runs.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 

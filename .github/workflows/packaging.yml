@@ -1,7 +1,9 @@
 name: "Packaging artifacts only, no publish"
 
 on:
+  # F-H218: same scope rule as ci.yml — no redundant builds on tag pushes.
   push:
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
