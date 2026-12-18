@@ -1477,7 +1477,7 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M541 (0.6.442–0.6.541, 1042–1240) prep/final
+- **Local pipeline:** M442–M543 (0.6.442–0.6.543, 1042–1244) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
@@ -1560,3 +1560,29 @@ Current evidence is the checkpoint at the top of this file and the
   cleared) and prepare v0.6.112 from `2a52519` (382) with VERSION bump;
   if heavy exits 143 again -> `ci_infra` blocked with the exact decision
   (larger runner / GitHub support / documented gate exception), no release.
+## Addendum 2026-12-18T13:57Z (heavy runner shutdown; circuit breaker; local gate rerun) CURRENT
+
+- **Heavy-build failure evidence (run `50235883539`, `f0a8f928`):** the split
+  workflow's fast-core job is GREEN and Python/audit are GREEN, but
+  `lean-build` failed: build reached `[18294/18300] Built HCSMath.Erdos137`
+  at 05:59:58Z, then the runner received a shutdown signal at 06:07:45Z
+  with exit 143 (no compile error; ~7m47s silence after the last build).
+  This is the second heavy-build runner shutdown at ~18294/18300 after
+  ~11m (the original 03:52 run also stopped at 18294/18300 with exit 143).
+  The split+warm-cache change did not prevent the external runner
+  termination; it is not a compile failure.
+- **Circuit breaker (G15):** 3+ evidenced heavy-build failures without a
+  code fix; Q-V10-1 is `ci_infra` BLOCKED for release purposes. Exact
+  decision needed: (a) larger runner, (b) identify/build only the remaining
+  6 modules in a separate job/step with its own 60m budget (tail split),
+  (c) GitHub support/runner investigation, (d) documented local-only gate
+  exception (not preferred). No v0.6.111/v0.6.112 release; Auto Release
+  `50237488388` was skipped.
+- **Environment note:** server restart/time gap - this session resumed at
+  13:57Z; the earlier gate112 background build was cancelled. The clean
+  prep worktree at `2a52519` (382) still has a warm `.lake`; a full local
+  `lake build` was restarted to complete the gate and identify the remaining
+  tail modules. Log `%TEMP%\opencode\gate112_build.log`.
+- **Parallel work preserved:** local pipeline note advanced to M538
+  (0.6.538, 1234) by another agent; STATUS/plan commits are local/pushed
+  as recorded; no force-push/overwrite.
