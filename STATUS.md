@@ -1733,6 +1733,20 @@ Current evidence is the checkpoint at the top of this file and the
   decides; no push yet.
 - **No hunt178 report and no owner decision** in issue #1 yet; Q-V10-1
   still `ci_infra` blocked (7842561511). No release; Auto Release skipped.
+## Addendum 2026-12-18T14:35Z (stack-merge integration branch; hunt178 claim) CURRENT
+
+- **Integration branch `agent/lead-stack-merge` @ `64047bf5`:** merge of
+  stack `6139ec2b` (F-H160..F-H171, 562 tests) with `f0a8f928` (CI split
+  + docs). Clean worktree gate: `self_audit` ok 380/562/0.6.111 (330
+  files); **562 Python tests OK (skipped=7, 42.2s)**; `ci.yml` contains
+  the split (`lean-core`, pinned elan SHA, exact cache key,
+  `persist-credentials: false`); 0 Lean/lakefile changes. Not pushed;
+  candidate for the parallel Lead/owner merge review (it resolves the old
+  pre-split ci.yml conflict by taking main's split). The parallel Lead
+  still owns the stack branch; no overwrite/force-push.
+- **hunt178 claim** on `src/hcsmath/attempts.py` (comment 957, F-H499..F-H501
+  expected) - report pending -> disposition batch 5. Q-V10-1 still
+  `ci_infra` blocked; no owner decision yet; no release.
 ## Addendum 2026-12-18T14:45Z (stack 6139ec2b non-Lean gate green; prep abort noted) CURRENT
 
 - **Stack review at committed tip `6139ec2b`** (F-H160..F-H171 loop_once +
