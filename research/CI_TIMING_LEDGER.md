@@ -115,7 +115,16 @@ gate exception).
 | 50386459688 | CI | `15d6c9b` | queued→superseded | cancelled as the older *pending* run when a new commit arrived |
 | 50386459734 | Packaging | `15d6c9b` | in progress at write time | |
 | 50388280898 | CI | `70c3447` | cancelled | superseded (pending-run replacement) |
-| 50389401535 | CI | `436cefa` | in progress | Python Linux/Windows, lint, sorry audit, lean-core green; Lean build running |
+| 50389401535 | CI | `436cefa` | success | Python Linux/Windows, lint, sorry audit, lean-core and Lean build all green |
+| 50390902850 | CI | `32c07b5` | **success** | leanchecker pilot: `Erdos406` (first module of the split chain) replayed through the second kernel in CI without hitting memory limits |
+| 50390902722 | Packaging | `32c07b5` | in progress at write time | |
+
+### 2026-12-18T22:05Z — second-kernel replay extended (Q-V12-21 pilot, green)
+
+Run `50390902850` replayed `HCSMath.Erdos406` through `leanchecker` in addition to
+the Wave modules: exit 0. The remaining chain modules (`Erdos406B..F`) stay on
+`lake build` + axiom sweep until their replay cost is measured — recorded, not
+silently skipped.
 
 Observation: rapid successive pushes replace the *pending* CI run in the
 concurrency group. That is expected GitHub behaviour (not `cancel-in-progress`
