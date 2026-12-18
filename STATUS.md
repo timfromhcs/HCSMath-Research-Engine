@@ -1477,7 +1477,7 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M544 (0.6.442–0.6.544, 1042–1246) prep/final
+- **Local pipeline:** M442–M548 (0.6.442–0.6.548, 1042–1254) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
@@ -1648,3 +1648,28 @@ Current evidence is the checkpoint at the top of this file and the
 - **Stack `28c3267`:** clean review green (526 tests OK, self_audit
   380/526/327), old pre-split ci.yml -> rebase/merge with main and
   re-apply CI split before any merge.
+## Addendum 2026-12-18T15:25Z (local pipeline M545–M548; Q-V10-3 non-Lean gate at 28c3267) CURRENT
+
+- **Local prep/final chain (not pushed):** M545 prep `41c55762`/final
+  `567cf50c` (1248/251/0.6.545); M546 prep `d8d15a0`/final `e7d2d21a`
+  (1250/0.6.546); M547 prep `749b86e`/final `2253dd16` (1252/0.6.547);
+  M548 prep `41b1698`/final `5e7547ba` (1254/0.6.548). Each: self_audit
+  OK (0 warnings, 304 files), README/web/CHANGELOG synced, branches
+  `agent/lead-erdos406-n*` / `agent/lead-v0654*`; no push/tag/release;
+  no tags/releases past v0.6.109.
+- **Q-V10-3 non-Lean gate at committed tip `28c3267`:** clean worktree
+  `z3mcaph_clean` — self_audit OK 380/526/0.6.111 (327 files, 0
+  warnings); unittest 526 OK (skipped=5, 151.4s, exit 0). Diff vs main:
+  78 files, 0 `.lean`/`lakefile*`/`lean-toolchain`. Lean
+  build/sweep/leanchecker therefore carry from the v0.6.111 Lean gate; a
+  full fresh rebuild at `28c3267` was not re-run (no Lean delta; warm
+  `.lake` absent in the clean worktree; main heavy CI red is a runner
+  shutdown at 18294/18300, not a compile error). Merge-vs-hold still
+  pending (ack234/238); no merge. Before any merge: rebase/merge with
+  main and re-apply the CI split (stack has the old pre-split ci.yml).
+- **Q-V10-4:** unchanged — F-H466..F-H489 candidates only (disposition
+  batch 7842794127), no status upgrades, no helper pushes/tags/releases.
+- **Q-V10-1/2:** unchanged — Q-V10-1 `ci_infra` blocked (decision a-d
+  pending, blocker 7842561511); Q-V10-2 tag/release anomaly documented
+  (v0.6.109 mis-pointed at `5a98f56`; v0.6.110/111 tags missing), no
+  surgery. No release.
