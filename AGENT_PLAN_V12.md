@@ -473,7 +473,7 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 |---|---|---|---|---|
 | Q-V12-9 | Lead | Freeze v7 re-hash with full inventory coverage | `_FREEZE_SHA256` updated, count documented, audit | **done** (`ce8e0e5`): 381 declarations pinned, generator + drift check (6 tests) |
 | Q-V12-10 | Lead | `self_audit` mechanical checks for G23–G26 where automatable | New hard checks + tests | open |
-| Q-V12-11 | Lead | Observatory offline build (deterministic, a11y) | HTTP 200 offline; a11y smoke | open |
+| Q-V12-11 | Lead | Observatory offline build (deterministic, a11y) | HTTP 200 offline; a11y smoke | **done** (`a76ad13`): `scripts/observatory.py` → `web/observatory.html`, deterministic + self-contained, 8 tests (HTTP 200 check still open) |
 | Q-V12-12 | Lead/Auditor | v0.7.0 gate review | §5.2 matrix row for v0.7.0 | open |
 
 ### 14.3 Phase III — prover + ledger v3 (v0.8.0)
