@@ -331,10 +331,30 @@ def parse_latex(text: str) -> Stmt:
 
 # ---- generation -----------------------------------------------------------
 _PREC = {"+": 1, "-": 1, "*": 2, "^": 3}
+
+# F-H653: generation must not interpolate unchecked identifiers. A name that the
+# parser would tokenise differently (spaces, dots, unicode, reserved words) makes
+# the emitted statement reparse as something else while the AST hash still
+# describes the original. Fail closed at generation time.
+_IDENT_RE = re.compile(r"[A-Za-z_][A-Za-z0-9_]*\Z")
+_RESERVED_IDENTS = frozenset({
+    "forall", "exists", "not", "and", "or", "implies", "Nat", "Prime",
+    "Powerful", "sum", "fun", "let", "in", "if", "then", "else", "by",
+    "have", "show", "from", "match", "with", "do", "at", "Finset",
+})
+
+
+def _check_ident(name: str, what: str) -> str:
+    if not _IDENT_RE.match(name) or name in _RESERVED_IDENTS:
+        raise ValueError(f"invalid {what} for generation: {name!r}")
+    return name
+
+
 def _expr_str(e, style: str, parent_prec: int = 0) -> str:
-    if isinstance(e, Var): return e.name
+    if isinstance(e, Var): return _check_ident(e.name, "variable name")
     if isinstance(e, NatLit): return str(e.value)
     if isinstance(e, Sum):
+        _check_ident(e.var, "sum variable")
         lo, hi, body = (_expr_str(e.lower, style), _expr_str(e.upper, style),
                         _expr_str(e.body, style))
         s = {"lean": f"∑ {e.var} ∈ Finset.Icc ({lo}) ({hi}), {body}",
@@ -369,6 +389,9 @@ def _stmt_str(s, style: str) -> str:
         return {"lean": f"Nat.Powerful ({e})", "latex": rf"\operatorname{{Powerful}}({e})",
                 "nl": f"{e} is powerful"}[style]
     if isinstance(s, (ForAll, Exists)):
+        _check_ident(s.var, "bound variable")
+        if s.domain != "Nat":
+            raise ValueError(f"unsupported domain for generation: {s.domain!r} (only Nat)")
         body = _stmt_str(s.body, style)
         if style == "lean":
             return f"{'∀' if isinstance(s, ForAll) else '∃'} {s.var} : {s.domain}, {body}"
