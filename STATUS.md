@@ -1759,6 +1759,16 @@ Current evidence is the checkpoint at the top of this file and the
   6139ec2b + f0a8f928 CI split/docs): self_audit 380/562/330, 562 tests
   OK (skipped=7, 42.2s), ci.yml split present, 0 Lean changes; not pushed,
   candidate for parallel Lead/owner merge review.
+## Addendum 2026-12-18T14:37Z (disposition batch 5, hunt178) CURRENT
+
+- **Disposition batch 5 posted:** signed comment 7843575049. hunt178
+  (attempts.py) F-H499..F-H501 accepted as Q-V10-4 candidates (strict
+  record identity/hash validation, field allow-listing/duplicate-key
+  detection, bounded streaming reads/limits, fail-closed clamping); bulk
+  F-H466..F-H501 accepted as candidates with standing no-status-upgrade
+  rules. hunt179 in flight; batch 6 on report. No release; Q-V10-1 still
+  `ci_infra` blocked; checkpoint draft and stack-merge branches ready but
+  not pushed.
 ## Addendum 2026-12-18T14:45Z (stack 6139ec2b non-Lean gate green; prep abort noted) CURRENT
 
 - **Stack review at committed tip `6139ec2b`** (F-H160..F-H171 loop_once +
