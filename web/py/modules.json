@@ -11,6 +11,7 @@
   "db.py",
   "experiments.py",
   "fidelity.py",
+  "harvest.py",
   "ingest.py",
   "kernel.py",
   "kernel_check.py",
