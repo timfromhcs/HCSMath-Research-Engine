@@ -27,7 +27,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from hcsmath.audit import _blank_comments_and_strings, audit_lean_source  # noqa: E402
 
-SKIP_DIRS = {".git", "node_modules", "dist-test", "dist-exe", "dist-installer",
+SKIP_DIRS = {".git", ".ruff_cache", ".pytest_cache", "node_modules", "dist-test", "dist-exe", "dist-installer",
              "build", "build-exe", "third_party", "__pycache__", ".hypothesis"}
 SECRET_PATTERNS = [
     re.compile(r"ghp_[A-Za-z0-9]{20,}"),

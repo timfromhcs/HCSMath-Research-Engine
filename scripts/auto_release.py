@@ -8,7 +8,12 @@ v1.0.0 only after Mathlib CI green + stable corpus. Pre-release when
 CI/Mathlib verification is pending.
 """
 from __future__ import annotations
-import argparse, hashlib, json, re, subprocess, sys
+import argparse
+import hashlib
+import json
+import re
+import subprocess
+import sys
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -80,7 +85,7 @@ def notes(version: str, ci_status: str, mathlib_status: str) -> str:
     for e in man[:20]:
         lines.append(f"- `{e['sha256']}` {e['path']} ({e['bytes']} bytes)")
     lines.append("")
-    lines.append(f"Full manifest regenerable: `python3 scripts/auto_release.py --manifest`")
+    lines.append("Full manifest regenerable: `python3 scripts/auto_release.py --manifest`")
     return "\n".join(lines) + "\n"
 
 def main() -> int:

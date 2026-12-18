@@ -23,3 +23,19 @@ hcsmath = "hcsmath.__main__:main"
 
 [tool.setuptools.packages.find]
 where = ["src"]
+
+# Deterministic quality gate (plan V12, G28). The selected set is deliberately
+# conservative: syntax errors, undefined names, broken comparisons and unused
+# imports are real defects; style rules (line length, statement-per-line) are
+# not gated yet because they would fail on day one. Expand the set only when the
+# repo is clean under it (see research/ENGINEERING_PRACTICES_2026-12-18.md).
+[tool.ruff]
+line-length = 100
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E9", "F63", "F7", "F82", "F401", "W292", "E401"]
+
+[tool.ruff.lint.per-file-ignores]
+"src/hcsmath/__init__.py" = ["F401"]
+"web/py/hcsmath/__init__.py" = ["F401"]

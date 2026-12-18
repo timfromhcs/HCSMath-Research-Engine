@@ -2,7 +2,9 @@
 """SHA-256 manifest generator.
 Usage: python3 scripts/manifest.py PATH [PATH ...]  (dirs are walked)
 Prints JSON {relative_or_given_path: sha256_hex}."""
-import hashlib, json, sys
+import hashlib
+import json
+import sys
 from pathlib import Path
 
 def sha256_file(p: Path) -> str:

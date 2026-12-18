@@ -4,7 +4,9 @@ seed, so identical setups share an ID), SHA-256 manifest of inputs/outputs,
 JSON artifact written to disk. Results record what was computed; they are
 not proofs."""
 from __future__ import annotations
-import hashlib, json, random
+import hashlib
+import json
+import random
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path

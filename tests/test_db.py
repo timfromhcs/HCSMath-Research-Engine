@@ -1,4 +1,5 @@
-import tempfile, unittest
+import tempfile
+import unittest
 from pathlib import Path
 from hcsmath.ast_nodes import proposition_hash
 from hcsmath.db import Status, TheoremDB

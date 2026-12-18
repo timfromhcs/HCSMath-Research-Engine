@@ -5,7 +5,8 @@ S-expression form; ``proposition_hash`` is its SHA-256 hex digest. The hash
 identifies a proposition syntactically -- it is not a proof of anything.
 """
 from __future__ import annotations
-import hashlib, json
+import hashlib
+import json
 from dataclasses import dataclass
 from typing import Any, Union
 

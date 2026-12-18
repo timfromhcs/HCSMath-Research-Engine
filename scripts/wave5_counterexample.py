@@ -15,7 +15,10 @@ publication/wave5-experiment-manifest.json with SHA-256 of this script,
 the Wave 5 literature file, and the canonical result JSON.
 """
 from __future__ import annotations
-import argparse, hashlib, json, sys
+import argparse
+import hashlib
+import json
+import sys
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent

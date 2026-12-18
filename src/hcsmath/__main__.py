@@ -1,5 +1,6 @@
 """CLI: python -m hcsmath {audit FILE...|translate TEXT|loop-once|serve|mcp}"""
-import json, sys
+import json
+import sys
 from .agents import LoopRunner
 from .audit import audit_lean_file, trust_boundary_report
 from .translator import parse_natural_language, to_lean

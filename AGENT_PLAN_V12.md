@@ -34,6 +34,10 @@ New in v5:
 | **G24 Formalization fidelity for known results** | When formalizing an *existing* published proof (not a new theorem), the record must contain: the source proof (venue, year, link), a step-by-step mapping proof-step → Lean declaration, the exact statement, and an explicit "this is a formalization, not a new result" tag. | The highest-yield honest path is formalizing known solutions. A formalization that silently strengthens/weakens the statement verifies nothing. | fidelity record + mapping table + kernel check |
 | **G25 Bounty/eligibility honesty** | Every artifact that could be submitted to a bounty program is labelled with its **eligibility status**: `ineligible`, `potentially_eligible_pending_review`, `submitted_pending`, `rejected`, `awarded`. "Awarded" only with sponsor evidence. | Avoids the classic trap: "we formalized a lemma near a $1M problem" ≠ "prize eligible". | tracker + release notes |
 | **G26 Attribution & authorship** | Any artifact derived from another author's proof/statement carries attribution lines (author, venue, year, license) and never presents itself as original. Machine-generated content states the generating pipeline and the human direction. | Both AGENTS.md rule 2 and the prize programs' plagiarism rules require it; also protects the repo. | artifact header + `PUBLICATION_INDEX.md` |
+| **G27 Slice contract** | Every non-trivial slice starts with a filled `templates/slice_contract.md` (goal, non-goals, invariants, allowed files/deps, risk lane, required evidence, rollback), validated by `scripts/slice_gate.py` before the diff; the filled contract travels with the receipt. | 2026 guidance: spec-first, small, revertible changes; trust in AI-generated code is falling and review is the bottleneck. | `slice_gate.py` exit 0 + contract in the commit |
+| **G28 Deterministic quality gate** | `ruff` with a curated rule set (`E9,F63,F7,F82,F401,W292,E401`) runs in CI (`lint` job) and locally; the set grows only when the repo is clean under it. | Static analysis is baseline 2026 practice; unused imports and undefined names are real defects. | CI `lint` job + `pyproject.toml` config |
+| **G29 Test-oracle discipline** | Each test names the requirement it proves; generated/agent-written tests are reviewed like code; weakened, mock-only or implementation-coupled assertions are rejected; property/round-trip tests are preferred for parsers/generators. | "The generated tests pass" is not evidence; 2026 QA guidance warns specifically about weakened assertions. | Review + regression test in the receipt |
+| **G30 Dependency/API verification** | External APIs are pinned and identity-verified (name, version, provenance, license) and recorded; runtime stays stdlib-only; dev deps pinned; workflow actions SHA-pinned. | Supply-chain hygiene is baseline; a plausible generated name is not proof that an API exists. | `requirements-dev.txt`, `pyproject.toml`, workflow pins |
 
 **Circuit breaker (unchanged):** ≤3 evidenced attempts per slice, then `blocked`
 with the exact decision.
@@ -603,7 +607,70 @@ All items evidenced on the release commit, author != auditor, no exceptions:
 
 ---
 
-## 18. Supersession record
+## 19. Engineering standards v2 (G27–G30, sourced 2026-12-18)
+
+Full digest with sources: `research/ENGINEERING_PRACTICES_2026-12-18.md`.
+
+### 19.1 The slice loop (how work is actually done here)
+
+```
+CONTRACT (slice_gate.py OK)
+  → RED TEST (requirement first, oracle named)
+  → IMPLEMENT (smallest correct change)
+  → DETERMINISTIC GATES (ruff, self_audit, unit suite, targeted Lean check)
+  → INDEPENDENT REVIEW (author != reviewer; SHWTY audit is one layer)
+  → COMMIT (one bundled commit, evidence in the message)
+  → CI (exact commit) → RELEASE (auto-release + release_gate.py)
+  → RECEIPT (STATUS + issue #1 + contract post-merge block)
+```
+
+### 19.2 Quality rules
+
+| Rule | Concrete |
+|---|---|
+| Spec first | `templates/slice_contract.md` filled and validated before code (G27) |
+| Small and revertible | one commit per slice; rollback line names `git revert <sha>` |
+| Red before green | a regression test exists before the fix; no fix without one (G29) |
+| Test oracles named | each test states the requirement it proves; no weakened assertions |
+| Deterministic gates | `ruff` curated set (G28), `self_audit`, `unittest`, targeted `lean` |
+| Evidence | every claim carries command + exit code + log path |
+| Review bottleneck | author != reviewer; helper audits are static, not a substitute |
+| Dependency verification | pinned versions, license + provenance recorded (G30) |
+| No metrics theatre | coverage/mutation are navigation signals, never release gates |
+
+### 19.3 Deliberate non-adoptions (with reasons)
+
+- **No `ruff format` mandate yet** — a full-corpus reformat would bury review; it
+  is a dedicated slice (Q-V12-52).
+- **No `mypy` gate yet** — the AST layer is duck-typed; strict typing needs its
+  own slice (Q-V12-53).
+- **No coverage threshold** and **no mutation-score gate** — sources treat both as
+  navigation signals; a threshold would incentivise cheap tests.
+
+### 19.4 Status 2026-12-18
+
+- Slice-contract template + validator (`scripts/slice_gate.py`, 9 tests) — **done**.
+- `ruff` curated config in `pyproject.toml`, pinned `ruff==0.16.9`, CI `lint`
+  job, 46 safe autofixes applied, repo clean under the selected set — **done**.
+- Test-oracle discipline — recorded here and enforced by review — **active**.
+- Dependency verification — runtime stdlib-only, dev deps pinned, actions
+  SHA-pinned — **active**.
+
+### 19.5 Queue additions
+
+| ID | Slice | State |
+|---|---|---|
+| Q-V12-47 | Slice-contract template + `slice_gate.py` + tests (G27) | **done** |
+| Q-V12-48 | `ruff` curated gate: config, pinned dep, CI `lint` job, safe autofixes (G28) | **done** |
+| Q-V12-49 | Wire `slice_gate.py` into the release gate (contract required for release slices) | open |
+| Q-V12-50 | Secret-scan OSError remainder (F-H677) — record unreadable files as failures | open |
+| Q-V12-51 | Contract records for the next three slices under `research/contracts/` | open |
+| Q-V12-52 | `ruff format` slice: apply, verify tests, document the diff size | deferred |
+| Q-V12-53 | Typing slice: `mypy --strict` on `src/hcsmath/ast_nodes.py` first, then widen | deferred |
+
+---
+
+## 20. Supersession record (updated)
 
 - `AGENT_PLAN_V12.md` (2026-12-18) supersedes the **execution order** of
   `AGENT_PLAN_V4..V11.md` and `docs/PLAN_V1..V3`. Their content remains
@@ -612,5 +679,7 @@ All items evidenced on the release commit, author != auditor, no exceptions:
   ordering.
 - `AGENTS.md` hard rules and role table remain supreme; only the active-plan
   pointer changes.
+- §19 (engineering standards v2, gates G27–G30) was added on 2026-12-18 after
+  the sourced review in `research/ENGINEERING_PRACTICES_2026-12-18.md`.
 
 Made with love by HCSMEDIA and TimFromHCS.

@@ -3,7 +3,6 @@
 Property: parse_lean -> to_lean -> parse_lean is a fixpoint, and the AST
 survives JSON serialization. Inputs are generated, never guessed at runtime.
 """
-import json
 import random
 import unittest
 

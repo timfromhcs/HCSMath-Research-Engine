@@ -6,7 +6,8 @@ statement. Anything else raises ``ValueError``. No other status claims
 verification; bounded numerics or a clean textual audit never suffice.
 """
 from __future__ import annotations
-import json, sqlite3
+import json
+import sqlite3
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum

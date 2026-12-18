@@ -211,7 +211,23 @@ jobs:
       - name: Fail if sorry/admit appears under lean/
         run: |
           if grep -rnwE 'sorry|admit' lean/ --include='*.lean'; then
-            echo "::error::sorry/admit found under lean/ — verified files must contain neither."
+            echo "::error::sorry/admit found under lean/ - verified files must contain neither."
             exit 1
           fi
           echo "OK: no sorry/admit tokens under lean/"
+
+  lint:
+    name: Lint (ruff, curated rules)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install pinned ruff
+        run: python -m pip install ruff==0.16.9
+      - name: ruff check (rules configured in pyproject.toml)
+        run: python -m ruff check src scripts tests

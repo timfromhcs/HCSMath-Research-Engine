@@ -2,3 +2,4 @@
 hypothesis>=6.100
 z3-solver>=4.12
 PyYAML>=6.0
+ruff==0.16.9

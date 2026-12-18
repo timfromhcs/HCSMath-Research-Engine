@@ -7,7 +7,8 @@ subtraction is truncated (``a - b = max(0, a-b)``), ``a | b`` is
 Quantifiers inside a statement are evaluated over the same bound.
 """
 from __future__ import annotations
-import itertools, math
+import itertools
+import math
 from dataclasses import dataclass, field
 from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
                         IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum, Var,

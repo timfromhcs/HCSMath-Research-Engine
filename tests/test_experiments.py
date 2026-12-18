@@ -1,4 +1,7 @@
-import json, re, tempfile, unittest
+import json
+import re
+import tempfile
+import unittest
 from datetime import datetime, timezone
 from pathlib import Path
 from hcsmath.experiments import manifest, run_experiment

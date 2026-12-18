@@ -26,7 +26,6 @@ class TestSelfAudit(unittest.TestCase):
     def test_corpus_freeze_inventory_matches_tree(self):
         # PLAN V6/V8 gate: frozen inventory (298 names, v5 extension
         # 2026-12-17 auditor A15-2) must match the tree.
-        import re as _re
         mod = _load()
         freeze = ROOT / "research/CORPUS_FREEZE_2026-12-15.txt"
         self.assertTrue(freeze.is_file())
