@@ -14,7 +14,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-317%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-323%20passing-success)
 ![Lean declarations](https://img.shields.io/badge/Lean%20declarations-381-blueviolet)
 
 </div>
@@ -113,7 +113,7 @@ distinction mechanical:
 ## Current status — honest numbers
 
 Version **0.6.113** (latest release). Corpus: **381** Lean declarations.
-Tests: **317** automated Python tests (1 skipped when the optional Z3
+Tests: **323** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
@@ -122,7 +122,7 @@ How to read these numbers:
 - **380 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
   works. They are not 380 discoveries, and none solves a prize problem.
-- **317 tests** check the *Python engine* (parser, checker, search, API,
+- **323 tests** check the *Python engine* (parser, checker, search, API,
   packaging) — they are not proofs. Proof correctness is established
   separately, per theorem, by the Lean kernel.
 - The graphics below are **regenerated from the actual files** on every

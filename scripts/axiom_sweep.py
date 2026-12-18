@@ -48,11 +48,29 @@ def find_duplicate_names(entries: list[tuple[str, str]]) -> list[str]:
 
 
 def collect_theorems(root: Path) -> list[tuple[str, str]]:
-    """Return (file, qualified_name) for every theorem/lemma, in order."""
+    """Return (file, qualified_name) for every theorem/lemma, in order.
+
+    F-H672 (SHWTY T2): the scan must not be able to *silently* drop files. It
+    reads strictly (an unreadable file is an error, not an empty string) and
+    refuses a nested directory layout instead of silently ignoring it, because
+    the glob is intentionally flat.
+    """
+    lean_dir = root / "lean/HCSMath"
+    nested = sorted(p.name for p in lean_dir.iterdir() if p.is_dir())
+    if nested:
+        raise ValueError(
+            "unexpected nested directories under lean/HCSMath "
+            f"{nested}: the axiom sweep scans a flat directory by design "
+            "(F-H672); teach the sweep about the new layout first")
     found: list[tuple[str, str]] = []
     seen: set[tuple[str, str]] = set()
-    for path in sorted((root / "lean/HCSMath").glob("*.lean")):
-        blanked = self_audit._blank_comments_only(self_audit._safe_read(path))
+    for path in sorted(lean_dir.glob("*.lean")):
+        try:
+            text = path.read_text(encoding="utf-8")
+        except OSError as exc:  # unreadable must fail closed (was silent "")
+            raise ValueError(
+                f"unreadable Lean source for sweep: {path.name}: {exc}") from exc
+        blanked = self_audit._blank_comments_only(text)
         for qname, _digest in self_audit._theorem_statements(blanked):
             key = (path.name, qname)
             if key in seen:
@@ -63,7 +81,12 @@ def collect_theorems(root: Path) -> list[tuple[str, str]]:
 
 
 def parse_output(output: str) -> tuple[dict[str, set[str] | None], list[str]]:
-    """Parse #print axioms lines. A missing entry is represented by None."""
+    """Parse #print axioms lines. A missing entry is represented by None.
+
+    F-H673 (SHWTY T2): a declaration printed twice used to overwrite its own
+    entry, so a duplicate line plus full coverage passed the count check. The
+    duplicate is now a problem.
+    """
     result: dict[str, set[str] | None] = {}
     problems: list[str] = []
     for line in output.splitlines():
@@ -72,10 +95,16 @@ def parse_output(output: str) -> tuple[dict[str, set[str] | None], list[str]]:
             continue
         clean = CLEAN_RE.match(line)
         if clean:
-            result[clean.group("name")] = set()
+            name = clean.group("name")
+            if name in result:
+                problems.append(f"duplicate #print axioms line for {name}")
+            result[name] = set()
             continue
         dep = DEPENDS_RE.match(line)
         if dep:
+            name = dep.group("name")
+            if name in result:
+                problems.append(f"duplicate #print axioms line for {name}")
             raw = dep.group("axioms").strip()
             if raw.startswith("[") and raw.endswith("]"):
                 raw = raw[1:-1]
@@ -111,6 +140,7 @@ def run_sweep(root: Path, lean_dir: Path | None = None) -> dict:
             cwd=lean_dir,
             capture_output=True,
             text=True,
+            timeout=3600,  # F-H673: bound the child instead of relying on CI
         )
         output = proc.stdout + "\n" + proc.stderr
 
@@ -124,6 +154,7 @@ def run_sweep(root: Path, lean_dir: Path | None = None) -> dict:
 
     printed, _problems = parse_output(output)
     failures: list[str] = []
+    failures.extend(_problems)  # F-H673: duplicate/malformed lines are failures
     missing = [qname for _file, qname in entries if qname not in printed]
     extra = [name for name in printed if name not in {q for _f, q in entries}]
     if missing:

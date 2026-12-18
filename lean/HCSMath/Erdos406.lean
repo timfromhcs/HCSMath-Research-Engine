@@ -7,10 +7,10 @@
   - Verbatim conjecture: "Are there only finitely many powers of 2
     whose base 3 representation contains only the digits 0 and 1?"
     (Known examples: 2^0 = 1, 2^2 = 4 = 11_3, 2^8 = 256 = 100111_3.)
-  - Status of full conjecture: OPEN (2026-12-16).
+  - Status of full conjecture: OPEN (2026-12-18).
   - Scope of this file: definitions, structural base-3 lemmas and exact
     finite classification for n ≤ 480. The remaining finite checks live
-    in HCSMath.Erdos406B..H (capacity split 2026-12-18).
+    in HCSMath.Erdos406B..F (six-module capacity split, 2026-12-18).
     Erdős #406 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos406.lean
 -/
