@@ -69,7 +69,7 @@ jobs:
         run: |
           lean --version
           lake --version
-          lean --version | grep -q 'v4.36.0' || { echo "::error::unexpected Lean version"; exit 1; }
+          lean --version | grep -q 'version 4.36.0' || { echo "::error::unexpected Lean version"; exit 1; }
       - name: Core-Lean check (no Mathlib)
         run: |
           lean lean/HCSMath/Basic.lean
@@ -106,7 +106,7 @@ jobs:
         run: |
           lean --version
           lake --version
-          lean --version | grep -q 'v4.36.0' || { echo "::error::unexpected Lean version"; exit 1; }
+          lean --version | grep -q 'version 4.36.0' || { echo "::error::unexpected Lean version"; exit 1; }
           grep -q 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' lean/lake-manifest.json || { echo "::error::Mathlib revision not pinned as expected"; exit 1; }
       - name: Fetch Mathlib oleans and build (full corpus)
         working-directory: lean
