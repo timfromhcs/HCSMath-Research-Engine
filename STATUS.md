@@ -1477,7 +1477,7 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M553 (0.6.442–0.6.553, 1042–1264) prep/final
+- **Local pipeline:** M442–M554 (0.6.442–0.6.554, 1042–1266) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
@@ -1809,7 +1809,7 @@ Current evidence is the checkpoint at the top of this file and the
   yet. Remaining sweep/audit/leanchecker/tests after completion.
 - **No release; Q-V10-1 still `ci_infra` blocked; blocker 7842561511 and
   disposition 7842794127 posted.**
-## Addendum 2026-12-18T16:20Z (local pipeline M545–M553; Q-V10-3 non-Lean gate at 28c3267; gate112 Lean build failed at Erdos406) CURRENT
+## Addendum 2026-12-18T16:35Z (local pipeline M545–M554; Q-V10-3 non-Lean gate at 28c3267; gate112 Lean build failed at Erdos406) CURRENT
 
 - **Local prep/final chain (not pushed):** M545 prep `41c55762`/final
   `567cf50c` (1248/251/0.6.545); M546 prep `d8d15a0`/final `e7d2d21a`
@@ -1818,7 +1818,8 @@ Current evidence is the checkpoint at the top of this file and the
   `ae30fc7d`/final `d5663e2a` (1256/0.6.549); M550 prep `bb6c0b5f`/final
   `e52dae8d` (1258/0.6.550); M551 prep `53bc5ff`/final `9fb46046`
   (1260/0.6.551); M552 prep `76404e0`/final `9b6339f7` (1262/0.6.552);
-  M553 prep `439edd5`/final `34927d43` (1264/0.6.553). Each: self_audit
+  M553 prep `439edd5`/final `34927d43` (1264/0.6.553);
+  M554 prep `28fd291`/final `99ba40dc` (1266/0.6.554). Each: self_audit
   OK (0 warnings, 304 files), README/web/CHANGELOG synced, branches
   `agent/lead-erdos406-n*` / `agent/lead-v0654*`; no push/tag/release;
   no tags/releases past v0.6.109.
