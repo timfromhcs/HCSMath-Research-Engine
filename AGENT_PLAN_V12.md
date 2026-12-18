@@ -515,6 +515,22 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 | Q-V12-34 | SHWTY | Continuous signed hunts on new surfaces + web re-checks | Dated reports; dispositions recorded | ongoing |
 | Q-V12-35 | Lead | Reminder/lease/issue-#1 hygiene | No orphaned claims; receipts complete | ongoing |
 
+### 14.7 Findings queue from the SHWTY T1–T4 audit (2026-12-18)
+
+| ID | Finding | Slice | State |
+|---|---|---|---|
+| Q-V12-36 | F-H664 web-smoke `persist-credentials` | packaging.yml | **done** (`66d33f7`) |
+| Q-V12-37 | F-H665 jobs without `timeout-minutes` | ci.yml/packaging.yml | **done** (`66d33f7`) |
+| Q-V12-38 | F-H666 ci.yml job cap < step budget sum | ci.yml | **done** (`66d33f7`) |
+| Q-V12-39 | F-H667 Erdos406 header drift (`B..H` vs `B..F`) | Erdos406.lean | **done** (`8a36d03`) |
+| Q-V12-40 | F-H674 checksums: newline in path components, non-atomic write, duplicate entries accepted, generate/verify asymmetry | `scripts/checksums.py` | open |
+| Q-V12-41 | F-H675 attempts: `source` enum, `statement_hash` format, strict-reader crash on non-dict | `src/hcsmath/attempts.py` | open |
+| Q-V12-42 | F-H676 self_audit `count_tests` inflation (nested defs, string fallback, silent unreadable) | `scripts/self_audit.py` | open |
+| Q-V12-43 | F-H677 self_audit AmGm regex misses `lemma`/`private`/unicode; web-copy OSError; secret-scan silent skip | `scripts/self_audit.py` | open |
+| Q-V12-44 | F-H678 workflow permissions mapping values; job-level reusable `uses:`; zero workflow files passes | `scripts/self_audit.py` | open |
+| Q-V12-45 | F-H679 statement_record template: structured fields (theorem name, commit, run id, axiom footprint, hash, source locator, novelty date, verdict) | `templates/statement_record.md` | open |
+| Q-V12-46 | F-H672/F-H673 axiom sweep fail-closed read + duplicate detection | `scripts/axiom_sweep.py` | **done** (`8a36d03`) |
+
 ---
 
 ## 15. Risk register

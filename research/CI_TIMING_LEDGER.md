@@ -88,6 +88,24 @@ Classification: `flake` / `ci_infra`. Fix **F-H219**: the elan install step in
 3× with backoff and fails closed if `$HOME/.elan/bin/lean` is still missing.
 This is resilience, not a weakened gate: a missing toolchain still fails the job.
 
+### 2026-12-18T20:10Z — GitHub connectivity incident (release blocked, not code)
+
+| Run | Workflow | Commit | Conclusion | Signature |
+|---|---|---|---|---|
+| 50377807880 | Auto Release | `4eb12f9` | failure | `fatal: unable to access 'https://github.com/…': Connection timed out` / `Failed to connect` after 3 retries |
+| 50378641254 | CI | `8a36d03` | failure | checkout exit 128 in several jobs; same connectivity signature (`Python tests (Windows)` and `Lean build`) |
+| 50378164940 | Packaging | `66d33f7` | failure | `wheel` job checkout exit 128 (same signature), all other jobs green |
+
+Classification: `ci_infra` (GitHub-side connectivity), **not** HCSMath code. The
+local API is reachable (`HTTP 200`, 74 ms), so the failure is inside the runner
+network path. Consequence: `v0.6.113` (VERSION is on `4eb12f9`, `66d33f7`,
+`8a36d03`) has no tag yet; it is released only after a **green CI on the exact
+commit** (G4) — no dispatch on a red commit.
+
+Remediation: rerun the failed jobs once GitHub connectivity is stable; if a
+release run fails again, keep retrying on new commits (the retry is infra, not a
+gate exception).
+
 ## Rules (unchanged from plan §8.3)
 
 - An unexplained exit 143 is a P0.
