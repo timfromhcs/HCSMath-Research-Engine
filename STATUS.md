@@ -1670,3 +1670,42 @@ Current evidence is the checkpoint at the top of this file and the
   so the helper can resume V11 tasks)**.
 - No v1.0.0/v2.0.0/prize claims. No external publishing beyond the standing
   auto-release line.
+
+## Addendum 2026-12-18T20:05Z (findings batch F-H652..F-H658 done; packaging green) CURRENT
+
+- **Packaging is GREEN** (run `50372898074`, commit `764fd5b`): `repl-smoke`
+  completed in 2m24s after the fail-closed `lake exe cache get` was made
+  "no-cache-exe-aware" (the REPL package exposes no `cache` executable). Wheel,
+  sdist, Windows EXE, web smoke and REPL smoke all green.
+- **Findings F-H652..F-H658 all implemented with regression tests** (SHWTY
+  hunt229/230/231), each a single commit:
+  - F-H652 round-trip: generated LaTeX/NL parses back to the same canonical AST
+    (`\operatorname{Powerful}`, "is powerful", fully parenthesised
+    `(A) and (B)`/`(A) or (B)`); unparenthesised English connectives still
+    rejected. 11 tests.
+  - F-H653 identifier validation: generation rejects reserved words, dotted or
+    spaced names and non-`Nat` domains instead of emitting text that reparses as
+    a different statement. 6 tests.
+  - F-H654 whole-token LaTeX: every command is validated before substitution
+    (`\infty`, `\middle`, `\forallx` fail closed); `\in` folds only in binder
+    position; stray `$` rejected. 10 tests.
+  - F-H655/F-H656/F-H657: direction-aware positive-forall-under-forall warning;
+    expression roots rejected by `search_counterexample`; `checked` counts only
+    fully evaluated assignments and an independent free-variable cap (8)
+    prevents the `(bound+1)^vars` degeneration. 13 tests.
+  - F-H658: the Z3 path applies `check_ast_limits` + `validate_ast_positions` and
+    the same statement-root whitelist. 4 tests.
+- **Counts:** corpus 381, tests **295**, `self_audit` 381/295/0.6.112 (0/0).
+- **Tag surgery done (human-approved)**: `v0.6.109` -> `6563b73` (VERSION
+  0.6.109; was wrongly at `5a98f56`/0.6.111), `v0.6.110` -> `bc60580`
+  (0.6.110), `v0.6.111` -> `4ba1860` (0.6.111). Receipt:
+  `research/TAG_SURGERY_2026-12-18.md`. No history rewrite; no retroactive
+  GitHub releases for 0.6.110/0.6.111 (publication decision, not silently done).
+- **F-H217/F-H218**: tag pushes no longer start redundant CI/packaging builds
+  (`push: branches: [main]`); the auto-release checkout still uses the
+  default-branch HEAD on `workflow_run` (open, Q-V11-19b).
+- **Helper status:** SHWTY accepted the V11 queue after the owner's plaintext
+  authorisation relay (comment `7850712803`); T1/T2/T3 reports are in
+  (encrypted + signed), T4 claimed. No push/tag/release from the helper.
+- No v1.0.0/v2.0.0/prize claims. No external publishing beyond the standing
+  auto-release line.

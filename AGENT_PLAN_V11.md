@@ -630,12 +630,12 @@ names its exit criteria; nothing is "done" without evidence.
 | **Q-V11-8** | Lead | Docs/web/graphics sync for `v0.6.112` (README, web/data.json, VERIFIED_RESULTS, CHANGELOG) | `self_audit` 0/0; `test_packaging` green | **done** — 381/262/0.6.112 |
 | **Q-V11-9** | Lead | Release `v0.6.112` via auto-release after green CI | Tag == VERSION == commit; assets + checksums + SLSA; receipt | **done** — `research/RELEASE_v0.6.112_2026-12-18.md` |
 | **Q-V11-10** | SHWTY | Audit the CI/packaging fix diff (`2420bd6`) statically: coverage of every module imported by `HCSMath.lean`, timeouts, SHA pins, credential persistence | Report with per-file verdict + any missed module | in progress |
-| **Q-V11-11** | Lead | Dispositions for F-H652–F-H658 (translator round-trip, identifier validation, LaTeX tokenisation, counterexample warnings/accounting, Z3 AST validation) | Each finding `ACCEPT/DEFER/REJECT` + slice ID, posted signed | open |
-| **Q-V11-12** | Lead | Implement F-H652 (round-trip asymmetry) + property test over AST × style | Failing test first, then green; round-trip property holds | open |
-| **Q-V11-13** | Lead | Implement F-H653 (identifier/domain validation, fail closed) | Invalid names rejected; no emitted statement can reparse differently | open |
-| **Q-V11-14** | Lead | Implement F-H654 (whole-token LaTeX command handling, `\in` in quantifier position only) | Adversarial cases (`\infty`, `\middle`, `\forallx`, stray `$`) behave; tests | open |
-| **Q-V11-15** | Lead | Implement F-H655–F-H657 (counterexample warning direction matrix, non-statement root rejection, checked/accounting + vars cap) | New regression cases; no false "none_within_bound" | open |
-| **Q-V11-16** | Lead | Implement F-H658 (Z3 AST position/kind validation) | Expression root rejected on Z3 path too; tests | open |
+| **Q-V11-11** | Lead | Dispositions for F-H652–F-H658 (translator round-trip, identifier validation, LaTeX tokenisation, counterexample warnings/accounting, Z3 AST validation) | Each finding `ACCEPT/DEFER/REJECT` + slice ID, posted signed | **done** — all ACCEPT, posted `7850610295` |
+| **Q-V11-12** | Lead | Implement F-H652 (round-trip asymmetry) + property test over AST × style | Failing test first, then green; round-trip property holds | **done** — 11 tests |
+| **Q-V11-13** | Lead | Implement F-H653 (identifier/domain validation, fail closed) | Invalid names rejected; no emitted statement can reparse differently | **done** — 6 tests |
+| **Q-V11-14** | Lead | Implement F-H654 (whole-token LaTeX command handling, `\in` in quantifier position only) | Adversarial cases (`\infty`, `\middle`, `\forallx`, stray `$`) behave; tests | **done** — 10 tests |
+| **Q-V11-15** | Lead | Implement F-H655–F-H657 (counterexample warning direction matrix, non-statement root rejection, checked/accounting + vars cap) | New regression cases; no false "none_within_bound" | **done** — 13 tests |
+| **Q-V11-16** | Lead | Implement F-H658 (Z3 AST position/kind validation) | Expression root rejected on Z3 path too; tests | **done** — 4 tests |
 | **Q-V11-17** | Lead | Backlog dispositions F-H184–F-H213 (batch of ≤3 per wave) | Each accepted finding has test + fix + receipt | open |
 | **Q-V11-18** | Lead | Hardening stack review at a pinned committed tip; full local gate; bounded merge batches | Tests ≥521, self_audit, build, sweep, leanchecker, packaging; green CI after each batch | open (OQ-3) |
 | **Q-V11-19** | Lead | `scripts/release_gate.py` fail-closed release checks (§8.4) + tests | Script fails on each of the seven conditions; green on a good tree | open |
