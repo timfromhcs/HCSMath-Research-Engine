@@ -471,7 +471,7 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 
 | ID | Owner | Slice | Exit criteria | State |
 |---|---|---|---|---|
-| Q-V12-9 | Lead | Freeze v7 re-hash with full inventory coverage | `_FREEZE_SHA256` updated, count documented, audit | open |
+| Q-V12-9 | Lead | Freeze v7 re-hash with full inventory coverage | `_FREEZE_SHA256` updated, count documented, audit | **done** (`ce8e0e5`): 381 declarations pinned, generator + drift check (6 tests) |
 | Q-V12-10 | Lead | `self_audit` mechanical checks for G23–G26 where automatable | New hard checks + tests | open |
 | Q-V12-11 | Lead | Observatory offline build (deterministic, a11y) | HTTP 200 offline; a11y smoke | open |
 | Q-V12-12 | Lead/Auditor | v0.7.0 gate review | §5.2 matrix row for v0.7.0 | open |
@@ -498,7 +498,7 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 
 | ID | Owner | Slice | Exit criteria | State |
 |---|---|---|---|---|
-| Q-V12-21 | Lead | External checker in CI (nanoda/lean4lean/leanchecker) | Core replay green, limits documented | open |
+| Q-V12-21 | Lead | External checker in CI (nanoda/lean4lean/leanchecker) | Core replay green, limits documented | **partial** — `Erdos406` added to the leanchecker replay (run `50390902850` green); remaining chain modules documented as build+sweep only |
 | Q-V12-22 | Lead | Adapters: formal-conjectures / SorryDB / Compfiles (read-only, provenance) | Fixtures + hashes; live only with approval | open |
 | Q-V12-23 | Lead | Multi-agent protocol enforcement (leases, claims, succession) | No overwrite incident across a window | open |
 | Q-V12-24 | Lead | Benchmark set (kernel-checked statements) + ledger analytics | Honest measurements, no SOTA claims | open |
