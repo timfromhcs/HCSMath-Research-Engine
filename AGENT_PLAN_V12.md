@@ -484,7 +484,7 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 | Q-V12-14 | Lead | `harvest.py` (formal-conjectures/Erdős/Compfiles metadata) + provenance hashes | Fixtures + hashes; no live fetch in build | open |
 | Q-V12-15 | Lead | `triage.py` (finite_decidable / bounded / refutable / needs_mathlib / out_of_scope) | Classifier tests on a hand-labelled sample | open |
 | Q-V12-16 | Lead | `LoopRunner` v3 (warm REPL, bounded retries, quarantine, circuit breaker) | Integration test with stub + tiny real Lean module | open |
-| Q-V12-17 | Lead | Proposer ladder: `decide` → `omega` → `simp` → `norm_num` (bounded) | ≥5 kernel-checked sub-lemmas via the loop | open |
+| Q-V12-17 | Lead | Proposer ladder: `decide` → `omega` → `simp` → `norm_num` (bounded) | ≥5 kernel-checked sub-lemmas via the loop | **done (demo scope)** — 5 elementary facts closed through the loop with real `lake env lean` checks (`research/LOOP_DEMO_2026-12-18.md`); real targets await the harvester |
 
 ### 14.4 Phase IV — observatory & ops (v0.9.0)
 
