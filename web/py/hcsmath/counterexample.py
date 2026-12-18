@@ -345,6 +345,31 @@ def _neg_exists_under_forall(node, under_forall: bool = False,
     return False
 
 
+def _pos_forall_under_forall(node, under_forall: bool = False,
+                             negative: bool = False) -> bool:
+    """F-H655: a ForAll in POSITIVE position enclosed by another positive
+    ForAll. Truncation makes the inner forall *easier* to satisfy, so the risk
+    is the opposite direction of the negated case: a spurious "none within
+    bound" pass, because a witness above the bound falsifies the inner forall."""
+    if isinstance(node, ForAll):
+        if under_forall and not negative:
+            return True
+        return _pos_forall_under_forall(node.body, True, negative)
+    if isinstance(node, Exists):
+        return _pos_forall_under_forall(node.body, under_forall, negative)
+    if isinstance(node, Not):
+        return _pos_forall_under_forall(node.body, under_forall, not negative)
+    if isinstance(node, Implies):
+        return (_pos_forall_under_forall(node.left, under_forall, not negative)
+                or _pos_forall_under_forall(node.right, under_forall, negative))
+    for attr in ("left", "right", "body", "expr", "lower", "upper"):
+        child = getattr(node, attr, None)
+        if child is not None and _pos_forall_under_forall(
+                child, under_forall, negative):
+            return True
+    return False
+
+
 def _pos_forall_under_exists(node, under_exists: bool = False,
                              negative: bool = False) -> bool:
     """F-H13 (hunt18 t1/t1b/t1c): a ForAll in POSITIVE position enclosed
@@ -383,6 +408,15 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
     # detectors/evaluate can coerce them into spurious results.
     check_ast_limits(stmt)
     validate_ast_positions(stmt)
+    # F-H656: a valid *statement* root only. An expression root (Var/BinOp/
+    # Sum/NatLit) used to be treated as a proposition by truthiness, so
+    # `NatLit 0` "found a counterexample" and `x + 1` "had none within bound".
+    _STATEMENT_TYPES = (Eq, Le, Lt, Divides, Prime, Powerful, ForAll, Exists,
+                        Implies, And, Or, Not)
+    if not isinstance(stmt, _STATEMENT_TYPES):
+        raise ValueError(
+            "search_counterexample expects a statement root, got "
+            f"{type(stmt).__name__}")
     if bound < 0:
         raise ValueError("bound must be >= 0")
     target, names = stmt, sorted(free_variables(stmt))
@@ -428,6 +462,12 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                          "truncation can manufacture a witness for the "
                          "outer exists — a bounded pass can be a spurious "
                          "pass, not truth")
+    if _pos_forall_under_forall(stmt):
+        _warnings.append("positive forall under a forall (F-H655): the inner "
+                         "forall is evaluated only over 0..bound, so truncation "
+                         "makes it easier to satisfy — 'none within bound' can "
+                         "be a spurious pass (a witness above the bound "
+                         "falsifies it)")
     warning = " | ".join(_warnings) if _warnings else None
     # Auditor F-H16 (hunt20 f4): cap total assignments (bound+1)^vars.
     total = 1
@@ -441,8 +481,18 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                 bound_coupling_warning=warning)
     checked = 0
     _budget = [500_000, PP_BUDGET]  # F-H17 global + F-H18 sub-budget.
+    # F-H657: an independent cap on the number of free variables, because the
+    # assignment cap (bound+1)^vars degenerates to 1 at bound=0 and would build
+    # an env with thousands of zero bindings.
+    _MAX_FREE_VARS = 8
+    if len(names) > _MAX_FREE_VARS:
+        return CounterexampleResult(
+            "evaluation_limit", bound, None, 0,
+            note=f"too many free variables for bounded search "
+                 f"({len(names)} > {_MAX_FREE_VARS})",
+            bound_coupling_warning=warning)
     for values in itertools.product(range(bound + 1), repeat=len(names)):
-        env = dict(zip(names, values)); checked += 1
+        env = dict(zip(names, values))
         try:
             falsified = not evaluate(target, env, bound, _budget)
         except EvaluationLimitError as e:
@@ -452,6 +502,10 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                 "evaluation_limit", bound, None, checked,
                 note=f"Evaluation limit exceeded: {e}",
                 bound_coupling_warning=warning)
+        # F-H657: count only fully evaluated assignments, so `checked` is
+        # comparable across statuses (a partially evaluated assignment is not
+        # counted as checked).
+        checked += 1
         if falsified:
             return CounterexampleResult("counterexample_found", bound, env,
                                         checked, bound_coupling_warning=warning)
