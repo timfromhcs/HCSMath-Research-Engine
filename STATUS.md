@@ -1477,7 +1477,7 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M538 (0.6.442–0.6.538, 1042–1234) prep/final
+- **Local pipeline:** M442–M541 (0.6.442–0.6.541, 1042–1240) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
@@ -1541,3 +1541,22 @@ Current evidence is the checkpoint at the top of this file and the
   running `gate112.ps1` (self_audit -> 251 tests -> lake cache/get/build
   -> AxiomAudit -> axiom sweep -> leanchecker core); log
   `%TEMP%\opencode\gate112.log`. Release still blocked on CI green.
+## Addendum 2026-12-18T05:58Z (CI split pushed; fast core green; heavy pending) CURRENT
+
+- **CI split + pin fixes pushed** (`64badf91` split; `f0a8f928` version-grep
+  fix). First split run `64badf91` failed in ~20s because my guard grepped
+  for `v4.36.0` but Lean prints `version 4.36.0`; fixed in `f0a8f928`.
+  This is a workflow bug fix, not an infrastructure attempt.
+- **Run `50235883539` on `f0a8f928`:** `lean-core` GREEN (05:55:26-43Z,
+  validates pinned elan installer SHA + toolchain check), Python
+  Linux/Windows + sorry audit GREEN; `lean-build` (full Mathlib corpus)
+  started 05:55:27Z and is still running. Fast core + isolated heavy
+  job is the attempt-2/3 split+warm-cache configuration from Q-V10-1.
+- **gate112 (prep `2a52519`, 382):** `self_audit` ok, 251 tests OK,
+  `lake exe cache get` complete (cache tool 62/62); full `lake build`
+  running. Log `%TEMP%\opencode\gate112.log`.
+- **Next:** if heavy green -> auto-release v0.6.111 on `f0a8f928`
+  (VERSION 0.6.111, tags 0.6.110/111 missing; release backlog partially
+  cleared) and prepare v0.6.112 from `2a52519` (382) with VERSION bump;
+  if heavy exits 143 again -> `ci_infra` blocked with the exact decision
+  (larger runner / GitHub support / documented gate exception), no release.
