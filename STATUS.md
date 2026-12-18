@@ -1648,6 +1648,25 @@ Current evidence is the checkpoint at the top of this file and the
 - **Stack `28c3267`:** clean review green (526 tests OK, self_audit
   380/526/327), old pre-split ci.yml -> rebase/merge with main and
   re-apply CI split before any merge.
+## Addendum 2026-12-18T14:20Z (parallel v0.6.112 branch; our ci-base prep; build still running) CURRENT
+
+- **Parallel branch `agent/lead-v06112` @ `859ac4ed`:** local-only
+  "release(v0.6.112) final commit M112 — prep 2a52519 (382), ci split
+  fix" + docs addendum; VERSION 0.6.112, but it does NOT include the
+  CI-split commits `f0a8f928`/`64badf91` and still has the old pre-split
+  ci.yml. Not pushed; do not duplicate-push. Owner/parallel lead to decide
+  which local v0.6.112 to use.
+- **Our clean prep `agent/lead-v06112-ci-base` @ `b9003f51`:** based on
+  `f0a8f928` (CI split) + cherry-picked 382 content (`2a52519`) +
+  VERSION/pyproject/CHANGELOG 0.6.112; `self_audit` ok
+  382/251/0.6.112 (305 files). Not pushed; ready to merge/push only when
+  CI is green (or on explicit owner decision). Local build for the Lean
+  content is being re-verified in `prep112-review` (`2a52519`).
+- **prep112-review build (`2a52519`, 382):** still running (warm `.lake`,
+  lean CPU-active since ~13:59Z); log `%TEMP%\opencode\gate112_build.log`;
+  no BUILD_EXIT yet. Remaining sweep/audit/leanchecker/tests after it.
+- **No release; Q-V10-1 still `ci_infra` blocked; disposition 7842794127
+  and blocker 7842561511 posted.**
 ## Addendum 2026-12-18T15:25Z (local pipeline M545–M548; Q-V10-3 non-Lean gate at 28c3267) CURRENT
 
 - **Local prep/final chain (not pushed):** M545 prep `41c55762`/final
