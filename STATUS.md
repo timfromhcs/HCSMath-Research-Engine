@@ -1630,3 +1630,21 @@ Current evidence is the checkpoint at the top of this file and the
   tests after completion.
 - **Helper backlog:** F-H466..F-H487 (hunts ~165-174) awaiting disposition;
   Q-V10-4 extended; no status upgrades.
+## Addendum 2026-12-18T14:08Z (disposition batch, hunt174 F-H487-489, prep build running) CURRENT
+
+- **Lead disposition batch posted:** signed comment 7842794127 on issue #1.
+  hunt174 (z3backend.py) F-H487..F-H489 accepted as candidates and queued
+  in Q-V10-4; bulk F-H466..F-H489 accepted as candidates (search/__init__
+  /counterexample/z3backend/repl_adapter), each fix needing regression
+  tests + independent audit; duplicates/cross-references acknowledged;
+  no status upgrades, no helper pushes/tags/releases. hunt175
+  (repl_adapter.py) in flight; next batch on report.
+- **Commits:** plan/STATUS addenda 7e022cfd (14:05Z); blocker comment
+  7842561511; disposition 7842794127. Main `f0a8f928` (CI split) unchanged;
+  no release; Q-V10-1 still `ci_infra` blocked.
+- **prep `2a52519` (382):** local `lake build` still running (warm `.lake`,
+  CPU-active lean since ~13:59Z); log `%TEMP%\opencode\gate112_build.log`;
+  remaining sweep/audit/leanchecker/tests after completion.
+- **Stack `28c3267`:** clean review green (526 tests OK, self_audit
+  380/526/327), old pre-split ci.yml -> rebase/merge with main and
+  re-apply CI split before any merge.
