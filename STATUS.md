@@ -1477,7 +1477,7 @@ Current evidence is the checkpoint at the top of this file and the
   escapes), not gate failures. Remaining Q-V10-3 gate: Lean
   build/sweep/leanchecker on 0ca24c5; owner merge-vs-hold (ack234/238)
   pending. No merge.
-- **Local pipeline:** M442–M554 (0.6.442–0.6.554, 1042–1266) prep/final
+- **Local pipeline:** M442–M555 (0.6.442–0.6.555, 1042–1268) prep/final
   built locally, self_audit OK, NOT pushed; no tags/releases past
   v0.6.109. CI on main still red 50218720132 (exit 143); decision
   (a) larger runner vs (c) documented gate exception still pending.
@@ -1769,6 +1769,20 @@ Current evidence is the checkpoint at the top of this file and the
   rules. hunt179 in flight; batch 6 on report. No release; Q-V10-1 still
   `ci_infra` blocked; checkpoint draft and stack-merge branches ready but
   not pushed.
+## Addendum 2026-12-18T14:42Z (gate112 kill clarification; parallel M552-M554) CURRENT
+
+- **Clarification posted:** signed comment 7843618217. The gate112
+  `HCSMath.Erdos406` exit -1 / BUILD_EXIT=1 was caused by an operator
+  `Stop-Process` on lean PID 14312 at ~18290/18300 after ~1037s, **not** a
+  Lean compile error or a 382-prep code defect. The parallel
+  `LEAN_NUM_THREADS=1` retry is not evidence of a failing build; do not
+  record it as one. Lean gate for 382 remains open until a clean build/CI.
+- **Parallel local commits** `bcf1aceb`/`730d7bdd` (M552–M554,
+  1262–1266 declarations) are integrated in local main; no push/tag/
+  release; local pipeline continues. `origin/main` still `f0a8f928`.
+- **hunt179 claim** on `src/hcsmath/fidelity.py` (comment 959,
+  F-H502..F-H504 expected) - report pending -> disposition batch 6.
+- No owner decision on Q-V10-1; no release.
 ## Addendum 2026-12-18T14:45Z (stack 6139ec2b non-Lean gate green; prep abort noted) CURRENT
 
 - **Stack review at committed tip `6139ec2b`** (F-H160..F-H171 loop_once +
@@ -1809,7 +1823,7 @@ Current evidence is the checkpoint at the top of this file and the
   yet. Remaining sweep/audit/leanchecker/tests after completion.
 - **No release; Q-V10-1 still `ci_infra` blocked; blocker 7842561511 and
   disposition 7842794127 posted.**
-## Addendum 2026-12-18T16:35Z (local pipeline M545–M554; Q-V10-3 non-Lean gate at 28c3267; gate112 Lean build failed at Erdos406) CURRENT
+## Addendum 2026-12-18T16:50Z (local pipeline M545–M556; Q-V10-3 non-Lean gate at 28c3267; gate112 Lean build failed at Erdos406) CURRENT
 
 - **Local prep/final chain (not pushed):** M545 prep `41c55762`/final
   `567cf50c` (1248/251/0.6.545); M546 prep `d8d15a0`/final `e7d2d21a`
@@ -1819,7 +1833,8 @@ Current evidence is the checkpoint at the top of this file and the
   `e52dae8d` (1258/0.6.550); M551 prep `53bc5ff`/final `9fb46046`
   (1260/0.6.551); M552 prep `76404e0`/final `9b6339f7` (1262/0.6.552);
   M553 prep `439edd5`/final `34927d43` (1264/0.6.553);
-  M554 prep `28fd291`/final `99ba40dc` (1266/0.6.554). Each: self_audit
+  M554 prep `28fd291`/final `99ba40dc` (1266/0.6.554);
+  M555 prep `879d117`/final `182ba211` (1268/0.6.555). Each: self_audit
   OK (0 warnings, 304 files), README/web/CHANGELOG synced, branches
   `agent/lead-erdos406-n*` / `agent/lead-v0654*`; no push/tag/release;
   no tags/releases past v0.6.109.
