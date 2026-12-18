@@ -219,7 +219,13 @@ def _parse_symbolic(text: str) -> Stmt:
         raise ValueError("empty statement")
     _text_depth(text)  # F-H26: before any recursion
     p = _Parser(_tokenize(text))
-    s = p.stmt()
+    try:
+        s = p.stmt()
+    except RecursionError:
+        # Auditor F-H37 (hunt30): bracket-free chains (not/implies/^/
+        # quantifier binders) recurse past the bracket pre-scan and
+        # past check_ast_limits; surface the same clean ValueError.
+        raise ValueError("statement nesting too deep (>400)") from None
     if p.peek() is not None:
         raise ValueError(f"trailing unsupported input: {p.peek()!r}")
     # Auditor F-H23 (hunt23 o1) depth cap + F-H29 node-count cap,
@@ -266,26 +272,30 @@ def parse_natural_language(text: str) -> Stmt:
     s = re.sub(r"(?i)\bis equal to\b", "=", s)
     s = re.sub(r"(?i)\bequals\b", "=", s)
     s = re.sub(r"(?i)\bdivides\b", "|", s)
-    # "EXPR is prime" -> Prime(EXPR); only simple exprs (no relation inside).
-    # A quantifier prefix ("forall n : Nat, n is prime") is preserved.
+    # "EXPR is prime" -> Prime(EXPR); "EXPR is powerful" -> Powerful(EXPR)
+    # (auditor F-H36: Powerful NL generation must round-trip like Prime);
+    # only simple exprs (no relation inside). A quantifier prefix
+    # ("forall n : Nat, n is prime") is preserved.
     stripped = s.strip()
-    m = re.search(r"(?i)(.+?)\s+is prime\s*$", stripped)
+    m = re.search(r"(?i)(.+?)\s+is (prime|powerful)\s*$", stripped)
     if m:
         head, expr = "", m.group(1).strip()
+        pred = "Prime" if m.group(2).lower() == "prime" else "Powerful"
         if "," in expr:  # quantifier prefix before last comma
             head, expr = expr.rsplit(",", 1)
             head, expr = head.strip() + ", ", expr.strip()
         if expr and not re.search(r"[=<>|]|forall|exists", expr):
-            s = f"{head}Prime({expr})"
+            s = f"{head}{pred}({expr})"
         else:
-            raise ValueError("'is prime' only supported as trailing predicate of a simple expression")
-    elif re.search(r"(?i)\bis prime\b", s):
-        raise ValueError("'is prime' only supported as trailing predicate of a simple expression")
+            raise ValueError(f"'is {m.group(2)}' only supported as trailing predicate of a simple expression")
+    elif re.search(r"(?i)\bis (prime|powerful)\b", s):
+        raise ValueError("'is prime/powerful' only supported as trailing predicate of a simple expression")
     if re.search(r"(?i)\b(the|a|an|natural|number|such|that|is)\b", s):
         raise ValueError(f"unsupported natural-language phrasing: {text!r}")
     return _parse_symbolic(s)
 
-_LATEX = [(r"\\operatorname\{Prime\}", "Prime"), (r"\\geq?\b", ">="), (r"\\gt\b", ">"), (r"\\mathbb\{N\}", "Nat"),
+_LATEX = [(r"\\operatorname\{Prime\}", "Prime"),
+          (r"\\operatorname\{Powerful\}", "Powerful"), (r"\\geq?\b", ">="), (r"\\gt\b", ">"), (r"\\mathbb\{N\}", "Nat"),
           (r"\\forall", "forall"), (r"\\exists", "exists"), (r"\\in", ":"),
           (r"\\leq?\b", "<="), (r"\\lt\b", "<"), (r"\\mid", "|"),
           (r"\\cdot|\\times", "*"), (r"\\implies|\\Rightarrow|\\rightarrow", "->"),
@@ -298,6 +308,9 @@ def parse_latex(text: str) -> Stmt:
                r"\^\{\s*([^{}]+?)\s*\}",
                lambda m: (f"∑ {m.group(1)} ∈ Finset.Icc ({m.group(2)}) "
                           f"({m.group(3)}),"), s)
+    # Auditor F-H36: braced exponents ^{expr} -> ^(expr) for flat
+    # (non-nested-brace) exponent contents.
+    s = re.sub(r"\^\{([^{}]*)\}", r"^(\1)", s)
     for pat, rep in _LATEX:
         s = re.sub(pat, rep, s)
     if "\\" in s or "{" in s or "}" in s:
@@ -329,7 +342,10 @@ def _expr_str(e, style: str, parent_prec: int = 0) -> str:
         # A14-6: a+(b-c) must not reparse as (a+b)-c).
         l = _expr_str(e.left, style, prec + (1 if e.op == "^" else 0))
         r = _expr_str(e.right, style, prec + (1 if e.op in ("+", "-", "*") else 0))
-        s = f"{l} {op} {r}" if e.op != "^" else f"{l}^{r}" if style == "latex" else f"{l} ^ {r}"
+        # Auditor F-H36: LaTeX exponents are braced (^{...}) — unbraced
+        # multi-digit/compound exponents denote something else to a
+        # real LaTeX reader (a^10 = superscript 1 then 0).
+        s = f"{l} {op} {r}" if e.op != "^" else f"{l}^{{{r}}}" if style == "latex" else f"{l} ^ {r}"
         return f"({s})" if prec < parent_prec else s
     raise TypeError(f"not an expression: {e!r}")
 
@@ -359,9 +375,14 @@ def _stmt_str(s, style: str) -> str:
         op = {"lean": "→", "latex": r"\implies", "nl": "implies"}[style]
         return f"({_stmt_str(s.left, style)}) {op} ({_stmt_str(s.right, style)})"
     if isinstance(s, (And, Or)):
+        # Auditor F-H36: NL generation refused — the NL parser rejects
+        # and/or as ambiguous, so emitting it would be unparseable.
+        if style == "nl":
+            raise ValueError(
+                "And/Or not supported in natural-language style "
+                "(parser rejects ambiguous NL connectives)")
         op = {"lean": "∧" if isinstance(s, And) else "∨",
-              "latex": r"\land" if isinstance(s, And) else r"\lor",
-              "nl": "and" if isinstance(s, And) else "or"}[style]
+              "latex": r"\land" if isinstance(s, And) else r"\lor"}[style]
         return f"({_stmt_str(s.left, style)}) {op} ({_stmt_str(s.right, style)})"
     if isinstance(s, Not):
         op = {"lean": "¬", "latex": r"\lnot", "nl": "not"}[style]

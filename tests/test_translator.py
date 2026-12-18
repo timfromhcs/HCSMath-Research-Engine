@@ -47,6 +47,25 @@ class TestTranslator(unittest.TestCase):
         ast2 = parse_lean("∀ d : Nat, d ≠ 2 → d ≤ d + 1")
         self.assertEqual(parse_lean(to_lean(ast2)), ast2)
 
+    def test_hunt30_fh36_fh37(self):
+        # Auditor F-H36/F-H37 (hunt30): Powerful round-trips in
+        # LaTeX/NL, LaTeX exponents braced, And/Or NL refused,
+        # bracket-free deep chains are clean ValueErrors.
+        ast = parse_lean("Nat.Powerful (n + 1)")
+        self.assertEqual(parse_latex(to_latex(ast)), ast)
+        self.assertEqual(parse_natural_language(to_natural_language(ast)), ast)
+        ast2 = parse_lean("n ^ 10 = 1")
+        self.assertIn("^{10}", to_latex(ast2))
+        self.assertEqual(parse_latex(to_latex(ast2)), ast2)
+        ast3 = parse_lean("n ^ (b + c) = 1")
+        self.assertEqual(parse_latex(to_latex(ast3)), ast3)
+        with self.assertRaises(ValueError):
+            to_natural_language(parse_lean("(n = 1) ∧ (m = 2)"))
+        with self.assertRaises(ValueError):
+            parse_lean("not " * 2000 + "(x = 1)")
+        with self.assertRaises(ValueError):
+            parse_lean("forall n : Nat, " * 300 + "n = n")
+
     def test_powerful_predicate_registry(self):
         # F-H3 registry entry: Powerful n parses, round-trips, evaluates.
         from hcsmath.counterexample import evaluate, search_counterexample

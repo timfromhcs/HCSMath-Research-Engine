@@ -97,15 +97,19 @@ class TestHunt(unittest.TestCase):
         self.assertIn("checked", payload)
 
     def test_cli_recursion_limit_exit3(self):
-        # Auditor F-H16 (hunt20 f5): syntactic depth overflow is a
-        # tagged resource limit (exit 3), not a traceback (exit 1).
+        # Auditor F-H16/F-H37 (hunt20 f5, hunt30 q2): deep syntactic
+        # chains are a clean tagged error, not a traceback (exit 1).
+        # Parse-side overflow now converts to ValueError (exit 2
+        # parse_error, "nesting too deep"); evaluate-side recursion
+        # keeps exit 3 recursion_limit in hunt.py's handler.
         proc = subprocess.run(
             [sys.executable, str(ROOT / "scripts/hunt.py"),
              "--lean", "--bound", "10", "¬" * 1500 + " (1 = 1)"],
             capture_output=True, text=True, cwd=str(ROOT), timeout=120)
-        self.assertEqual(proc.returncode, 3)
-        self.assertEqual(json.loads(proc.stdout)["error_kind"],
-                         "recursion_limit")
+        self.assertEqual(proc.returncode, 2)
+        payload = json.loads(proc.stdout)
+        self.assertEqual(payload["error_kind"], "parse_error")
+        self.assertIn("nesting too deep", payload["error"])
 
     def test_cli_parse_error_exit2(self):
         proc = subprocess.run(
