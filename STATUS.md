@@ -1423,3 +1423,48 @@ Current evidence is the checkpoint at the top of this file and the
   -> v0.6.112. 113 scratch bbf5041 (384) ready.
 - SorryDB live ingestion still unverified; Q8 deploy pending.
 - No v1.0.0/v2.0.0/prize claims. No external publishing.
+## Addendum 2026-12-18 (Plan V10 created; main CI red exit 143; tag/release anomaly) CURRENT
+
+- **Plan V10** (`AGENT_PLAN_V10.md`) created and committed locally: active masterplan
+  superseding the execution order of V4-V9; HARD GATES v3 (G1-G16) with
+  self-healing trace/attempt-ledger gate G15 and prover-honesty gate G16;
+  long horizon v0.6.111 -> v3.0.0 (stable definitions, no dates); prover +
+  attempts/try ledger specification; self-healing exit-143 playbook (<=3
+  evidenced attempts then `blocked`); Q-V10-0..Q-V10-14 queue. `AGENTS.md`
+  pointer updated to V10 active. **2-minute reminder automation created**
+  (id `aut_287a9772f001ZUlqXoaiS4oLAi`, reminder only, never a wait/gate).
+- **Baseline confirmed:** main = `4ba1860085e917dfcf1147aab14f664f45db5b84`
+  (v0.6.111, 380/251); `self_audit` ok 380/251/0.6.111, 323 files,
+  0 failures / 0 warnings. Toolchain v4.36.0, Mathlib
+  `fc4f59e577feb1a4956671bc04ac18aaaf8cd842`.
+- **CI CURRENT STATE (P0):** run `50218720132` on `4ba1860` = failure.
+  Python tests (Linux/Windows) and sorry/admit audit green; Lean job
+  "Fetch Mathlib oleans and build" started 03:40:23Z, terminated 03:52:07Z
+  (~11m44s) with exit 143 (SIGTERM, no compile error) at
+  `[18294/18300] Built HCSMath.Erdos137`; Axiom audit/sweep/leanchecker
+  steps and auto-release (`50220373495`, skipped) not reached. Earlier
+  green run 50161982244 and the M111 clean-CI note remain historical;
+  the red rerun is the current status. Prior run `50200292681` on
+  `84d1b37` also failed exit 143. Q-V10-1: <=3 evidenced diagnosis
+  attempts (runner/cancel/timing -> split + warm cache -> rerun), else
+  `ci_infra` blocked with exact decision; no release on red CI.
+- **Tag/release anomaly (open):** latest GitHub release v0.6.109 published
+  2026-12-17T19:25:51Z targets `6563b73` (VERSION 0.6.109); tag v0.6.109
+  points to `5a98f56` (VERSION 0.6.111); tags v0.6.110/v0.6.111 missing.
+  Forward release allowed after green CI; moving/deleting the existing tag
+  is human-gated (G7) - decision needed if tag surgery is desired.
+- **Local hardening stack:** branch `agent/lead-z3-mcp-agents-hardening`
+  tip `0ca24c5` = F-H193..F-H195 + 7 tests, counts 521 (previous tips
+  `7e3aa45` 514 F-H181..F-H183 accepted/implemented; `89112eb` 494);
+  NOT pushed; merge-vs-hold decision pending (ack234/238). Other parallel
+  worktrees/branches preserved; no force-push/overwrite.
+- **SHWTY dispositions pending:** F-H184..F-H186 (`adversarial.py`),
+  F-H187..F-H189 (`build_packaging.ps1`), F-H190..F-H192 (`status_page.py`),
+  F-H196..F-H198 (`experiments.py`), hunt78 claim on `kernel.py`
+  (F-H199+); F-H193..F-H195 implemented locally on `0ca24c5`.
+- **Next work (Q-V10-1/2/3/5):** CI diagnosis -> release/tag decision
+  record -> hardened stack review + full local gate -> v0.6.112 prep
+  `2a52519` (382: n<=1176+k47) release after CI green, then v0.6.113
+  prep `bbf5041` (384). Q8 Vercel deploy and SorryDB live ingestion
+  remain decisions (`unverified` until dated live run).
+- No v1.0.0/v2.0.0/prize claims. No external publishing.

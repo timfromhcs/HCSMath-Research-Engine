@@ -42,9 +42,13 @@ Lead = Runner+Builder, Helper = Hypothesis Finder; claim taxonomy
 claimed_unbuilt/built_kernel_checked/refereed/prize_eligible;
 v1.0.0 gate checklist in PLAN V6 §1).
 As of 2026-12-16, AGENT_PLAN_V7.md and AGENT_PLAN_V8.md supersede
-the execution order of V1–V6; V8 is the active masterplan (same
-roles/taxonomy; HARD gates G0–G12 in PLAN V8 §0).
-The hard rules above and below remain unchanged and override both
+the execution order of V1–V6; V9 (2026-12-17) extended the horizon to
+v2.0.0 with G1–G14, and V10 (2026-12-18) supersedes the execution order
+of V4–V9. **V10 is the active masterplan** (same roles/taxonomy; HARD
+gates G1–G16 in PLAN V10 §0, plus the self-healing trace/attempt-ledger
+gate G15 and prover-honesty gate G16, a stable definition from v0.7.0 to
+v3.0.0, and the 2-minute reminder-only ping). The hard rules above and
+below remain unchanged and override both
 plans. Repo invariants are also enforced mechanically by
 `scripts/self_audit.py` in tests/CI.
 
