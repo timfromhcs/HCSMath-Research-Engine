@@ -1747,6 +1747,18 @@ Current evidence is the checkpoint at the top of this file and the
 - **hunt178 claim** on `src/hcsmath/attempts.py` (comment 957, F-H499..F-H501
   expected) - report pending -> disposition batch 5. Q-V10-1 still
   `ci_infra` blocked; no owner decision yet; no release.
+## Addendum 2026-12-18T14:40Z (CI checkpoint draft branch; stack-merge ready) CURRENT
+
+- **Draft branch `agent/lead-ci-checkpoint` @ local commit:** `ci.yml`
+  split the heavy build into a 5-min bulk step (`timeout 300 lake build`,
+  artifacts persist) plus a 60-min resume step (`lake build`), job timeout
+  90m. YAML valid; **not pushed, no CI run**. It is a draft for owner
+  approval (b) only; if the shutdown is a global ~11m job cap, it is
+  insufficient and (a)/(c) are required. No release/claim.
+- **Integration branch `agent/lead-stack-merge` @ `64047bf5`** (stack
+  6139ec2b + f0a8f928 CI split/docs): self_audit 380/562/330, 562 tests
+  OK (skipped=7, 42.2s), ci.yml split present, 0 Lean changes; not pushed,
+  candidate for parallel Lead/owner merge review.
 ## Addendum 2026-12-18T14:45Z (stack 6139ec2b non-Lean gate green; prep abort noted) CURRENT
 
 - **Stack review at committed tip `6139ec2b`** (F-H160..F-H171 loop_once +
