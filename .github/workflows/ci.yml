@@ -72,7 +72,15 @@ jobs:
           echo "Pinned toolchain: $TOOLCHAIN"
           curl -sSfL https://elan.lean-lang.org/elan-init.sh -o /tmp/elan-init.sh
           echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
-          sh /tmp/elan-init.sh -y --default-toolchain "$TOOLCHAIN"
+          # F-H219: elan-init downloads elan from GitHub; a transient 443 failure
+          # killed an otherwise green run (50376182499). Retry with backoff, then
+          # fail closed if the toolchain is still missing.
+          for i in 1 2 3; do
+            if sh /tmp/elan-init.sh -y --default-toolchain "$TOOLCHAIN"; then break; fi
+            echo "elan install failed (attempt $i); retrying in $((i * 10))s"
+            sleep $((i * 10))
+          done
+          test -x "$HOME/.elan/bin/lean" || { echo "::error::elan install failed after 3 attempts"; exit 1; }
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Verify toolchain identity
         run: |
@@ -109,7 +117,15 @@ jobs:
           echo "Pinned toolchain: $TOOLCHAIN"
           curl -sSfL https://elan.lean-lang.org/elan-init.sh -o /tmp/elan-init.sh
           echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
-          sh /tmp/elan-init.sh -y --default-toolchain "$TOOLCHAIN"
+          # F-H219: elan-init downloads elan from GitHub; a transient 443 failure
+          # killed an otherwise green run (50376182499). Retry with backoff, then
+          # fail closed if the toolchain is still missing.
+          for i in 1 2 3; do
+            if sh /tmp/elan-init.sh -y --default-toolchain "$TOOLCHAIN"; then break; fi
+            echo "elan install failed (attempt $i); retrying in $((i * 10))s"
+            sleep $((i * 10))
+          done
+          test -x "$HOME/.elan/bin/lean" || { echo "::error::elan install failed after 3 attempts"; exit 1; }
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Verify toolchain identity and manifest pin
         run: |

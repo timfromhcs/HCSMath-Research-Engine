@@ -8,6 +8,27 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.113 - 2026-12-18
+
+- **F-H217 (release integrity)**: `auto-release.yml` checks out the exact
+  `workflow_run.head_sha` (not the default-branch HEAD) and asserts the checkout
+  matches it, so a tag can no longer point at a commit CI never tested.
+- **F-H219 (flake resilience)**: the elan installer downloads from GitHub; a
+  transient `443` failure killed an otherwise green run (`50376182499`). The
+  install now retries 3× with backoff and fails closed if the toolchain is still
+  missing (ci.yml lean-core + lean-build, packaging repl-smoke).
+- **`scripts/release_gate.py`** (G13/G17/G18): seven fail-closed checks —
+  clean worktree, VERSION==pyproject, tag absent or at HEAD, CHANGELOG entry,
+  CI success on the exact commit, `checksums.py --verify --strict`, `self_audit`
+  0/0. 8 tests.
+- **`scripts/check_freshness.py`** (G22): file freshness (max age 14 days) and
+  undated-table-row detection, deterministic via `--today`; undated rows are
+  warnings by default and failures with `--strict-rows`. 7 tests.
+- **`scripts/ci_ledger.py`** (G19/G20): renders CI timing/flake ledger rows from
+  `gh` run/job metadata; pure functions tested offline. 7 tests.
+- Plan V12 (`AGENT_PLAN_V12.md`, horizon v6.0.0, gates G1–G26) and the prize
+  landscape baseline (`research/PRIZE_LANDSCAPE_2026-12-18.md`).
+
 ## v0.6.112 - 2026-12-18
 
 - **CI / capacity (F-H214, F-H215, F-H216, F-H661, F-H662, F-H663)**:

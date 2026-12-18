@@ -1743,3 +1743,24 @@ Current evidence is the checkpoint at the top of this file and the
   der Preis Dritt-Formalisierungen?), OQ-19 (genügt `omega`/`decide`?),
   OQ-20 (Nachweis „keine bestehende Formalisierung").
 - Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation.
+
+## Addendum 2026-12-18T21:00Z (v0.6.113 vorbereitet; Flake-Klasse dokumentiert) CURRENT
+
+- **`v0.6.113` vorbereitet** (VERSION 0.6.113, CHANGELOG, README/web/graphics,
+  `self_audit` 381/**317**/0.6.113, 0/0). Inhalt: F-H217 (Auto-Release pinnt den
+  validierten CI-`head_sha` + Assertion), F-H219 (elan-Installer-Retry),
+  `scripts/release_gate.py` (7 fail-closed Checks, 8 Tests),
+  `scripts/check_freshness.py` (G22, 7 Tests), `scripts/ci_ledger.py` (G19/G20,
+  7 Tests).
+- **Flake dokumentiert und klassifiziert:** CI `50376182499` (`e479d29`) schlug
+  fehl, weil der elan-Installer `github.com:443` nicht erreichte
+  (`curl: (7) Failed to connect … after 37 ms`) — kein HCSMath-Code beteiligt;
+  Python (Linux/Windows), sorry-Audit und Lean-Core waren grün. Klasse `flake`,
+  Fix F-H219 (3× Retry mit Backoff, danach fail closed). Eintrag:
+  `research/CI_TIMING_LEDGER.md`.
+- **Plan V12** (`AGENT_PLAN_V12.md`, Horizont v6.0.0, Gates G1–G26) ist aktiv;
+  `AGENTS.md`-Pointer aktualisiert; Preis-Baseline
+  `research/PRIZE_LANDSCAPE_2026-12-18.md`.
+- Offen für Kategorie-B-Arbeit: OQ-14 (Zielwahl), OQ-15 (akzeptiert der Justin
+  Sun Prize Dritt-Formalisierungen?), OQ-19, OQ-20.
+- Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation.

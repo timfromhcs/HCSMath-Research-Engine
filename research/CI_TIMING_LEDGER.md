@@ -77,6 +77,17 @@ sum of the exponents each module checks** (locally: peaks 2.66–6.18 GB, all
 `lean -o` exit 0, total 649 s), so the ~14 GB single-elaboration peak that
 killed the 16 GB runner no longer occurs.
 
+### 2026-12-18T20:55Z — flake `50376182499` (elan installer, transient 443)
+
+| Run | Workflow | Commit | Conclusion | Root cause |
+|---|---|---|---|---|
+| 50376182499 | CI | `e479d29` | failure | `elan-init.sh` could not reach `github.com:443` while downloading elan ("curl: (7) Failed to connect … after 37 ms"); no HCSMath code involved; Python/Linux+Windows, sorry audit and Lean-core jobs were green |
+
+Classification: `flake` / `ci_infra`. Fix **F-H219**: the elan install step in
+`ci.yml` (lean-core + lean-build) and `packaging.yml` (repl-smoke) now retries
+3× with backoff and fails closed if `$HOME/.elan/bin/lean` is still missing.
+This is resilience, not a weakened gate: a missing toolchain still fails the job.
+
 ## Rules (unchanged from plan §8.3)
 
 - An unexplained exit 143 is a P0.
