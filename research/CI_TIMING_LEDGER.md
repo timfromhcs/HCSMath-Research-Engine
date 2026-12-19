@@ -142,6 +142,29 @@ CI run takes ≈13 min, so a release commit can wait one queue slot. Lesson: aft
 pushing a release commit, do not push again until its CI starts/finishes —
 otherwise the pending run is replaced and the release waits for the next commit.
 
+### 2026-12-19T01:15Z — F-H221: `gh release create --target` 403 when workflow files differ
+
+Observation: auto-release for `3ccbd60` (v0.6.118) failed at "Create release":
+`HTTP 403: Resource not accessible by integration` on `POST /releases`, although
+the job's `GITHUB_TOKEN` showed `Contents: write`; a rerun and a
+`workflow_dispatch` reproduced it (the dispatch correctly refused earlier at the
+CI assertion because the dispatched HEAD `5bd0f7c` had no concluded CI yet).
+
+Root cause (upstream, `cli/cli#9514`): GitHub requires **workflow write
+permission** to create a tag pointing at a commit whose `.github/workflows/*`
+differs from the default branch HEAD. `GITHUB_TOKEN` cannot be granted that
+permission. Here `main` had moved from `3ccbd60` to `5bd0f7c` (F-H208
+attestation change in `packaging.yml`) before the release job ran, so the
+workflow files no longer matched.
+
+Operational rule (added to the release playbook):
+- after pushing a release commit, **do not push again until the auto-release job
+  has finished** (or: if main has moved, release the *next* commit from HEAD —
+  `5bd0f7c` is also VERSION 0.6.118 and is HEAD, so its own release is the clean
+  path).
+- a PAT with `workflows` write is the alternative and remains human-gated
+  (credentials).
+
 ## Rules (unchanged from plan §8.3)
 
 - An unexplained exit 143 is a P0.

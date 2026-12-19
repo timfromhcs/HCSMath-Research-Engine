@@ -8,6 +8,39 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.0 - 2026-12-19 — "Audit-Hardened Pipeline Stable" (stable-A)
+
+Milestone release. Everything below was already merged in the 0.6.11x train; this
+tag is the audited stable-A point (Phase II exit criteria of `AGENT_PLAN_V12.md`).
+
+- **Independent audit (T8, SHWTY, comment 7857873948): PASS WITH NOTES**; all
+  three notes closed before this tag:
+  - observatory freshness: `self_audit` rebuilds `web/observatory.html` from
+    `data.json` + freeze inventory + ledger and fails on drift (caught a
+    436-vs-464 test-count drift; page regenerated at 381 declarations / 464 tests);
+  - F-H208: the `windows-exe` packaging job now attests `HCSMath.exe` and
+    `HCSMath-Setup.exe` (least-privilege `id-token`/`attestations` write);
+  - F-H184..F-H198: explicitly **deferred** (hardening-stack commits
+    `0ca24c5`/`97b626d` are not on origin); v0.7.0 does **not** claim them.
+- **Freeze v7**: 381 declarations pinned (`CORPUS_FREEZE_v7_2026-12-18.txt`,
+  sha256 `6f62311c…c14`), generator + drift check `scripts/freeze_inventory.py`.
+- **Release integrity**: `release_gate.py` runs inside `auto-release.yml` before
+  the release is created (clean tree, VERSION == pyproject, CHANGELOG entry, tag
+  absent, CI-success assertion, slice contract); `--target` pins the tag to the
+  validated commit; skipped checks are reported explicitly.
+- **Gates**: G27 slice contracts (`slice_gate.py`), G28 lint (`ruff` curated set
+  + CI job), G29 test-oracle discipline, G30 dependency verification; G23
+  prize-trace validation in `self_audit`; G22 freshness checker hardened
+  (fences, pipe-less tables, future/invalid dates, section headings, CLI bounds).
+- **Engine**: ledger v3 optional fields + analytics; `runner.py` bounded loop
+  with injected kernel check; `kernel_check.py` real `lake env lean` checker;
+  `harvest.py` offline statement harvester + triage; deterministic offline
+  observatory; loop demo (5 elementary facts closed through the loop).
+- **Corpus**: 381 Lean declarations (unchanged statements; 45 docstrings
+  restored); **464** Python tests; `self_audit` 0/0; `ruff` clean.
+- **Known limits (honest)**: F-H184..F-H198 deferred; no deployment (OQ-4); no
+  prize claim; no v0.8.0 prover work yet.
+
 ## v0.6.118 - 2026-12-19
 
 - **F-H690 remainder** (`a132df7`): freshness checker ignores fenced code blocks,
