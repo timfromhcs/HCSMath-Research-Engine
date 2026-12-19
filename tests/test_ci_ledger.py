@@ -68,6 +68,51 @@ class RenderRows(unittest.TestCase):
         self.assertEqual([], ci_ledger.render_rows([], {}))
 
 
+class Hardening(unittest.TestCase):
+    """F-H691: escaping, truncation, dedupe, statuses, timestamps, fetch marker."""
+
+    def test_pipe_in_name_is_escaped(self) -> None:
+        runs = [dict(RUNS[0], name="CI | injected")]
+        rows = ci_ledger.render_rows(runs, {})
+        self.assertIn("CI \\| injected", rows[0])
+
+    def test_newline_in_name_is_flattened(self) -> None:
+        runs = [dict(RUNS[0], name="CI\n| x | y |")]
+        rows = ci_ledger.render_rows(runs, {})
+        self.assertNotIn("\n", rows[0])
+
+    def test_long_note_gets_truncation_marker(self) -> None:
+        jobs = {"1": [{"name": "x" * 200, "conclusion": "failure"}]}
+        rows = ci_ledger.render_rows([RUNS[0]], jobs)
+        self.assertTrue(rows[0].rstrip().endswith("... |"))
+
+    def test_duplicate_run_id_rendered_once(self) -> None:
+        rows = ci_ledger.render_rows([RUNS[0], RUNS[0]], {})
+        self.assertEqual(1, len(rows))
+
+    def test_action_required_counts_as_failed(self) -> None:
+        jobs = {"1": [{"name": "Deploy", "conclusion": "action_required"}]}
+        rows = ci_ledger.render_rows([RUNS[0]], jobs)
+        self.assertIn("Deploy=action_required", rows[0])
+
+    def test_jobs_fetch_failure_is_visible(self) -> None:
+        jobs = {"1": [{"name": "<jobs-fetch-failed>", "conclusion": "unknown"}]}
+        rows = ci_ledger.render_rows([RUNS[0]], jobs)
+        self.assertIn("jobs-fetch-failed", rows[0])
+
+    def test_offset_and_fractional_timestamps(self) -> None:
+        secs = ci_ledger._duration_seconds(
+            "2026-12-18T10:00:00.250+00:00", "2026-12-18T10:01:00Z")
+        self.assertEqual(59, secs)
+
+    def test_run_without_id_is_skipped(self) -> None:
+        self.assertEqual([], ci_ledger.render_rows([{"name": "CI"}], {}))
+
+    def test_limit_validation(self) -> None:
+        with self.assertRaises(ValueError):
+            ci_ledger.fetch("x/y", 0)
+
+
 class Duration(unittest.TestCase):
     def test_seconds(self) -> None:
         self.assertEqual(750, ci_ledger._duration_seconds(

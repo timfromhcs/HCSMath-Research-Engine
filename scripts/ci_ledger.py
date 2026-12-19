@@ -18,50 +18,95 @@ import sys
 from pathlib import Path
 
 
+def _parse_ts(value: str):
+    """Parse ISO-8601 with Z / +00:00 offsets and fractional seconds (F-H691)."""
+    from datetime import datetime, timezone
+    text = value.strip()
+    if text.endswith("Z"):
+        text = text[:-1] + "+00:00"
+    try:
+        parsed = datetime.fromisoformat(text)
+    except ValueError:
+        return None
+    if parsed.tzinfo is None:
+        parsed = parsed.replace(tzinfo=timezone.utc)
+    return parsed
+
+
 def _duration_seconds(start: str | None, end: str | None) -> int | None:
-    """Duration from two ISO-8601 'Z' timestamps, or None (unknown/invalid)."""
+    """Duration from two ISO-8601 timestamps, or None (unknown/invalid)."""
     if not start or not end:
         return None
     if start.startswith("0001") or end.startswith("0001"):
         return None
-    from datetime import datetime
-    fmt = "%Y-%m-%dT%H:%M:%SZ"
-    try:
-        delta = int((datetime.strptime(end, fmt)
-                     - datetime.strptime(start, fmt)).total_seconds())
-    except ValueError:
+    a, b = _parse_ts(start), _parse_ts(end)
+    if a is None or b is None:
         return None
+    delta = int((b - a).total_seconds())
     return delta if delta >= 0 else None
 
 
+_FAILED_CONCLUSIONS = {"failure", "cancelled", "timed_out", "action_required",
+                       "startup_failure", "stale"}
+
+
+def _esc(value: object) -> str:
+    """Escape a cell so a name cannot break or forge markdown rows (F-H691)."""
+    return str(value).replace("|", "\\|").replace("\r", " ").replace("\n", " ")
+
+
+def _note(text: str, limit: int = 120) -> str:
+    return text if len(text) <= limit else text[:limit - 3] + "..."
+
+
 def render_rows(runs: list[dict], jobs_by_run: dict[str, list[dict]]) -> list[str]:
-    """Render one markdown row per run (plus a job summary for red runs)."""
+    """Render one markdown row per run (deduplicated, escaped)."""
     rows = []
+    seen: set[str] = set()
     for run in runs:
-        rid = str(run.get("databaseId"))
-        name = run.get("name", "?")
+        rid = run.get("databaseId")
+        if rid is None:
+            continue  # malformed run object: skip instead of KeyError
+        rid = str(rid)
+        if rid in seen:
+            continue  # duplicate run ids are rendered once
+        seen.add(rid)
+        name = _esc(run.get("name", "?"))
         sha = (run.get("headSha") or "")[:7]
-        status = run.get("status", "?")
-        concl = run.get("conclusion") or "-"
+        status = _esc(run.get("status", "?"))
+        concl = _esc(run.get("conclusion") or "-")
         created = run.get("createdAt", "")
         updated = run.get("updatedAt", "")
         dur = _duration_seconds(created, updated)
         dur_txt = f"{dur // 60}m{dur % 60:02d}s" if dur is not None else "-"
         note = ""
         jobs = jobs_by_run.get(rid, [])
-        failed = [j for j in jobs
-                  if j.get("conclusion") in {"failure", "cancelled", "timed_out"}]
-        if failed:
-            note = "; ".join(
-                f"{j.get('name')}={j.get('conclusion')}" for j in failed)[:120]
+        if jobs and any(j.get("name") == "<jobs-fetch-failed>" for j in jobs):
+            note = "jobs-fetch-failed"  # F-H691: fail-open closed
+        else:
+            failed = [j for j in jobs
+                      if j.get("conclusion") in _FAILED_CONCLUSIONS]
+            if failed:
+                note = _note("; ".join(
+                    f"{_esc(j.get('name'))}={_esc(j.get('conclusion'))}"
+                    for j in failed))
         rows.append(
             f"| {rid} | {name} | `{sha}` | {status}/{concl} | {dur_txt} | {note} |")
     return rows
 
 
 def fetch(repo: str, limit: int) -> tuple[list[dict], dict[str, list[dict]]]:
+    if limit < 1 or limit > 100:
+        raise ValueError("--limit must be 1..100")
+
     def gh(*args: str) -> str:
-        out = subprocess.run(["gh", *args], capture_output=True, text=True)
+        try:
+            out = subprocess.run(["gh", *args], capture_output=True, text=True,
+                                 timeout=60)
+        except FileNotFoundError as exc:
+            raise RuntimeError("gh CLI not found") from exc
+        except subprocess.TimeoutExpired as exc:
+            raise RuntimeError("gh CLI timed out") from exc
         if out.returncode != 0:
             raise RuntimeError(out.stderr.strip()[:300])
         return out.stdout
@@ -71,12 +116,18 @@ def fetch(repo: str, limit: int) -> tuple[list[dict], dict[str, list[dict]]]:
                          "-R", repo))
     jobs_by_run: dict[str, list[dict]] = {}
     for run in runs:
-        rid = str(run["databaseId"])
+        rid = run.get("databaseId")
+        if rid is None:
+            continue
+        rid = str(rid)
         try:
             data = json.loads(gh("run", "view", rid, "--json", "jobs", "-R", repo))
             jobs_by_run[rid] = data.get("jobs", [])
-        except RuntimeError:
-            jobs_by_run[rid] = []
+        except (RuntimeError, json.JSONDecodeError):
+            # F-H691: a failed per-run fetch must be visible in the row, not
+            # rendered as "no failed jobs".
+            jobs_by_run[rid] = [{"name": "<jobs-fetch-failed>",
+                                 "conclusion": "unknown"}]
     return runs, jobs_by_run
 
 
