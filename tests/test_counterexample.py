@@ -191,6 +191,24 @@ class TestCounterexample(unittest.TestCase):
             self.assertEqual(_is_prime_count(n)[0], _is_prime(n), n)
             self.assertEqual(_is_powerful_count(n)[0], _is_powerful(n), n)
 
+    def test_powerful_budget_exhaustion_is_unknown(self):
+        from hcsmath.counterexample import _is_powerful_count
+        self.assertEqual(_is_powerful_count(223 ** 2, limit=2), (None, 2))
+        self.assertEqual(_is_powerful_count(4, limit=1), (True, 1))
+        self.assertEqual(_is_powerful_count(6, limit=1), (False, 1))
+        self.assertEqual(_is_powerful_count(1, limit=0), (True, 0))
+        with self.assertRaises(ValueError):
+            _is_powerful_count(4, limit=-1)
+
+    def test_powerful_bounded_results_match_exact_results(self):
+        from hcsmath.counterexample import _is_powerful, _is_powerful_count
+        for n in range(500):
+            for limit in range(8):
+                result, used = _is_powerful_count(n, limit)
+                self.assertLessEqual(used, limit)
+                if result is not None:
+                    self.assertEqual(result, _is_powerful(n), (n, limit))
+
     def test_fh18_sub_budget_bounds_expensive_prime_and_powerful(self):
         # Auditor F-H18: a 40-bit prime/powerful eval must raise the
         # F-H18 sub-budget error when the pp budget is exhausted, while

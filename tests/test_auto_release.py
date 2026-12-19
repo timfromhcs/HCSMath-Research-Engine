@@ -14,6 +14,14 @@ class TestAutoRelease(unittest.TestCase):
         self.assertIn("scripts/checksums.py", wf)
         self.assertIn("gh release upload", wf)
 
+    def test_sbom_is_created_before_it_is_checksummed(self):
+        wf = (ROOT / ".github/workflows/auto-release.yml").read_text(encoding="utf-8")
+        sbom = wf.index("python3 scripts/make_sbom.py")
+        sums = wf.index("python3 scripts/checksums.py dist-release/*.whl")
+        self.assertLess(sbom, sums)
+        self.assertIn('"dist-release/hcsmath-$VERSION.sbom.cdx.json" --out', wf)
+        self.assertIn("scripts/checksums.py --verify dist-release/SHA256SUMS.txt --strict", wf)
+
     def test_bump_patch(self):
         self.assertEqual(auto_release.bump("0.1.0", "patch"), "0.1.1")
     def test_bump_minor(self):

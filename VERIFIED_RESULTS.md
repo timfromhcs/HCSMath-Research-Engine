@@ -5,6 +5,33 @@ Lean kernel, in a file with no `sorry`/`admit` and no `sorryAx` in
 `#print axioms`, belong in the verified table. Everything else goes
 in the pending table and must not be described as verified.
 
+## Interpretation of the #137 finite checks — 2026-12-19
+
+The exact Boolean propositions in `Erdos137.lean` retain their kernel
+status. The inference from `!isPowerfulFast` to mathematical
+non-powerfulness is `pending_verification` for inputs outside the intended
+range. `isPowerfulFast` can return false on budget exhaustion. See
+`research/POWERFUL_PREDICATE_AUDIT_2026-12-19.md` for the counterexample
+and independent finite checks. No full #137 solution is claimed.
+
+`PowerfulPredicateAudit.lean` was checked with Lean 4.36.0 on 2026-12-19.
+`powerfulFast_budget_example` proves `isPowerfulFast (223 ^ 2) = false`
+without axioms. `divisors_223` proves the stated divisor classification.
+`prime_square_powerful_example` proves its square-divisibility conclusion
+under the explicit multiplicative divisibility assumption in the file.
+Those two use `propext` and `Quot.sound`. `product_1_48_simple_divisor`
+proves that 47 divides `consecutiveProduct 1 48` and its square does not,
+using `propext`. `divisors_47` classifies the divisors of 47 and uses
+`propext` and `Quot.sound`. Independent review remains pending. The exact
+propositions and command are recorded in `RESEARCH_LOG.md` and the file.
+
+`PowerfulCertificates.lean` proves the prime-divisor criterion and the
+modular-fold identity. `PowerfulFinite48.lean` proves
+`∀ i : Fin 180, ¬ PowerfulByPrimes (consecutiveProduct (i.val + 1) 48)`.
+Lean 4.36.0 accepted both files on 2026-12-19. The latter proof uses
+`propext`, `Classical.choice` and `Quot.sound`. Other lengths remain
+pending a kernel-checked certificate range. Independent review is pending.
+
 ## Formally verified (kernel-checked)
 
 Check record (Wave 2):

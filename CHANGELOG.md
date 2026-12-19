@@ -8,6 +8,16 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.8 - 2026-12-19
+
+- Add kernel-checked finite Powerful certificates for length 48 and clarify
+  the bounded predicate's scope. The general Erdős #137 problem remains open.
+- Bound Python Powerful evaluation during trial division and report budget
+  exhaustion explicitly.
+- Include the wheel SBOM in release checksums and require coverage of all
+  published payloads in the release verifier. Historical incomplete manifests
+  fail the stricter audit.
+
 ## v0.7.7 - 2026-12-19
 
 - **Q-V13-4**: every release now carries `hcsmath-<version>.sbom.cdx.json`, a

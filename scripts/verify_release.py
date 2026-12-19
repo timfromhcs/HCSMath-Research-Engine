@@ -7,7 +7,8 @@ and checks, fail-closed:
 1. the release exists and lists the expected core set (a wheel, a source
    archive, ``SHA256SUMS.txt``; Windows assets when present are audited too);
 2. ``checksums.py --verify --strict`` passes for ``SHA256SUMS.txt`` and
-   ``SHA256SUMS-windows.txt`` (resolved inside the download directory);
+   ``SHA256SUMS-windows.txt`` when present. Every published payload must be
+   covered by a manifest. Older releases without coverage fail the audit;
 3. ``gh attestation verify <asset> -R <repo>`` succeeds for every binary asset
    (wheel, sdist, EXE, installer) — skipped only with ``--no-attestation`` and
    then reported as skipped.
@@ -81,6 +82,23 @@ def audit(repo: str, tag: str, workdir: Path, check_attestation: bool = True,
                                     "problems": problems})
         if problems:
             failures.extend(f"{sums}: {x}" for x in problems)
+    # A valid manifest can still omit an asset. Windows artifacts have their
+    # own manifest; require coverage across both, even without attestations.
+    manifests = ("SHA256SUMS.txt", "SHA256SUMS-windows.txt")
+    covered: set[str] = set()
+    for manifest in manifests:
+        if manifest not in names:
+            continue
+        try:
+            lines = (workdir / manifest).read_text(encoding="utf-8-sig").splitlines()
+            covered.update(line.split(None, 1)[1].removeprefix("*") for line in lines
+                           if line.strip() and not line.lstrip().startswith("#")
+                           and len(line.split(None, 1)) == 2)
+        except (OSError, UnicodeError) as exc:
+            failures.append(f"cannot check checksum coverage in {manifest}: {exc}")
+    for name in names:
+        if name not in manifests and name not in covered:
+            failures.append(f"asset missing from checksum manifests: {name}")
     if not check_attestation:
         report["skipped"].append("attestation verification (--no-attestation)")
         return failures, report

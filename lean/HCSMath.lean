@@ -36,6 +36,9 @@ import HCSMath.Erdos406D
 import HCSMath.Erdos406E
 import HCSMath.Erdos406F
 import HCSMath.Erdos137
+import HCSMath.PowerfulPredicateAudit
+import HCSMath.PowerfulCertificates
+import HCSMath.PowerfulFinite48
 import HCSMath.Erdos373
 import HCSMath.Erdos1004
 import HCSMath.Sidon

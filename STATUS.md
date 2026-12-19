@@ -1,5 +1,36 @@
 # STATUS.md
 
+## 2026-12-19 — V14 certificate bridge
+
+Lean 4.36.0 checked the modular-fold identity, prime-divisor criterion and
+the length-48 certificate for all 180 starts. The 8,280 Python checks cover
+lengths 3–48. The remaining lengths lack a kernel certificate range.
+Signed SHWTY reports 7871151992 and 7871171948 were verified locally.
+The SBOM checksum coverage finding and the README scope finding were
+addressed locally. Historical releases without SBOM checksums fail the
+updated verifier. Full build, CI and independent review remain pending.
+The Python Powerful evaluator now stops at its remaining iteration budget.
+Its exhaustive small-input tests and the full 496-test suite passed with
+one skip. The browser copy was regenerated.
+V14-4 confirmed the existing release-contract gate and secret-scan error
+handling. Added a regression test for unreadable known-suffix files and
+contracts for V14-2 through V14-4. The spike pins 4.37.0 in both toolchain
+files and still needs owner build evidence.
+
+## 2026-12-19 — V14 working checkpoint
+
+`AGENT_PLAN_V14.md` is the active queue. The local baseline was
+`da17602` on `main`, equal to fetched `origin/main`. The separate Lean
+spike has uncommitted changes and remains untouched. SHWTY audit tasks
+H14-1 through H14-4 were posted in issue #1, comment 7871007256.
+
+V14-1 found that `isPowerfulFast` can reject a prime square because of
+its budget. The exact Lean example and divisor lemmas passed on 4.36.0.
+The lengths 3–48, starts 1–180 arithmetic witness check passed independently
+in Python for 8,280 products. The interpretation of the Boolean results remains
+pending a proof or checked certificates for each range. See
+`research/POWERFUL_PREDICATE_AUDIT_2026-12-19.md`.
+
 Checkpoint: **2026-12-17 (v0.6.52 `10ea801`/`605b06b`: Erdos137 k=7 ≤80 + re-audit21/22 + helper queue + F2/F3 doc-sync)** — v0.6.52 MERGED on origin/main @ `605b06b` (merge `10ea801`; 301 declarations; tag/release PENDING, G7, GitHub 404). re-audit21 post-release (v0.6.51 `8aa12f9`, 05:49:29Z, CI green) and re-audit22 pre-release (v0.6.52: self_audit 301/237/0.6.52 OK, no sorry/admit, Erdos137 add-only k=7≤80) clean. F2/F3 doc-sync executed here (VERIFIED_RESULTS entries + this checkpoint + V1_GATE refresh); V9 refresh deferred to the active parallel Erdos406 WIP (branch `agent/lead-erdos406-n40`). Helper queue Q-H1/H2/H3 signed (`7796680214`); Q-H1 lead-executed. Accidental `gpg_decrypt.err` added in `10ea801` and removed in `605b06b`. A18 `6287f05` still unmerged (deferred; merge conflict, no force). No push/tag/release by this session (G7). No v1.0.0/v2.0.0/prize claims.
 
 Checkpoint: **2026-12-16 (final V8 checkpoint; superseded 2026-12-17 by the checkpoints below)** — V8 masterplan ([AGENT_PLAN_V8.md](AGENT_PLAN_V8.md)) complete and signed off. Code HEAD `10ae85d` (V7-17 tracker UI; Lean `e1bb45f`, corpus **285** declarations, **215** Python tests, 1 skipped); docs-only receipts through `5768517`; last content receipts `bf3a072` (M1 gate matrix `72df5d3`/`4cb092b`, clean packaging rebuild `bf3a072`); current tree is docs-only (STATUS sync commits after `bf3a072`), no Lean/code changes; code HEAD `10ae85d`). Independent sign-off PASS at `a8c6564` (docs-only; audit session `ses_d7f972fffffeivl91YC9QzUemD`). Clean-tree verification: build 18300 jobs green and `self_audit` 285/215/260 at `8b7bbcb`; suite 215 OK (1 skipped, 218.9 s) and sweep 285/285 at `055a295`; docs-only deltas carry. SorryDB final: static/API reachable, `/sorries/` verified (3139 tasks); live task ingestion not run → `unverified`. Q5 packaging review: 0.6.36 wheel + EXE/installer + strict checksums OK, clean `python -m build` rebuild with strict checksums and venv smoke OK; v1.0.0 still blocked (CI/freeze/SLSA/coverage-by-CI). No push/CI/publish/deploy; human-gated Q5 CI/freeze/SLSA/coverage, Q8 (draft deploy vs. offline-only), Q9 (v2.0.0 gate), SorryDB live ingestion/mapping or `unverified`. No v1.0.0/v2.0.0/prize claims.

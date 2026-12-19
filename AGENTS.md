@@ -77,8 +77,8 @@ formalization of known results, finite-in-disguise refutation), five
 self-healing loops, the code-shortcut map, the 24-question register and
 queue Q-V12-0..35. See [AGENT_PLAN_V12.md](AGENT_PLAN_V12.md).
 
-**V13 (2026-12-19) supersedes the execution order of V4–V12** and is the
-active masterplan (delta plan, V12 gates/queue stay valid where not
+**V13 (2026-12-19) supersedes the execution order of V4–V12** and was the
+active masterplan before V14 (delta plan, V12 gates/queue stay valid where not
 restated): standing release authorization in rule 4 above, EXE/installer
 as first-class release assets, draft-then-publish / immutable-release
 direction, attestation-action v4 upgrade and Lean 4.37.1 spike queued,
@@ -87,6 +87,10 @@ without it). See [AGENT_PLAN_V13.md](AGENT_PLAN_V13.md). The hard
 rules above and below remain unchanged and override all
 plans. Repo invariants are also enforced mechanically by
 `scripts/self_audit.py` in tests/CI.
+
+**V14 (2026-12-19) is the active execution order.** See
+[AGENT_PLAN_V14.md](AGENT_PLAN_V14.md) for the current queue and SHWTY
+audit assignments. V12 gates and the hard rules above remain in force.
 
 ## Roles
 

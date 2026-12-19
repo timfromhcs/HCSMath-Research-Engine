@@ -85,6 +85,35 @@ class Audit(unittest.TestCase):
                                                runner=fake)
             self.assertTrue(any("attestation" in f for f in failures), failures)
 
+    def test_sbom_requires_checksum_coverage(self) -> None:
+        files, _, _ = make_files()
+        files["hcsmath-1.0.0.sbom.cdx.json"] = b"{}"
+        with tempfile.TemporaryDirectory() as td:
+            failures, _ = verify_release.audit("x/y", "v1.0.0", Path(td), False,
+                                               runner=FakeGh(sorted(files), files))
+            self.assertTrue(any("asset missing from checksum manifests" in f for f in failures))
+
+    def test_omitted_wheel_or_windows_asset_fails(self) -> None:
+        files, _, _ = make_files()
+        files["SHA256SUMS.txt"] = files["SHA256SUMS.txt"].splitlines(keepends=True)[1]
+        files["HCSMath.exe"] = b"exe"
+        with tempfile.TemporaryDirectory() as td:
+            failures, _ = verify_release.audit("x/y", "v1.0.0", Path(td), False,
+                                               runner=FakeGh(sorted(files), files))
+            self.assertTrue(any("checksum manifests" in f and ".whl" in f for f in failures))
+            self.assertTrue(any("checksum manifests" in f and "HCSMath.exe" in f for f in failures))
+
+    def test_sbom_with_checksum_passes(self) -> None:
+        import hashlib
+        files, _, _ = make_files()
+        name = "hcsmath-1.0.0.sbom.cdx.json"
+        files[name] = b"{}"
+        files["SHA256SUMS.txt"] += f"{hashlib.sha256(files[name]).hexdigest()}  {name}\n".encode()
+        with tempfile.TemporaryDirectory() as td:
+            failures, _ = verify_release.audit("x/y", "v1.0.0", Path(td), False,
+                                               runner=FakeGh(sorted(files), files))
+            self.assertEqual([], failures)
+
     def test_windows_assets_audited(self) -> None:
         import hashlib
         files, _, _ = make_files()

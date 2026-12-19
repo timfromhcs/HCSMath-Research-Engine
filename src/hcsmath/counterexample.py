@@ -64,14 +64,22 @@ def _is_prime_count(n: int) -> tuple[bool, int]:
     return True, iters
 
 
-def _is_powerful_count(n: int) -> tuple[bool, int]:
-    """_is_powerful plus the actual outer-loop iteration count (F-H18)."""
+def _is_powerful_count(n: int, limit: int | None = None) -> tuple[bool | None, int]:
+    """Return the result and outer iterations, or None if the limit is reached.
+
+    A missing limit preserves the exact, unrestricted calculation. Exhaustion
+    never supplies a negative answer.
+    """
+    if limit is not None and limit < 0:
+        raise ValueError("limit must be nonnegative")
     if n < 2:
         return True, 0
     iters = 0
     m = n
     p = 2
     while p * p <= m:
+        if limit is not None and iters >= limit:
+            return None, iters
         iters += 1
         if m % p == 0:
             exp = 0
@@ -227,8 +235,12 @@ def evaluate(node: Node, env: dict[str, int], bound: int = 100,
             raise EvaluationLimitError(
                 "powerful input too large for bounded evaluation")
         _charge(_budget, min(2 ** (n.bit_length() // 2), 10_000_000) // 1000 + 1)
-        ok, iters = _is_powerful_count(n)
-        _charge_pp(_budget, iters)
+        ok, iters = _is_powerful_count(n, limit=max(0, _budget[1]))
+        # Charge one additional unit on exhaustion so the existing limit
+        # exception reaches the caller instead of a Boolean result.
+        _charge_pp(_budget, iters + int(ok is None))
+        if ok is None:
+            raise EvaluationLimitError("prime/powerful work budget exceeded (F-H18)")
         return ok
     if isinstance(node, ForAll):
         for v in range(bound + 1):

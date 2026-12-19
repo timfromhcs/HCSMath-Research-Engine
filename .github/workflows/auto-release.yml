@@ -130,12 +130,13 @@ jobs:
         run: |
           python3 -m pip install "build>=1.2,<3"
           python3 -m build --outdir dist-release .
-          python3 scripts/checksums.py dist-release/*.whl dist-release/*.tar.gz --out dist-release/SHA256SUMS.txt
-          python3 scripts/checksums.py --verify dist-release/SHA256SUMS.txt
           # Q-V13-4: deterministic CycloneDX SBOM of the wheel contents.
           VERSION="$(tr -d ' \n' < VERSION)"
           python3 scripts/make_sbom.py dist-release/*.whl --version "$VERSION" \
             --out "dist-release/hcsmath-$VERSION.sbom.cdx.json"
+          python3 scripts/checksums.py dist-release/*.whl dist-release/*.tar.gz \
+            "dist-release/hcsmath-$VERSION.sbom.cdx.json" --out dist-release/SHA256SUMS.txt
+          python3 scripts/checksums.py --verify dist-release/SHA256SUMS.txt --strict
       - name: Attest wheel/sdist build provenance (SLSA)
         if: steps.ver.outputs.exists == 'false'
         uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2

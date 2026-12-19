@@ -2,6 +2,7 @@ import importlib.util
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -15,6 +16,24 @@ def _load():
 
 
 class TestSelfAudit(unittest.TestCase):
+    def test_secret_scan_reports_unreadable_known_file(self):
+        mod = _load()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            target = root / "unreadable.py"
+            target.write_text("pass\n", encoding="utf-8")
+            read_text = Path.read_text
+
+            def read_or_fail(path, *args, **kwargs):
+                if path == target:
+                    raise PermissionError("test access denied")
+                return read_text(path, *args, **kwargs)
+
+            with patch.object(Path, "read_text", read_or_fail):
+                report = mod.audit_repo(root)
+            self.assertTrue(any("unreadable file in secret scan: unreadable.py" in f
+                                for f in report["failures"]), report["failures"])
+
     def test_repo_passes_own_audit(self):
         mod = _load()
         report = mod.audit_repo(ROOT)

@@ -5,6 +5,60 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-19 — V14 certificate bridge and helper dispositions
+
+- Lean 4.36.0 accepted `PowerfulCertificates.lean` and
+  `PowerfulFinite48.lean` after compiling their imports. The proofs connect
+  modular residues to prime divisibility and establish
+  `∀ i : Fin 180, ¬ PowerfulByPrimes (consecutiveProduct (i.val + 1) 48)`.
+  The finite proof uses `propext`, `Classical.choice`, and `Quot.sound`.
+  All other new printed axioms are within the same allowlist.
+- SHWTY reports [H14-1](https://github.com/timfromhcs/HCSMath-Research-Engine/issues/1#issuecomment-7871151992)
+  and [H14-2/3/4](https://github.com/timfromhcs/HCSMath-Research-Engine/issues/1#issuecomment-7871171948)
+  passed local GPG signature checks for the recorded helper fingerprint.
+- H14-1's missing SBOM checksum finding was accepted. Future release
+  manifests now include the SBOM and the verifier requires coverage.
+  Historical SBOM-bearing releases without coverage fail the stricter audit.
+- H14-2's scope finding was accepted. README now distinguishes the Lean
+  length-48 result from the wider Python checks. The old frozen Boolean
+  statements remain unchanged. The reported exhaustive factorization is
+  helper evidence; the independent Lean certificate covers length 48.
+- H14-3's #367 external claim was rechecked at
+  [issue 78](https://github.com/plasma-ai/erdos/issues/78). Part i is
+  claimed conditional on abc, and part ii is claimed unconditional.
+  The external proof and abc instantiation were not rebuilt here.
+- H14-4 remains pending owner evidence for the separate spike. No toolchain
+  was adopted. Full project build and independent review remain pending.
+- V14-3 adds an iteration limit to the Python Powerful evaluator. It
+  returns unknown on exhaustion internally and raises an evaluation-limit
+  error at the boundary. Tests compare all completed results for 0–499
+  against the unrestricted evaluator across eight limits.
+
+## 2026-12-19 — V14 predicate audit
+
+- Role: Lead, formalizer and builder. Independent review is pending.
+- Source checked 2026-12-19: [Plymesser, Simple prime factors of products
+  of consecutive integers](https://hexagonmath.org/pdf/2612.02795v1), §1.
+  The preprint's conclusion is conditional on stated hypotheses and finite
+  computations. The catalog page was inaccessible to the web reader.
+- Lean 4.36.0 accepted `PowerfulPredicateAudit.lean` with exit 0.
+  Command used the pinned `lean.exe` with `LEAN_PATH` set to the project
+  build library after `lake build HCSMath.Erdos137`.
+  `powerfulFast_budget_example` proves `isPowerfulFast (223 ^ 2) = false`
+  with no axioms. `divisors_223` and `prime_square_powerful_example`
+  depend on `propext` and `Quot.sound` only. The latter explicitly assumes
+  the multiplicative divisibility property of the divisor.
+- The same run checked `product_1_48_simple_divisor`, which proves
+  `47 ∣ consecutiveProduct 1 48 ∧ ¬ 47 ^ 2 ∣ consecutiveProduct 1 48`
+  using `propext`, and `divisors_47`, which classifies divisors of 47
+  using `propext` and `Quot.sound`.
+- `python scripts/powerful_witness.py --min-length 3 --length 48 --starts 180`
+  found a simple prime divisor for each of 8,280 products. Three targeted
+  Python tests passed, including the full range.
+  The arithmetic checker has no kernel proof of its own.
+- Next: independent audit and exact certificates for the other #137
+  ranges. The Boolean checks alone do not establish non-powerfulness.
+
 ## 2026-12-15 — Wave 1: discovery data
 
 - Role: discovery (parallel workstream).

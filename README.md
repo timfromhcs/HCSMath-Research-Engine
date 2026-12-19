@@ -14,8 +14,8 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-486%20passing-success)
-![Lean declarations](https://img.shields.io/badge/Lean%20declarations-382-blueviolet)
+![Tests](https://img.shields.io/badge/Tests-496%20passing-success)
+![Lean declarations](https://img.shields.io/badge/Lean%20declarations-396-blueviolet)
 
 </div>
 
@@ -109,13 +109,13 @@ Windows EXE/installer can also be built locally: `scripts/build_packaging.ps1`
 ## Quickstart
 
 ```bash
-# Python engine + full test suite (486 tests, 1 may skip without optional Z3)
+# Python engine + full test suite (496 tests, 1 may skip without optional Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
 # Self-audit: counts, freeze hash, badges/web data, workflows, secrets
 python3 scripts/self_audit.py
 
-# Full axiom sweep (382 declarations; fails on sorryAx / duplicates / stray axioms)
+# Full axiom sweep (396 declarations; fails on sorryAx / duplicates / stray axioms)
 python3 scripts/axiom_sweep.py
 
 # GUI + HTTP API on loopback, and the MCP server (stdio)
@@ -147,7 +147,7 @@ mechanical:
 
 ## Features
 
-- **Kernel-verified Lean corpus** — 382 theorem/lemma declarations in pinned
+- **Kernel-verified Lean corpus** — 396 theorem/lemma declarations in pinned
   Lean v4.36.0 / Mathlib v4.36.0, recorded proposition-by-proposition in
   [`VERIFIED_RESULTS.md`](VERIFIED_RESULTS.md).
 - **Second kernel replay in CI** — core modules are additionally replayed
@@ -173,15 +173,15 @@ mechanical:
 
 ## Current status — honest numbers
 
-Version **0.7.7** (latest release). Corpus: **382** Lean declarations.
-Tests: **486** automated Python tests (1 skipped when the optional Z3
+Version **0.7.8** (release candidate). Corpus: **396** Lean declarations.
+Tests: **496** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
-- **382 declarations** counts every `theorem`/`lemma` line. Most are
+- **396 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
-  works. They are not 382 discoveries, and none solves a prize problem.
-- **486 tests** check the *Python engine* — they are not proofs. Proof
+  works. They are not 396 discoveries, and none solves a prize problem.
+- **496 tests** check the *Python engine* — they are not proofs. Proof
   correctness is established separately, per theorem, by the Lean kernel.
 - Graphics below are **regenerated from the actual files**
   (`python scripts/make_readme_graphics.py`) — the numbers cannot quietly
@@ -206,8 +206,9 @@ the pipeline end to end.
   formalized Euclidean statement is proved (`imo2010P4_statement`).
 - **Finite/structural sub-lemmas for open problems** (full conjectures stay
   open): Erdős #406 (base-3 digit predicate; finite checks to n ≤ 1176 in a
-  six-module chain), Erdős #137 (no powerful product of k ≤ 48 consecutive
-  integers for n ≤ 180), #373, #1004, Sidon/Green additive combinatorics,
+  six-module chain), Erdős #137 (length 48 and starts 1–180 checked using
+  prime-divisor certificates; lengths 3–48 and starts 1–180 checked in Python),
+  #373, #1004, Sidon/Green additive combinatorics,
   bounded Beal cases. Prize trace per target lives under
   `research/prize_trace/`; **0 prize solutions are claimed**.
 
@@ -361,8 +362,8 @@ credentials and costs.
   adapter fallback stands.
 - **Web demo:** browser has no Lean kernel — it can explore and search,
   never verify. (The web demo deployed on Vercel is served from `web/`.)
-- **Scope honesty:** the 382 declarations are mostly machinery plus
-  finite/structural sub-lemmas, not 382 discoveries; no prize solution;
+- **Scope honesty:** the 396 declarations are mostly machinery plus
+  finite/structural sub-lemmas, not 396 discoveries; no prize solution;
   famous open problems (RH, Navier–Stokes, Beal, …) remain
   `claimed / unverified` 2026 claims track record in
   [`research/WEB_RECHECK_2026-12-18.md`](research/WEB_RECHECK_2026-12-18.md).
