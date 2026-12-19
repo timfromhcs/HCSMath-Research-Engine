@@ -71,3 +71,17 @@ queue explicitly grants a sandbox/read-only exception (OQ-7).
 only TimFromHCS may authorize the V11 key/queue (OQ-13). This draft is not
 such an authorization. The helper must not start any item until the signed
 queue exists.
+
+---
+
+## Status notes 2026-12-19 (V10 handoff, non-authorizing)
+
+- F-H493–F-H495 implemented locally on stack `488a6b3b` (not pushed):
+  input caps, reserved/AST validation, NL round-trips, 15 new tests,
+  suite 577 OK (7 skipped), `self_audit` 380/577/330. T03 status:
+  implemented locally; merge/CI pending with V11.
+- V16 A09 remains BLOCKED (duplicate DOM id `audit`); T01 open;
+  A11–A14 pending follow-up fixes.
+- OQ-13 open: V11 key not on this machine; this V10 session cannot sign
+  or execute V11 tasks. This draft remains NOT issued; no main push,
+  tag, release or V11 execution by this session.
