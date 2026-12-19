@@ -32,7 +32,13 @@ from pathlib import Path
 
 
 def _run(cmd: list[str], cwd: Path) -> tuple[int, str]:
-    proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True)
+    try:
+        proc = subprocess.run(cmd, cwd=str(cwd), capture_output=True, text=True,
+                              timeout=120)
+    except FileNotFoundError as exc:  # F-H689: collect instead of crashing
+        return 127, f"command not found: {cmd[0]} ({exc})"
+    except subprocess.TimeoutExpired:
+        return 124, f"command timed out: {cmd[0]}"
     return proc.returncode, (proc.stdout + proc.stderr).strip()
 
 
@@ -41,20 +47,44 @@ def read_version(root: Path) -> str:
 
 
 def check_version_sync(root: Path, failures: list[str]) -> str:
-    version = read_version(root)
-    text = (root / "pyproject.toml").read_text(encoding="utf-8")
-    m = re.search(r'(?m)^version\s*=\s*"([^"]+)"', text)
-    if not m:
-        failures.append("pyproject.toml: no version field")
-    elif m.group(1) != version:
-        failures.append(f"VERSION {version!r} != pyproject version {m.group(1)!r}")
+    try:
+        version = read_version(root)
+    except OSError as exc:
+        failures.append(f"VERSION unreadable: {exc}")
+        return ""
+    if not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", version):
+        failures.append(f"VERSION is not MAJOR.MINOR.PATCH: {version!r}")
+    try:
+        import tomllib
+        data = tomllib.loads((root / "pyproject.toml").read_text(encoding="utf-8"))
+        proj_version = data.get("project", {}).get("version")
+    except (OSError, ValueError) as exc:
+        failures.append(f"pyproject.toml unreadable: {exc}")
+        return version
+    if proj_version != version:
+        failures.append(f"VERSION {version!r} != pyproject [project] version {proj_version!r}")
     return version
 
 
 def check_changelog(root: Path, version: str, failures: list[str]) -> None:
-    text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
-    if not re.search(rf"(?m)^##\s+v?{re.escape(version)}\b", text):
-        failures.append(f"CHANGELOG.md: no '## v{version}' entry")
+    try:
+        text = (root / "CHANGELOG.md").read_text(encoding="utf-8")
+    except OSError as exc:
+        failures.append(f"CHANGELOG.md unreadable: {exc}")
+        return
+    in_fence = False
+    found = False
+    for line in text.splitlines():
+        if line.strip().startswith("```"):
+            in_fence = not in_fence
+            continue
+        if in_fence:
+            continue
+        if re.match(rf"^##\s+v?{re.escape(version)}\b", line):
+            found = True
+            break
+    if not found:
+        failures.append(f"CHANGELOG.md: no '## v{version}' heading outside code fences")
 
 
 def check_clean_tree(root: Path, failures: list[str]) -> None:
@@ -82,6 +112,20 @@ def check_tag(root: Path, version: str, allow_existing: bool, failures: list[str
         failures.append(f"could not resolve {tag} vs HEAD")
     elif head != tagged:
         failures.append(f"tag {tag} points at {tagged[:12]}, HEAD is {head[:12]}")
+
+
+def check_remote_tag(root: Path, version: str, allow_existing: bool,
+                     failures: list[str]) -> None:
+    """F-H688: a tag that exists on the remote but was never fetched locally
+    passed the local-only check. Ask origin when we are online."""
+    tag = f"v{version}"
+    code, out = _run(["git", "ls-remote", "--tags", "origin",
+                      f"refs/tags/{tag}"], root)
+    if code != 0:
+        failures.append(f"remote tag check failed: {out[:200]}")
+        return
+    if out.strip() and not allow_existing:
+        failures.append(f"tag {tag} already exists on origin")
 
 
 def check_ci(root: Path, sha: str, repo: str | None, failures: list[str]) -> None:
@@ -129,8 +173,10 @@ def check_self_audit(root: Path, failures: list[str]) -> None:
     except (ValueError, json.JSONDecodeError):
         failures.append("self_audit output unparseable")
         return
-    if not report.get("ok"):
+    if report.get("ok") is not True:  # F-H689: truthiness of "false" is true
         failures.append(f"self_audit not ok: {report.get('failures')}")
+    if report.get("failures"):
+        failures.append(f"self_audit failures: {report['failures'][:3]}")
     if report.get("warnings"):
         failures.append(f"self_audit warnings: {report['warnings']}")
 
@@ -155,7 +201,9 @@ def run_gate(root: Path, repo: str | None, assets: Path | None,
              require_contract: bool = False,
              notes: list[str] | None = None) -> list[str]:
     failures: list[str] = []
+    skipped: list[str] = []
     notes = notes if notes is not None else []
+    head_before = _run(["git", "rev-parse", "HEAD"], root)[1]
     version = check_version_sync(root, failures)
     check_changelog(root, version, failures)
     check_clean_tree(root, failures)
@@ -166,9 +214,20 @@ def run_gate(root: Path, repo: str | None, assets: Path | None,
             failures.append("could not resolve HEAD")
         else:
             check_ci(root, sha, repo, failures)
+        check_remote_tag(root, version, allow_existing_tag, failures)
+    else:
+        skipped.append("CI-success check (--offline)")
+        skipped.append("remote tag check (--offline)")
+    if assets is None:
+        skipped.append("asset checksums (no --assets)")
     check_checksums(root, assets, failures)
     check_self_audit(root, failures)
     check_contract(root, version, require_contract, failures, notes)
+    notes.extend(f"SKIPPED: {item}" for item in skipped)
+    head_after = _run(["git", "rev-parse", "HEAD"], root)[1]
+    if head_before and head_after and head_before != head_after:
+        failures.append("HEAD moved during the gate run (TOCTOU): "
+                        f"{head_before[:12]} -> {head_after[:12]}")
     return failures
 
 
