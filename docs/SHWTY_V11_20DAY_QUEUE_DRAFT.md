@@ -74,6 +74,23 @@ queue exists.
 
 ---
 
+## Draft plans for V11 (not authorized, not applied)
+
+- **T02 — A11–A14 rechecks:** require the follow-up SHA for each accepted
+  fix; re-audit only that SHA; return per-finding PASS / PASS WITH NOTES /
+  BLOCKED with unresolved cases and scope. Do not treat unfixed items as
+  fixed. A11–A14 stay pending until the relevant fixes exist.
+- **T03 — F-H493–F-H495 merge/CI:** stack `488a6b3b` is local-only
+  (577 tests OK, skipped=7, 208.3s; self_audit 380/577/330). Merge plan:
+  rebase/merge onto the V11 mainline, re-apply the current CI split if the
+  stack carries the old pre-split `ci.yml`, run the non-Lean gate and
+  Lean/CI on the exact commit, then push/release only under the V11
+  standing line/G13. This session does not push or apply it.
+- **T01 — A09:** recommendation in the row above (rename button id to
+  `audit-btn`, update listener, unique-id regression test, UI smoke).
+
+---
+
 ## Status notes 2026-12-19 (V10 handoff, non-authorizing)
 
 - F-H493–F-H495 implemented locally on stack `488a6b3b` (not pushed):
