@@ -78,7 +78,7 @@ queue exists.
 
 - F-H493–F-H495 implemented locally on stack `488a6b3b` (not pushed):
   input caps, reserved/AST validation, NL round-trips, 15 new tests,
-  suite 577 OK (7 skipped), `self_audit` 380/577/330. T03 status:
+  suite 577 OK (7 skipped, 208.3s), `self_audit` 380/577/330. T03 status:
   implemented locally; merge/CI pending with V11.
 - V16 A09 remains BLOCKED (duplicate DOM id `audit`); T01 open;
   A11–A14 pending follow-up fixes.
