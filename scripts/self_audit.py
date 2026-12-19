@@ -447,7 +447,23 @@ def audit_repo(root: Path) -> dict:
                              verified_text):
                 failures.append(f"AmGm theorem not in VERIFIED_RESULTS.md: {name}")
 
-    # Corpus freeze (PLAN V6 gate): inventoried theorems must not be
+    # G23 prize traces (plan V12): every file under research/prize_trace must be
+    # a complete, validated trace (eligibility label in the G25 enum, URL with
+    # checked date, explicit non-claims, no unfilled placeholders).
+    trace_dir = root / "research" / "prize_trace"
+    if trace_dir.is_dir():
+        sys.path.insert(0, str(root / "scripts"))
+        try:
+            import prize_trace_gate  # local script module
+        except ImportError:  # pragma: no cover - recorded, never silent
+            failures.append("prize_trace_gate.py missing (G23 check disabled)")
+        else:
+            for tf in sorted(trace_dir.glob("*.md")):
+                ttext = _read_text(tf, failures, tf.name)
+                for problem in prize_trace_gate.validate(ttext):
+                    failures.append(f"prize trace {tf.name}: {problem}")
+
+    # Corpus freeze (PLAN V6/V12 gate): inventoried theorems must not be
     # removed or renamed; additions are allowed.
     freeze = root / "research/CORPUS_FREEZE_v7_2026-12-18.txt"
     # Auditor A5-2/A8-2: pin the freeze inventory by content hash so the
