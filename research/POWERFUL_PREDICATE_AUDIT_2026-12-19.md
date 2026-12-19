@@ -1,5 +1,10 @@
 # Powerful predicate audit
 
+Follow-up 2026-12-19. `PowerfulFinite47.lean` also passed a local Lean 4.36.0
+kernel check for length 47 and starts 1–180. The generated witnesses and
+standard axiom output are recorded in `VERIFIED_RESULTS.md`. Full CI for this
+follow-up is pending.
+
 Checked 2026-12-19 UTC. The implementation in `lean/HCSMath/Erdos137.lean`
 uses a finite trial-division budget. Its documented intended range is
 at most 40,000. The finite checks in that file also call it on products

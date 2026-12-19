@@ -1,5 +1,14 @@
 # VERIFIED_RESULTS.md
 
+## Length-47 Powerful certificate — local kernel check 2026-12-19
+
+`HCSMath.not_powerful_length_47` in `lean/HCSMath/PowerfulFinite47.lean`
+states `∀ i : Fin 180, ¬ PowerfulByPrimes (consecutiveProduct (i.val + 1) 47)`.
+Lean 4.36.0 accepted the file in 93.6 seconds with the project imports.
+`witness47_valid` and `not_powerful_length_47` each report
+`[propext, Classical.choice, Quot.sound]`. Full CI and independent review for
+this follow-up slice remain pending. The unrestricted problem is unverified.
+
 Only results whose **exact stated proposition** was accepted by the
 Lean kernel, in a file with no `sorry`/`admit` and no `sorryAx` in
 `#print axioms`, belong in the verified table. Everything else goes
@@ -30,7 +39,8 @@ modular-fold identity. `PowerfulFinite48.lean` proves
 `∀ i : Fin 180, ¬ PowerfulByPrimes (consecutiveProduct (i.val + 1) 48)`.
 Lean 4.36.0 accepted both files on 2026-12-19. The latter proof uses
 `propext`, `Classical.choice` and `Quot.sound`. Other lengths remain
-pending a kernel-checked certificate range. Independent review is pending.
+pending except for the length-47 follow-up recorded above. Independent review
+is pending.
 
 ## Formally verified (kernel-checked)
 

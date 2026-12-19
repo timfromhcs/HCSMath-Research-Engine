@@ -38,3 +38,11 @@ No milestone date or prize outcome is promised. Keep exact source, scope,
 reviewer and proof evidence separate. Stop a slice as blocked after three
 evidenced fixes. Release only with the gates in AGENTS.md. New tasks use
 `templates/agent_task.md` and the signed issue protocol.
+
+## V15-4 working checkpoint
+
+The length-47 module checks 180 generated witnesses. Local Lean 4.36.0
+accepted both declarations in 93.6 seconds with only standard axioms.
+The full build, sweep and independent review remain pending for this slice.
+Regenerate with `python scripts/generate_powerful_lean.py --length 47
+--starts 180 --output <new-file>` and compare the output to the committed file.
