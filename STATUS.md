@@ -1881,3 +1881,19 @@ Current evidence is the checkpoint at the top of this file and the
   no overwrite. 2-minute backup ping active (`aut_28d46f896001itwPOTbjVJxxsG`),
   reminder-only; work proceeded without waiting for it.
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-19 (v0.7.3 RELEASED + verified; Q-V13-0/Q-V13-1 done) CURRENT
+
+- **v0.7.3 published** (tag -> `08bb5ae`): CI `50463380511`, Packaging
+  `50463380491`, Auto Release `50464860384` all success incl. windows-assets.
+- **Post-release audit exit 0:** `scripts/verify_release.py v0.7.3` —
+  6 assets present; `SHA256SUMS.txt` + `SHA256SUMS-windows.txt` `--strict` OK
+  (bare filenames, F-H223); `gh attestation verify` OK for wheel **and** sdist
+  (F-H222) and EXE/installer. Receipt `research/RELEASE_v0.7.3_2026-12-19.md`.
+- Local gates at tag: 481 tests OK (1 skipped), `self_audit` 382/481/0.7.3 0/0,
+  ruff clean. Corpus unchanged (382).
+- **Queue now:** Q-V13-7 SHWTY audit of v0.7.2/v0.7.3 (in flight, issue #1);
+  next Lead slices Q-V13-2 (attest-action v4), Q-V13-3 (draft-then-publish),
+  Q-V13-5 (Lean 4.37.1 spike), then the V12 queue (Q-V12-13…35). Endless loop
+  continues without waiting for pings; the 2-minute ping stays backup-only.
+- Keine v1.0.0/v2.0.0/Preis-Claims.
