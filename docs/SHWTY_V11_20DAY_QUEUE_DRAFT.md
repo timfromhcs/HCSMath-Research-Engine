@@ -91,6 +91,22 @@ queue exists.
 
 ---
 
+## Ready-to-issue order after OQ-13 (draft, not authorized)
+
+1. Lead V11 clearsigned Ack + this queue (key `E2D2…358D`) after Tim's
+   plaintext authorization; the helper may then claim items one at a time.
+2. T01 (A09 duplicate-id fix; small, high value), T03 (merge/CI plan for
+   stack `488a6b3b`), T02 (A11–A14 rechecks at follow-up SHAs).
+3. W01/W02 dated web/prize re-checks; T04 Tier-1 sub-lemma sprint;
+   T06 attempts-ledger v2; T07 prover budget; T08/T09/T10 and C01–C10
+   as dependencies allow.
+4. O01–O05 protocol/lease/key hygiene and the 20-day run report.
+
+No item starts before the signed queue exists; this section is a draft
+ordering, not an authorization.
+
+---
+
 ## Status notes 2026-12-19 (V10 handoff, non-authorizing)
 
 - F-H493–F-H495 implemented locally on stack `488a6b3b` (not pushed):
