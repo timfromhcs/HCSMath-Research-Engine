@@ -1,0 +1,12 @@
+{
+  "source_url": "https://terrytao.wordpress.com/2019/09/10/almost-all-collatz-orbits-attain-almost-bounded-values/",
+  "source_checked": "2026-12-19",
+  "source_statement": "One has ${\\mathrm{Col}_{\\min}(N)=1}$ for all ${N \\in {\\bf N}+1}$.",
+  "author": "Lead",
+  "lean_file": "lean/HCSMath/CollatzPrefix.lean",
+  "declaration": "parityPrefix_shift",
+  "scope": "Auxiliary lemma for the halved map, for all natural n, k and m. It does not prove the Collatz conjecture.",
+  "bridge_kind": "no_community_formulation",
+  "evidence": "Lead formalized the auxiliary shift identity following SHWTY's R11 proof sketch. No community formulation of this auxiliary identity was identified in this work. The source states the full conjecture for the unhalved map on positive integers. No equivalence or novelty is claimed.",
+  "review_status": "pending_verification"
+}

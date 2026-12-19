@@ -1,5 +1,14 @@
 # VERIFIED_RESULTS.md
 
+## Collatz parity prefix - local kernel check 2026-12-19
+
+`HCSMath.Collatz.parityPrefix_shift` states
+`∀ k n m : Nat, parityPrefix k (n + 2 ^ k * m) = parityPrefix k n`.
+The definition records the first k parities of the halved Collatz map. Lean
+4.36.0 accepted this auxiliary lemma with `[propext, Quot.sound]`. It does
+not prove orbit termination or the Collatz conjecture. Full CI and independent
+review remain pending. The proof follows SHWTY's R11 sketch.
+
 ## Length-46 Powerful certificate - local kernel check 2026-12-19
 
 `HCSMath.not_powerful_length_46` in `lean/HCSMath/PowerfulFinite46.lean`

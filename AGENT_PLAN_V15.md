@@ -50,3 +50,11 @@ Regenerate with `python scripts/generate_powerful_lean.py --length 47
 The length-46 follow-up checks 180 starts using the same generator. Lean 4.36.0
 accepted both declarations with standard axioms only. Full CI and independent
 review remain pending. Regenerate with length 46 and compare the output.
+
+## V15-R11 integration checkpoint
+
+Following SHWTY's R11 proof sketch, Lead checked the stronger auxiliary
+identity `parityPrefix k (n + 2 ^ k * m) = parityPrefix k n` in Lean 4.36.0.
+The proof also checks the one-step shift identity and a counterexample to
+extending parity agreement past the first step. The full Collatz conjecture
+remains unverified. Full CI and independent review are pending.

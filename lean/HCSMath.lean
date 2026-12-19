@@ -46,3 +46,4 @@ import HCSMath.Erdos1004
 import HCSMath.Sidon
 import HCSMath.GreenAdditive
 import HCSMath.BealBounds
+import HCSMath.CollatzPrefix
