@@ -81,8 +81,8 @@ v4.37.x release pages (see §6).
 
 | ID | Owner | Slice | Exit criteria | State |
 |---|---|---|---|---|
-| Q-V13-0 | Lead | v0.7.2: rule-4 authorization, EXE release assets, installer version, README rewrite, sprint module, this plan | Green CI exact commit; `v0.7.2` release carries EXE+installer+windows sums; receipt | in progress |
-| Q-V13-1 | Lead | Post-release asset audit of v0.7.2 (names, digests, attestation verify) | `gh attestation verify` + `checksums --verify` all pass; receipt in `research/` | open |
+| Q-V13-0 | Lead | v0.7.2: rule-4 authorization, EXE release assets, installer version, README rewrite, sprint module, this plan | Green CI exact commit; `v0.7.2` release carries EXE+installer+windows sums; receipt | **done** (`20e07d6`, CI `50461830463`, Auto Release `50462884754`) |
+| Q-V13-1 | Lead | Post-release asset audit of v0.7.2 (names, digests, attestation verify) | `gh attestation verify` + `checksums --verify` all pass; receipt in `research/` | **done** — found F-H222/F-H223, fixed in v0.7.3 (`08bb5ae`); `verify_release.py v0.7.3` exit 0 |
 | Q-V13-2 | Lead | Attestation action v2 → v4 upgrade (SHA-pinned, from GitHub Docs) + rehearsal release | Attestations verify on the rehearsal release; pin recorded | open |
 | Q-V13-3 | Lead | Draft-then-publish release flow + immutable-release check (`gh release verify`) | Release published only with complete asset set; fail-closed asset assertion | open |
 | Q-V13-4 | Lead | SBOM (SPDX/CycloneDX) for wheel+EXE as release asset | SBOM attached + named in notes; generator pinned | open |
