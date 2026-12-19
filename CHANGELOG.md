@@ -8,6 +8,17 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.9 - 2026-12-19
+
+- Add bounded loopback HTTP and MCP transport handling, with recovery tests.
+- Add JSON agent discovery, diagnostics and tool calls through the shared registry.
+- Add the local tool explorer and accessible attempt outcome chart.
+- Serialize SQLite access across GUI workers and check database access in the
+  Windows launcher smoke test.
+- Load public Python exports lazily and provide repeatable startup and engine benchmarks.
+- Separate pinned dependency and source-keyed Lake build caches in CI.
+- Add release preflight planning and update the engineering-first V16 roadmap.
+
 ## v0.7.8 - 2026-12-19
 
 - Refresh the README and citation metadata, pin the optional Z3 extra, and

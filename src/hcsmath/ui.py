@@ -43,6 +43,10 @@ textarea, input, select { width:100%; padding:.5rem; margin:.3rem 0 .7rem;
   background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:.4rem; }
 button { padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
   background:var(--card); color:var(--fg); font-weight:600; cursor:pointer; }
+button:disabled { opacity:.65; cursor:default; }
+.chart-row { display:grid; grid-template-columns:7rem minmax(5rem, 1fr) 4rem;
+  gap:.5rem; align-items:center; margin:.25rem 0; }
+.chart-row meter { width:100%; }
 :focus-visible { outline:3px solid var(--info); outline-offset:2px; }
 .hash { font-size:.8em; word-break:break-all; }
 </style>
@@ -57,7 +61,7 @@ button { padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
     <a href="#dashboard">Dashboard</a><a href="#theorems">Theorems</a>
     <a href="#campaign">Campaign</a>
     <a href="#statement">Statement check</a><a href="#audit">Audit / kernel</a>
-    <a href="#counter">Counter-prover</a>
+    <a href="#counter">Counter-prover</a><a href="#explorer">Tool explorer</a>
   </nav>
 </header>
 <main>
@@ -78,6 +82,7 @@ button { padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
   <section id="campaign" aria-labelledby="campaign-h">
     <h2 id="campaign-h">Campaign (attempt log — measurement, not proof)</h2>
     <div id="campaign-summary" aria-live="polite">Loading…</div>
+    <div id="campaign-chart" aria-label="Attempts by outcome"></div>
     <div id="campaign-list" aria-live="polite"></div>
     <div id="campaign-history" aria-live="polite"></div>
     <p><small>Closed = REPL reported zero goals during search. Candidate only —
@@ -114,6 +119,19 @@ button { padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
     <button id="counter-search" type="button">Search counterexample</button>
     <pre id="counter-out" aria-live="polite"></pre>
   </section>
+
+  <section id="explorer" aria-labelledby="explorer-h">
+    <h2 id="explorer-h">Tool explorer</h2>
+    <p>Inspect registered read-only tools and their input schemas. Results retain
+       the evidence status returned by the tool.</p>
+    <label for="tool-name">Read-only tool</label>
+    <select id="tool-name"><option>Loading tools…</option></select>
+    <pre id="tool-schema" aria-live="polite"></pre>
+    <label for="tool-args">Arguments as JSON</label>
+    <textarea id="tool-args" rows="4">{"statement":"for all natural n, n + 0 = n"}</textarea>
+    <button id="tool-run" type="button" disabled>Run read-only tool</button>
+    <pre id="tool-out" aria-live="polite"></pre>
+  </section>
 </main>
 <footer>
   <p>Verification rule: only Lean kernel-checked exact propositions with a
@@ -140,9 +158,13 @@ function outcomeBadge(o) {
   return '<span class="badge ' + m[0] + '">' + m[1] + "</span>";
 }
 async function post(path, body) {
-  const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
-    body: JSON.stringify(body)});
-  return r.json();
+  try {
+    const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)});
+    return await r.json();
+  } catch (e) {
+    return {error: "Request failed: " + String(e)};
+  }
 }
 function show(id, obj) { $(id).textContent = JSON.stringify(obj, null, 2); }
 function renderTheorems(rows) {
@@ -191,6 +213,21 @@ async function loadCampaignHistory(hash) {
   });
   $("campaign-history").innerHTML = h + "</tbody></table>";
 }
+function renderOutcomeChart(outcomes) {
+  const chart = $("campaign-chart");
+  chart.replaceChildren();
+  const entries = Object.entries(outcomes).filter(([, n]) => Number.isSafeInteger(n) && n > 0);
+  const max = Math.max(1, ...entries.map(([, n]) => n));
+  for (const [label, count] of entries) {
+    const row = document.createElement("div"); row.className = "chart-row";
+    const name = document.createElement("span"); name.textContent = label;
+    const meter = document.createElement("meter");
+    meter.min = 0; meter.max = max; meter.value = count;
+    meter.setAttribute("aria-label", label + " attempts");
+    const value = document.createElement("span"); value.textContent = String(count);
+    row.append(name, meter, value); chart.append(row);
+  }
+}
 async function loadCampaign() {
   try {
     const s = await (await fetch("/attempts/summary")).json();
@@ -201,6 +238,7 @@ async function loadCampaign() {
       $("campaign-list").textContent = ""; return;
     }
     const bo = s.by_outcome || {};
+    renderOutcomeChart(bo);
     $("campaign-summary").innerHTML =
       "<p>Total attempts: <strong>" + esc(s.total) + "</strong> · Statements: " + esc(s.statements) +
       " · Closed: " + esc(s.closed) + "/" + esc(s.total) + " (" + esc(Math.round((s.close_rate_overall || 0) * 100)) + "%)" +
@@ -223,7 +261,40 @@ async function loadCampaign() {
     $("campaign-summary").textContent = "Campaign log unreachable.";
   }
 }
-loadHealth(); loadTheorems(); loadCampaign();
+let readOnlyTools = [];
+function showToolSchema() {
+  const tool = readOnlyTools.find(t => t.name === $("tool-name").value);
+  show("tool-schema", tool ? tool.inputSchema : {error: "No read-only tools available"});
+}
+async function loadTools() {
+  try {
+    const response = await fetch("/capabilities");
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    const data = await response.json();
+    readOnlyTools = (data.tools || []).filter(t => t.annotations && t.annotations.readOnlyHint);
+    $("tool-name").replaceChildren(...readOnlyTools.map(t => {
+      const option = document.createElement("option");
+      option.value = t.name; option.textContent = t.name; return option;
+    }));
+    if (readOnlyTools.some(t => t.name === "verify_statement")) $("tool-name").value = "verify_statement";
+    $("tool-run").disabled = !readOnlyTools.length;
+    showToolSchema();
+  } catch (e) {
+    show("tool-schema", {error: "Tool discovery failed: " + String(e)});
+  }
+}
+$("tool-name").addEventListener("change", showToolSchema);
+$("tool-run").addEventListener("click", async () => {
+  try {
+    const args = JSON.parse($("tool-args").value);
+    if (!args || Array.isArray(args) || typeof args !== "object") throw new Error("Object required");
+    show("tool-out", await post("/tools/call", {name: $("tool-name").value, arguments: args}));
+  } catch (e) {
+    show("tool-out", {error: String(e)});
+  }
+});
+loadHealth(); loadTheorems().catch(e => { $("theorem-list").textContent = String(e); });
+loadCampaign(); loadTools();
 </script>
 </body>
 </html>

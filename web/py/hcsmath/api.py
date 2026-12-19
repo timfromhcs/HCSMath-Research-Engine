@@ -17,6 +17,7 @@ from .db import TheoremDB
 from .fidelity import check_fidelity
 from .kernel import axiom_audit, kernel_check
 from .translator import parse_lean, parse_natural_language, to_lean
+from .transport import MAX_REQUEST_BYTES
 from .ui import render_index_html
 
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
@@ -314,24 +315,54 @@ def handle_request(request: dict, db: TheoremDB | None = None) -> dict:
                         "error": {"code": -32601, "message": f"unknown method {method!r}"}}
             result = call_tool(method, params, db)
         return {"jsonrpc": "2.0", "id": rid, "result": result}
-    except (ValueError, KeyError) as e:
+    except (ValueError, KeyError, TypeError, RecursionError, OverflowError) as e:
         return {"jsonrpc": "2.0", "id": rid,
                 "error": {"code": -32602, "message": str(e)}}
 
 def make_handler(db: TheoremDB | None = None):
     db = db or TheoremDB()
     class Handler(BaseHTTPRequestHandler):
+        def setup(self):
+            super().setup()
+            self.connection.settimeout(10)
+
+        def _local_host(self, value: str) -> bool:
+            try:
+                parsed = urlparse("//" + value)
+                return (parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+                        and parsed.username is None and parsed.password is None
+                        and not parsed.path and not parsed.query and not parsed.fragment
+                        and (parsed.port is None or 0 < parsed.port <= 65535))
+            except ValueError:
+                return False
+
+        def parse_request(self):
+            if not super().parse_request():
+                return False
+            hosts = self.headers.get_all("Host", [])
+            if len(hosts) != 1 or not self._local_host(hosts[0]):
+                self._send(403, {"error": "loopback Host required"})
+                return False
+            return True
+
+        def _send_headers(self):
+            self.send_header("Cache-Control", "no-store")
+            self.send_header("X-Content-Type-Options", "nosniff")
+            self.send_header("X-Frame-Options", "DENY")
+
         def _send(self, code: int, obj: dict):
             body = json.dumps(obj).encode()
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
+            self._send_headers()
             self.end_headers(); self.wfile.write(body)
         def _send_html(self, code: int, html: str):
             body = html.encode("utf-8")
             self.send_response(code)
             self.send_header("Content-Type", "text/html; charset=utf-8")
             self.send_header("Content-Length", str(len(body)))
+            self._send_headers()
             self.end_headers(); self.wfile.write(body)
         def do_GET(self):
             parsed = urlparse(self.path)
@@ -340,6 +371,9 @@ def make_handler(db: TheoremDB | None = None):
                 self._send_html(200, render_index_html())
             elif parsed.path == "/health":
                 self._send(200, {"status": "ok", "service": "hcsmath-api-stub"})
+            elif parsed.path == "/capabilities":
+                self._send(200, {"tools": tool_definitions(),
+                                 "max_request_bytes": MAX_REQUEST_BYTES})
             elif parsed.path == "/theorems":
                 self._send(200, {"theorems": [r.to_dict() for r in db.list()]})
             elif parsed.path == "/attempts/summary":
@@ -353,11 +387,48 @@ def make_handler(db: TheoremDB | None = None):
             else:
                 self._send(404, {"error": "not found"})
         def do_POST(self):
-            length = int(self.headers.get("Content-Length", 0))
+            origins = self.headers.get_all("Origin", [])
+            if origins:
+                try:
+                    origin = urlparse(origins[0])
+                    valid_origin = (len(origins) == 1 and origin.scheme == "http"
+                                    and origin.netloc.lower() == self.headers["Host"].lower()
+                                    and not origin.path and not origin.query and not origin.fragment)
+                except ValueError:
+                    valid_origin = False
+                if not valid_origin:
+                    return self._send(403, {"error": "cross-origin requests are forbidden"})
+            if self.headers.get("Transfer-Encoding") is not None:
+                return self._send(400, {"error": "transfer encoding is unsupported"})
+            if self.headers.get_content_type() != "application/json":
+                return self._send(415, {"error": "application/json required"})
+            lengths = self.headers.get_all("Content-Length", [])
             try:
-                payload = json.loads(self.rfile.read(length) or b"{}")
-            except json.JSONDecodeError as e:
-                return self._send(400, {"error": str(e)})
+                if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit():
+                    raise ValueError
+                length = int(lengths[0])
+            except ValueError:
+                return self._send(400, {"error": "valid Content-Length required"})
+            if length > MAX_REQUEST_BYTES:
+                return self._send(413, {"error": "request too large"})
+            try:
+                body = self.rfile.read(length)
+                if len(body) != length:
+                    return self._send(400, {"error": "incomplete request body"})
+                payload = json.loads(body)
+            except (ValueError, RecursionError, OSError):
+                return self._send(400, {"error": "invalid JSON"})
+            if not isinstance(payload, dict):
+                return self._send(400, {"error": "JSON object required"})
+            if self.path == "/tools/call":
+                name = payload.get("name")
+                arguments = payload.get("arguments", {})
+                if (not isinstance(name, str) or name not in TOOL_REGISTRY
+                        or not TOOL_REGISTRY[name]["read_only"]
+                        or not isinstance(arguments, dict)):
+                    return self._send(400, {"error": "a read-only tool and object arguments are required"})
+                resp = handle_request({"method": "tools/call", "params": payload}, db)
+                return self._send(400 if "error" in resp else 200, resp.get("result", resp))
             routes = {"/verify_statement": "verify_statement",
                       "/audit_lean": "audit_lean",
                       "/counterexample_search": "counterexample_search",

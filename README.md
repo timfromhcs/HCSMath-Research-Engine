@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-510%20passing-success" alt="510 test methods">
+  <img src="https://img.shields.io/badge/Tests-523%20passing-success" alt="523 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-403-blueviolet" alt="403 Lean declarations">
 </div>
 
@@ -18,7 +18,7 @@ kernel checks. The Lean kernel and axiom audit establish the exact proposition
 that was checked. Search results, model suggestions and matching statement text
 remain evidence for further review.
 
-**Version** 0.7.8. The corpus contains 403 Lean declarations and 510
+**Version** 0.7.9. The corpus contains 403 Lean declarations and 523
 Python test methods. There are **0 claimed solved** prize problems. Most
 declarations support the engine or prove finite and structural cases.
 See [verified results](VERIFIED_RESULTS.md) for exact statements and
@@ -82,7 +82,7 @@ There is no PyPI release yet.
 To audit a published release from a checkout with GitHub CLI installed
 
 ```bash
-python scripts/verify_release.py v0.7.8
+python scripts/verify_release.py v0.7.9
 ```
 
 The verifier checks downloaded checksums and GitHub attestations. Older
@@ -109,7 +109,26 @@ flowchart LR
 | `web/` | Static explorer; the browser has no Lean kernel |
 
 The CLI also supports `python -m hcsmath translate`, `audit`, `serve`, `mcp`
-and `loop-once`. See [agent checks](docs/AGENT_CHECKS.md) for the optional
+and `loop-once`. Agents can discover and call the shared tool registry with
+machine-readable JSON.
+
+```bash
+python -m hcsmath agent capabilities
+python -m hcsmath agent doctor
+python -m hcsmath agent call verify_statement --input '{"statement":"for all natural n, n + 0 = n"}'
+```
+
+Omit `--input` to read JSON from standard input. A successful call exits 0
+and emits an `ok` result. Invalid input exits 2 with a JSON error. The optional
+`--db` argument selects a local SQLite database. The default is in memory.
+The doctor reports availability only. It does not check a proof.
+
+The local cockpit at `python -m hcsmath serve` includes a read-only tool
+explorer and an attempt chart. The HTTP server accepts loopback hosts only,
+limits request bodies and rejects cross-origin browser requests. It has no
+authentication or sandbox for Lean execution. Run it on a trusted machine and
+never expose it as a public service. MCP uses local standard input and output.
+See [agent checks](docs/AGENT_CHECKS.md) for the optional
 Git hook, fidelity records and replay commands. There is no Vulkan/CUDA backend
 for the solver in this project.
 
@@ -120,6 +139,8 @@ python -m pip install -r requirements-dev.txt
 python -m unittest discover -s tests
 python scripts/check_change.py
 python -m ruff check src scripts tests
+python scripts/benchmark_engine.py --runs 100 --startup-runs 5
+python scripts/release_preflight.py --next patch
 ```
 
 Run with the project environment activated or use its Python executable.
@@ -130,7 +151,8 @@ the private channel described in [SECURITY.md](SECURITY.md).
 
 ## Research and roadmap
 
-The active [V15 plan](AGENT_PLAN_V15.md) organizes work through v6.0.0.
+The active [V16 plan](AGENT_PLAN_V16.md) organizes engineering-first work
+through v6.0.0. [V15](AGENT_PLAN_V15.md) retains the research queue.
 Milestones require evidence and have no promised dates. Current open questions
 and source checks are in [the research register](research/OPEN_QUESTIONS_V15.md).
 See [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md), [FAILED_APPROACHES.md](FAILED_APPROACHES.md)

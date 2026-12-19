@@ -27,11 +27,11 @@ if not getattr(sys, "frozen", False):
 from hcsmath.api import make_handler  # noqa: E402
 
 
-def _start(port: int) -> ThreadingHTTPServer:
+def _start(port: int) -> tuple[ThreadingHTTPServer, threading.Thread]:
     server = ThreadingHTTPServer(("127.0.0.1", port), make_handler())
     t = threading.Thread(target=server.serve_forever, daemon=True)
     t.start()
-    return server
+    return server, t
 
 
 def main(argv=None) -> int:
@@ -41,23 +41,28 @@ def main(argv=None) -> int:
     ap.add_argument("--check", action="store_true",
                     help="start, probe /health, exit (for packaging smoke tests)")
     args = ap.parse_args(argv)
-    server = _start(args.port)
-    url = f"http://127.0.0.1:{args.port}/"
-    if args.check:
-        try:
+    server, thread = _start(args.port)
+    url = f"http://127.0.0.1:{server.server_address[1]}/"
+    try:
+        if args.check:
             with urllib.request.urlopen(url + "health", timeout=5) as r:
                 ok = r.status == 200
-        except Exception as e:  # noqa: BLE001 - smoke test reports any failure
-            print(f"health check failed: {e}")
-            return 1
-        print("health check OK" if ok else "health check FAILED")
-        return 0 if ok else 1
-    if not args.no_browser:
-        webbrowser.open(url)
-    try:
-        server.serve_forever()
+            with urllib.request.urlopen(url + "theorems", timeout=5) as r:
+                ok = ok and r.status == 200
+            print("health and database check OK" if ok else "health check FAILED")
+            return 0 if ok else 1
+        if not args.no_browser:
+            webbrowser.open(url)
+        thread.join()
     except KeyboardInterrupt:
         pass
+    except OSError as e:
+        print(f"health check failed: {e}")
+        return 1
+    finally:
+        server.shutdown()
+        server.server_close()
+        thread.join()
     return 0
 
 

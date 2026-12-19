@@ -109,15 +109,23 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      # F-H205: cache only Lake build/packages, not ~/.elan; exact key (no
-      # prefix restore-key) so a toolchain/Mathlib change cannot restore
-      # stale binaries or oleans. elan is reinstalled each run from the
-      # SHA-pinned installer below.
-      - name: Cache Lake build/packages
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      # Keep dependency artifacts pinned and project builds source-keyed.
+      # Lake validates build traces after restore. The full build and sweep
+      # remain mandatory. Only successful main pushes save shared caches.
+      - name: Restore pinned Lake packages
+        id: lake-packages
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
-          path: lean/.lake
-          key: lean-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}
+          path: lean/.lake/packages
+          key: lake-packages-v2-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}
+      - name: Restore project Lake build
+        id: lake-build
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: lean/.lake/build
+          key: lake-build-v2-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}-${{ hashFiles('lean/HCSMath/**/*.lean', 'lean/HCSMath.lean') }}
+          restore-keys: |
+            lake-build-v2-${{ runner.os }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json') }}-
       - name: Install elan (SHA-pinned installer) and toolchain
         run: |
           TOOLCHAIN="$(cat lean/lean-toolchain)"
@@ -214,6 +222,19 @@ jobs:
             echo "leanchecker HCSMath.$m"
             lake env leanchecker "HCSMath.$m"
           done
+
+      - name: Save pinned Lake packages
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.lake-packages.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: lean/.lake/packages
+          key: ${{ steps.lake-packages.outputs.cache-primary-key }}
+      - name: Save project Lake build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && steps.lake-build.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: lean/.lake/build
+          key: ${{ steps.lake-build.outputs.cache-primary-key }}
 
   audit:
     name: sorry/admit audit

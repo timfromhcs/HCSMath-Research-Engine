@@ -8,6 +8,8 @@ verification; bounded numerics or a clean textual audit never suffice.
 from __future__ import annotations
 import json
 import sqlite3
+from functools import wraps
+from threading import RLock
 from dataclasses import dataclass
 from datetime import datetime, timezone
 from enum import Enum
@@ -52,12 +54,24 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS theorems (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL)"""
 
+def _synchronized(fn):
+    @wraps(fn)
+    def wrapped(self, *args, **kwargs):
+        with self._lock:
+            return fn(self, *args, **kwargs)
+    return wrapped
+
+
 class TheoremDB:
     def __init__(self, path: str | Path = ":memory:"):
-        self.conn = sqlite3.connect(str(path))
+        # The local GUI serves requests on worker threads. Serialize access to
+        # this connection, including nested operations such as add -> get.
+        self._lock = RLock()
+        self.conn = sqlite3.connect(str(path), check_same_thread=False)
         self.conn.row_factory = sqlite3.Row
         self.conn.execute(_SCHEMA); self.conn.commit()
 
+    @_synchronized
     def close(self): self.conn.close()
     def __enter__(self): return self
     def __exit__(self, *a): self.close()
@@ -72,6 +86,7 @@ class TheoremDB:
                 raise ValueError("formally_verified requires the exact proposition hash "
                                  f"{actual_hash}, got {supplied_hash!r}")
 
+    @_synchronized
     def add(self, title: str, statement: Node, status: Status = Status.CONJECTURE,
             lean_kernel_checked: bool = False,
             proposition_hash_value: str | None = None) -> TheoremRecord:
@@ -94,6 +109,7 @@ class TheoremDB:
                              bool(row["lean_kernel_checked"]),
                              row["created_at"], row["updated_at"])
 
+    @_synchronized
     def get(self, record_id: int) -> TheoremRecord:
         row = self.conn.execute("SELECT * FROM theorems WHERE id=?",
                                 (record_id,)).fetchone()
@@ -101,6 +117,7 @@ class TheoremDB:
             raise KeyError(f"no theorem record {record_id}")
         return self._row(row)
 
+    @_synchronized
     def list(self, status: Status | None = None) -> list[TheoremRecord]:
         if status is None:
             rows = self.conn.execute("SELECT * FROM theorems ORDER BY id")
@@ -109,12 +126,14 @@ class TheoremDB:
                 "SELECT * FROM theorems WHERE status=? ORDER BY id", (Status(status).value,))
         return [self._row(r) for r in rows]
 
+    @_synchronized
     def search(self, query: str) -> list[TheoremRecord]:
         rows = self.conn.execute(
             "SELECT * FROM theorems WHERE title LIKE ? ORDER BY id",
             (f"%{query}%",))
         return [self._row(r) for r in rows]
 
+    @_synchronized
     def update_status(self, record_id: int, status: Status,
                       lean_kernel_checked: bool = False,
                       proposition_hash_value: str | None = None) -> TheoremRecord:
@@ -127,6 +146,7 @@ class TheoremDB:
         self.conn.commit()
         return self.get(record_id)
 
+    @_synchronized
     def delete(self, record_id: int) -> None:
         cur = self.conn.execute("DELETE FROM theorems WHERE id=?", (record_id,))
         self.conn.commit()

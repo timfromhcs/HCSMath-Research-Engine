@@ -1,0 +1,138 @@
+import http.client
+import io
+import json
+import os
+import subprocess
+import sys
+import threading
+import unittest
+from concurrent.futures import ThreadPoolExecutor
+from http.server import HTTPServer
+from pathlib import Path
+
+from hcsmath.api import make_handler
+from hcsmath.db import TheoremDB
+from hcsmath.mcp_server import handle_message, serve_stdio
+from hcsmath.transport import MAX_REQUEST_BYTES
+from hcsmath.translator import parse_natural_language
+
+ROOT = Path(__file__).resolve().parent.parent
+
+
+class TestMCPTransport(unittest.TestCase):
+    def test_invalid_requests_do_not_crash(self):
+        for request in (None, [], 4, {}, {"jsonrpc": "2.0", "method": 1},
+                        {"jsonrpc": "2.0", "method": "ping", "id": []}):
+            with self.subTest(request=request):
+                self.assertEqual(handle_message(request)["error"]["code"], -32600)
+        request = {"jsonrpc": "2.0", "id": 2, "method": "tools/call",
+                   "params": {"name": "audit_lean", "arguments": []}}
+        self.assertEqual(handle_message(request)["error"]["code"], -32602)
+
+    def test_stdio_recovers_after_oversize_and_invalid_json(self):
+        source = io.StringIO("x" * (MAX_REQUEST_BYTES + 20) + "\n{bad\n" +
+                             '{"jsonrpc":"2.0","id":9,"method":"ping"}\n')
+        output = io.StringIO()
+        with TheoremDB() as db:
+            serve_stdio(db, source, output)
+        replies = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["error"]["code"] for r in replies[:2]], [-32600, -32700])
+        self.assertEqual(replies[2]["result"], {})
+        binary = io.BytesIO(b'\xff\n{"jsonrpc":"2.0","id":10,"method":"ping"}\n')
+        output = io.StringIO()
+        with TheoremDB() as db:
+            serve_stdio(db, binary, output)
+        replies = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(replies[0]["error"]["code"], -32700)
+        self.assertEqual(replies[1]["id"], 10)
+
+
+class TestHTTPTransport(unittest.TestCase):
+    def setUp(self):
+        self.db = TheoremDB()
+        self.server = HTTPServer(("127.0.0.1", 0), make_handler(self.db))
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.port = self.server.server_address[1]
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join()
+        self.db.close()
+
+    def request(self, body, headers, path="/audit_lean"):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            connection.request("POST", path, body, headers)
+            response = connection.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            connection.close()
+
+    def test_rejects_cross_origin_and_rebinding(self):
+        for headers in ({"Content-Type": "application/json", "Origin": "https://evil.test"},
+                        {"Content-Type": "application/json", "Host": "evil.test"}):
+            with self.subTest(headers=headers):
+                self.assertEqual(self.request('{"source":"x"}', headers)[0], 403)
+
+    def test_rejects_invalid_and_oversized_bodies(self):
+        headers = {"Content-Type": "application/json"}
+        self.assertEqual(self.request("[]", headers)[0], 400)
+        self.assertEqual(self.request("{bad", headers)[0], 400)
+        self.assertEqual(self.request("{}", {"Content-Type": "text/plain"})[0], 415)
+        self.assertEqual(self.request("", {**headers, "Content-Length":
+                         str(MAX_REQUEST_BYTES + 1)})[0], 413)
+
+    def test_accepts_local_json(self):
+        status, result = self.request('{"source":"theorem t : True := by trivial"}',
+                                      {"Content-Type": "application/json",
+                                       "Origin": f"http://127.0.0.1:{self.port}"})
+        self.assertEqual(status, 200)
+        self.assertTrue(result["ok"])
+
+    def test_explorer_restricts_tool_calls(self):
+        headers = {"Content-Type": "application/json"}
+        status, result = self.request(json.dumps({"name": "verify_statement", "arguments": {
+            "statement": "for all natural n, n + 0 = n"}}), headers, "/tools/call")
+        self.assertEqual(status, 200)
+        self.assertFalse(result["formally_verified"])
+        status, _ = self.request('{"name":"kernel_check","arguments":{}}',
+                                 headers, "/tools/call")
+        self.assertEqual(status, 400)
+
+    def test_database_shared_across_workers(self):
+        statement = parse_natural_language("for all natural n, n + 0 = n")
+        def insert(i):
+            return self.db.add(f"record-{i}", statement).id
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            ids = list(pool.map(insert, range(40)))
+        self.assertEqual(len(set(ids)), 40)
+        self.assertEqual(len(self.db.list()), 40)
+
+
+class TestAgentCLI(unittest.TestCase):
+    def run_agent(self, *args, data=""):
+        env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
+        proc = subprocess.run([sys.executable, "-m", "hcsmath", "agent", *args],
+                              input=data, capture_output=True, text=True, env=env, timeout=15)
+        return proc.returncode, json.loads(proc.stdout)
+
+    def test_discovery_and_doctor(self):
+        code, result = self.run_agent("capabilities")
+        self.assertEqual(code, 0)
+        self.assertIn("verify_statement", {t["name"] for t in result["result"]["tools"]})
+        code, result = self.run_agent("doctor")
+        self.assertEqual(code, 0)
+        self.assertIn("lean_on_path", result["result"])
+
+    def test_call_and_errors(self):
+        code, result = self.run_agent("call", "verify_statement", data=json.dumps(
+            {"statement": "for all natural n, n + 0 = n"}))
+        self.assertEqual(code, 0)
+        self.assertFalse(result["result"]["formally_verified"])
+        for name, data in (("missing", "{}"), ("verify_statement", "[]"),
+                           ("verify_statement", "{bad")):
+            code, result = self.run_agent("call", name, data=data)
+            self.assertEqual(code, 2)
+            self.assertFalse(result["ok"])

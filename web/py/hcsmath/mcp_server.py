@@ -17,22 +17,31 @@ import sys
 
 from .api import call_tool, tool_definitions
 from .db import TheoremDB
+from .transport import MAX_REQUEST_BYTES, rpc_error
+from . import __version__
 
-SERVER_INFO = {"name": "hcsmath", "version": "0.2.0"}
+SERVER_INFO = {"name": "hcsmath", "version": __version__}
 DEFAULT_PROTOCOL = "2025-11-25"
 
 
 def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
     """Handle one JSON-RPC message; None means notification (no reply)."""
-    db = db or TheoremDB()
+    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(
+            msg.get("method"), str):
+        return rpc_error(None, -32600, "Invalid Request")
+    if "id" in msg and (type(msg["id"]) not in (int, str) or msg["id"] is None):
+        return rpc_error(None, -32600, "Invalid request id")
+    if "params" in msg and not isinstance(msg["params"], dict):
+        return rpc_error(msg.get("id"), -32602, "params must be an object")
     method = msg.get("method", "")
     params = msg.get("params") or {}
     rid = msg.get("id")
     if rid is None:  # notification: never reply
         return None
+    db = db or TheoremDB()
     if method == "initialize":
         return _reply(rid, {
-            "protocolVersion": params.get("protocolVersion") or DEFAULT_PROTOCOL,
+            "protocolVersion": DEFAULT_PROTOCOL,
             "capabilities": {"tools": {}},
             "serverInfo": SERVER_INFO,
         })
@@ -42,7 +51,9 @@ def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
         return _reply(rid, {"tools": tool_definitions()})
     if method == "tools/call":
         name = params.get("name", "")
-        arguments = params.get("arguments") or {}
+        arguments = params.get("arguments", {})
+        if not isinstance(name, str) or not isinstance(arguments, dict):
+            return rpc_error(rid, -32602, "name and arguments have invalid types")
         try:
             result = call_tool(name, arguments, db)
         except (ValueError, KeyError, TypeError) as e:
@@ -55,8 +66,7 @@ def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
             "structuredContent": result,
             "isError": False,
         })
-    return {"jsonrpc": "2.0", "id": rid,
-            "error": {"code": -32601, "message": f"unknown method {method!r}"}}
+    return rpc_error(rid, -32601, f"unknown method {method!r}")
 
 
 def _reply(rid, result: dict) -> dict:
@@ -66,18 +76,29 @@ def _reply(rid, result: dict) -> dict:
 def serve_stdio(db: TheoremDB | None = None, stdin=None, stdout=None) -> None:
     """Read newline-delimited JSON-RPC from stdin, reply on stdout."""
     db = db or TheoremDB()
-    stdin = stdin if stdin is not None else sys.stdin
+    stdin = stdin if stdin is not None else getattr(sys.stdin, "buffer", sys.stdin)
     stdout = stdout if stdout is not None else sys.stdout
-    for line in stdin:
-        line = line.strip()
+    while True:
+        line = stdin.readline(MAX_REQUEST_BYTES + 1)
         if not line:
+            break
+        size = len(line) if isinstance(line, bytes) else len(line.encode("utf-8"))
+        newline = b"\n" if isinstance(line, bytes) else "\n"
+        if size > MAX_REQUEST_BYTES:
+            # Consume only bounded chunks until the next message boundary.
+            while line and not line.endswith(newline):
+                line = stdin.readline(MAX_REQUEST_BYTES + 1)
+            reply = rpc_error(None, -32600, "Request too large")
+        elif not line.strip():
             continue
-        try:
-            msg = json.loads(line)
-        except json.JSONDecodeError as e:
-            print(f"hcsmath-mcp: bad json: {e}", file=sys.stderr, flush=True)
-            continue
-        reply = handle_message(msg, db)
+        else:
+            try:
+                if isinstance(line, bytes):
+                    line = line.decode("utf-8")
+                msg = json.loads(line)
+                reply = handle_message(msg, db)
+            except (ValueError, RecursionError, UnicodeError):
+                reply = rpc_error(None, -32700, "Parse error")
         if reply is not None:
             stdout.write(json.dumps(reply) + "\n")
             stdout.flush()

@@ -2,6 +2,7 @@
   "__init__.py",
   "__main__.py",
   "adversarial.py",
+  "agent_cli.py",
   "agents.py",
   "api.py",
   "ast_nodes.py",
@@ -24,6 +25,7 @@
   "search.py",
   "sprint.py",
   "translator.py",
+  "transport.py",
   "ui.py",
   "z3backend.py"
 ]
