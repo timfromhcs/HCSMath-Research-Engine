@@ -38,6 +38,7 @@ jobs:
       # the windows-assets job keys off this so pushes with an existing
       # tag never rebuild/upload Windows assets.
       created: ${{ steps.ver.outputs.exists == 'false' }}
+      version: ${{ steps.ver.outputs.version }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: >-
@@ -110,8 +111,13 @@ jobs:
           # That tagged 480484a while CI had validated 8a36d03 (v0.6.113).
           TARGET="$(git rev-parse HEAD)"
           echo "tagging $TARGET"
+          # Q-V13-3 (2026-12-19): create as DRAFT. The publish-release job
+          # flips it public only after wheel/sdist AND Windows assets are
+          # attached and the asset set is asserted complete - nobody sees a
+          # partial release. (Enabling Immutable Releases in repo settings
+          # remains a separate human decision; see AGENT_PLAN_V13 OQ.)
           gh release create "v${{ steps.ver.outputs.version }}" \
-            --target "$TARGET" \
+            --target "$TARGET" --draft \
             --title "HCSMath Research Engine v${{ steps.ver.outputs.version }}" \
             --notes-file release-notes.md $PRERELEASE
       - name: Build wheel/sdist and SHA256SUMS for the release
@@ -222,3 +228,35 @@ jobs:
           $version = (Get-Content VERSION -Raw).Trim()
           gh release upload "v$version" dist-exe/HCSMath.exe dist-installer/HCSMath-Setup.exe dist-installer/SHA256SUMS-windows.txt --clobber
           if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
+
+  # Q-V13-3: publish gate. Runs only after BOTH asset jobs succeeded on a
+  # just-created draft; asserts the complete expected asset set, then flips
+  # the draft public. If windows-assets fails, this job never runs and the
+  # draft stays private (fail-closed). Recovery: fix, re-run failed jobs, or
+  # attach assets manually and `gh release edit v<version> --draft=false`.
+  publish-release:
+    name: Publish release (asset set asserted)
+    needs: [auto-release, windows-assets]
+    if: >-
+      needs.auto-release.outputs.created == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - name: Assert complete asset set, then publish the draft
+        env:
+          GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ needs.auto-release.outputs.version }}
+        run: |
+          test -n "$VERSION" || { echo "::error::empty version output"; exit 1; }
+          expected="hcsmath-$VERSION-py3-none-any.whl hcsmath-$VERSION.tar.gz SHA256SUMS.txt HCSMath.exe HCSMath-Setup.exe SHA256SUMS-windows.txt"
+          actual="$(gh release view "v$VERSION" --json assets --jq '[.assets[].name] | sort | join(" ")')"
+          want="$(printf '%s\n' $expected | sort | paste -sd' ' -)"
+          echo "actual: $actual"
+          echo "want:   $want"
+          test "$actual" = "$want" || { echo "::error::draft asset set incomplete; refusing to publish"; exit 1; }
+          gh release edit "v$VERSION" --draft=false
+          gh release view "v$VERSION" --json isDraft,tagName --jq '"published: \(.tagName) draft=\(.isDraft)"'

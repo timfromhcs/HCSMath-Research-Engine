@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.5 - 2026-12-19
+
+- **Q-V13-3**: draft-then-publish release flow. `auto-release.yml` now creates
+  the release as a draft, attaches wheel/sdist and Windows assets, asserts the
+  complete expected asset set in a `publish-release` job, and only then flips
+  it public (`--draft=false`). A failed windows job leaves a private draft —
+  never a partial public release.
+
 ## v0.7.4 - 2026-12-19
 
 - **Q-V13-2**: attestation action upgraded v2 -> v4.2.2

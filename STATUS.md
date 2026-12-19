@@ -1910,3 +1910,18 @@ Current evidence is the checkpoint at the top of this file and the
   resolved as the v4.2.2 commit SHA via the GitHub API (tag refs return
   commit objects). Inputs/permissions unchanged; this release is the rehearsal.
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-19 (v0.7.4 RELEASED+verified; v0.7.5 prep: draft-then-publish) CURRENT
+
+- **v0.7.4 published** (tag -> `62c4bdf`): CI `50465216982` success; Auto
+  Release `50467615764` success. `verify_release.py v0.7.4` exit 0 — Q-V13-2
+  done: v4.2.2 attestations verify for wheel/sdist/EXE/installer. Receipt
+  `research/RELEASE_v0.7.4_2026-12-19.md`. (An earlier Auto Release run
+  `50466372461` belonged to the predecessor docs commit cb9dc97 and correctly
+  skipped: tag existed at ITS checkout.)
+- **Q-V13-3 (v0.7.5 prep):** release created as draft; `publish-release` job
+  asserts the exact 6-asset set and flips `--draft=false` only after
+  windows-assets succeeded. Immutable Releases repo setting checked
+  2026-12-19: not enabled (`immutable_releases` null via API) — enabling it
+  is a human decision (blocks in-place corrections like the v0.7.2 manifest fix).
+- Keine v1.0.0/v2.0.0/Preis-Claims.
