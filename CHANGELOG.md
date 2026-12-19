@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.6 - 2026-12-19
+
+- **Publish-job fix (Q-V13-3 follow-up)**: the `publish-release` job now sets
+  `GH_REPO`. In the v0.7.5 rehearsal `gh` failed without a checkout context;
+  the draft correctly stayed private (fail-closed) and was published manually
+  after asset assertion. This release rehearses the fixed job end-to-end.
+
 ## v0.7.5 - 2026-12-19
 
 - **Q-V13-3**: draft-then-publish release flow. `auto-release.yml` now creates

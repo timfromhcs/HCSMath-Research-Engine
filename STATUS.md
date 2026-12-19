@@ -1925,3 +1925,15 @@ Current evidence is the checkpoint at the top of this file and the
   2026-12-19: not enabled (`immutable_releases` null via API) — enabling it
   is a human decision (blocks in-place corrections like the v0.7.2 manifest fix).
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-19 (v0.7.5 published via manual draft-flip; v0.7.6 prep: GH_REPO fix) CURRENT
+
+- **v0.7.5:** CI `50467888533` success; Auto Release `50469156714` — draft
+  created, all 6 assets attached, **publish-release job failed**: `gh` had no
+  repo context (job has no checkout, no `GH_REPO`). The draft stayed private
+  (fail-closed as designed), was API-asserted complete and published manually
+  2026-12-19T09:12:27Z; `verify_release.py v0.7.5` exit 0. Receipt
+  `research/RELEASE_v0.7.5_2026-12-19.md`. Q-V13-3 done (fail-closed proven).
+- **v0.7.6 prep:** `GH_REPO: ${{ github.repository }}` in the publish job;
+  this release rehearses the fixed three-job flow end-to-end.
+- Keine v1.0.0/v2.0.0/Preis-Claims.

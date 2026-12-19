@@ -249,6 +249,9 @@ jobs:
       - name: Assert complete asset set, then publish the draft
         env:
           GH_TOKEN: ${{ github.token }}
+          # No checkout in this job: gh needs the repo explicitly (the v0.7.5
+          # rehearsal failed here - draft stayed private, as designed).
+          GH_REPO: ${{ github.repository }}
           VERSION: ${{ needs.auto-release.outputs.version }}
         run: |
           test -n "$VERSION" || { echo "::error::empty version output"; exit 1; }
