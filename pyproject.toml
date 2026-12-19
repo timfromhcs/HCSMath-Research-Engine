@@ -21,6 +21,9 @@ classifiers = [
 [project.scripts]
 hcsmath = "hcsmath.__main__:main"
 
+[project.optional-dependencies]
+z3 = ["z3-solver==4.16.0.0"]
+
 [tool.setuptools.packages.find]
 where = ["src"]
 

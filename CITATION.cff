@@ -1,0 +1,10 @@
+cff-version: 1.2.0
+message: "If you use HCSMath Research Engine, please cite this software."
+title: "HCSMath Research Engine"
+type: software
+authors:
+  - name: "HCSMEDIA"
+  - name: "TimFromHCS"
+repository-code: "https://github.com/timfromhcs/HCSMath-Research-Engine"
+license: MIT
+version: 0.7.8

@@ -10,6 +10,10 @@ green; no release spam per commit.
 
 ## v0.7.8 - 2026-12-19
 
+- Refresh the README and citation metadata, pin the optional Z3 extra, and
+  check bounded Z3 examples in CI. Update the roadmap through v6.0.0.
+- Add replayable fidelity checks, shared opt-in hooks, provenance records and
+  Linux build resource logging. These checks do not prove source equivalence.
 - Add kernel-checked finite Powerful certificates for length 48 and clarify
   the bounded predicate's scope. The general Erdős #137 problem remains open.
 - Bound Python Powerful evaluation during trial division and report budget

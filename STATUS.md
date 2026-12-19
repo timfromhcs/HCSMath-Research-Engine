@@ -1,5 +1,14 @@
 # STATUS.md
 
+## 2026-12-19 — V15 release preparation
+
+The V15 plan and open-question register are in place. The optional Z3 4.16.0.0
+backend was installed in the local `.venv`; the bounded positive and negative
+smoke cases passed. Z3 results remain unverified mathematical evidence.
+The README, citation metadata and contribution entry points were refreshed.
+Release status requires exact-commit CI, the release gate and asset audit.
+SHWTY's follow-up audit of the final candidate remains pending.
+
 ## 2026-12-19 — V14 certificate bridge
 
 Lean 4.36.0 checked the modular-fold identity, prime-divisor criterion and

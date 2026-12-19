@@ -16,6 +16,20 @@ def _load():
 
 
 class TestSelfAudit(unittest.TestCase):
+    def test_secret_scan_skips_only_root_virtual_environment(self):
+        mod = _load()
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            for rel in (".venv/pkg.py", "src/.venv/pkg.py"):
+                path = root / rel
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(b"\xff")
+            failures = mod.audit_repo(root)["failures"]
+            matches = [f for f in failures if "undecodable file in secret scan" in f]
+            self.assertEqual(len(matches), 1)
+            self.assertIn("pkg.py", matches[0])
+            self.assertIn("src", matches[0])
+
     def test_secret_scan_reports_unreadable_known_file(self):
         mod = _load()
         with tempfile.TemporaryDirectory() as td:

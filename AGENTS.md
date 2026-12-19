@@ -88,9 +88,14 @@ rules above and below remain unchanged and override all
 plans. Repo invariants are also enforced mechanically by
 `scripts/self_audit.py` in tests/CI.
 
-**V14 (2026-12-19) is the active execution order.** See
+**V14 (2026-12-19) was the previous execution order.** See
 [AGENT_PLAN_V14.md](AGENT_PLAN_V14.md) for the current queue and SHWTY
 audit assignments. V12 gates and the hard rules above remain in force.
+
+**V15 (2026-12-19) is the active execution order.** See
+[AGENT_PLAN_V15.md](AGENT_PLAN_V15.md) for the updated v6.0.0 horizon, release
+queue and acceptance criteria. V14 evidence and V12 gates remain in force.
+Shared checks and optional hooks are documented in [docs/AGENT_CHECKS.md](docs/AGENT_CHECKS.md).
 
 ## Roles
 

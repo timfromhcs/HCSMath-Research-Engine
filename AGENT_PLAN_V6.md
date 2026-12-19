@@ -1,5 +1,11 @@
 # AGENT_PLAN_V6 — Path to v1.0 stable: kernel assurance, provenance, hypothesis hunting
 
+## Current horizon update
+
+The original V6 execution order is historical. The updated path through
+v6.0.0, including the Z3 backend and current release gates, is maintained in
+[AGENT_PLAN_V15.md](AGENT_PLAN_V15.md). Historical evidence below is retained.
+
 - Date: 2026-12-15 · Supersedes execution order of PLAN V1–V5.
   `AGENTS.md` hard rules unchanged and override this plan.
 - Roles (permanent, per TimFromHCS): **Lead = Runner + Builder**

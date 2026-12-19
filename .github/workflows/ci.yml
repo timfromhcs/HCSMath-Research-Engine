@@ -41,6 +41,8 @@ jobs:
         env:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -v
+      - name: Check installed Z3 backend
+        run: python scripts/check_z3.py
 
   python-tests-windows:
     name: Python tests (Windows, default encoding)
