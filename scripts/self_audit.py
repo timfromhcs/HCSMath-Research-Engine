@@ -447,6 +447,32 @@ def audit_repo(root: Path) -> dict:
                              verified_text):
                 failures.append(f"AmGm theorem not in VERIFIED_RESULTS.md: {name}")
 
+    # Observatory freshness (T8 audit note a): web/observatory.html is generated
+    # from web/data.json + the freeze inventory + the ledger. If data.json moved
+    # without regenerating the page, the committed page is stale -> failure.
+    obs_path = root / "web" / "observatory.html"
+    if obs_path.is_file():
+        sys.path.insert(0, str(root / "scripts"))
+        try:
+            import observatory
+        except ImportError:  # pragma: no cover
+            failures.append("observatory.py missing (freshness check disabled)")
+        else:
+            try:
+                expected = observatory.build(root)
+            except Exception as exc:  # noqa: BLE001 - reported, never silent
+                failures.append(f"observatory build failed: {exc}")
+            else:
+                try:
+                    actual = obs_path.read_text(encoding="utf-8")
+                except OSError as exc:
+                    failures.append(f"web/observatory.html unreadable: {exc}")
+                else:
+                    if actual.replace("\r\n", "\n") != expected:
+                        failures.append(
+                            "web/observatory.html is stale: run "
+                            "python scripts/observatory.py")
+
     # G23 prize traces (plan V12): every file under research/prize_trace must be
     # a complete, validated trace (eligibility label in the G25 enum, URL with
     # checked date, explicit non-claims, no unfilled placeholders).

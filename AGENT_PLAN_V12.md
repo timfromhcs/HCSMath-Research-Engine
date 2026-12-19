@@ -212,6 +212,18 @@ only when §18 is evidenced. Every release: green CI on the exact commit + G13.
 - **Exit:** clean-worktree rebuild at the tag, second-kernel core replay,
   independent audit sign-off.
 
+**T8 independent audit (SHWTY, 2026-12-19, comment 7857873948): PASS WITH THREE
+NOTES.** Resolution before the v0.7.0 tag:
+- (a) observatory drift — FIXED: `self_audit` now rebuilds `web/observatory.html`
+  and fails when the committed page is stale (detected the 436-vs-464 drift, page
+  regenerated).
+- (b) F-H208 attestation scope — FIXED: the `windows-exe` packaging job attests
+  `HCSMath.exe` + `HCSMath-Setup.exe` (least-privilege `id-token`/`attestations`
+  write added).
+- (c) F-H184..F-H198 deferred — EXPLICIT: the hardening-stack commits
+  `0ca24c5`/`97b626d` are not on origin; v0.7.0 **does not claim** that
+  hardening. Deferred != done (see §14.9).
+
 ### Phase III — `v0.8.0` — "Prover + Ledger v3" (proof factory MVP)
 - Ledger v2/v3 (append-only, canonical hashing, env binding, analytics).
 - `LoopRunner` v3: warm REPL, bounded retries, counterexample/Z3, kernel gate,

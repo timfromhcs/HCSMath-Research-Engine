@@ -132,6 +132,16 @@ on a running job) and costs no verdict — the newest commit is always the one
 tested. It does mean the repo must batch pushes when a verdict on a specific
 commit matters (e.g. before a release).
 
+### 2026-12-19T00:56Z — push bursts queue the CI (F-H216 working as designed)
+
+Observed: after the 00:41–00:49 burst (a132df7 → 0fc7203 → 800209d → 3ccbd60),
+`800209d` was replaced while still pending, `0fc7203` ran 00:43:11 → (in
+progress), and `3ccbd60` (the v0.6.118 release commit) is **pending** behind it
+in the `ci-refs/heads/main` group (`cancel-in-progress: false` for pushes). Each
+CI run takes ≈13 min, so a release commit can wait one queue slot. Lesson: after
+pushing a release commit, do not push again until its CI starts/finishes —
+otherwise the pending run is replaced and the release waits for the next commit.
+
 ## Rules (unchanged from plan §8.3)
 
 - An unexplained exit 143 is a P0.
