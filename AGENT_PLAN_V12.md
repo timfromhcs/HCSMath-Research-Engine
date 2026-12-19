@@ -472,7 +472,7 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 | ID | Owner | Slice | Exit criteria | State |
 |---|---|---|---|---|
 | Q-V12-9 | Lead | Freeze v7 re-hash with full inventory coverage | `_FREEZE_SHA256` updated, count documented, audit | **done** (`ce8e0e5`): 381 declarations pinned, generator + drift check (6 tests) |
-| Q-V12-10 | Lead | `self_audit` mechanical checks for G23–G26 where automatable | New hard checks + tests | open |
+| Q-V12-10 | Lead | `self_audit` mechanical checks for G23–G26 where automatable | New hard checks + tests | **partial** (`0fc7203`): G23 traces validated from the audit (negative path verified); G24/G26 stay review-enforced |
 | Q-V12-11 | Lead | Observatory offline build (deterministic, a11y) | HTTP 200 offline; a11y smoke | **done** (`a76ad13`): `scripts/observatory.py` → `web/observatory.html`, deterministic + self-contained, 8 tests (HTTP 200 check still open) |
 | Q-V12-12 | Lead/Auditor | v0.7.0 gate review | §5.2 matrix row for v0.7.0 | open |
 
@@ -541,11 +541,35 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 |---|---|---|---|
 | Q-V12-54 | F-H688 release_gate bypass-by-flag (offline/no-assets indistinguishable from full pass; local-only tag check) | `scripts/release_gate.py` | **done** (`6bba258`, 3 tests) |
 | Q-V12-55 | F-H689 release_gate parsing weaknesses (pyproject section, changelog scope, self_audit ok type, porcelain, TOCTOU, missing tests) | `scripts/release_gate.py` + tests | **done** (`6bba258`, 4 tests; porcelain-ignored left as documented non-goal) |
-| Q-V12-56 | F-H690 freshness remainder (header-date age, no-leading-pipe tables, code-fence tables, unbounded CLI, read errors) | `scripts/check_freshness.py` | open |
+| Q-V12-56 | F-H690 freshness remainder (header-date age, no-leading-pipe tables, code-fence tables, unbounded CLI, read errors) | `scripts/check_freshness.py` | **done** (`a132df7`, 6 tests) |
 | Q-V12-57 | F-H691 ci_ledger fail-open/injection (failed job fetch, timeouts, escaping, dedupe, statuses, timestamps) | `scripts/ci_ledger.py` | **done** (`1a6656b`, 9 tests) |
 | Q-V12-58 | F-H680 docstrings restored | `lean/HCSMath/Erdos406*.lean` (comments only) | **done** (`be7119d`) |
 | Q-V12-59 | F-H682/F-H683 freshness watch list + date logic | `scripts/check_freshness.py` | **done** (`be7119d`) |
 | Q-V12-60 | F-H685..F-H687 WEB_RECHECK dated rows | `research/WEB_RECHECK_2026-12-18.md` | **done** (`be7119d`) |
+
+### 14.9 Backlog disposition — F-H184…F-H213 (2026-12-19)
+
+Verified facts: the two commits that carried F-H184…F-H198 (`0ca24c5` 521 tests,
+`97b626d` 519 tests) are **not present** in this clone nor on `origin`
+(`git fetch origin 0ca24c5` → "couldn't find remote ref"); 147 `agent/*` remote
+branches exist but none is the hardening stack. The findings therefore cannot be
+applied here; the substance is recorded honestly instead of pretending.
+
+| Finding | Subject | Disposition |
+|---|---|---|
+| F-H184..F-H186 | `adversarial.py` | **deferred — artifact absent** (implemented on the local hardening stack, not on origin) |
+| F-H187..F-H189 | `scripts/build_packaging.ps1` | **deferred — artifact absent** |
+| F-H190..F-H192 | `scripts/status_page.py` | **deferred — artifact absent** |
+| F-H193..F-H195 | `src/hcsmath/__init__.py` | **deferred — artifact absent** (same stack) |
+| F-H196..F-H198 | `src/hcsmath/experiments.py` | **deferred — artifact absent** (tip 97b626d not reachable) |
+| F-H199+ | hunt78 claim on `kernel.py` | **superseded in part** by F-H658 (Z3 AST parity) and the kernel fail-closed tests; original claim text not in the repo → deferred |
+| F-H205 | CI cache key / restore-keys / elan pin / cached toolchain trust | **done** — exact cache key on toolchain+lakefile+manifest, no prefix restore-keys, SHA-pinned elan installer, `~/.elan` not cached (`2420bd6`, `66d33f7`) |
+| F-H206 | declaration coverage: hardcoded core lists, default-target-only build, fail-open sorry scan | **done** — module list derived from `HCSMath.lean` imports; default target verified as no-op; sorry/admit grep fails closed |
+| F-H207 | persist-credentials + floating pip/build in jobs running repo code | **done** — `persist-credentials: false` on every checkout; `build>=1.2,<3` and `pyinstaller>=6,<8` bounded; dev deps pinned (`requirements-dev.txt`) |
+| F-H208 | attestation scope only wheel/sdist; floating build tools | **partial** — build tools bounded; attestation still covers wheel+sdist only (EXE/installer not attested) → open as Q-V12-61 |
+| F-H209 | smoke weak (no version/count assertion, glob wheel, hung EXE) | **done** — wheel smoke asserts installed distribution version == VERSION; EXE smoke checks the exit code; `--check --port` is bounded |
+| F-H210 | workflow trigger scope, credential persistence, packaging on all branches/tags | **done** — `push: branches: [main]` (tags no longer rebuild), persist-credentials false |
+| F-H211..F-H213 | `auto-release.yml` | **done in substance** — validated `head_sha` (F-H217), CI-success assertion + `--target` (F-H220), fail-closed release gate + contract (G27), job timeout 20 min |
 
 ---
 

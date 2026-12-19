@@ -36,12 +36,15 @@ jobs:
           python-version: "3.12"
       - name: Build wheel and sdist
         run: |
-          python -m pip install build
+          # F-H207: bounded build-tool version instead of a floating install.
+          python -m pip install "build>=1.2,<3"
           python -m build --outdir dist-test .
       - name: Smoke test installed wheel
         run: |
           python -m pip install dist-test/*.whl
-          python -c "import hcsmath; print(hcsmath.__name__)"
+          # F-H209: smoke asserts the installed distribution version equals
+          # VERSION instead of only printing the module name.
+          python -c "import importlib.metadata as m, pathlib; v=pathlib.Path('VERSION').read_text().strip(); got=m.version('hcsmath'); assert got==v, (got, v); print('installed version OK:', v)"
           hcsmath loop-once | head -1
       - name: Generate SHA256SUMS for wheel artifacts
         run: |
@@ -189,7 +192,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Install build tools
-        run: python -m pip install pyinstaller build
+        run: python -m pip install "pyinstaller>=6,<8" "build>=1.2,<3"
       - name: Build EXE with PyInstaller
         shell: pwsh
         run: |

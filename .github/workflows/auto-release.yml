@@ -114,7 +114,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          python3 -m pip install build
+          python3 -m pip install "build>=1.2,<3"
           python3 -m build --outdir dist-release .
           python3 scripts/checksums.py dist-release/*.whl dist-release/*.tar.gz --out dist-release/SHA256SUMS.txt
           python3 scripts/checksums.py --verify dist-release/SHA256SUMS.txt
