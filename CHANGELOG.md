@@ -8,6 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.1 - 2026-12-19
+
+- **Erdős #137 finite extension**: `erdos137_k48_le_180` — no powerful product
+  of 48 consecutive integers for 1 ≤ n ≤ 180 (decidable finite check, same
+  pattern as k=47 with one more factor). Local kernel check `lean
+  HCSMath/Erdos137.lean` exit 0, 63.8 s; header k-list extended to k=48.
+  Corpus **382**. Scope block unchanged: #137 stays OPEN, no novelty claim.
+- CI re-runs the full corpus (axiom audit + sweep) on the new statement.
+
 ## v0.7.0 - 2026-12-19 — "Audit-Hardened Pipeline Stable" (stable-A)
 
 Milestone release. Everything below was already merged in the 0.6.11x train; this

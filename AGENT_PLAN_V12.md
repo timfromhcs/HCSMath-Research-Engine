@@ -523,7 +523,7 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 | Q-V12-26 | Lead | Category-B candidate selection (OQ-14/OQ-15) with prize trace | Trace record + "no existing Lean proof" search protocol | open |
 | Q-V12-27 | Lead | Formalize one published solution with G24 step mapping | Kernel-checked exact statement + independent audit | open |
 | Q-V12-28 | Lead | Category-C refutation harvest (finite-in-disguise statements) | Candidate list + at least one kernel-checked refutation OR documented "none" | open |
-| Q-V12-29 | Lead | Category-A extensions: #367 bounded estimate, #595 structural lemma | Kernel-checked + scope + audit | open |
+| Q-V12-29 | Lead | Category-A extensions: #367 bounded estimate, #595 structural lemma, #137 next k | Kernel-checked + scope + audit | **partial** — `erdos137_k48_le_180` kernel-checked locally (exit 0, 63.8 s), corpus 382 (`v0.7.1`); #367/#595 still open |
 | Q-V12-30 | Lead | Prize-trace templates + eligibility matrix for Clay/Justin Sun/Erdős/Beal | Templates + one worked example | open |
 | Q-V12-31 | Lead | Dry-run submission package (never submitted) | Package satisfies sponsor requirements as far as verifiable | open |
 | Q-V12-32 | Lead | 30-day unattended operation report | Zero fake-green, ledger complete | open |

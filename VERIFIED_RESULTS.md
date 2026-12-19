@@ -966,3 +966,27 @@ decidable checks and structural lemmas only. Status: `built_kernel_checked`
 
 Novelty: **none claimed.** The finite checks are mechanical; the value is in the
 auditable pipeline, not in mathematical novelty.
+
+## V12 wave 2026-12-19 (v0.7.1 prep): Erdos137 k=48
+
+Check record (Lead V11, local, pinned toolchain):
+
+- Date (UTC): 2026-12-19
+- Toolchain: `leanprover/lean4:v4.36.0` (elan on Windows)
+- Command: `cd lean && lean HCSMath/Erdos137.lean` -> **exit 0**, 63.8 s
+  (log: `%TEMP%\opencode\erdos137_k48.log`); the file has no Mathlib import.
+- Adds `erdos137_k48_le_180`: no powerful product of 48 consecutive integers for
+  1 <= n <= 180 (decidable finite check; the k=47 block copied with one more
+  factor). No existing statement changed.
+- Statements of all existing Erdos137 theorems remain frozen (freeze v7 pins the
+  k=47 statement hash; additions are allowed and stay unpinned until the next
+  explicit re-hash).
+
+| Theorem | Exact proposition | File |
+|---|---|---|
+| `HCSMath.erdos137_k48_le_180` | `(List.range 180).all (fun i => !isPowerfulFast ((i+1) * ... * (i+48))) = true` | `lean/HCSMath/Erdos137.lean` |
+
+Scope / non-claims (G14): Erdos #137 (can the product of k >= 3 consecutive
+integers be powerful?) is **OPEN**; this is a finite decidable check and solves
+nothing. Status: `built_kernel_checked` (finite sub-lemma), not `refereed`, not
+`prize_eligible`. Novelty: none claimed.

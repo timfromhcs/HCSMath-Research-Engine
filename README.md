@@ -15,7 +15,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
 ![Tests](https://img.shields.io/badge/Tests-464%20passing-success)
-![Lean declarations](https://img.shields.io/badge/Lean%20declarations-381-blueviolet)
+![Lean declarations](https://img.shields.io/badge/Lean%20declarations-382-blueviolet)
 
 </div>
 
@@ -112,7 +112,7 @@ distinction mechanical:
 
 ## Current status — honest numbers
 
-Version **0.7.0** (latest release). Corpus: **381** Lean declarations.
+Version **0.7.1** (latest release). Corpus: **382** Lean declarations.
 Tests: **464** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
