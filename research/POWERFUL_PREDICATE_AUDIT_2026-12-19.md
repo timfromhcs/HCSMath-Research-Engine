@@ -1,5 +1,7 @@
 # Powerful predicate audit
 
+Length-46 follow-up: Lean 4.36.0 accepted the finite certificate for starts 1-180. Both printed axiom lists contain only standard axioms. Full CI and independent review remain pending.
+
 Follow-up 2026-12-19. `PowerfulFinite47.lean` also passed a local Lean 4.36.0
 kernel check for length 47 and starts 1–180. The generated witnesses and
 standard axiom output are recorded in `VERIFIED_RESULTS.md`. Full CI for this

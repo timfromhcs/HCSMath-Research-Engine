@@ -46,3 +46,7 @@ accepted both declarations in 93.6 seconds with only standard axioms.
 The full build, sweep and independent review remain pending for this slice.
 Regenerate with `python scripts/generate_powerful_lean.py --length 47
 --starts 180 --output <new-file>` and compare the output to the committed file.
+
+The length-46 follow-up checks 180 starts using the same generator. Lean 4.36.0
+accepted both declarations with standard axioms only. Full CI and independent
+review remain pending. Regenerate with length 46 and compare the output.
