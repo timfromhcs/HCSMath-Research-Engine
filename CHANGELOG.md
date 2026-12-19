@@ -8,6 +8,22 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.116 - 2026-12-19
+
+- **Deterministic offline observatory (Q-V12-11)**: `scripts/observatory.py` →
+  `web/observatory.html` built only from committed artefacts (data.json, freeze
+  v7 inventory + sha256, attempt ledger analytics). No wall clock, no network,
+  sorted maps → two builds are byte-identical; self-contained inline CSS; a11y
+  basics; honest wording ("counts are measurements, not proof claims"). 8 tests.
+- **Release gate enforced in the workflow (G13/G17/G27)**:
+  `auto-release.yml` now runs `scripts/release_gate.py --offline
+  --require-contract` before creating a release (clean tree, VERSION ==
+  pyproject, CHANGELOG entry, tag absent, self_audit 0/0, slice contract
+  `research/contracts/v<VERSION>.md`), on top of the CI-success assertion and the
+  `--target` pinning (F-H220). Job timeout added (20 min).
+- Slice contract `research/contracts/v0.6.116.md` (first release gated by the
+  new workflow step).
+
 ## v0.6.115 - 2026-12-18
 
 - **Freeze v7 (G9, Q-V12-9)**: the corpus inventory now pins **all 381 live

@@ -29,6 +29,7 @@ jobs:
   auto-release:
     name: Auto release if VERSION is new
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     if: >-
       github.event_name == 'workflow_dispatch' ||
       github.event.workflow_run.conclusion == 'success'
@@ -77,6 +78,14 @@ jobs:
                     -q ".[] | select(.headSha==\"$SHA\") | .conclusion" | head -1)"
           echo "CI conclusion for $SHA: '${CONCL:-<none>}'"
           test "$CONCL" = "success" || { echo "::error::CI for $SHA is '${CONCL:-none}', not success"; exit 1; }
+      - name: Release gate (fail-closed, G13/G17/G27)
+        if: steps.ver.outputs.exists == 'false'
+        run: |
+          # --offline skips the gh CI lookup because the previous step already
+          # asserted CI success for this exact SHA; the rest (clean tree,
+          # VERSION == pyproject, CHANGELOG entry, tag absent, self_audit 0/0,
+          # slice contract research/contracts/v<VERSION>.md) is enforced here.
+          python3 scripts/release_gate.py --offline --require-contract
       - name: Create release
         if: steps.ver.outputs.exists == 'false'
         env:
