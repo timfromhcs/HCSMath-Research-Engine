@@ -539,10 +539,10 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 
 | ID | Finding | Slice | State |
 |---|---|---|---|
-| Q-V12-54 | F-H688 release_gate bypass-by-flag (offline/no-assets indistinguishable from full pass; local-only tag check) | `scripts/release_gate.py` | open |
-| Q-V12-55 | F-H689 release_gate parsing weaknesses (pyproject section, changelog scope, self_audit ok type, porcelain, TOCTOU, missing tests) | `scripts/release_gate.py` + tests | open |
+| Q-V12-54 | F-H688 release_gate bypass-by-flag (offline/no-assets indistinguishable from full pass; local-only tag check) | `scripts/release_gate.py` | **done** (`6bba258`, 3 tests) |
+| Q-V12-55 | F-H689 release_gate parsing weaknesses (pyproject section, changelog scope, self_audit ok type, porcelain, TOCTOU, missing tests) | `scripts/release_gate.py` + tests | **done** (`6bba258`, 4 tests; porcelain-ignored left as documented non-goal) |
 | Q-V12-56 | F-H690 freshness remainder (header-date age, no-leading-pipe tables, code-fence tables, unbounded CLI, read errors) | `scripts/check_freshness.py` | open |
-| Q-V12-57 | F-H691 ci_ledger fail-open/injection (failed job fetch, timeouts, escaping, dedupe, statuses, timestamps) | `scripts/ci_ledger.py` | open |
+| Q-V12-57 | F-H691 ci_ledger fail-open/injection (failed job fetch, timeouts, escaping, dedupe, statuses, timestamps) | `scripts/ci_ledger.py` | **done** (`1a6656b`, 9 tests) |
 | Q-V12-58 | F-H680 docstrings restored | `lean/HCSMath/Erdos406*.lean` (comments only) | **done** (`be7119d`) |
 | Q-V12-59 | F-H682/F-H683 freshness watch list + date logic | `scripts/check_freshness.py` | **done** (`be7119d`) |
 | Q-V12-60 | F-H685..F-H687 WEB_RECHECK dated rows | `research/WEB_RECHECK_2026-12-18.md` | **done** (`be7119d`) |
