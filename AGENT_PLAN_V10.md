@@ -375,3 +375,23 @@ Until then, version claims stay at the actual released state; nothing in this pl
 - **Helper backlog:** new findings F-H466..F-H487 (hunts ~165-174,
   search/__init__/counterexample/z3backend) await Lead disposition;
   Q-V10-4 extended. No status upgrades.
+
+---
+
+## Status addendum 2026-12-19 (V11 transition; V10 retired)
+
+- **V11 supersedes V10** for all slices from 2026-12-18T18:30Z
+  (`AGENT_PLAN_V11.md`, Lead V11 key `E2D2…358D`). Main `61670ce8`,
+  `VERSION 0.7.10`, releases v0.7.0–v0.7.10 published, CI green
+  (`50535898443`, Auto Release `50536176242`). The V10 `ci_infra`
+  blocker is obsolete in the V11 mainline; do not push stale V10 commits
+  (local main is 26 ahead / 71 behind origin; V10 docs commits unpushed).
+- **Helper reports:** V15-R20 PASS WITH NOTES; V16 A01–A10 (comment 1211)
+  = A01–A08/A10 PASS WITH NOTES, A09 BLOCKED (duplicate DOM id `audit`
+  in `ui.py` misroutes clicks), A11–A14 pending follow-up fixes. V11 owns
+  dispositions; this session does not sign/implement V11 tasks.
+- **OQ-13 open:** only TimFromHCS can authorize the V11 key/queue in
+  plaintext; the V11 private key is not on this machine, so this V10
+  session cannot issue signed tasks. Draft queue
+  `docs/SHWTY_V11_20DAY_QUEUE_DRAFT.md` (W/T/C/O items, not issued) is
+  ready for V11/Tim. No V11 execution, no push/tag/release.

@@ -1864,3 +1864,18 @@ Current evidence is the checkpoint at the top of this file and the
   pending, blocker 7842561511); Q-V10-2 tag/release anomaly documented
   (v0.6.109 mis-pointed at `5a98f56`; v0.6.110/111 tags missing), no
   surgery. No release.
+## Addendum 2026-12-19 (V11 transition; V10 retired) CURRENT
+
+- V11 supersedes V10 from 2026-12-18T18:30Z (`AGENT_PLAN_V11.md`, Lead
+  V11 `E2D2…358D`). Main `61670ce8`, `VERSION 0.7.10`, releases
+  v0.7.0–v0.7.10, CI green (`50535898443` / Auto Release
+  `50536176242`). V10 `ci_infra` blocker obsolete on the V11 mainline;
+  local V10 docs commits are unpushed (26 ahead / 71 behind origin) and
+  must not be pushed.
+- Helper reports: V15-R20 PASS WITH NOTES; V16 A01–A10 (comment 1211)
+  = A01–A08/A10 PASS WITH NOTES, A09 BLOCKED (duplicate DOM id `audit`
+  in `ui.py`), A11–A14 pending fixes. V11 owns dispositions.
+- OQ-13 open: Tim plaintext authorization for the V11 key/queue; V11
+  private key not on this machine, so this V10 session cannot sign V11
+  tasks. Draft queue `docs/SHWTY_V11_20DAY_QUEUE_DRAFT.md` (not issued)
+  ready for V11/Tim. No V11 execution, no push/tag/release.
