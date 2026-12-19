@@ -172,7 +172,13 @@ jobs:
           START=$SECONDS
           for m in $MODULES; do
             echo "== build HCSMath.$m (t+$((SECONDS-START))s, free before:)"; free -m | sed -n '2p'
-            lake build "HCSMath.$m"
+            # GNU time reports peak RSS for the command, not concurrent total
+            # memory. Cache hits and dependency builds affect these numbers.
+            if [ -x /usr/bin/time ]; then
+              /usr/bin/time -f "HCSMATH_BUILD_PROFILE module=$m wall_s=%e peak_rss_kb=%M exit=%x" lake build "HCSMath.$m"
+            else
+              lake build "HCSMath.$m"
+            fi
           done
           echo "== sequential build finished in $((SECONDS-START))s"
           echo "== default target (must be a no-op if the list above is complete)"
@@ -238,3 +244,5 @@ jobs:
         run: python -m pip install ruff==0.16.9
       - name: ruff check (rules configured in pyproject.toml)
         run: python -m ruff check src scripts tests
+      - name: Shared repository checks
+        run: python scripts/check_change.py

@@ -94,6 +94,15 @@ positive and negative calibration fixtures exercise the checker. The checker
 never executes a proof or authenticates candidate extraction. See
 `research/REPLAY_EVALUATION.md` and `research/contracts/Q-V14-6-replay.md`.
 
+The follow-up also exposes shared checks through an opt-in Git hook and CI,
+records fidelity bridges, logs Linux build time and peak RSS, and adds a signed
+task template with acceptance criteria. See `docs/AGENT_CHECKS.md`. These
+checks do not establish mathematical equivalence or a safe CI parallelism.
+
+Candidate `319b94b` passed CI 50517480544 with 396 declarations in the full
+axiom sweep. The release gate passed offline. H14-7 was claimed in comment
+7871518221 and its report remains pending. H14-8 follows publication.
+
 Report in issue #1 using the existing identity protocol. SHWTY does not
 push, tag, release or change direction. The Lead records dispositions and
 must obtain independent review for its own work. The Lead continues work

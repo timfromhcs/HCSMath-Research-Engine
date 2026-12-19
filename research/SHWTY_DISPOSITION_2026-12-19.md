@@ -22,19 +22,21 @@ published assets remain unchanged. No legacy bypass was added.
 
 ## Information packets
 
-- 7871388180, [leanprof](https://github.com/lambdaclass/leanprof) — consider a
-  pinned, one-off Linux measurement before changing CI parallelism. Native
-  Windows compatibility and our pinned toolchain remain untested. No profiler
-  installation or recurring CI dependency in this release.
+- 7871388180, [leanprof](https://github.com/lambdaclass/leanprof) — add native
+  GNU time measurements to existing Linux build invocations. Consider a
+  pinned, one-off Linux profiler experiment before changing parallelism.
+  Native Windows compatibility and the pinned toolchain remain untested.
 - 7871394601, [portable hooks](https://vercel.com/changelog/agent-plugins-1-1-brings-portable-hooks-to-agents)
-  — retain repository checks as the shared authority. Defer client-specific
-  hooks until compatibility is demonstrated.
+  — expose the same repository checks to CI and an opt-in Git hook. Defer
+  client-specific plugin packaging until compatibility is demonstrated.
 - 7871402534, [HorizonMath](https://github.com/ewang26/HorizonMath) — adopt the
-  design principle of replayable evaluation as a future slice. No code or
-  dataset imported and no paid model calls. License remains unverified.
+  design principle of replayable evaluation with synthetic calibration
+  fixtures. No code or dataset imported and no paid model calls. License
+  remains unverified.
 - 7871405062, [Alpöge audit](https://dlgt.io/blog/alpoge-claude-obfuscated-lean-audit)
   — require explicit fidelity evidence for intended-problem claims. Existing
-  G24 records remain the starting point. The article's counts are reported
-  claims and have not been independently reproduced here.
+  registered bridge records make scope and review explicit. The article's
+  counts are reported claims and have not been independently reproduced here.
 - 7871411156, [agent-spec](https://github.com/ZhangHanDong/agent-spec) — adopt
-  observable acceptance criteria in new signed tasks. No Rust runner dependency.
+  observable acceptance criteria in new signed tasks using the task template.
+  No Rust runner dependency.
