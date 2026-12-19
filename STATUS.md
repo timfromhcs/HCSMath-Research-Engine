@@ -1897,3 +1897,16 @@ Current evidence is the checkpoint at the top of this file and the
   Q-V13-5 (Lean 4.37.1 spike), then the V12 queue (Q-V12-13…35). Endless loop
   continues without waiting for pings; the 2-minute ping stays backup-only.
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-19 (v0.7.4 prep: attestation v4.2.2; SHWTY v0.7.2 final received) CURRENT
+
+- **SHWTY Q-V13-7:** final report on v0.7.2 received in issue #1
+  (2026-12-19T08:07Z, encrypted to the Lead-V11 key — payload not decryptable
+  in this session; claim + v0.7.3-audit claim are visible). No blocker is
+  visible from the v0.7.2 verification defects F-H222/F-H223, both fixed in
+  v0.7.3. Audit of v0.7.3 remains requested.
+- **Q-V13-2 (this slice):** `actions/attest-build-provenance` v2 -> v4.2.2 in
+  all 4 attestation steps. Pin `4d101475d8b20a2381f78447822ac1eab6504dd8`
+  resolved as the v4.2.2 commit SHA via the GitHub API (tag refs return
+  commit objects). Inputs/permissions unchanged; this release is the rehearsal.
+- Keine v1.0.0/v2.0.0/Preis-Claims.

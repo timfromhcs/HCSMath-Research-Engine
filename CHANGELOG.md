@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.4 - 2026-12-19
+
+- **Q-V13-2**: attestation action upgraded v2 -> v4.2.2
+  (`actions/attest-build-provenance@4d101475…`, SHA verified via the GitHub
+  API 2026-12-19) in all four attestation steps (packaging wheel/windows,
+  auto-release wheel/windows). Same inputs/permissions; rehearsed by this
+  release (`verify_release.py` must pass on the v4 provenance).
+
 ## v0.7.3 - 2026-12-19
 
 - **F-H222**: the wheel/sdist built and uploaded by `auto-release.yml` now

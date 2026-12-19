@@ -128,7 +128,7 @@ jobs:
           python3 scripts/checksums.py --verify dist-release/SHA256SUMS.txt
       - name: Attest wheel/sdist build provenance (SLSA)
         if: steps.ver.outputs.exists == 'false'
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist-release/*.whl
@@ -209,7 +209,7 @@ jobs:
           python scripts/checksums.py --verify dist-windows-assets/SHA256SUMS-windows.txt --strict
           Copy-Item dist-windows-assets/SHA256SUMS-windows.txt dist-installer/
       - name: Attest Windows EXE/installer build provenance (SLSA)
-        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
         with:
           subject-path: |
             dist-exe/HCSMath.exe
