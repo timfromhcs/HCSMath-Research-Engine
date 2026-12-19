@@ -47,6 +47,28 @@ class TestZ3Backend(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.search("for all natural n, n = n", bound=5000)
 
+    def test_timeout_bounds(self):
+        for timeout in (0, -1, 60001, True, 1.5):
+            with self.subTest(timeout=timeout), self.assertRaises(ValueError):
+                self.search("for all natural n, n = n", timeout_ms=timeout)
+            response = handle_request({"method": "counterexample_search_z3", "params": {
+                "statement": "for all natural n, n = n", "timeout_ms": timeout}}, TheoremDB())
+            self.assertIn("error", response)
+        self.assertEqual(self.search("for all natural n, n = n", timeout_ms=1000).status,
+                         "none_within_bound")
+
+    def test_literal_exponents_and_reject_variable_exponents(self):
+        from hcsmath.ast_nodes import BinOp, Eq, ForAll, NatLit, Var
+        from hcsmath.z3backend import z3_counterexample_search
+        n = Var("n")
+        for exponent, expected in ((0, 1), (2, 4), (3, 8)):
+            stmt = Eq(BinOp("^", NatLit(2), NatLit(exponent)), NatLit(expected))
+            self.assertEqual(z3_counterexample_search(stmt).status, "none_within_bound")
+        for exponent in (n, NatLit(33)):
+            stmt = ForAll("n", Eq(BinOp("^", NatLit(2), exponent), NatLit(1)))
+            with self.assertRaises(ValueError):
+                z3_counterexample_search(stmt)
+
     def test_via_api_tool(self):
         db = TheoremDB()
         r = handle_request({"method": "counterexample_search_z3", "params": {

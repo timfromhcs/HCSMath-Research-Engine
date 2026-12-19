@@ -85,7 +85,7 @@ def _counterexample_search_z3(params: dict, db: TheoremDB) -> dict:
         result = z3_counterexample_search(
             _parse_statement(params), bound=bound,
             seed=int(params.get("seed", 0)),
-            timeout_ms=int(params.get("timeout_ms", 10000)))
+            timeout_ms=params.get("timeout_ms", 10000))
     except ImportError as e:
         raise ValueError(str(e)) from e
     return {**asdict(result),

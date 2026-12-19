@@ -19,6 +19,8 @@ from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
 from .counterexample import evaluate
 
 MAX_BOUND = 1000
+MAX_TIMEOUT_MS = 60000
+MAX_LITERAL_EXPONENT = 32
 
 
 @dataclass
@@ -48,14 +50,22 @@ def _encode(z3, node, env: dict, bound: int, bound_vars: set):
     if isinstance(node, (NatLit, IntLit)):
         return z3.IntVal(node.value)
     if isinstance(node, BinOp):
+        if node.op == "^":
+            if not isinstance(node.right, (NatLit, IntLit)) or not (
+                0 <= node.right.value <= MAX_LITERAL_EXPONENT
+            ):
+                raise ValueError(f"Z3 exponent must be a literal in 0..{MAX_LITERAL_EXPONENT}")
+            base = _encode(z3, node.left, env, bound, bound_vars)
+            result = z3.IntVal(1)
+            for _ in range(node.right.value):
+                result = result * base
+            return result
         a = _encode(z3, node.left, env, bound, bound_vars)
         b = _encode(z3, node.right, env, bound, bound_vars)
         if node.op == "+":
             return a + b
         if node.op == "*":
             return a * b
-        if node.op == "^":
-            return a ** b if b >= 0 else a  # negative exponent: unsupported below
         if node.op == "-":  # Nat truncated subtraction, not Int subtraction
             return z3.If(a >= b, a - b, 0)
     if isinstance(node, Eq):
@@ -110,6 +120,8 @@ def z3_counterexample_search(stmt: Node, bound: int = 50, seed: int = 0,
     z3 = _import_z3()
     if bound < 0 or bound > MAX_BOUND:
         raise ValueError(f"bound must be 0..{MAX_BOUND}")
+    if type(timeout_ms) is not int or not 1 <= timeout_ms <= MAX_TIMEOUT_MS:
+        raise ValueError(f"timeout_ms must be an integer in 1..{MAX_TIMEOUT_MS}")
     # F-H658: the Z3 path must apply the same fail-closed guards as the Python
     # engine. Without them an expression root (Var/BinOp/NatLit) reached
     # z3.Not(formula) as an Int term, and Prop-in-expression positions were
@@ -130,7 +142,7 @@ def z3_counterexample_search(stmt: Node, bound: int = 50, seed: int = 0,
     bound_vars: set[str] = set()
     formula = _encode(z3, target, env, bound, bound_vars)
     solver = z3.Solver()
-    solver.set("timeout", int(timeout_ms))
+    solver.set("timeout", timeout_ms)
     try:
         solver.set("random_seed", int(seed))
     except Exception:

@@ -58,3 +58,11 @@ identity `parityPrefix k (n + 2 ^ k * m) = parityPrefix k n` in Lean 4.36.0.
 The proof also checks the one-step shift identity and a counterexample to
 extending parity agreement past the first step. The full Collatz conjecture
 remains unverified. Full CI and independent review are pending.
+
+## V15-R05 hardening checkpoint
+
+SHWTY's audit found an unbounded timeout parameter and an unsupported
+symbolic-exponent path. The backend now accepts integer timeouts from 1 to
+60000 ms and encodes only literal exponents from 0 to 32 using integer
+multiplication. Other exponents fail closed. Local Z3 tests cover the limits
+and API rejection. Full CI and independent review remain pending.
