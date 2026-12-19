@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.10 - 2026-12-19
+
+- Validate tool arguments against the advertised registry schemas before dispatch.
+- Bound tool timeouts and tactic search budgets, and reject non-finite numbers.
+- Cover invalid arguments and side-effect prevention across RPC and MCP.
+
 ## v0.7.9 - 2026-12-19
 
 - Add bounded loopback HTTP and MCP transport handling, with recovery tests.

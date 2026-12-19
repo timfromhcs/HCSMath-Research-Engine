@@ -1,0 +1,30 @@
+{
+  "command": "python scripts/benchmark_engine.py --runs 100 --startup-runs 5",
+  "limitations": "Single Windows workstation, one warmup per measurement. Startup samples include process launch and doctor execution.",
+  "measurements": {
+    "counterexample_bound_20": {
+      "median_ms": 0.0855,
+      "p95_ms": 0.1033,
+      "runs": 100
+    },
+    "parse_render": {
+      "median_ms": 0.0592,
+      "p95_ms": 0.07,
+      "runs": 100
+    },
+    "process_startup": {
+      "median_ms": 88.0223,
+      "p95_ms": 91.2083,
+      "runs": 5
+    },
+    "tool_definitions": {
+      "median_ms": 0.0027,
+      "p95_ms": 0.0028,
+      "runs": 100
+    }
+  },
+  "platform": "Windows-11-10.0.26300-SP0",
+  "python": "3.14.6",
+  "revision": "52d224a707edefc750152d8364ae713661dc58ec",
+  "schema": 1
+}

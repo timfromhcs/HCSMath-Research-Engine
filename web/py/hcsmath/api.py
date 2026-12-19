@@ -18,6 +18,7 @@ from .fidelity import check_fidelity
 from .kernel import axiom_audit, kernel_check
 from .translator import parse_lean, parse_natural_language, to_lean
 from .transport import MAX_REQUEST_BYTES
+from .tool_schema import validate_arguments
 from .ui import render_index_html
 
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
@@ -162,6 +163,7 @@ def _schema(properties: dict, required: tuple = ()) -> dict:
 
 
 _STR = {"type": "string"}
+_TIMEOUT = {"type": "number", "minimum": 0.001, "maximum": 600}
 def _ingest_conjecture_tool(params: dict, db: TheoremDB) -> dict:
     from .ingest import ingest_lean_conjecture, store_in_db
     target = ingest_lean_conjecture(
@@ -215,27 +217,28 @@ TOOL_REGISTRY = {
                                 "bound": {"type": "integer", "minimum": 0,
                                           "maximum": 1000},
                                 "seed": {"type": "integer"},
-                                "timeout_ms": {"type": "integer"}},
+                                "timeout_ms": {"type": "integer", "minimum": 1,
+                                               "maximum": 60000}},
                                ("statement",))},
     "kernel_check": {
         "handler": _kernel_check, "read_only": False,
         "description": "Run the Lean kernel on candidate source; returns evidence only, never formally_verified.",
         "inputSchema": _schema({"source": _STR,
-                                "timeout_s": {"type": "number"}},
+                                "timeout_s": _TIMEOUT},
                                ("source",))},
     "repl_probe": {
         "handler": _repl_probe, "read_only": False,
         "description": "Exploratory Lean REPL command-mode probe (evidence only; never formally_verified). Requires a REPL built against this toolchain.",
         "inputSchema": _schema({"commands": {"type": "array",
                                               "items": {"type": "string"}},
-                                "timeout_s": {"type": "number"}},
+                                "timeout_s": _TIMEOUT},
                                ("commands",))},
     "llm_propose": {
         "handler": _llm_propose, "read_only": False,
         "description": "Ask a LOCAL loopback LLM endpoint for tactic/counterexample proposals. Untrusted: returned as proposal_unverified, never a proof.",
         "inputSchema": _schema({"statement": _STR,
                                 "mode": {"enum": ["tactics", "counterexample"]},
-                                "timeout_s": {"type": "number"}},
+                                "timeout_s": _TIMEOUT},
                                ("statement",))},
     "repl_search": {
         "handler": _repl_search, "read_only": False,
@@ -243,15 +246,15 @@ TOOL_REGISTRY = {
         "inputSchema": _schema({"theorem": _STR,
                                 "ladder": {"type": "array",
                                            "items": {"type": "string"}},
-                                "max_depth": {"type": "integer"},
-                                "budget": {"type": "integer"},
-                                "timeout_s": {"type": "number"}},
+                                "max_depth": {"type": "integer", "minimum": 1, "maximum": 2},
+                                "budget": {"type": "integer", "minimum": 1, "maximum": 256},
+                                "timeout_s": _TIMEOUT},
                                ("theorem",))},
     "axiom_audit": {
         "handler": _axiom_audit, "read_only": False,
         "description": "Kernel-check plus #print axioms parse for one theorem; evidence only.",
         "inputSchema": _schema({"source": _STR, "theorem_name": _STR,
-                                "timeout_s": {"type": "number"}},
+                                "timeout_s": _TIMEOUT},
                                ("source", "theorem_name"))},
     "ingest_conjecture": {
         "handler": _ingest_conjecture_tool, "read_only": False,
@@ -259,7 +262,7 @@ TOOL_REGISTRY = {
         "inputSchema": _schema({"title": _STR, "lean_source": _STR,
                                 "source_url": _STR, "date_checked": _STR,
                                 "origin": {"enum": ["formal_conjectures", "sorrydb", "compfiles", "manual"]},
-                                "proposition_text": _STR},
+                                "proposition_text": _STR, "store": {"type": "boolean"}},
                                ("title", "lean_source", "source_url", "date_checked"))},
 }
 
@@ -278,7 +281,8 @@ def call_tool(name: str, params: dict, db: TheoremDB) -> dict:
     meta = TOOL_REGISTRY.get(name) or (_ for _ in ()).throw(
         ValueError(f"unknown tool {name!r}"))
     try:
-        return meta["handler"](params or {}, db)
+        validate_arguments(params, meta["inputSchema"])
+        return meta["handler"](params, db)
     except RecursionError as e:
         # F-H27: deep untrusted input must not surface an uncaught
         # RecursionError through the JSON-RPC/MCP boundary.
@@ -301,15 +305,20 @@ def _verify_statement(params: dict) -> dict:
 def handle_request(request: dict, db: TheoremDB | None = None) -> dict:
     """JSON-RPC 2.0 style dispatch. Methods: the tool names in TOOLS,
     ``tools/list``, and ``tools/call`` with params {name, arguments}."""
+    if not isinstance(request, dict):
+        return {"jsonrpc": "2.0", "id": None,
+                "error": {"code": -32600, "message": "request must be an object"}}
     db = db or TheoremDB()
     rid = request.get("id")
     try:
-        method, params = request.get("method", ""), request.get("params") or {}
+        method, params = request.get("method", ""), request.get("params", {})
+        if not isinstance(params, dict):
+            raise ValueError("params must be an object")
         if method == "tools/list":
             result = {"tools": tool_definitions()}
         else:
             if method == "tools/call":
-                method, params = params.get("name", ""), params.get("arguments") or {}
+                method, params = params.get("name", ""), params.get("arguments", {})
             if method not in TOOL_REGISTRY:
                 return {"jsonrpc": "2.0", "id": rid,
                         "error": {"code": -32601, "message": f"unknown method {method!r}"}}

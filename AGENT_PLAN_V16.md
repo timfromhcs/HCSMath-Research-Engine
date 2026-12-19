@@ -22,6 +22,7 @@ been demonstrated. No milestone date or mathematical breakthrough is promised.
 | V16-4 | Measure startup, parsing, search and build costs. Optimize only measured bottlenecks. | Repeatable benchmark command, before/after runs and correctness tests. Report cold and warm runs separately. |
 | V16-5 | Shorten delivery feedback with trusted caches and release preflight automation. Retain the full exact-commit build, axiom sweep, artifact verification and release gate. | CI timing comparison, cache invalidation tests, release dry-run and rollback procedure. |
 | V16-6 | Cut a patch release after the preceding gates pass. | Version and changelog synchronized, clean tree, exact-commit green CI, slice contract and release gate pass, complete assets and verified attestations. |
+| V16-6b | Enforce the advertised tool schemas before dispatch and bound expensive requests. | Invalid inputs fail before side effects through CLI, HTTP and MCP; full suite and exact-commit CI pass. |
 | V16-7 | Resume source-faithful research using the improved agent workflow. Integrate reviewed R06/R07 and continue the V15-R queue as capacity allows. | Independent review, exact statements, kernel and axiom evidence, bounded attempts and reproducible reports. |
 
 ## Horizon to 6.0.0
