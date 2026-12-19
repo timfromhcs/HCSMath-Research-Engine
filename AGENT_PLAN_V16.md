@@ -12,6 +12,10 @@ waves below. Existing proof evidence and independent review remain intact.
 Resume research once the interfaces, resource limits and build gates have
 been demonstrated. No milestone date or mathematical breakthrough is promised.
 
+SHWTY's bounded, audit-only work is listed in
+[the V16 audit queue](docs/SHWTY_V16_AUDIT_QUEUE.md). Independent review is
+pending until a signed report identifies the exact revision and evidence.
+
 ## Execution order
 
 | Slice | Work | Acceptance evidence |
