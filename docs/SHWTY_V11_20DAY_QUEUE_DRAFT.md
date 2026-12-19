@@ -31,7 +31,7 @@ queue explicitly grants a sandbox/read-only exception (OQ-7).
 
 | ID | Scope | Exit criteria | Dependency |
 |---|---|---|---|
-| T01 | V16 A09 fix: duplicate DOM id `audit` in `src/hcsmath/ui.py` (section vs button) | Unique IDs; click no longer cross-fires; regression test; UI smoke | A09 report (1211) |
+| T01 | V16 A09 fix: duplicate DOM id `audit` in `src/hcsmath/ui.py` (section line 104 vs button line 108; listener line 199 binds the section). Draft recommendation: rename the button id to `audit-btn` and update the listener, add a unique-id regression test (no duplicate ids; button listener targets the button), then UI smoke | Unique IDs; click no longer cross-fires; regression test; UI smoke | A09 report (1211) |
 | T02 | V16 A11–A14 rechecks at follow-up SHA | Per-finding disposition; unresolved cases listed | A09/A10 fixes |
 | T03 | F-H652–F-H658 implementations (translator round-trip, identifier/domain, LaTeX tokens, counterexample warnings/accounting, Z3 AST) | Existing V11 queue status; tests green | V11 queue |
 | T04 | Erdos #406/#137/#373/#1004 Tier-1 sub-lemma sprint (next feasible cases) | Fidelity + scope + kernel + sweep + audit per lemma; no prize upgrade | W08 |
