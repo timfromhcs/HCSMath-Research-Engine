@@ -1951,3 +1951,16 @@ Current evidence is the checkpoint at the top of this file and the
   to the publish job's expected 7-asset set. EXE-bundle SBOM explicitly out
   of scope (opaque PyInstaller bundle; wheel inventory is the honest scope).
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-19 (v0.7.7 RELEASED + SBOM verified; Q-V13-4 done) CURRENT
+
+- **v0.7.7 published** (tag -> `1bf407e`): CI `50471042574`, Auto Release
+  `50472109575` all success. `verify_release.py v0.7.7` exit 0 — 7 assets,
+  SBOM attestation OK. Q-V13-4 done. Receipt
+  `research/RELEASE_v0.7.7_2026-12-19.md`.
+- **Next (endless loop, ping = backup only):** Q-V13-5 Lean 4.37.1/Mathlib
+  v4.37.0 spike on a branch (full build + sweep + leanchecker replay +
+  capacity re-measure; adopt/reject recorded), Q-V13-6 V12 queue
+  (Q-V12-13…35, 49–53; category-B choice OQ-14/15), Q-V13-7 SHWTY audit
+  (pending their report), immutable-releases toggle (human decision).
+- Keine v1.0.0/v2.0.0/Preis-Claims.
