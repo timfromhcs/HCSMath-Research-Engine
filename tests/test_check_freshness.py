@@ -84,5 +84,34 @@ class RowFreshness(unittest.TestCase):
             self.assertEqual([], failures)
 
 
+class FreshnessHardening(unittest.TestCase):
+    """F-H682/F-H690 (SHWTY T5/T7): future dates, timestamps, heading dates."""
+
+    def test_future_date_is_rejected(self) -> None:
+        with tempfile.TemporaryDirectory() as d:
+            root = Path(d)
+            write(root, "PRIZE_TRACKER.md", "checked 2027-01-01\n")
+            failures, _ = check_freshness.run(root, TODAY, 14, False,
+                                             watched=["PRIZE_TRACKER.md"])
+            self.assertTrue(any("future" in f for f in failures), failures)
+
+    def test_timestamp_counts_as_date(self) -> None:
+        self.assertTrue(check_freshness.has_valid_date("edited 2026-12-17T11:26:56Z"))
+
+    def test_invalid_calendar_date_does_not_count(self) -> None:
+        self.assertFalse(check_freshness.has_valid_date("2026-13-40"))
+
+    def test_invalid_date_row_is_undated(self) -> None:
+        text = "| A | B |\n|---|---|\n| x | 2026-13-40 |\n"
+        self.assertEqual([3], check_freshness.undated_rows(text))
+
+    def test_section_heading_date_exempts_table(self) -> None:
+        text = "### 2026-12-18T20:00Z — run\n\n| A | B |\n|---|---|\n| x | y |\n"
+        self.assertEqual([], check_freshness.undated_rows(text))
+
+    def test_default_watchlist_includes_web_rechecks(self) -> None:
+        self.assertTrue(any("WEB_RECHECK" in pat for pat in check_freshness.WATCHED_GLOBS))
+
+
 if __name__ == "__main__":
     unittest.main()

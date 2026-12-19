@@ -335,6 +335,8 @@ theorem erdos406_le_88 :
     | 88 => decide
     | _ + 89 => exfalso; omega
 
+/-- n ≤ 104 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_104 :
     ∀ n, n ≤ 104 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -360,6 +362,8 @@ theorem erdos406_le_104 :
     | 104 => decide
     | _ + 105 => exfalso; omega
 
+/-- n ≤ 120 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_120 :
     ∀ n, n ≤ 120 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -385,6 +389,8 @@ theorem erdos406_le_120 :
     | 120 => decide
     | _ + 121 => exfalso; omega
 
+/-- n ≤ 144 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_144 :
     ∀ n, n ≤ 144 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -418,6 +424,8 @@ theorem erdos406_le_144 :
     | 144 => decide
     | _ + 145 => exfalso; omega
 
+/-- n ≤ 168 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_168 :
     ∀ n, n ≤ 168 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -451,6 +459,8 @@ theorem erdos406_le_168 :
     | 168 => decide
     | _ + 169 => exfalso; omega
 
+/-- n ≤ 192 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_192 :
     ∀ n, n ≤ 192 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -484,6 +494,8 @@ theorem erdos406_le_192 :
     | 192 => decide
     | _ + 193 => exfalso; omega
 
+/-- n ≤ 216 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_216 :
     ∀ n, n ≤ 216 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -517,6 +529,8 @@ theorem erdos406_le_216 :
     | 216 => decide
     | _ + 217 => exfalso; omega
 
+/-- n ≤ 240 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_240 :
     ∀ n, n ≤ 240 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -550,6 +564,8 @@ theorem erdos406_le_240 :
     | 240 => decide
     | _ + 241 => exfalso; omega
 
+/-- n ≤ 264 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_264 :
     ∀ n, n ≤ 264 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -583,6 +599,8 @@ theorem erdos406_le_264 :
     | 264 => decide
     | _ + 265 => exfalso; omega
 
+/-- n ≤ 288 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_288 :
     ∀ n, n ≤ 288 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -616,6 +634,8 @@ theorem erdos406_le_288 :
     | 288 => decide
     | _ + 289 => exfalso; omega
 
+/-- n ≤ 312 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_312 :
     ∀ n, n ≤ 312 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -649,6 +669,8 @@ theorem erdos406_le_312 :
     | 312 => decide
     | _ + 313 => exfalso; omega
 
+/-- n ≤ 336 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_336 :
     ∀ n, n ≤ 336 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -682,6 +704,8 @@ theorem erdos406_le_336 :
     | 336 => decide
     | _ + 337 => exfalso; omega
 
+/-- n ≤ 360 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_360 :
     ∀ n, n ≤ 360 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -715,6 +739,8 @@ theorem erdos406_le_360 :
     | 360 => decide
     | _ + 361 => exfalso; omega
 
+/-- n ≤ 384 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_384 :
     ∀ n, n ≤ 384 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -748,6 +774,8 @@ theorem erdos406_le_384 :
     | 384 => decide
     | _ + 385 => exfalso; omega
 
+/-- n ≤ 408 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_408 :
     ∀ n, n ≤ 408 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -781,6 +809,8 @@ theorem erdos406_le_408 :
     | 408 => decide
     | _ + 409 => exfalso; omega
 
+/-- n ≤ 432 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_432 :
     ∀ n, n ≤ 432 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -814,6 +844,8 @@ theorem erdos406_le_432 :
     | 432 => decide
     | _ + 433 => exfalso; omega
 
+/-- n ≤ 456 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_456 :
     ∀ n, n ≤ 456 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -847,6 +879,8 @@ theorem erdos406_le_456 :
     | 456 => decide
     | _ + 457 => exfalso; omega
 
+/-- n ≤ 480 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_480 :
     ∀ n, n ≤ 480 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn

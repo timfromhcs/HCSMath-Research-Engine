@@ -20,6 +20,8 @@ set_option maxRecDepth 100000
 set_option exponentiation.threshold 100000
 set_option maxHeartbeats 1000000
 
+/-- n ≤ 696 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_696 :
     ∀ n, n ≤ 696 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -53,6 +55,8 @@ theorem erdos406_le_696 :
     | 696 => decide
     | _ + 697 => exfalso; omega
 
+/-- n ≤ 720 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_720 :
     ∀ n, n ≤ 720 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -86,6 +90,8 @@ theorem erdos406_le_720 :
     | 720 => decide
     | _ + 721 => exfalso; omega
 
+/-- n ≤ 744 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_744 :
     ∀ n, n ≤ 744 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -119,6 +125,8 @@ theorem erdos406_le_744 :
     | 744 => decide
     | _ + 745 => exfalso; omega
 
+/-- n ≤ 768 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_768 :
     ∀ n, n ≤ 768 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -152,6 +160,8 @@ theorem erdos406_le_768 :
     | 768 => decide
     | _ + 769 => exfalso; omega
 
+/-- n ≤ 792 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_792 :
     ∀ n, n ≤ 792 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -185,6 +195,8 @@ theorem erdos406_le_792 :
     | 792 => decide
     | _ + 793 => exfalso; omega
 
+/-- n ≤ 816 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_816 :
     ∀ n, n ≤ 816 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -218,6 +230,8 @@ theorem erdos406_le_816 :
     | 816 => decide
     | _ + 817 => exfalso; omega
 
+/-- n ≤ 840 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_840 :
     ∀ n, n ≤ 840 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn

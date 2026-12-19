@@ -30,17 +30,46 @@ WATCHED = [
     "research/PRIZE_TRACKER_DATA.md",
     "research/OPEN_PROBLEMS_DATA.md",
 ]
+# F-H682 (SHWTY T5/T7): the dated web re-checks and the CI timing ledger go
+# stale silently if they are not watched.
+WATCHED_GLOBS = [
+    "research/WEB_RECHECK_*.md",
+    "research/CI_TIMING_LEDGER.md",
+]
 
-ISO_RE = re.compile(r"\b(20\d{2}-\d{2}-\d{2})\b")
+ISO_RE = re.compile(r"(?<!\d)(20\d{2}-\d{2}-\d{2})(?!\d)")
+# timestamps like 2026-12-17T11:26:56Z contain a valid date followed by 'T'
+ISO_TS_RE = re.compile(r"(?<!\d)(20\d{2}-\d{2}-\d{2})[T ]")
+
+
+def _valid_date(token: str) -> dt.date | None:
+    try:
+        return dt.date.fromisoformat(token)
+    except ValueError:
+        return None
+
+
+def has_valid_date(text: str) -> bool:
+    """True if the text contains a *valid* ISO date or timestamp."""
+    for m in ISO_RE.finditer(text):
+        if _valid_date(m.group(1)):
+            return True
+    for m in ISO_TS_RE.finditer(text):
+        if _valid_date(m.group(1)):
+            return True
+    return False
 
 
 def iso_dates(text: str) -> list[dt.date]:
     out = []
     for m in ISO_RE.finditer(text):
-        try:
-            out.append(dt.date.fromisoformat(m.group(1)))
-        except ValueError:
-            continue
+        d = _valid_date(m.group(1))
+        if d:
+            out.append(d)
+    for m in ISO_TS_RE.finditer(text):
+        d = _valid_date(m.group(1))
+        if d and d not in out:
+            out.append(d)
     return out
 
 
@@ -56,8 +85,16 @@ def undated_rows(text: str) -> list[int]:
     lines = text.splitlines()
     bad = []
     header_has_date = False
+    section_date = False
     for i, line in enumerate(lines):
         stripped = line.strip()
+        # A markdown heading that carries a valid date dates the section (and
+        # therefore its tables): the CI timing ledger uses "### 2026-12-18T…"
+        # headings above undated rows.
+        if stripped.startswith("#"):
+            section_date = has_valid_date(stripped)
+            header_has_date = False
+            continue
         if not stripped.startswith("|"):
             header_has_date = False
             continue
@@ -66,11 +103,11 @@ def undated_rows(text: str) -> list[int]:
         nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
         is_header = nxt.startswith("|") and set(nxt) <= set("|-: ")
         if is_header:
-            header_has_date = bool(ISO_RE.search(stripped))
+            header_has_date = has_valid_date(stripped) or section_date
             continue  # header row itself is not a claim
         if header_has_date:
             continue
-        if not ISO_RE.search(stripped):
+        if not has_valid_date(stripped):
             bad.append(i + 1)
     return bad
 
@@ -85,18 +122,35 @@ def check_file(path: Path, today: dt.date, max_age: int) -> tuple[list[str], lis
         failures.append(f"{path}: no ISO date at all")
     else:
         newest = max(dates)
-        if (today - newest).days > max_age:
+        if (newest - today).days > 1:
+            # F-H690: a future date (typo or placeholder) must not pass as fresh.
+            failures.append(
+                f"{path}: newest date {newest} is in the future (today {today})")
+        elif (today - newest).days > max_age:
             failures.append(
                 f"{path}: newest date {newest} is {(today - newest).days} days old "
                 f"(max {max_age})")
     return failures, undated_rows(text)
 
 
+def _resolve_watched(root: Path, watched: list[str] | None) -> list[str]:
+    if watched is not None:
+        return list(watched)
+    files = list(WATCHED)
+    for pattern in WATCHED_GLOBS:
+        matches = sorted(str(p.relative_to(root)).replace("\\", "/")
+                         for p in root.glob(pattern))
+        if not matches:
+            files.append(pattern)  # missing pattern -> reported as missing
+        files.extend(matches)
+    return files
+
+
 def run(root: Path, today: dt.date, max_age: int, strict_rows: bool,
         watched: list[str] | None = None) -> tuple[list[str], list[str]]:
     failures: list[str] = []
     warnings: list[str] = []
-    for rel in (watched or WATCHED):
+    for rel in _resolve_watched(root, watched):
         f, rows = check_file(root / rel, today, max_age)
         failures.extend(f)
         for ln in rows:

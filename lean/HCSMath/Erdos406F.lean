@@ -20,6 +20,8 @@ set_option maxRecDepth 100000
 set_option exponentiation.threshold 100000
 set_option maxHeartbeats 1000000
 
+/-- n ≤ 1128 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_1128 :
     ∀ n, n ≤ 1128 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -53,6 +55,8 @@ theorem erdos406_le_1128 :
     | 1128 => decide
     | _ + 1129 => exfalso; omega
 
+/-- n ≤ 1152 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_1152 :
     ∀ n, n ≤ 1152 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn

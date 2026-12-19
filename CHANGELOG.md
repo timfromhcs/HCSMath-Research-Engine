@@ -8,6 +8,25 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.117 - 2026-12-19
+
+- **Release-gate step order fixed**: `auto-release.yml` now runs the fail-closed
+  `release_gate.py --offline --require-contract` **before** `release-notes.md`
+  is generated. The first v0.6.116 attempt failed there (the notes file made the
+  worktree dirty); the gate worked as designed and blocked the release — the step
+  order was the bug.
+- **F-H680 (SHWTY T6)**: the 45 per-theorem docstrings lost in the 2026-12-18
+  Erdos406 split are restored from the pre-split file (`f0a8f92`); comments only,
+  statements/proofs untouched (verified byte-identical by the helper's audit;
+  83/83 statements equal pre/post).
+- **Freshness hardening (SHWTY T5/T7, F-H682/F-H683/F-H685..F-H687)**:
+  `check_freshness.py` now watches `research/WEB_RECHECK_*.md` and
+  `research/CI_TIMING_LEDGER.md`, rejects future dates, accepts ISO timestamps,
+  recognises dated section headings, and validates calendar dates strictly
+  (`2026-13-40` no longer counts as dated). The WEB_RECHECK open-questions table
+  and the undated prose bullets carry dates; `--strict-rows` is green repo-wide.
+  +6 tests.
+
 ## v0.6.116 - 2026-12-19
 
 - **Deterministic offline observatory (Q-V12-11)**: `scripts/observatory.py` →

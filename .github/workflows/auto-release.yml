@@ -60,6 +60,16 @@ jobs:
           else
             echo "exists=false" >> "$GITHUB_OUTPUT"
           fi
+      - name: Release gate (fail-closed, G13/G17/G27)
+        if: steps.ver.outputs.exists == 'false'
+        run: |
+          # Must run BEFORE release notes are written: release-notes.md is an
+          # untracked file in the worktree and the gate requires a clean tree
+          # (the first v0.6.116 attempt failed exactly there).
+          # --offline skips the gh CI lookup because the CI assertion step below
+          # checks it; clean tree, VERSION == pyproject, CHANGELOG entry, tag
+          # absent, self_audit 0/0 and the slice contract are enforced here.
+          python3 scripts/release_gate.py --offline --require-contract
       - name: Generate release notes
         if: steps.ver.outputs.exists == 'false'
         run: |
@@ -78,14 +88,6 @@ jobs:
                     -q ".[] | select(.headSha==\"$SHA\") | .conclusion" | head -1)"
           echo "CI conclusion for $SHA: '${CONCL:-<none>}'"
           test "$CONCL" = "success" || { echo "::error::CI for $SHA is '${CONCL:-none}', not success"; exit 1; }
-      - name: Release gate (fail-closed, G13/G17/G27)
-        if: steps.ver.outputs.exists == 'false'
-        run: |
-          # --offline skips the gh CI lookup because the previous step already
-          # asserted CI success for this exact SHA; the rest (clean tree,
-          # VERSION == pyproject, CHANGELOG entry, tag absent, self_audit 0/0,
-          # slice contract research/contracts/v<VERSION>.md) is enforced here.
-          python3 scripts/release_gate.py --offline --require-contract
       - name: Create release
         if: steps.ver.outputs.exists == 'false'
         env:

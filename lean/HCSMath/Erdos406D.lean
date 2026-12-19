@@ -20,6 +20,8 @@ set_option maxRecDepth 100000
 set_option exponentiation.threshold 100000
 set_option maxHeartbeats 1000000
 
+/-- n ≤ 864 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_864 :
     ∀ n, n ≤ 864 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -53,6 +55,8 @@ theorem erdos406_le_864 :
     | 864 => decide
     | _ + 865 => exfalso; omega
 
+/-- n ≤ 888 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_888 :
     ∀ n, n ≤ 888 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -86,6 +90,8 @@ theorem erdos406_le_888 :
     | 888 => decide
     | _ + 889 => exfalso; omega
 
+/-- n ≤ 912 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_912 :
     ∀ n, n ≤ 912 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -119,6 +125,8 @@ theorem erdos406_le_912 :
     | 912 => decide
     | _ + 913 => exfalso; omega
 
+/-- n ≤ 936 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_936 :
     ∀ n, n ≤ 936 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -152,6 +160,8 @@ theorem erdos406_le_936 :
     | 936 => decide
     | _ + 937 => exfalso; omega
 
+/-- n ≤ 960 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_960 :
     ∀ n, n ≤ 960 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn
@@ -185,6 +195,8 @@ theorem erdos406_le_960 :
     | 960 => decide
     | _ + 961 => exfalso; omega
 
+/-- n ≤ 984 finite check: classification of powers of two without
+    digit 2 (decidable; not the full conjecture). -/
 theorem erdos406_le_984 :
     ∀ n, n ≤ 984 → (hasDigit2 (2 ^ n) = false ↔ n = 0 ∨ n = 2 ∨ n = 8) := by
   intro n hn

@@ -102,5 +102,36 @@ class Content(unittest.TestCase):
             self.assertIn('scope="row"', text)
 
 
+class OfflineHttp(unittest.TestCase):
+    """The page must be servable and readable with no network dependency."""
+
+    def test_http_200_from_local_server(self) -> None:
+        import http.server
+        import socketserver
+        import threading
+        import urllib.request
+
+        with tempfile.TemporaryDirectory() as d:
+            root = make_tree(Path(d), DATA)
+            out = root / "web" / "observatory.html"
+            out.write_text(observatory.build(root), encoding="utf-8")
+
+            handler = lambda *a, **k: http.server.SimpleHTTPRequestHandler(  # noqa: E731
+                *a, directory=str(root / "web"), **k)
+            with socketserver.TCPServer(("127.0.0.1", 0), handler) as httpd:
+                port = httpd.server_address[1]
+                thread = threading.Thread(target=httpd.serve_forever, daemon=True)
+                thread.start()
+                try:
+                    with urllib.request.urlopen(
+                            f"http://127.0.0.1:{port}/observatory.html",
+                            timeout=10) as resp:
+                        body = resp.read().decode("utf-8")
+                        self.assertEqual(200, resp.status)
+                        self.assertIn("HCSMath Research Engine", body)
+                finally:
+                    httpd.shutdown()
+
+
 if __name__ == "__main__":
     unittest.main()
