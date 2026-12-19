@@ -86,6 +86,14 @@ Every new task must state an observable acceptance criterion before work begins.
 H14-7 and H14-8 remain audit-only. Record a blocked outcome if evidence is
 unavailable. The release contract is `research/contracts/v0.7.8.md`.
 
+### Next slice after the release candidate
+
+V14-6 adds offline replay of saved proposal fidelity checks. The packet hash
+binds the supplied prompt, configuration, response and statements. Synthetic
+positive and negative calibration fixtures exercise the checker. The checker
+never executes a proof or authenticates candidate extraction. See
+`research/REPLAY_EVALUATION.md` and `research/contracts/Q-V14-6-replay.md`.
+
 Report in issue #1 using the existing identity protocol. SHWTY does not
 push, tag, release or change direction. The Lead records dispositions and
 must obtain independent review for its own work. The Lead continues work

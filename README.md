@@ -14,7 +14,7 @@ Everything that is not kernel-checked is labelled exactly as what it is — neve
 ![License MIT](https://img.shields.io/badge/License-MIT-success)
 ![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-blue)
 ![Lean 4.36.0](https://img.shields.io/badge/Lean-4.36.0-8A4FFF)
-![Tests](https://img.shields.io/badge/Tests-496%20passing-success)
+![Tests](https://img.shields.io/badge/Tests-501%20passing-success)
 ![Lean declarations](https://img.shields.io/badge/Lean%20declarations-396-blueviolet)
 
 </div>
@@ -109,7 +109,7 @@ Windows EXE/installer can also be built locally: `scripts/build_packaging.ps1`
 ## Quickstart
 
 ```bash
-# Python engine + full test suite (496 tests, 1 may skip without optional Z3)
+# Python engine + full test suite (501 tests, 1 may skip without optional Z3)
 PYTHONPATH=src python3 -m unittest discover -s tests
 
 # Self-audit: counts, freeze hash, badges/web data, workflows, secrets
@@ -174,14 +174,14 @@ mechanical:
 ## Current status — honest numbers
 
 Version **0.7.8** (release candidate). Corpus: **396** Lean declarations.
-Tests: **496** automated Python tests (1 skipped when the optional Z3
+Tests: **501** automated Python tests (1 skipped when the optional Z3
 backend is absent). Prize problems: **0 claimed solved** — partial lemmas
 only, tracked in [`research/PRIZE_TRACKER_DATA.md`](research/PRIZE_TRACKER_DATA.md).
 
 - **396 declarations** counts every `theorem`/`lemma` line. Most are
   deliberately elementary pipeline proofs; they prove the *machinery*
   works. They are not 396 discoveries, and none solves a prize problem.
-- **496 tests** check the *Python engine* — they are not proofs. Proof
+- **501 tests** check the *Python engine* — they are not proofs. Proof
   correctness is established separately, per theorem, by the Lean kernel.
 - Graphics below are **regenerated from the actual files**
   (`python scripts/make_readme_graphics.py`) — the numbers cannot quietly

@@ -1,0 +1,8 @@
+{
+  "source": "synthetic calibration fixture",
+  "prompt": "Translate the natural-number additive identity statement.",
+  "config": {"fixture_version": 1},
+  "raw_response": "∀ n : Nat, n + 0 = n",
+  "original_lean": "∀ n : Nat, n + 0 = n",
+  "candidate_lean": "∀ n : Nat, n + 0 = n"
+}
