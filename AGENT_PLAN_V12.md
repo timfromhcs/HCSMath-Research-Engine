@@ -535,6 +535,18 @@ States: `done` / `in progress` / `open` / `blocked` / `deferred`.
 | Q-V12-45 | F-H679 statement_record template: structured fields (theorem name, commit, run id, axiom footprint, hash, source locator, novelty date, verdict) | `templates/statement_record.md` | **done** (structured table + G24 mapping table) |
 | Q-V12-46 | F-H672/F-H673 axiom sweep fail-closed read + duplicate detection | `scripts/axiom_sweep.py` | **done** (`8a36d03`) |
 
+### 14.8 Findings queue from the SHWTY T5–T7 audit (2026-12-19)
+
+| ID | Finding | Slice | State |
+|---|---|---|---|
+| Q-V12-54 | F-H688 release_gate bypass-by-flag (offline/no-assets indistinguishable from full pass; local-only tag check) | `scripts/release_gate.py` | open |
+| Q-V12-55 | F-H689 release_gate parsing weaknesses (pyproject section, changelog scope, self_audit ok type, porcelain, TOCTOU, missing tests) | `scripts/release_gate.py` + tests | open |
+| Q-V12-56 | F-H690 freshness remainder (header-date age, no-leading-pipe tables, code-fence tables, unbounded CLI, read errors) | `scripts/check_freshness.py` | open |
+| Q-V12-57 | F-H691 ci_ledger fail-open/injection (failed job fetch, timeouts, escaping, dedupe, statuses, timestamps) | `scripts/ci_ledger.py` | open |
+| Q-V12-58 | F-H680 docstrings restored | `lean/HCSMath/Erdos406*.lean` (comments only) | **done** (`be7119d`) |
+| Q-V12-59 | F-H682/F-H683 freshness watch list + date logic | `scripts/check_freshness.py` | **done** (`be7119d`) |
+| Q-V12-60 | F-H685..F-H687 WEB_RECHECK dated rows | `research/WEB_RECHECK_2026-12-18.md` | **done** (`be7119d`) |
+
 ---
 
 ## 15. Risk register
