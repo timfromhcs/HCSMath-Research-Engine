@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.7 - 2026-12-19
+
+- **Q-V13-4**: every release now carries `hcsmath-<version>.sbom.cdx.json`, a
+  deterministic stdlib-generated CycloneDX inventory (per-file SHA-256 of the
+  wheel contents, `scripts/make_sbom.py`, +5 tests). The SBOM is attested with
+  the other binary assets and asserted by the publish job (7-asset set).
+
 ## v0.7.6 - 2026-12-19
 
 - **Publish-job fix (Q-V13-3 follow-up)**: the `publish-release` job now sets

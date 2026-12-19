@@ -1937,3 +1937,17 @@ Current evidence is the checkpoint at the top of this file and the
 - **v0.7.6 prep:** `GH_REPO: ${{ github.repository }}` in the publish job;
   this release rehearses the fixed three-job flow end-to-end.
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-19 (v0.7.6 RELEASED via 3-job flow; v0.7.7 prep: SBOM) CURRENT
+
+- **v0.7.6 published 2026-12-19T09:28:58Z** (tag -> `f1ea131`): CI
+  `50469494524` success; Auto Release `50470751996` **all 3 jobs success** —
+  the GH_REPO fix works, the draft was flipped public by the publish job
+  itself. `verify_release.py v0.7.6` exit 0. Q-V13-3 closed. Receipt
+  `research/RELEASE_v0.7.6_2026-12-19.md`.
+- **v0.7.7 prep (Q-V13-4):** `scripts/make_sbom.py` (stdlib, deterministic
+  CycloneDX 1.6, per-file wheel inventory) + 5 tests; generated in
+  auto-release after the wheel build, added to the attestation subjects and
+  to the publish job's expected 7-asset set. EXE-bundle SBOM explicitly out
+  of scope (opaque PyInstaller bundle; wheel inventory is the honest scope).
+- Keine v1.0.0/v2.0.0/Preis-Claims.

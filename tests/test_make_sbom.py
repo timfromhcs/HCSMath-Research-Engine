@@ -1,0 +1,77 @@
+"""Tests for scripts/make_sbom.py (plan V13 Q-V13-4): deterministic CycloneDX."""
+
+import hashlib
+import json
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import make_sbom  # noqa: E402
+
+
+def make_wheel(d: Path) -> Path:
+    whl = d / "hcsmath-9.9.9-py3-none-any.whl"
+    with zipfile.ZipFile(whl, "w") as zf:
+        zf.writestr("hcsmath/__init__.py", "x = 1\n")
+        zf.writestr("hcsmath-9.9.9.dist-info/METADATA", "Name: hcsmath\n")
+    return whl
+
+
+class Sbom(unittest.TestCase):
+    def test_inventory_hashes_and_component(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            whl = make_wheel(Path(td))
+            sbom = make_sbom.build_sbom(whl, "9.9.9")
+            self.assertEqual("CycloneDX", sbom["bomFormat"])
+            comp = sbom["metadata"]["component"]
+            self.assertEqual("pkg:pypi/hcsmath@9.9.9", comp["purl"])
+            names = [c["name"] for c in sbom["components"]]
+            self.assertEqual(sorted(names), names)
+            by_name = {c["name"]: c for c in sbom["components"]}
+            expect = hashlib.sha256(b"x = 1\n").hexdigest()
+            self.assertEqual(expect, by_name["hcsmath/__init__.py"]["hashes"][0]["content"])
+
+    def test_deterministic_bytes(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            whl = make_wheel(Path(td))
+            a = Path(td) / "a.json"
+            b = Path(td) / "b.json"
+            self.assertEqual(0, make_sbom.main([str(whl), "--version", "9.9.9", "--out", str(a)]))
+            self.assertEqual(0, make_sbom.main([str(whl), "--version", "9.9.9", "--out", str(b)]))
+            self.assertEqual(a.read_bytes(), b.read_bytes())
+            json.loads(a.read_text(encoding="utf-8"))  # valid JSON
+
+    def test_missing_wheel_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td) / "o.json"
+            rc = make_sbom.main([str(Path(td) / "nope.whl"), "--version", "1", "--out", str(out)])
+            self.assertEqual(1, rc)
+            self.assertFalse(out.exists())
+
+    def test_bad_zip_fails_closed(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            bad = Path(td) / "bad.whl"
+            bad.write_bytes(b"not a zip")
+            rc = make_sbom.main([str(bad), "--version", "1", "--out", str(Path(td) / "o.json")])
+            self.assertEqual(1, rc)
+
+    def test_cli_subprocess(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            whl = make_wheel(Path(td))
+            out = Path(td) / "s.cdx.json"
+            proc = subprocess.run(
+                [sys.executable, str(ROOT / "scripts" / "make_sbom.py"), str(whl),
+                 "--version", "9.9.9", "--out", str(out)],
+                capture_output=True, text=True, timeout=60)
+            self.assertEqual(0, proc.returncode, proc.stderr)
+            self.assertTrue(out.is_file())
+
+
+if __name__ == "__main__":
+    unittest.main()
