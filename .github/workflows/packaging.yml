@@ -12,7 +12,8 @@ permissions:
 
 # Build-only pipeline: wheel + Windows EXE + Inno installer as runner
 # artifacts. Nothing is published from here (no PyPI, no releases, no
-# secrets) - publishing stays a human-approved step (AGENTS.md rule 4).
+# secrets); the release path is auto-release.yml (AGENTS.md rule 4,
+# standing authorization 2026-12-19, gates enforced there).
 # F-H216: same policy as ci.yml — queue pushes on main, cancel only PR runs.
 concurrency:
   group: packaging-${{ github.ref }}
@@ -217,7 +218,8 @@ jobs:
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
           if (-not (Test-Path $iscc)) { throw "ISCC.exe not found on runner" }
-          & $iscc packaging/hcsmath.iss
+          $version = (Get-Content VERSION -Raw).Trim()
+          & $iscc "/DMyAppVersion=$version" packaging/hcsmath.iss
       - name: Generate SHA256SUMS for Windows artifacts
         shell: pwsh
         run: |

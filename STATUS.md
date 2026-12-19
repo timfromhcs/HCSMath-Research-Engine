@@ -1826,3 +1826,37 @@ Current evidence is the checkpoint at the top of this file and the
 - Offen: Warm-REPL/LoopRunner-Anbindung an echtes Lean, Observatory (Q-V12-11),
   Freeze v7 (Q-V12-9), v0.7.0-Gate, Kategorie-B-Zielwahl (OQ-14/15).
 - Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation.
+
+## Addendum 2026-12-19 (v0.7.2 prep: rule-4 authorization, EXE release assets, Plan V13, README rewrite) CURRENT
+
+- **Baseline verified:** `main` == `origin/main` @ `fae718e` (v0.7.1, CI/Packaging/Auto Release green); releases v0.7.0/v0.7.1 carried **only**
+  wheel/sdist/`SHA256SUMS.txt` — EXE/installer were workflow artifacts only.
+  SHWTY last: interim audits of v0.7.0 (`554111a`) and v0.7.1 (`fae718e`),
+  encrypted reports in issue #1, no blockers reported.
+- **Rule 4 amended (AGENTS.md):** standing authorization by TimFromHCS
+  (2026-12-19) for the Lead to push/tag/publish GitHub releases incl.
+  EXE/installer and to fix blockers in-repo — only with green CI on the exact
+  commit, `release_gate` 0, `self_audit` 0/0, slice contract. Prize
+  submissions, PyPI/Vercel/arXiv/Zenodo, other repos, costs stay human-gated.
+  SHWTY remains audit-only.
+- **Plan V13** (`AGENT_PLAN_V13.md`): delta to V12 to v6.0.0 — draft-then-publish/
+  immutable releases direction, attestation-action v4 upgrade (Q-V13-2),
+  SBOM (Q-V13-4), Lean 4.37.1/Mathlib v4.37.0 spike (Q-V13-5; 4.38-rc2 NOT adopted),
+  2-minute ping = reminder-only backup, never a wait.
+- **EXE release assets:** `auto-release.yml` gains a `windows-assets` job
+  (only when that run created the release; pinned to the CI-validated SHA)
+  building/smoke-testing/attesting/uploading `HCSMath.exe`,
+  `HCSMath-Setup.exe`, `SHA256SUMS-windows.txt`. Installer version now derives
+  from `VERSION` (`/DMyAppVersion` in iss fallback, ps1, both workflows;
+  was hardcoded `0.2.0`).
+- **Sprint module** (`src/hcsmath/sprint.py` + web mirror + 10 tests) and the
+  v0.7.1 post-merge receipt (`research/RELEASE_v0.7.1_2026-12-19.md`, contract
+  post-merge block) are included. Carried WIP from the previous session, re-verified here.
+- **README rewritten** to the 2026-12-19 stand (v0.7.2, 382 declarations /
+  474 tests, EXE download + `gh attestation verify` recipes, roadmap to v6);
+  dropped stale V8/251-test/380-declaration statements.
+- **Local gates:** sprint+packaging tests 21 OK; `self_audit` 382/474/0.7.2
+  (0 failures/0 warnings); `check_freshness` OK; `slice_gate` OK for
+  `research/contracts/v0.7.2.md`; both workflows parse as YAML.
+  Full suite + CI on the exact commit follow in this slice.
+- Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation ausserhalb GitHub-Releases (Regel 4).

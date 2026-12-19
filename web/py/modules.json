@@ -22,6 +22,7 @@
   "repl_adapter.py",
   "runner.py",
   "search.py",
+  "sprint.py",
   "translator.py",
   "ui.py",
   "z3backend.py"

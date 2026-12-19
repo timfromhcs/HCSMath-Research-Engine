@@ -18,9 +18,20 @@ working here must follow.
    confirms it.
 3. **No `sorry`/`admit`** in any file presented as verified. CI fails
    if either token appears under `lean/`.
-4. **No credentials, no costs, no push/tag/release** without explicit
-   human approval. Preparing drafts, workflows, and artifacts locally
-   is fine; publishing is a human decision.
+4. **No credentials, no costs.** Push/tag/release: **standing authorization
+   granted by TimFromHCS on 2026-12-19** (endless-work session) — the Lead
+   agent may, on its own authority, push to `main`, create tags, publish
+   GitHub releases and attach all release assets (wheel, sdist, Windows
+   `HCSMath.exe` + `HCSMath-Setup.exe`, checksums, attestations), and fix
+   anything in this repository that blocks that path (≤3 evidenced fix
+   attempts per slice, then `blocked` per rule 7). Conditions, all mandatory:
+   green CI on the exact release commit, `scripts/release_gate.py` exit 0,
+   `self_audit` 0/0, slice contract for release slices. Without those gates
+   no release — the authorization never overrides a red gate. Still NOT
+   authorized: prize submissions, PyPI/Vercel/arXiv/Zenodo or other external
+   publishing, edits to other repositories, paid compute/costs, sharing
+   credentials. SHWTY (Helper) remains audit-only: no pushes/tags/releases
+   (plan V11 §11 / V13 §4).
 5. **Do not damage other repositories** (e.g. CQ-HECS, HCSUDA).
    Discovery is read-only.
 6. **License is MIT, final** (decided 2026-12-15 under TimFromHCS
@@ -64,8 +75,16 @@ prize-trace G23, formalization fidelity G24, bounty/eligibility honesty
 G25, attribution G26), the problem strategy (finite sub-lemmas,
 formalization of known results, finite-in-disguise refutation), five
 self-healing loops, the code-shortcut map, the 24-question register and
-queue Q-V12-0..35. See [AGENT_PLAN_V12.md](AGENT_PLAN_V12.md). The hard
-rules above and below remain unchanged and override both
+queue Q-V12-0..35. See [AGENT_PLAN_V12.md](AGENT_PLAN_V12.md).
+
+**V13 (2026-12-19) supersedes the execution order of V4–V12** and is the
+active masterplan (delta plan, V12 gates/queue stay valid where not
+restated): standing release authorization in rule 4 above, EXE/installer
+as first-class release assets, draft-then-publish / immutable-release
+direction, attestation-action v4 upgrade and Lean 4.37.1 spike queued,
+2-minute ping = reminder-only backup (never a wait; endless work proceeds
+without it). See [AGENT_PLAN_V13.md](AGENT_PLAN_V13.md). The hard
+rules above and below remain unchanged and override all
 plans. Repo invariants are also enforced mechanically by
 `scripts/self_audit.py` in tests/CI.
 
@@ -78,7 +97,7 @@ plans. Repo invariants are also enforced mechanically by
 | Formalizer | Lean statements/proofs, axiom audits | Use `sorry`/`admit`; claim novelty |
 | Engine builder | Python engine (`src/`), tests, scripts | Weaken tests to get green |
 | Auditor | Independent re-check: rebuild, grep audit, citation spot-checks, status-label review | Approve its own work |
-| Publisher | Publication artifacts, manifests, timestamps (drafts) | Publish/push/release without approval |
+| Publisher | Publication artifacts, manifests, timestamps; GitHub releases incl. EXE/installer under rule 4 (Lead only, gates green) | Publish without green CI + release_gate; any external publishing (PyPI/Vercel/arXiv/Zenodo) or prize submission |
 
 One agent may hold several roles across waves, but the auditor of a
 result must not be its author in the same wave.
@@ -93,8 +112,10 @@ result must not be its author in the same wave.
    including failures, in [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 5. **Verify**: kernel check + `#print axioms` + sorry/admit grep.
    Only then add to [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md).
-6. **Publish** (draft artifact in `publication/` with manifest);
-   human approval before any external publication.
+6. **Publish** (draft artifact in `publication/` with manifest). GitHub
+   releases/tags/push to `main`: standing authorization per rule 4 (Lead,
+   gates green). Any other external publication still needs explicit
+   human approval.
 7. **Self-heal**: CI failures, broken pins, and stale statuses are
    filed as blockers in [STATUS.md](STATUS.md) and fixed in the next
    wave — never silently ignored.

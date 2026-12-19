@@ -4,7 +4,11 @@
 ; Output: dist-installer\HCSMath-Setup.exe
 
 #define MyAppName "HCSMath Research Engine"
-#define MyAppVersion "0.2.0"
+; Version comes from the repo VERSION file: build_packaging.ps1 and CI pass
+; /DMyAppVersion=<VERSION>. The #ifndef fallback only guards bare local runs.
+#ifndef MyAppVersion
+  #define MyAppVersion "0.0.0-dev"
+#endif
 #define MyAppExeName "HCSMath.exe"
 
 [Setup]

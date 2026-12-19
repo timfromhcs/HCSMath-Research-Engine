@@ -28,6 +28,11 @@ concurrency:
 jobs:
   auto-release:
     name: Auto release if VERSION is new
+    outputs:
+      # 'true' only when this run created the release (tag was absent);
+      # the windows-assets job keys off this so pushes with an existing
+      # tag never rebuild/upload Windows assets.
+      created: ${{ steps.ver.outputs.exists == 'false' }}
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: >-
@@ -119,3 +124,79 @@ jobs:
           python3 scripts/checksums.py dist-release/*.whl dist-release/*.tar.gz --out dist-release/SHA256SUMS.txt
           python3 scripts/checksums.py --verify dist-release/SHA256SUMS.txt
           gh release upload "v${{ steps.ver.outputs.version }}" dist-release/* --clobber
+
+  # V13 (2026-12-19): Windows EXE/installer are first-class release assets,
+  # not only workflow artifacts. Runs only when the auto-release job just
+  # created the release, on the same CI-validated commit; a failure here
+  # fails the workflow loudly instead of publishing a silent partial release.
+  windows-assets:
+    name: Attach Windows EXE/installer to the release
+    needs: auto-release
+    if: >-
+      needs.auto-release.outputs.created == 'true' &&
+      (github.event_name == 'workflow_dispatch' ||
+       github.event.workflow_run.conclusion == 'success')
+    runs-on: windows-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+      id-token: write
+      attestations: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+      - name: Read VERSION and assert the release exists
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          "version=$version" >> $env:GITHUB_OUTPUT
+          gh release view "v$version" --json tagName --jq .tagName
+          if ($LASTEXITCODE -ne 0) { throw "release v$version not found; windows-assets must run after auto-release created it" }
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install build tools
+        run: python -m pip install "pyinstaller>=6,<8" "build>=1.2,<3"
+      - name: Build EXE with PyInstaller
+        shell: pwsh
+        run: |
+          python -m PyInstaller --onefile --windowed --name HCSMath `
+            --icon "$PWD\packaging\hcsmath.ico" --paths src `
+            --distpath dist-exe --workpath build-exe --specpath packaging `
+            packaging/hcsmath_app.py
+      - name: Smoke test EXE health endpoint
+        shell: pwsh
+        run: |
+          $p = Start-Process dist-exe/HCSMath.exe -ArgumentList '--check','--port','8791' -Wait -PassThru -WindowStyle Hidden
+          if ($p.ExitCode -ne 0) { throw "EXE smoke test failed" }
+      - name: Build Inno installer (version from VERSION)
+        shell: pwsh
+        run: |
+          $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+          if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
+          if (-not (Test-Path $iscc)) { throw "ISCC.exe not found on runner" }
+          $version = (Get-Content VERSION -Raw).Trim()
+          & $iscc "/DMyAppVersion=$version" packaging/hcsmath.iss
+      - name: Generate and verify SHA256SUMS for Windows artifacts
+        shell: pwsh
+        run: |
+          python scripts/checksums.py dist-exe/HCSMath.exe dist-installer/HCSMath-Setup.exe --out dist-installer/SHA256SUMS-windows.txt
+          python scripts/checksums.py --verify dist-installer/SHA256SUMS-windows.txt --strict
+      - name: Attest Windows EXE/installer build provenance (SLSA)
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            dist-exe/HCSMath.exe
+            dist-installer/HCSMath-Setup.exe
+      - name: Attach Windows assets to the release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          gh release upload "v$version" dist-exe/HCSMath.exe dist-installer/HCSMath-Setup.exe dist-installer/SHA256SUMS-windows.txt --clobber
+          if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }

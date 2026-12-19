@@ -25,6 +25,7 @@ if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
 if (-not $iscc) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
 if (-not $iscc) { $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
 if (-not (Test-Path $iscc)) { throw "ISCC.exe (Inno Setup 6) not found" }
-& $iscc packaging/hcsmath.iss
+$version = (Get-Content VERSION -Raw).Trim()
+& $iscc "/DMyAppVersion=$version" packaging/hcsmath.iss
 if ($LASTEXITCODE -ne 0) { throw "installer build failed" }
 Write-Host "Done: dist-test/*.whl, dist-exe/HCSMath.exe, dist-installer/HCSMath-Setup.exe"

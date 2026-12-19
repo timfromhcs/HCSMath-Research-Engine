@@ -8,6 +8,28 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.2 - 2026-12-19
+
+- **Autonomous release authority (AGENTS.md rule 4)**: standing authorization
+  by TimFromHCS (2026-12-19) for the Lead to push/tag/publish GitHub releases
+  incl. EXE/installer — still only with green CI on the exact commit,
+  `release_gate.py` 0 and `self_audit` 0/0. SHWTY remains audit-only.
+- **EXE/installer as release assets**: `auto-release.yml` gains a
+  `windows-assets` job (pinned to the CI-validated SHA) that builds,
+  smoke-tests, attests (`actions/attest-build-provenance`) and uploads
+  `HCSMath.exe`, `HCSMath-Setup.exe` and `SHA256SUMS-windows.txt` to the
+  release. Previously releases carried only wheel/sdist.
+- **Installer version fixed**: `packaging/hcsmath.iss` no longer hardcodes
+  `0.2.0`; `build_packaging.ps1`, `packaging.yml` and `auto-release.yml`
+  pass `/DMyAppVersion=<VERSION>`.
+- **Sprint module**: `src/hcsmath/sprint.py` (+ web mirror, +10 tests) wires
+  harvested statements into the bounded loop/ledger — candidates only, the
+  kernel check alone closes a target.
+- **README rewrite + plan V13**: README brought to the 2026-12-19 stand
+  (382 declarations / 474 tests, download + verification recipes);
+  `AGENT_PLAN_V13.md` is the active delta plan to v6.0.0 (draft-then-publish,
+  attestation v4 upgrade and Lean 4.37.1 spike queued, 2-min ping = backup).
+
 ## v0.7.1 - 2026-12-19
 
 - **Erdős #137 finite extension**: `erdos137_k48_le_180` — no powerful product
