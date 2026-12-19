@@ -23,15 +23,31 @@ def main(argv: list[str] | None = None) -> int:
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument("--next", choices=("patch", "minor", "major"), default="patch")
     mode.add_argument("--check", action="store_true", help="run the full release gate")
+    parser.add_argument("--repo", help="GitHub owner/name for the online CI check; defaults to gh repo view")
     parser.add_argument("--offline", action="store_true", help="skip remote checks with --check")
     parser.add_argument("--assets", type=Path, help="verify release assets with --check")
     args = parser.parse_args(argv)
-    if not args.check and (args.offline or args.assets):
-        parser.error("--offline and --assets require --check")
+    if not args.check and (args.offline or args.assets or args.repo):
+        parser.error("--offline, --assets and --repo require --check")
     if args.check:
         cmd = [sys.executable, str(ROOT / "scripts/release_gate.py"), "--require-contract"]
         if args.offline:
             cmd.append("--offline")
+        else:
+            repo = args.repo
+            if not repo:
+                try:
+                    repo = subprocess.check_output(
+                        ["gh", "repo", "view", "--json", "nameWithOwner", "--jq", ".nameWithOwner"],
+                        cwd=ROOT, text=True, encoding="utf-8", timeout=30,
+                    ).strip()
+                except (OSError, subprocess.SubprocessError) as exc:
+                    print(f"Cannot determine GitHub repository: {exc}", file=sys.stderr)
+                    return 1
+            if not repo:
+                print("Cannot determine GitHub repository; supply --repo", file=sys.stderr)
+                return 1
+            cmd.extend(["--repo", repo])
         if args.assets:
             cmd.extend(["--assets", str(args.assets.resolve())])
         return subprocess.run(cmd, cwd=ROOT, check=False).returncode

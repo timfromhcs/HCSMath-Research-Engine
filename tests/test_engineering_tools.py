@@ -3,10 +3,12 @@ import subprocess
 import sys
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
 from benchmark_engine import measure  # noqa: E402
+import release_preflight  # noqa: E402
 
 
 class TestEngineeringTools(unittest.TestCase):
@@ -34,6 +36,20 @@ class TestEngineeringTools(unittest.TestCase):
         self.assertEqual(plan["current"], before.decode().strip())
         self.assertNotEqual(plan["current"], plan["proposed"])
         self.assertEqual((ROOT / "VERSION").read_bytes(), before)
+
+    def test_release_check_forwards_repository(self):
+        with patch.object(release_preflight.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            self.assertEqual(release_preflight.main(["--check", "--repo", "owner/repo"]), 0)
+            self.assertIn("--require-contract", run.call_args.args[0])
+            self.assertEqual(run.call_args.args[0][-2:], ["--repo", "owner/repo"])
+
+    def test_release_check_discovers_repository(self):
+        with patch.object(release_preflight.subprocess, "check_output", return_value="owner/repo\n"), \
+             patch.object(release_preflight.subprocess, "run") as run:
+            run.return_value.returncode = 0
+            self.assertEqual(release_preflight.main(["--check"]), 0)
+            self.assertEqual(run.call_args.args[0][-2:], ["--repo", "owner/repo"])
 
     def test_local_launcher_checks_database(self):
         proc = subprocess.run([sys.executable, "packaging/hcsmath_app.py",
