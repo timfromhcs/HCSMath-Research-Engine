@@ -8,6 +8,20 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.3 - 2026-12-19
+
+- **F-H222**: the wheel/sdist built and uploaded by `auto-release.yml` now
+  carry their own build attestation in that workflow (v0.7.2's wheel had
+  none — only the separate packaging build was attested; its bytes differ).
+- **F-H223**: `SHA256SUMS-windows.txt` is generated from a single staging
+  directory, so entries are bare filenames verifiable from the download
+  directory (v0.7.2 shipped `../dist-exe/HCSMath.exe` paths; the published
+  v0.7.2 manifest asset was replaced in place with the same digests in
+  portable form).
+- **Q-V13-1**: `scripts/verify_release.py` (SHWTY) — post-release audit:
+  downloads all assets, verifies both checksum manifests `--strict` and
+  `gh attestation verify` per binary asset; +7 tests.
+
 ## v0.7.2 - 2026-12-19
 
 - **Autonomous release authority (AGENTS.md rule 4)**: standing authorization

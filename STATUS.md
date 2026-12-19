@@ -1860,3 +1860,24 @@ Current evidence is the checkpoint at the top of this file and the
   `research/contracts/v0.7.2.md`; both workflows parse as YAML.
   Full suite + CI on the exact commit follow in this slice.
 - Keine v1.0.0/v2.0.0/Preis-Claims. Keine externe Publikation ausserhalb GitHub-Releases (Regel 4).
+
+## Addendum 2026-12-19 (v0.7.2 RELEASED with EXE assets; F-H222/F-H223 -> v0.7.3 prep) CURRENT
+
+- **v0.7.2 published 2026-12-19T08:01:47Z** (tag -> `20e07d6`): CI `50461830463`
+  success, Packaging `50461830401` success, Auto Release `50462884754` success
+  incl. the new `windows-assets` job. First release carrying `HCSMath.exe` +
+  `HCSMath-Setup.exe` + `SHA256SUMS-windows.txt` (attestations for EXE/Setup
+  verified exit 0). Receipt: `research/RELEASE_v0.7.2_2026-12-19.md`.
+- **Verification findings (fixed in v0.7.3):** F-H222 wheel/sdist built by
+  auto-release had no attestation (packaging attests a different build) ->
+  attest step + permissions in `auto-release.yml` (SHWTY F-H222). F-H223
+  windows manifest shipped `../dist-exe/HCSMath.exe` -> staging-dir manifest
+  with bare filenames in both workflows; the published v0.7.2 manifest asset
+  was replaced in place (identical digests, `--strict` OK).
+- **Q-V13-1:** `scripts/verify_release.py` (SHWTY, adopted) + 7 tests —
+  post-release audit of assets/checksums/attestations, fail-closed.
+- Parallel-session note: SHWTY (audit cron) edited the shared tree during
+  this slice (F-H222 + verify_release); changes reviewed, adopted, credited —
+  no overwrite. 2-minute backup ping active (`aut_28d46f896001itwPOTbjVJxxsG`),
+  reminder-only; work proceeded without waiting for it.
+- Keine v1.0.0/v2.0.0/Preis-Claims.

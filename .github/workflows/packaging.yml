@@ -223,8 +223,14 @@ jobs:
       - name: Generate SHA256SUMS for Windows artifacts
         shell: pwsh
         run: |
-          python scripts/checksums.py dist-exe/HCSMath.exe dist-installer/HCSMath-Setup.exe --out dist-installer/SHA256SUMS.txt
-          python scripts/checksums.py --verify dist-installer/SHA256SUMS.txt --strict
+          # F-H223: stage both files in ONE directory so manifest entries are
+          # bare filenames, verifiable from the downloaded artifact alone.
+          New-Item -ItemType Directory -Force dist-windows-assets | Out-Null
+          Copy-Item dist-exe/HCSMath.exe dist-windows-assets/
+          Copy-Item dist-installer/HCSMath-Setup.exe dist-windows-assets/
+          python scripts/checksums.py dist-windows-assets/HCSMath.exe dist-windows-assets/HCSMath-Setup.exe --out dist-windows-assets/SHA256SUMS.txt
+          python scripts/checksums.py --verify dist-windows-assets/SHA256SUMS.txt --strict
+          Copy-Item dist-windows-assets/SHA256SUMS.txt dist-installer/
       - name: Attest Windows EXE/installer build provenance (SLSA)
         if: github.event_name != 'pull_request'
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2

@@ -18,6 +18,11 @@ on:
 
 permissions:
   contents: write
+  # F-H222 (2026-12-19): release assets are built in THIS workflow, so they
+  # need their own provenance attestation (the packaging workflow attests a
+  # different build whose bytes are not the published assets).
+  id-token: write
+  attestations: write
 
 # Never run two releases at once; queue instead of cancelling so a
 # version tag is created exactly once. Tag-exists check is the guard.
@@ -114,15 +119,25 @@ jobs:
         uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Attach wheel/sdist + checksums to the release
+      - name: Build wheel/sdist + checksums for the release
         if: steps.ver.outputs.exists == 'false'
-        env:
-          GH_TOKEN: ${{ github.token }}
         run: |
           python3 -m pip install "build>=1.2,<3"
           python3 -m build --outdir dist-release .
           python3 scripts/checksums.py dist-release/*.whl dist-release/*.tar.gz --out dist-release/SHA256SUMS.txt
           python3 scripts/checksums.py --verify dist-release/SHA256SUMS.txt
+      - name: Attest wheel/sdist build provenance (SLSA)
+        if: steps.ver.outputs.exists == 'false'
+        uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
+        with:
+          subject-path: |
+            dist-release/*.whl
+            dist-release/*.tar.gz
+      - name: Attach wheel/sdist + checksums to the release
+        if: steps.ver.outputs.exists == 'false'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
           gh release upload "v${{ steps.ver.outputs.version }}" dist-release/* --clobber
 
   # V13 (2026-12-19): Windows EXE/installer are first-class release assets,
@@ -184,8 +199,15 @@ jobs:
       - name: Generate and verify SHA256SUMS for Windows artifacts
         shell: pwsh
         run: |
-          python scripts/checksums.py dist-exe/HCSMath.exe dist-installer/HCSMath-Setup.exe --out dist-installer/SHA256SUMS-windows.txt
-          python scripts/checksums.py --verify dist-installer/SHA256SUMS-windows.txt --strict
+          # F-H223 (2026-12-19): stage both files in ONE directory so the
+          # manifest entries are bare filenames - downloadable and verifiable
+          # from the release page itself (v0.7.2 shipped ../dist-exe/... paths).
+          New-Item -ItemType Directory -Force dist-windows-assets | Out-Null
+          Copy-Item dist-exe/HCSMath.exe dist-windows-assets/
+          Copy-Item dist-installer/HCSMath-Setup.exe dist-windows-assets/
+          python scripts/checksums.py dist-windows-assets/HCSMath.exe dist-windows-assets/HCSMath-Setup.exe --out dist-windows-assets/SHA256SUMS-windows.txt
+          python scripts/checksums.py --verify dist-windows-assets/SHA256SUMS-windows.txt --strict
+          Copy-Item dist-windows-assets/SHA256SUMS-windows.txt dist-installer/
       - name: Attest Windows EXE/installer build provenance (SLSA)
         uses: actions/attest-build-provenance@e8998f949152b193b063cb0ec769d69d929409be # v2
         with:
