@@ -113,5 +113,33 @@ class FreshnessHardening(unittest.TestCase):
         self.assertTrue(any("WEB_RECHECK" in pat for pat in check_freshness.WATCHED_GLOBS))
 
 
+class FreshnessRemainder(unittest.TestCase):
+    """F-H690 remainder: fences, pipe-less tables, stale header dates, CLI."""
+
+    def test_table_inside_code_fence_ignored(self) -> None:
+        text = "```\n| A | B |\n|---|---|\n| x | y |\n```\n"
+        self.assertEqual([], check_freshness.undated_rows(text, TODAY, 14))
+
+    def test_table_without_leading_pipe_detected(self) -> None:
+        text = "A | B\n---|---\nx | y\n"
+        self.assertEqual([3], check_freshness.undated_rows(text, TODAY, 14))
+
+    def test_stale_header_date_stops_exempting(self) -> None:
+        text = "| Problem | Status (2026-01-01) |\n|---|---|\n| Foo | open |\n"
+        self.assertEqual([3], check_freshness.undated_rows(text, TODAY, 14))
+
+    def test_fresh_header_date_exempts(self) -> None:
+        text = "| Problem | Status (2026-12-18) |\n|---|---|\n| Foo | open |\n"
+        self.assertEqual([], check_freshness.undated_rows(text, TODAY, 14))
+
+    def test_dated_data_row_inside_table_passes(self) -> None:
+        text = "A | B\n---|---\nx | 2026-12-18\ny | 2026-12-18\n"
+        self.assertEqual([], check_freshness.undated_rows(text, TODAY, 14))
+
+    def test_cli_rejects_bad_bounds(self) -> None:
+        self.assertEqual(2, check_freshness.main(["--max-age-days", "0"]))
+        self.assertEqual(2, check_freshness.main(["--today", "not-a-date"]))
+
+
 if __name__ == "__main__":
     unittest.main()

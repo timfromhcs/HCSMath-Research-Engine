@@ -73,39 +73,71 @@ def iso_dates(text: str) -> list[dt.date]:
     return out
 
 
-def undated_rows(text: str) -> list[int]:
+def _is_separator(stripped: str) -> bool:
+    """GFM table separator row, with or without leading/trailing pipes."""
+    return "-" in stripped and set(stripped) <= set("|-: ")
+
+
+def _is_row(line: str) -> bool:
+    stripped = line.strip()
+    return bool(stripped) and "|" in stripped and not stripped.startswith("#")
+
+
+def _fresh_enough(date: dt.date | None, today: dt.date | None,
+                  max_age: int | None) -> bool:
+    if date is None:
+        return False
+    if today is None or max_age is None:
+        return True
+    return (today - date).days <= max_age and (date - today).days <= 1
+
+
+def undated_rows(text: str, today: dt.date | None = None,
+                 max_age: int | None = None) -> list[int]:
     """Line numbers (1-based) of table *data* rows without a usable date.
 
-    Rules:
-    * a row immediately followed by a separator row is a header and is exempt;
-    * a table whose header carries an ISO date (``Status (2026-12-15)``) declares
-      its as-of date for the whole table, so its data rows are exempt too;
-    * every other data row must carry an ISO date itself.
+    F-H690 rules:
+    * code-fenced content is ignored (fenced tables are not claims);
+    * a table is any block with a separator row, with or without leading pipes;
+    * a table header or its section heading may carry the as-of date, but only
+      while that date is fresh (older than ``max_age`` it stops exempting rows);
+    * every other data row must carry a valid ISO date itself.
     """
     lines = text.splitlines()
-    bad = []
-    header_has_date = False
-    section_date = False
+    bad: list[int] = []
+    in_fence = False
+    section_date: dt.date | None = None
+    header_date: dt.date | None = None
+    table_exempt = False
+    in_table = False
     for i, line in enumerate(lines):
         stripped = line.strip()
-        # A markdown heading that carries a valid date dates the section (and
-        # therefore its tables): the CI timing ledger uses "### 2026-12-18T…"
-        # headings above undated rows.
+        if stripped.startswith("```"):
+            in_fence = not in_fence
+            in_table = False
+            continue
+        if in_fence:
+            continue
         if stripped.startswith("#"):
-            section_date = has_valid_date(stripped)
-            header_has_date = False
+            found = iso_dates(stripped)
+            section_date = max(found) if found else None
+            in_table = False
             continue
-        if not stripped.startswith("|"):
-            header_has_date = False
+        if _is_separator(stripped) and "|" in stripped:
+            # separator: the previous line is the header, rows follow
+            header_line = lines[i - 1].strip() if i > 0 else ""
+            found = iso_dates(header_line)
+            header_date = max(found) if found else None
+            table_exempt = _fresh_enough(header_date, today, max_age) or \
+                _fresh_enough(section_date, today, max_age)
+            in_table = True
             continue
-        if set(stripped) <= set("|-: "):  # separator row
+        if not _is_row(line):
+            in_table = False
             continue
-        nxt = lines[i + 1].strip() if i + 1 < len(lines) else ""
-        is_header = nxt.startswith("|") and set(nxt) <= set("|-: ")
-        if is_header:
-            header_has_date = has_valid_date(stripped) or section_date
-            continue  # header row itself is not a claim
-        if header_has_date:
+        if not in_table:
+            continue  # prose or header not yet in a table
+        if table_exempt:
             continue
         if not has_valid_date(stripped):
             bad.append(i + 1)
@@ -116,7 +148,10 @@ def check_file(path: Path, today: dt.date, max_age: int) -> tuple[list[str], lis
     failures: list[str] = []
     if not path.is_file():
         return [f"{path}: missing"], []
-    text = path.read_text(encoding="utf-8")
+    try:
+        text = path.read_text(encoding="utf-8")
+    except (OSError, UnicodeDecodeError) as exc:
+        return [f"{path}: unreadable: {exc}"], []
     dates = iso_dates(text)
     if not dates:
         failures.append(f"{path}: no ISO date at all")
@@ -130,7 +165,7 @@ def check_file(path: Path, today: dt.date, max_age: int) -> tuple[list[str], lis
             failures.append(
                 f"{path}: newest date {newest} is {(today - newest).days} days old "
                 f"(max {max_age})")
-    return failures, undated_rows(text)
+    return failures, undated_rows(text, today, max_age)
 
 
 def _resolve_watched(root: Path, watched: list[str] | None) -> list[str]:
@@ -167,7 +202,14 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--strict-rows", action="store_true")
     args = ap.parse_args(argv)
 
-    today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()
+    if not 1 <= args.max_age_days <= 365:
+        print("FAIL --max-age-days must be 1..365")
+        return 2
+    try:
+        today = dt.date.fromisoformat(args.today) if args.today else dt.date.today()
+    except ValueError:
+        print("FAIL --today must be YYYY-MM-DD")
+        return 2
     failures, warnings = run(args.root.resolve(), today, args.max_age_days,
                              args.strict_rows)
     for w in warnings:
