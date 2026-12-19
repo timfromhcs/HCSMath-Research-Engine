@@ -8,6 +8,24 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.6.118 - 2026-12-19
+
+- **F-H690 remainder** (`a132df7`): freshness checker ignores fenced code blocks,
+  detects GFM tables without a leading pipe, only lets a header/section date
+  exempt its table while it is fresh, reports unreadable watched files as
+  failures, bounds `--max-age-days` to 1..365 and validates `--today`. +6 tests.
+- **G23 in the audit** (`0fc7203`): `self_audit` validates every
+  `research/prize_trace/*.md`; a broken trace is a hard audit failure (negative
+  path verified).
+- **F-H209 / F-H207** (`800209d`): packaging wheel smoke asserts
+  `importlib.metadata.version("hcsmath") == VERSION`; pip build tools bounded
+  (`build>=1.2,<3`, `pyinstaller>=6,<8`) in packaging and auto-release.
+- **Backlog disposition (plan §14.9)**: F-H205/206/207/209/210/211–213 done,
+  F-H208 partial (attestation covers wheel/sdist only), F-H184..F-H198 deferred —
+  the hardening-stack commits `0ca24c5`/`97b626d` are neither in this clone nor
+  on origin. Task T8 sent to the helper for the independent `v0.7.0` audit
+  sign-off.
+
 ## v0.6.117 - 2026-12-19
 
 - **Release-gate step order fixed**: `auto-release.yml` now runs the fail-closed
