@@ -165,6 +165,9 @@ def _schema(properties: dict, required: tuple = ()) -> dict:
 
 _STR = {"type": "string"}
 _TIMEOUT = {"type": "number", "minimum": 0.001, "maximum": 600}
+
+def _timeout(default):
+    return {"type": "number", "minimum": 0.001, "maximum": 600, "default": default}
 def _ingest_conjecture_tool(params: dict, db: TheoremDB) -> dict:
     from .ingest import ingest_lean_conjecture, store_in_db
     target = ingest_lean_conjecture(
@@ -192,7 +195,7 @@ TOOL_REGISTRY = {
         "handler": _verify_tool, "read_only": True,
         "description": "Parse a statement and check fidelity hash. Never proves anything.",
         "inputSchema": _schema({"statement": _STR,
-                                "format": {"enum": ["natural_language", "lean"]}},
+                                "format": {"type": "string", "enum": ["natural_language", "lean"], "default": "natural_language"}},
                                ("statement",))},
     "audit_lean": {
         "handler": _audit_lean, "read_only": True,
@@ -201,46 +204,46 @@ TOOL_REGISTRY = {
     "search_problems": {
         "handler": _search_problems, "read_only": True,
         "description": "Search theorem records by title substring.",
-        "inputSchema": _schema({"query": _STR})},
+        "inputSchema": _schema({"query": {"type": "string", "default": ""}})},
     "counterexample_search": {
         "handler": _counterexample_search, "read_only": True,
         "description": "Bounded brute-force counterexample search over Nat ranges. Absence within bound is not a proof.",
         "inputSchema": _schema({"statement": _STR,
-                                "format": {"enum": ["natural_language", "lean"]},
+                                "format": {"type": "string", "enum": ["natural_language", "lean"], "default": "natural_language"},
                                 "bound": {"type": "integer", "minimum": 0,
-                                          "maximum": MAX_COUNTEREXAMPLE_BOUND}},
+                                          "maximum": MAX_COUNTEREXAMPLE_BOUND, "default": 10}},
                                ("statement",))},
     "counterexample_search_z3": {
         "handler": _counterexample_search_z3, "read_only": True,
         "description": "Optional Z3 backend counterexample search (bounded, seeded). Models re-verified by Python evaluator; absence within bound is not a proof.",
         "inputSchema": _schema({"statement": _STR,
-                                "format": {"enum": ["natural_language", "lean"]},
+                                "format": {"type": "string", "enum": ["natural_language", "lean"], "default": "natural_language"},
                                 "bound": {"type": "integer", "minimum": 0,
-                                          "maximum": 1000},
+                                          "maximum": 1000, "default": 50},
                                 "seed": {"type": "integer", "minimum": 0,
-                                         "maximum": 4294967295},
+                                         "maximum": 4294967295, "default": 0},
                                 "timeout_ms": {"type": "integer", "minimum": 1,
-                                               "maximum": 60000}},
+                                               "maximum": 60000, "default": 10000}},
                                ("statement",))},
     "kernel_check": {
         "handler": _kernel_check, "read_only": False,
         "description": "Run the Lean kernel on candidate source; returns evidence only, never formally_verified.",
         "inputSchema": _schema({"source": _STR,
-                                "timeout_s": _TIMEOUT},
+                                "timeout_s": _timeout(60)},
                                ("source",))},
     "repl_probe": {
         "handler": _repl_probe, "read_only": False,
         "description": "Exploratory Lean REPL command-mode probe (evidence only; never formally_verified). Requires a REPL built against this toolchain.",
         "inputSchema": _schema({"commands": {"type": "array",
                                               "items": {"type": "string"}},
-                                "timeout_s": _TIMEOUT},
+                                "timeout_s": _timeout(60)},
                                ("commands",))},
     "llm_propose": {
         "handler": _llm_propose, "read_only": False,
         "description": "Ask a LOCAL loopback LLM endpoint for tactic/counterexample proposals. Untrusted: returned as proposal_unverified, never a proof.",
         "inputSchema": _schema({"statement": _STR,
-                                "mode": {"enum": ["tactics", "counterexample"]},
-                                "timeout_s": _TIMEOUT},
+                                "mode": {"type": "string", "enum": ["tactics", "counterexample"], "default": "tactics"},
+                                "timeout_s": _timeout(30)},
                                ("statement",))},
     "repl_search": {
         "handler": _repl_search, "read_only": False,
@@ -248,23 +251,23 @@ TOOL_REGISTRY = {
         "inputSchema": _schema({"theorem": _STR,
                                 "ladder": {"type": "array",
                                            "items": {"type": "string"}},
-                                "max_depth": {"type": "integer", "minimum": 1, "maximum": 2},
-                                "budget": {"type": "integer", "minimum": 1, "maximum": 256},
-                                "timeout_s": _TIMEOUT},
+                                "max_depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
+                                "budget": {"type": "integer", "minimum": 1, "maximum": 256, "default": 32},
+                                "timeout_s": _timeout(120)},
                                ("theorem",))},
     "axiom_audit": {
         "handler": _axiom_audit, "read_only": False,
         "description": "Kernel-check plus #print axioms parse for one theorem; evidence only.",
         "inputSchema": _schema({"source": _STR, "theorem_name": _STR,
-                                "timeout_s": _TIMEOUT},
+                                "timeout_s": _timeout(60)},
                                ("source", "theorem_name"))},
     "ingest_conjecture": {
         "handler": _ingest_conjecture_tool, "read_only": False,
         "description": "Ingest an external Lean 4 conjecture with provenance (source_url, date_checked) as conjecture; never marks formally_verified.",
         "inputSchema": _schema({"title": _STR, "lean_source": _STR,
                                 "source_url": _STR, "date_checked": _STR,
-                                "origin": {"enum": ["formal_conjectures", "sorrydb", "compfiles", "manual"]},
-                                "proposition_text": _STR, "store": {"type": "boolean"}},
+                                "origin": {"type": "string", "enum": ["formal_conjectures", "sorrydb", "compfiles", "manual"], "default": "formal_conjectures"},
+                                "proposition_text": _STR, "store": {"type": "boolean", "default": True}},
                                ("title", "lean_source", "source_url", "date_checked"))},
 }
 
@@ -348,16 +351,41 @@ def make_handler(db: TheoremDB | None = None):
         def _canonical_host(hostname: str | None) -> str | None:
             # Canonicalize for comparison only (SHWTY V16-A01 notes 1-3):
             # expanded IPv6 forms, zone ids and a trailing DNS dot must
-            # compare equal to their canonical loopback spelling.
+            # compare equal to their canonical loopback spelling. The
+            # %-zone split and %-decoding apply to IPv6 literals only
+            # (V16-A11 note 1): a percent in a DNS/IPv4 name is rejected.
             if not hostname:
                 return None
-            host = unquote(hostname).split("%", 1)[0]
-            if host.endswith("."):
-                host = host[:-1]
+            if ":" in hostname:
+                host = unquote(hostname).split("%", 1)[0]
+                try:
+                    return ipaddress.ip_address(host).compressed
+                except ValueError:
+                    return None
+            if "%" in hostname:
+                return None
+            host = hostname[:-1] if hostname.endswith(".") else hostname
             try:
                 return ipaddress.ip_address(host).compressed
             except ValueError:
                 return host.lower() or None
+
+        def _drain_declared_body(self) -> None:
+            # Drain one bounded declared body before an early rejection
+            # so the close does not RST the response on Windows
+            # (V16-A11 note 3; applies to Host and Origin rejections).
+            try:
+                lengths = self.headers.get_all("Content-Length", [])
+                if len(lengths) != 1:
+                    return
+                declared = lengths[0]
+                if not declared.isascii() or not declared.isdigit():
+                    return
+                digits = declared.lstrip("0") or "0"
+                if len(digits) <= 7 and int(digits) <= MAX_REQUEST_BYTES:
+                    self.rfile.read(int(digits))
+            except Exception:
+                pass
 
         def _authority(self, value: str):
             try:
@@ -373,6 +401,15 @@ def make_handler(db: TheoremDB | None = None):
             except ValueError:
                 return None
 
+        @staticmethod
+        def _resp_status(resp: dict) -> int:
+            # Shared error-code -> HTTP status mapping (V16-A05):
+            # internal failures are 500, unknown methods 404, the rest 400.
+            err = resp.get("error") if isinstance(resp, dict) else None
+            if not isinstance(err, dict):
+                return 200
+            return {-32603: 500, -32601: 404}.get(err.get("code"), 400)
+
         def _local_host(self, value: str) -> bool:
             authority = self._authority(value)
             return (authority is not None
@@ -385,6 +422,7 @@ def make_handler(db: TheoremDB | None = None):
                 return False
             hosts = self.headers.get_all("Host", [])
             if len(hosts) != 1 or not self._local_host(hosts[0]):
+                self._drain_declared_body()
                 self._send(403, {"error": "loopback Host required"})
                 return False
             return True
@@ -455,22 +493,16 @@ def make_handler(db: TheoremDB | None = None):
                                     and origin.username is None and origin.password is None
                                     and host_authority is not None
                                     and origin_host == host_authority[0]
-                                    and (origin.port or 80)
-                                        == (host_authority[1] or self.server.server_port)
+                                    and (80 if origin.port is None else origin.port)
+                                        == (self.server.server_port
+                                            if host_authority[1] is None
+                                            else host_authority[1])
                                     and not origin.path and not origin.query
                                     and not origin.fragment)
                 except ValueError:
                     valid_origin = False
                 if not valid_origin:
-                    # Drain a bounded declared body before rejecting so
-                    # the close does not RST the response on Windows.
-                    try:
-                        declared = self.headers.get("Content-Length", "")
-                        if declared.isascii() and declared.isdigit() \
-                                and int(declared) <= MAX_REQUEST_BYTES:
-                            self.rfile.read(int(declared))
-                    except Exception:
-                        pass
+                    self._drain_declared_body()
                     return self._send(403, {"error": "cross-origin requests are forbidden"})
             if self.headers.get("Transfer-Encoding") is not None:
                 return self._send(400, {"error": "transfer encoding is unsupported"})
@@ -507,7 +539,7 @@ def make_handler(db: TheoremDB | None = None):
                         or not isinstance(arguments, dict)):
                     return self._send(400, {"error": "a read-only tool and object arguments are required"})
                 resp = handle_request({"method": "tools/call", "params": payload}, db)
-                return self._send(400 if "error" in resp else 200, resp.get("result", resp))
+                return self._send(self._resp_status(resp), resp.get("result", resp))
             routes = {"/verify_statement": "verify_statement",
                       "/audit_lean": "audit_lean",
                       "/counterexample_search": "counterexample_search",
@@ -516,7 +548,7 @@ def make_handler(db: TheoremDB | None = None):
             if self.path not in routes:
                 return self._send(404, {"error": "not found"})
             resp = handle_request({"method": routes[self.path], "params": payload}, db)
-            self._send(400 if "error" in resp else 200, resp.get("result", resp))
+            self._send(self._resp_status(resp), resp.get("result", resp))
         def log_message(self, *args):  # keep stub quiet
             pass
     return Handler

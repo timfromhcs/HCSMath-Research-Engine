@@ -51,8 +51,14 @@ def main(argv: list[str] | None = None) -> int:
             arguments = _arguments(args.input)
             with TheoremDB(args.db) as db:
                 result = call_tool(args.name, arguments, db)
-        print(json.dumps({"ok": True, "result": result}, sort_keys=True))
+        print(json.dumps({"ok": True, "result": result}, sort_keys=True,
+                         allow_nan=False))
         return 0
     except (ValueError, KeyError, TypeError, OSError, RecursionError) as exc:
         print(json.dumps({"ok": False, "error": str(exc)}, sort_keys=True))
         return 2
+    except Exception:
+        # Catch-all (V16-A05): unexpected failures still emit one JSON
+        # line, masked like HTTP/MCP internals, with a distinct exit 3.
+        print(json.dumps({"ok": False, "error": "internal error"}, sort_keys=True))
+        return 3

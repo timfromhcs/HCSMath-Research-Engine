@@ -138,6 +138,17 @@ class TestHTTPTransport(unittest.TestCase):
                     self.request('{"source":"theorem t : True := by trivial"}',
                                  headers)[0], 200)
 
+    def test_rejects_percent_suffix_and_port_zero(self):
+        # V16-A11 notes 1/2: %-zone suffixes are IPv6-literal-only and
+        # Origin port 0 is not the http default port.
+        for headers in ({"Content-Type": "application/json",
+                         "Host": "localhost%25.evil.com"},
+                        {"Content-Type": "application/json", "Host": "localhost",
+                         "Origin": "http://localhost:0"},
+                        {"Content-Type": "application/json", "Host": "%6cocalhost"}):
+            with self.subTest(headers=headers):
+                self.assertEqual(self.request('{"source":"x"}', headers)[0], 403)
+
     def test_rejects_noncanonical_origin_mismatch(self):
         headers = {"Content-Type": "application/json", "Host": "localhost",
                    "Origin": "http://localhost:1"}
@@ -209,6 +220,21 @@ class TestAgentCLI(unittest.TestCase):
         code, result = self.run_agent("doctor")
         self.assertEqual(code, 0)
         self.assertIn("lean_on_path", result["result"])
+
+    def test_unexpected_error_is_masked_json_exit3(self):
+        # V16-A05: CLI catch-all emits one masked JSON line, exit 3.
+        import contextlib
+
+        from hcsmath.agent_cli import main as agent_main
+        out = io.StringIO()
+        with patch("hcsmath.api.call_tool", side_effect=RuntimeError("secret")):
+            with contextlib.redirect_stdout(out):
+                code = agent_main(["call", "verify_statement",
+                                   "--input", '{"statement":"x"}'])
+        result = json.loads(out.getvalue())
+        self.assertEqual(code, 3)
+        self.assertEqual(result, {"error": "internal error", "ok": False})
+        self.assertNotIn("secret", out.getvalue())
 
     def test_call_and_errors(self):
         code, result = self.run_agent("call", "verify_statement", data=json.dumps(
