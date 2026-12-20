@@ -5,11 +5,12 @@ service: no auth, no TLS, in-memory DB by default. ``verify_statement``
 checks statement fidelity/parseability only -- it never proves anything
 and never marks a statement formally verified."""
 from __future__ import annotations
+import ipaddress
 import json
 import os
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, HTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 from .audit import audit_lean_source, trust_boundary_report
 from .ast_nodes import proposition_hash
 from .counterexample import search_counterexample
@@ -339,16 +340,41 @@ def make_handler(db: TheoremDB | None = None):
             super().setup()
             self.connection.settimeout(10)
 
-        def _local_host(self, value: str) -> bool:
+        @staticmethod
+        def _canonical_host(hostname: str | None) -> str | None:
+            # Canonicalize for comparison only (SHWTY V16-A01 notes 1-3):
+            # expanded IPv6 forms, zone ids and a trailing DNS dot must
+            # compare equal to their canonical loopback spelling.
+            if not hostname:
+                return None
+            host = unquote(hostname).split("%", 1)[0]
+            if host.endswith("."):
+                host = host[:-1]
+            try:
+                return ipaddress.ip_address(host).compressed
+            except ValueError:
+                return host.lower() or None
+
+        def _authority(self, value: str):
             try:
                 parsed = urlparse("//" + value)
-                return (parsed.hostname in {"localhost", "127.0.0.1", "::1"}
-                        and not value.endswith(":")
-                        and parsed.username is None and parsed.password is None
-                        and not parsed.path and not parsed.query and not parsed.fragment
-                        and (parsed.port is None or parsed.port == self.server.server_port))
+                if (parsed.username is not None or parsed.password is not None
+                        or parsed.path or parsed.query or parsed.fragment
+                        or value.endswith(":")):
+                    return None
+                host = self._canonical_host(parsed.hostname)
+                if host is None:
+                    return None
+                return host, parsed.port
             except ValueError:
-                return False
+                return None
+
+        def _local_host(self, value: str) -> bool:
+            authority = self._authority(value)
+            return (authority is not None
+                    and authority[0] in {"localhost", "127.0.0.1", "::1"}
+                    and (authority[1] is None
+                         or authority[1] == self.server.server_port))
 
         def parse_request(self):
             if not super().parse_request():
@@ -405,9 +431,19 @@ def make_handler(db: TheoremDB | None = None):
             if origins:
                 try:
                     origin = urlparse(origins[0])
+                    host_authority = self._authority(self.headers["Host"])
+                    origin_host = self._canonical_host(origin.hostname)
+                    # Canonical (host, port) equality (V16-A01 note 3/4):
+                    # an absent Host port means this server's port, an
+                    # absent Origin port means the http default (80).
                     valid_origin = (len(origins) == 1 and origin.scheme == "http"
-                                    and origin.netloc.lower() == self.headers["Host"].lower()
-                                    and not origin.path and not origin.query and not origin.fragment)
+                                    and origin.username is None and origin.password is None
+                                    and host_authority is not None
+                                    and origin_host == host_authority[0]
+                                    and (origin.port or 80)
+                                        == (host_authority[1] or self.server.server_port)
+                                    and not origin.path and not origin.query
+                                    and not origin.fragment)
                 except ValueError:
                     valid_origin = False
                 if not valid_origin:

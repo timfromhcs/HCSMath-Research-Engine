@@ -102,6 +102,25 @@ class TestHTTPTransport(unittest.TestCase):
         self.assertEqual(self.request("", {**headers, "Content-Length":
                          str(MAX_REQUEST_BYTES + 1)})[0], 413)
 
+    def test_accepts_canonical_loopback_forms(self):
+        # SHWTY V16-A01 notes 1-4: expanded IPv6, trailing dot, omitted
+        # Host port and leading-zero port compare canonically.
+        cases = ({"Host": "[0:0:0:0:0:0:0:1]", "Origin": f"http://[::1]:{self.port}"},
+                 {"Host": "localhost.", "Origin": f"http://localhost:{self.port}"},
+                 {"Host": f"localhost:0{self.port}", "Origin": f"http://localhost:{self.port}"},
+                 {"Host": "127.0.0.1", "Origin": f"http://127.0.0.1:{self.port}"})
+        for extra in cases:
+            with self.subTest(extra=extra):
+                headers = {"Content-Type": "application/json", **extra}
+                self.assertEqual(
+                    self.request('{"source":"theorem t : True := by trivial"}',
+                                 headers)[0], 200)
+
+    def test_rejects_noncanonical_origin_mismatch(self):
+        headers = {"Content-Type": "application/json", "Host": "localhost",
+                   "Origin": "http://localhost:1"}
+        self.assertEqual(self.request('{"source":"x"}', headers)[0], 403)
+
     def test_accepts_local_json(self):
         status, result = self.request('{"source":"theorem t : True := by trivial"}',
                                       {"Content-Type": "application/json",

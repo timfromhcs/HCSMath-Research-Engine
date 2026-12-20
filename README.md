@@ -7,8 +7,8 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-534%20passing-success" alt="534 test methods">
-  <img src="https://img.shields.io/badge/Lean%20declarations-403-blueviolet" alt="403 Lean declarations">
+  <img src="https://img.shields.io/badge/Tests-536%20passing-success" alt="536 test methods">
+  <img src="https://img.shields.io/badge/Lean%20declarations-405-blueviolet" alt="403 Lean declarations">
 </div>
 
 ## Overview

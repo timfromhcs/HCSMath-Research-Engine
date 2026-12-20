@@ -1,0 +1,12 @@
+{
+  "source_url": "https://github.com/google-deepmind/formal-conjectures/blob/7db2ea3b91bfbd0ab620215163e6c488bbb916d5/FormalConjectures/ErdosProblems/137.lean",
+  "source_checked": "2026-12-20",
+  "source_statement": "Let $k\\geq 3$. Can the product of any $k$ consecutive positive integers ever be powerful?",
+  "author": "Lead",
+  "lean_file": "lean/HCSMath/PowerfulFinite49.lean",
+  "declaration": "not_powerful_length_49",
+  "scope": "Only length 49 and starts 1 through 180. The source asks about all lengths at least 3 and all starts.",
+  "bridge_kind": "special_case",
+  "evidence": "Map i : Fin 180 to start i.val + 1 and use the exact prime-divisor predicate. No equivalence to the unrestricted problem is asserted.",
+  "review_status": "pending_verification"
+}

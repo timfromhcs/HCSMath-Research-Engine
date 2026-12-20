@@ -55,6 +55,11 @@ propositions and command are recorded in `RESEARCH_LOG.md` and the file.
 `PowerfulCertificates.lean` proves the prime-divisor criterion and the
 modular-fold identity. `PowerfulFinite48.lean` proves
 `∀ i : Fin 180, ¬ PowerfulByPrimes (consecutiveProduct (i.val + 1) 48)`.
+`PowerfulFinite49.lean` proves the same exact statement for length 49
+(kernel-checked 2026-12-20, `lake build HCSMath.PowerfulFinite49` exit 0;
+axioms only `propext`, `Classical.choice`, `Quot.sound`). Lengths ≥ 50
+remain pending; the general Erdős #137 question (all lengths ≥ 3, all
+starts) is not proved by either finite certificate.
 Lean 4.36.0 accepted both files on 2026-12-19. The latter proof uses
 `propext`, `Classical.choice` and `Quot.sound`. Other lengths remain
 pending except for the length-46 and length-47 follow-ups recorded above. Independent review
