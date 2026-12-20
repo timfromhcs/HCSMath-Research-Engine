@@ -1,5 +1,21 @@
 # STATUS.md
 
+## 2026-12-20 — V16 A01 fix + Powerful length-49 certificate (4428d83)
+
+SHWTY V16-A01 (signed report 7886362057, PGP verified) accepted:
+canonical Host/Origin comparison fixed notes 1–4, regression tests
+added, disposition posted as comment 7886621169 (A02 free, A11 recheck
+queued). Powerful length-49 finite certificate integrated
+(`PowerfulFinite49.lean`, kernel-checked, standard axioms only;
+405 declarations / 537 tests). Research note
+`research/BLOCKERS_METHODS_2026-12-20.md` records blocker/method
+re-assessment (kernel-only reflection, sharding path, `lake check`
+evaluation in the 4.37.1 spike, SorryDB = upstream Reservoir listing,
+not a local crawler). CI: attempt 1 (50623686821) red on the stale
+scope test + a Windows connection-abort flake; attempt 2 (50624208805)
+success on exact `4428d83`, main CI 50624637580 success. No version
+bump in this slice (0.7.11 already tagged).
+
 ## 2026-12-20 — V16 v0.7.11 released (359d7fb)
 
 v0.7.11 (`359d7fb`, branch `codex/v16-self-heal` fast-forwarded to
