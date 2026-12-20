@@ -333,6 +333,10 @@ def handle_request(request: dict, db: TheoremDB | None = None) -> dict:
         return {"jsonrpc": "2.0", "id": rid,
                 "error": {"code": -32603, "message": "Tool execution failed"}}
 
+def _reject_json_constant(value: str):
+    raise ValueError(f"non-standard JSON constant: {value}")
+
+
 def make_handler(db: TheoremDB | None = None):
     db = db or TheoremDB()
     class Handler(BaseHTTPRequestHandler):
@@ -405,6 +409,17 @@ def make_handler(db: TheoremDB | None = None):
             self._send_headers()
             self.end_headers(); self.wfile.write(body)
         def do_GET(self):
+            try:
+                self._do_GET_impl()
+            except (BrokenPipeError, ConnectionResetError):
+                pass  # client went away; nothing sensible left to send
+            except Exception:
+                try:
+                    self._send(500, {"error": "internal error"})
+                except Exception:
+                    pass
+
+        def _do_GET_impl(self):
             parsed = urlparse(self.path)
             qs = {k: v[0] for k, v in parse_qs(parsed.query).items()}
             if parsed.path == "/":
@@ -459,13 +474,17 @@ def make_handler(db: TheoremDB | None = None):
                     return self._send(403, {"error": "cross-origin requests are forbidden"})
             if self.headers.get("Transfer-Encoding") is not None:
                 return self._send(400, {"error": "transfer encoding is unsupported"})
-            if self.headers.get_content_type() != "application/json":
+            # Strict framing (SHWTY V16-A02 notes): exactly one
+            # Content-Type, strict UTF-8 JSON below, no NaN/Infinity.
+            if len(self.headers.get_all("Content-Type", [])) != 1 \
+                    or self.headers.get_content_type() != "application/json":
                 return self._send(415, {"error": "application/json required"})
             lengths = self.headers.get_all("Content-Length", [])
             try:
                 if len(lengths) != 1 or not lengths[0].isascii() or not lengths[0].isdigit():
                     raise ValueError
-                length = int(lengths[0])
+                digits = lengths[0].lstrip("0") or "0"
+                length = int(digits) if len(digits) <= 7 else MAX_REQUEST_BYTES + 1
             except ValueError:
                 return self._send(400, {"error": "valid Content-Length required"})
             if length > MAX_REQUEST_BYTES:
@@ -474,7 +493,8 @@ def make_handler(db: TheoremDB | None = None):
                 body = self.rfile.read(length)
                 if len(body) != length:
                     return self._send(400, {"error": "incomplete request body"})
-                payload = json.loads(body)
+                payload = json.loads(body.decode("utf-8"),
+                                     parse_constant=_reject_json_constant)
             except (ValueError, RecursionError, OSError):
                 return self._send(400, {"error": "invalid JSON"})
             if not isinstance(payload, dict):

@@ -24,10 +24,18 @@ SERVER_INFO = {"name": "hcsmath", "version": __version__}
 DEFAULT_PROTOCOL = "2025-11-25"
 
 
+def _reject_constant(value: str):
+    raise ValueError(f"non-standard JSON constant: {value}")
+
+
 def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
     """Handle one JSON-RPC message; None means notification (no reply)."""
-    if not isinstance(msg, dict) or msg.get("jsonrpc") != "2.0" or not isinstance(
-            msg.get("method"), str):
+    if not isinstance(msg, dict) or not isinstance(msg.get("method"), str):
+        return rpc_error(None, -32600, "Invalid Request")
+    # Notifications never get a reply, even when malformed (V16-A03 note 3).
+    if "id" not in msg and msg["method"].startswith("notifications/"):
+        return None
+    if msg.get("jsonrpc") != "2.0":
         return rpc_error(None, -32600, "Invalid Request")
     if "id" in msg and (type(msg["id"]) not in (int, str) or msg["id"] is None):
         return rpc_error(None, -32600, "Invalid request id")
@@ -101,14 +109,22 @@ def serve_stdio(db: TheoremDB | None = None, stdin=None, stdout=None) -> None:
         else:
             try:
                 if isinstance(line, bytes):
-                    line = line.decode("utf-8")
-                msg = json.loads(line)
+                    # Tolerate one leading UTF-8 BOM (some Windows
+                    # clients emit it); everything else stays strict.
+                    raw = line[3:] if line.startswith(b"\xef\xbb\xbf") else line
+                    line = raw.decode("utf-8")
+                elif line.startswith("\ufeff"):
+                    line = line[1:]
+                msg = json.loads(line, parse_constant=_reject_constant)
                 reply = handle_message(msg, db)
             except (ValueError, RecursionError, UnicodeError):
                 reply = rpc_error(None, -32700, "Parse error")
         if reply is not None:
-            stdout.write(json.dumps(reply) + "\n")
-            stdout.flush()
+            try:
+                stdout.write(json.dumps(reply) + "\n")
+                stdout.flush()
+            except (BrokenPipeError, OSError):
+                return  # client disconnected; exit silently (V16-A03 note 4)
 
 
 def main() -> None:  # pragma: no cover - thin entry point

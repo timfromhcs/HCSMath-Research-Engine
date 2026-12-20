@@ -45,6 +45,28 @@ class TestMCPTransport(unittest.TestCase):
                    "params": {"name": "audit_lean", "arguments": []}}
         self.assertEqual(handle_message(request)["error"]["code"], -32602)
 
+    def test_bom_and_notification_silence(self):
+        # V16-A03: one leading UTF-8 BOM tolerated; malformed
+        # notifications (no id) never get a reply.
+        binary = io.BytesIO(b'\xef\xbb\xbf{"jsonrpc":"2.0","id":3,"method":"ping"}\n'
+                            b'{"jsonrpc":"1.0","method":"notifications/initialized"}\n'
+                            b'{"jsonrpc":"2.0","id":4,"method":"ping"}\n')
+        output = io.StringIO()
+        with TheoremDB() as db:
+            serve_stdio(db, binary, output)
+        replies = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual([r["id"] for r in replies], [3, 4])
+
+    def test_nan_is_parse_error(self):
+        source = io.StringIO('{"jsonrpc":"2.0","id":5,"method":"ping","params":{"x":NaN}}\n'
+                             '{"jsonrpc":"2.0","id":6,"method":"ping"}\n')
+        output = io.StringIO()
+        with TheoremDB() as db:
+            serve_stdio(db, source, output)
+        replies = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(replies[0]["error"]["code"], -32700)
+        self.assertEqual(replies[1]["result"], {})
+
     def test_stdio_recovers_after_oversize_and_invalid_json(self):
         source = io.StringIO("x" * (MAX_REQUEST_BYTES + 20) + "\n{bad\n" +
                              '{"jsonrpc":"2.0","id":9,"method":"ping"}\n')
@@ -120,6 +142,31 @@ class TestHTTPTransport(unittest.TestCase):
         headers = {"Content-Type": "application/json", "Host": "localhost",
                    "Origin": "http://localhost:1"}
         self.assertEqual(self.request('{"source":"x"}', headers)[0], 403)
+
+    def test_rejects_non_utf8_nan_and_duplicate_content_type(self):
+        # V16-A02 strictness: UTF-16 bodies and NaN tokens are 400,
+        # duplicate Content-Type headers are 415.
+        utf16 = json.dumps({"source": "x"}).encode("utf-16")
+        self.assertEqual(self.request(utf16, {"Content-Type": "application/json"})[0], 400)
+        self.assertEqual(self.request('{"source": NaN}',
+                                      {"Content-Type": "application/json"})[0], 400)
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            body = b'{"source":"x"}'
+            connection.putrequest("POST", "/audit_lean")
+            connection.putheader("Content-Type", "application/json")
+            connection.putheader("Content-Type", "application/json")
+            connection.putheader("Content-Length", str(len(body)))
+            connection.endheaders(body)
+            self.assertEqual(connection.getresponse().status, 415)
+        finally:
+            connection.close()
+
+    def test_accepts_leading_zero_content_length(self):
+        body = '{"source":"theorem t : True := by trivial"}'
+        headers = {"Content-Type": "application/json",
+                   "Content-Length": "0" * 5000 + str(len(body))}
+        self.assertEqual(self.request(body, headers)[0], 200)
 
     def test_accepts_local_json(self):
         status, result = self.request('{"source":"theorem t : True := by trivial"}',
