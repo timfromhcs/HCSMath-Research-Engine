@@ -447,6 +447,15 @@ def make_handler(db: TheoremDB | None = None):
                 except ValueError:
                     valid_origin = False
                 if not valid_origin:
+                    # Drain a bounded declared body before rejecting so
+                    # the close does not RST the response on Windows.
+                    try:
+                        declared = self.headers.get("Content-Length", "")
+                        if declared.isascii() and declared.isdigit() \
+                                and int(declared) <= MAX_REQUEST_BYTES:
+                            self.rfile.read(int(declared))
+                    except Exception:
+                        pass
                     return self._send(403, {"error": "cross-origin requests are forbidden"})
             if self.headers.get("Transfer-Encoding") is not None:
                 return self._send(400, {"error": "transfer encoding is unsupported"})

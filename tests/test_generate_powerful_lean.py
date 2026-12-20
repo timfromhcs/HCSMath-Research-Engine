@@ -16,7 +16,11 @@ class GeneratePowerfulLean(unittest.TestCase):
         expected = (ROOT / "lean/HCSMath/PowerfulFinite46.lean").read_text(encoding="utf-8")
         self.assertEqual(render(46, 180), expected)
 
+    def test_length_49_reproduces_committed_source(self):
+        expected = (ROOT / "lean/HCSMath/PowerfulFinite49.lean").read_text(encoding="utf-8")
+        self.assertEqual(render(49, 180), expected)
+
     def test_rejects_out_of_scope_ranges(self):
-        for length, starts in ((2, 1), (49, 1), (3, 0), (3, 181)):
+        for length, starts in ((2, 1), (50, 1), (3, 0), (3, 181)):
             with self.assertRaises(ValueError):
                 render(length, starts)
