@@ -1,5 +1,23 @@
 # STATUS.md
 
+## 2026-12-20 — V16 v0.7.11 released (359d7fb)
+
+v0.7.11 (`359d7fb`, branch `codex/v16-self-heal` fast-forwarded to
+`main`) published via the gated Auto Release workflow only: branch CI
+50622107087 success, main CI 50622454569 success, auto-release
+50622814411 success (draft asset assert + `verify_release.py` before
+publish). Release assets: wheel, sdist, SBOM, `HCSMath.exe`,
+`HCSMath-Setup.exe`, both SHA256SUMS; local `verify_release.py v0.7.11`
+exit 0. Local gates: self_audit 403/534/0.7.11 0 failures 0 warnings,
+full suite 534 OK (1 skipped), `release_gate.py --offline
+--require-contract` OK (contract `research/contracts/v0.7.11.md`).
+SHWTY V16 audit tasks A01–A10 at `359d7fb` posted PGP-encrypted+signed
+(Lead V11 → shwty `ECDE…82D9`) as issue #1 comment 7886278457;
+audit-only, no SHWTY release authority (AGENTS.md rule 4). 2-minute
+reminder automation `aut_2934f71260011X0bSocyWYueiv` active for this
+session (reminder only, never a wait). Next per V16: SHWTY A01–A14
+disposition, then V16-7 research resume (R06/R07 + V15-R queue).
+
 ## 2026-12-19 — V15 release preparation
 
 The V15 plan and open-question register are in place. The optional Z3 4.16.0.0
