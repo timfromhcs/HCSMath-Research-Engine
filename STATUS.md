@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-20 — V16 A02/A03 fixes (2abae7f)
+
+SHWTY V16-A02 (7886550034) and V16-A03 (7886649352), both PGP-verified
+PASS WITH NOTES at `359d7fb`, accepted and dispositioned in comment
+7886844362. Fixes at `2abae7f`: strict UTF-8 JSON, NaN/Infinity
+rejected, duplicate Content-Type 415, leading-zero Content-Length
+handled, GET JSON 500 envelope; MCP BOM tolerance, notification
+silence, silent BrokenPipe exit. Deferred as documented local-only
+limitations: total-deadline/threading, response-size caps, MCP
+discard budget (see disposition). CI 50625241690 + main CI
+50625640986 success; 541 tests. Next: SHWTY A04 claim, A11 rechecks.
+
 ## 2026-12-20 — V16 A01 fix + Powerful length-49 certificate (4428d83)
 
 SHWTY V16-A01 (signed report 7886362057, PGP verified) accepted:
