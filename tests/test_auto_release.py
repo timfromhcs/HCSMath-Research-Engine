@@ -1,4 +1,5 @@
 import sys
+import subprocess
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "scripts"))
@@ -7,6 +8,24 @@ import auto_release
 ROOT = Path(__file__).resolve().parent.parent
 
 class TestAutoRelease(unittest.TestCase):
+    def test_legacy_execute_is_disabled(self):
+        proc = subprocess.run([sys.executable, "scripts/auto_release.py", "--execute"],
+                              cwd=ROOT, capture_output=True, text=True, timeout=15)
+        self.assertNotEqual(proc.returncode, 0)
+        self.assertIn("publishing here is disabled", proc.stderr)
+
+    def test_manual_workflow_is_read_only_preflight(self):
+        wf = (ROOT / ".github/workflows/release.yml").read_text(encoding="utf-8")
+        self.assertIn("release_gate.py", wf)
+        self.assertNotIn("contents: write", wf)
+        self.assertNotIn("gh release create", wf)
+
+    def test_publish_verifies_assets_before_publication(self):
+        wf = (ROOT / ".github/workflows/auto-release.yml").read_text(encoding="utf-8")
+        self.assertLess(wf.index('python3 scripts/verify_release.py "v$VERSION"'),
+                        wf.index('gh release edit "v$VERSION" --draft=false'))
+        self.assertIn(".headBranch==\\\"main\\\"", wf)
+
     def test_auto_release_attaches_wheel_and_checksums(self):
         wf = (ROOT / ".github/workflows/auto-release.yml").read_text(
             encoding="utf-8")

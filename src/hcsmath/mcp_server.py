@@ -56,13 +56,20 @@ def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
             return rpc_error(rid, -32602, "name and arguments have invalid types")
         try:
             result = call_tool(name, arguments, db)
+            text = json.dumps(result, allow_nan=False)
         except (ValueError, KeyError, TypeError) as e:
             return _reply(rid, {
                 "content": [{"type": "text", "text": f"error: {e}"}],
                 "isError": True,
             })
+        except Exception:
+            # A failed tool must not terminate the stdio session or leak internals.
+            return _reply(rid, {
+                "content": [{"type": "text", "text": "Tool execution failed"}],
+                "isError": True,
+            })
         return _reply(rid, {
-            "content": [{"type": "text", "text": json.dumps(result)}],
+            "content": [{"type": "text", "text": text}],
             "structuredContent": result,
             "isError": False,
         })

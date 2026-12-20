@@ -9,6 +9,7 @@ import unittest
 from concurrent.futures import ThreadPoolExecutor
 from http.server import HTTPServer
 from pathlib import Path
+from unittest.mock import patch
 
 from hcsmath.api import make_handler
 from hcsmath.db import TheoremDB
@@ -20,6 +21,21 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 class TestMCPTransport(unittest.TestCase):
+    def test_handler_failure_does_not_kill_session(self):
+        requests = [
+            {"jsonrpc": "2.0", "id": 1, "method": "tools/call",
+             "params": {"name": "list_theorems", "arguments": {}}},
+            {"jsonrpc": "2.0", "id": 2, "method": "ping"},
+        ]
+        source = io.StringIO("".join(json.dumps(r) + "\n" for r in requests))
+        output = io.StringIO()
+        with TheoremDB() as db, patch("hcsmath.mcp_server.call_tool", side_effect=OSError("private")):
+            serve_stdio(db, source, output)
+        replies = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertTrue(replies[0]["result"]["isError"])
+        self.assertNotIn("private", json.dumps(replies[0]))
+        self.assertEqual(replies[1]["result"], {})
+
     def test_invalid_requests_do_not_crash(self):
         for request in (None, [], 4, {}, {"jsonrpc": "2.0", "method": 1},
                         {"jsonrpc": "2.0", "method": "ping", "id": []}):
@@ -72,7 +88,9 @@ class TestHTTPTransport(unittest.TestCase):
 
     def test_rejects_cross_origin_and_rebinding(self):
         for headers in ({"Content-Type": "application/json", "Origin": "https://evil.test"},
-                        {"Content-Type": "application/json", "Host": "evil.test"}):
+                        {"Content-Type": "application/json", "Host": "evil.test"},
+                        {"Content-Type": "application/json", "Host": "localhost:"},
+                        {"Content-Type": "application/json", "Host": "localhost:1"}):
             with self.subTest(headers=headers):
                 self.assertEqual(self.request('{"source":"x"}', headers)[0], 403)
 

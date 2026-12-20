@@ -42,12 +42,15 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     if: >-
-      github.event_name == 'workflow_dispatch' ||
-      github.event.workflow_run.conclusion == 'success'
+      (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main') ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.head_branch == 'main' &&
+       github.event.workflow_run.head_repository.full_name == github.repository)
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
+          persist-credentials: false
           # F-H217 (2026-12-18): on a workflow_run event the default checkout is
           # the default-branch HEAD, which may be *newer* than the commit CI
           # validated. Pin the release to the exact tested commit; a manual
@@ -95,8 +98,8 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           SHA="$(git rev-parse HEAD)"
-          CONCL="$(gh run list --workflow CI --limit 60 --json headSha,conclusion \
-                    -q ".[] | select(.headSha==\"$SHA\") | .conclusion" | head -1)"
+          CONCL="$(gh run list --workflow CI --limit 60 --json headSha,headBranch,conclusion \
+                    -q ".[] | select(.headSha==\"$SHA\" and .headBranch==\"main\" and .conclusion==\"success\") | .conclusion" | head -1)"
           echo "CI conclusion for $SHA: '${CONCL:-<none>}'"
           test "$CONCL" = "success" || { echo "::error::CI for $SHA is '${CONCL:-none}', not success"; exit 1; }
       - name: Create release
@@ -248,10 +251,19 @@ jobs:
       (github.event_name == 'workflow_dispatch' ||
        github.event.workflow_run.conclusion == 'success')
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 20
     permissions:
       contents: write
+      attestations: read
     steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+      - name: Set up Python for release verification
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
       - name: Assert complete asset set, then publish the draft
         env:
           GH_TOKEN: ${{ github.token }}
@@ -267,5 +279,7 @@ jobs:
           echo "actual: $actual"
           echo "want:   $want"
           test "$actual" = "$want" || { echo "::error::draft asset set incomplete; refusing to publish"; exit 1; }
+          python3 scripts/verify_release.py "v$VERSION" --repo "$GH_REPO" \
+            --source-digest "$(git rev-parse HEAD)"
           gh release edit "v$VERSION" --draft=false
           gh release view "v$VERSION" --json isDraft,tagName --jq '"published: \(.tagName) draft=\(.isDraft)"'

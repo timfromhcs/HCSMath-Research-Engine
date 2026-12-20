@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-529%20passing-success" alt="529 test methods">
+  <img src="https://img.shields.io/badge/Tests-534%20passing-success" alt="534 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-403-blueviolet" alt="403 Lean declarations">
 </div>
 
@@ -18,7 +18,7 @@ kernel checks. The Lean kernel and axiom audit establish the exact proposition
 that was checked. Search results, model suggestions and matching statement text
 remain evidence for further review.
 
-**Version** 0.7.10. The corpus contains 403 Lean declarations and 529
+**Version** 0.7.11. The corpus contains 403 Lean declarations and 534
 Python test methods. There are **0 claimed solved** prize problems. Most
 declarations support the engine or prove finite and structural cases.
 See [verified results](VERIFIED_RESULTS.md) for exact statements and
@@ -82,7 +82,7 @@ There is no PyPI release yet.
 To audit a published release from a checkout with GitHub CLI installed
 
 ```bash
-python scripts/verify_release.py v0.7.10
+python scripts/verify_release.py v0.7.11
 ```
 
 The verifier checks downloaded checksums and GitHub attestations. Older

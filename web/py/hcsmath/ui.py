@@ -105,7 +105,7 @@ button:disabled { opacity:.65; cursor:default; }
     <h2 id="audit-h">Lean audit &amp; kernel check (evidence only)</h2>
     <label for="src">Lean source</label>
     <textarea id="src" rows="6">theorem add_zero_example : forall n : Nat, n + 0 = n := by sorry</textarea>
-    <button id="audit" type="button">Audit source</button>
+    <button id="audit-source" type="button">Audit source</button>
     <button id="kernel" type="button">Kernel check</button>
     <pre id="audit-out" aria-live="polite"></pre>
   </section>
@@ -196,10 +196,14 @@ $("q").addEventListener("keydown", e => { if (e.key === "Enter") loadTheorems();
 $("verify").addEventListener("click", async () =>
   show("verify-out", await post("/verify_statement",
     {statement: $("stmt").value, format: $("fmt").value})));
-$("audit").addEventListener("click", async () =>
-  show("audit-out", await post("/audit_lean", {source: $("src").value})));
-$("kernel").addEventListener("click", async () =>
-  show("audit-out", await post("/kernel_check", {source: $("src").value})));
+async function checkSource(path) {
+  $("audit-source").disabled = $("kernel").disabled = true;
+  $("audit-out").textContent = "Checking…";
+  try { show("audit-out", await post(path, {source: $("src").value})); }
+  finally { $("audit-source").disabled = $("kernel").disabled = false; }
+}
+$("audit-source").addEventListener("click", () => checkSource("/audit_lean"));
+$("kernel").addEventListener("click", () => checkSource("/kernel_check"));
 $("counter-search").addEventListener("click", async () =>
   show("counter-out", await post("/counterexample_search",
     {statement: $("cstmt").value, bound: Number($("bound").value)})));

@@ -1,4 +1,5 @@
 import threading
+import re
 import unittest
 import urllib.request
 from http.server import ThreadingHTTPServer
@@ -9,6 +10,13 @@ from hcsmath.ui import render_index_html
 
 
 class TestUIPage(unittest.TestCase):
+    def test_element_ids_are_unique_and_audit_binds_button(self):
+        html = render_index_html()
+        ids = re.findall(r'\bid="([^"]+)"', html.split("<script>", 1)[0])
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertIn('$("audit-source").addEventListener', html)
+        self.assertNotIn('$("audit").addEventListener', html)
+
     def test_page_is_self_contained(self):
         html = render_index_html()
         self.assertIn("HCSMath Research Engine", html)

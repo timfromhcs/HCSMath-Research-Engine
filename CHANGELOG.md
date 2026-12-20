@@ -8,6 +8,14 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.11 - 2026-12-19
+
+- Fix duplicate audit-button IDs and prevent overlapping audit results.
+- Keep MCP sessions alive after unexpected tool failures.
+- Bound Z3 seeds and reject malformed or mismatched HTTP Host ports.
+- Restrict publishing to the gated main workflow and verify draft assets before publication.
+- Convert the manual release workflow to read-only preflight and disable legacy publishing.
+
 ## v0.7.10 - 2026-12-19
 
 - Validate tool arguments against the advertised registry schemas before dispatch.

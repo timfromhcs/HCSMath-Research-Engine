@@ -28,6 +28,8 @@ class TestToolSchema(unittest.TestCase):
             ("kernel_check", {"source": "x", "timeout_s": 601}),
             ("repl_search", {"theorem": "x", "budget": 257}),
             ("repl_search", {"theorem": "x", "max_depth": 3}),
+            ("counterexample_search_z3", {"statement": "x", "seed": -1}),
+            ("counterexample_search_z3", {"statement": "x", "seed": 2 ** 32}),
             ("repl_probe", {"commands": [42]}),
         ]
         for name, arguments in cases:

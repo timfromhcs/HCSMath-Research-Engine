@@ -216,7 +216,8 @@ TOOL_REGISTRY = {
                                 "format": {"enum": ["natural_language", "lean"]},
                                 "bound": {"type": "integer", "minimum": 0,
                                           "maximum": 1000},
-                                "seed": {"type": "integer"},
+                                "seed": {"type": "integer", "minimum": 0,
+                                         "maximum": 4294967295},
                                 "timeout_ms": {"type": "integer", "minimum": 1,
                                                "maximum": 60000}},
                                ("statement",))},
@@ -327,6 +328,9 @@ def handle_request(request: dict, db: TheoremDB | None = None) -> dict:
     except (ValueError, KeyError, TypeError, RecursionError, OverflowError) as e:
         return {"jsonrpc": "2.0", "id": rid,
                 "error": {"code": -32602, "message": str(e)}}
+    except Exception:
+        return {"jsonrpc": "2.0", "id": rid,
+                "error": {"code": -32603, "message": "Tool execution failed"}}
 
 def make_handler(db: TheoremDB | None = None):
     db = db or TheoremDB()
@@ -339,9 +343,10 @@ def make_handler(db: TheoremDB | None = None):
             try:
                 parsed = urlparse("//" + value)
                 return (parsed.hostname in {"localhost", "127.0.0.1", "::1"}
+                        and not value.endswith(":")
                         and parsed.username is None and parsed.password is None
                         and not parsed.path and not parsed.query and not parsed.fragment
-                        and (parsed.port is None or 0 < parsed.port <= 65535))
+                        and (parsed.port is None or parsed.port == self.server.server_port))
             except ValueError:
                 return False
 

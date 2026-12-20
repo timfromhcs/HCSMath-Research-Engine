@@ -22,6 +22,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import subprocess
 import sys
 import tempfile
@@ -49,12 +50,16 @@ def parse_assets(release_json: str) -> list[dict]:
 
 
 def audit(repo: str, tag: str, workdir: Path, check_attestation: bool = True,
-          runner=None) -> tuple[list[str], dict]:
+          runner=None, source_digest: str | None = None) -> tuple[list[str], dict]:
     """Return (failures, report). ``runner`` is injectable for tests."""
     run = runner or _run
     failures: list[str] = []
     report: dict = {"tag": tag, "repo": repo, "assets": [], "checksums": [],
                     "attestations": [], "skipped": []}
+    if source_digest is not None and not re.fullmatch(r"[0-9a-f]{40}", source_digest):
+        return ["source digest must be a full lowercase commit SHA"], report
+    if source_digest and not check_attestation:
+        return ["source digest requires attestation verification"], report
     code, out = run(["gh", "release", "view", tag, "--repo", repo,
                      "--json", "assets"])
     if code != 0:
@@ -105,8 +110,11 @@ def audit(repo: str, tag: str, workdir: Path, check_attestation: bool = True,
     for name in names:
         if name.startswith("SHA256SUMS"):
             continue
-        code, out = run(["gh", "attestation", "verify", str(workdir / name),
-                         "-R", repo])
+        cmd = ["gh", "attestation", "verify", str(workdir / name), "-R", repo]
+        if source_digest:
+            cmd.extend(["--source-digest", source_digest, "--signer-workflow",
+                        f"{repo}/.github/workflows/auto-release.yml"])
+        code, out = run(cmd)
         ok = code == 0
         report["attestations"].append({"asset": name, "ok": ok})
         if not ok:
@@ -119,11 +127,12 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("tag")
     ap.add_argument("--repo", default="timfromhcs/HCSMath-Research-Engine")
     ap.add_argument("--no-attestation", action="store_true")
+    ap.add_argument("--source-digest", help="Require this commit and the Auto Release signer")
     ap.add_argument("--json-out", type=Path, default=None)
     a = ap.parse_args(argv)
     with tempfile.TemporaryDirectory(prefix="release_audit_") as td:
         failures, report = audit(a.repo, a.tag, Path(td),
-                                 not a.no_attestation)
+                                 not a.no_attestation, source_digest=a.source_digest)
     if a.json_out:
         a.json_out.write_text(json.dumps({"failures": failures, **report},
                                          indent=2), encoding="utf-8")
