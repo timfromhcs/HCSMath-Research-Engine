@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-20 — V16 A04/A05/A11 fixes (6de03f6)
+
+SHWTY V16-A04 (7886773118), V16-A05 (7886836149) and A11 A01-recheck
+(7886740124), all PGP-verified PASS WITH NOTES, accepted and
+dispositioned in comment 7887000230. Fixes at `6de03f6`: IPv6-only
+zone-id canonicalization, port-0 alias removed, body drain also for
+Host rejections, schema defaults advertised (incl. ingest
+`store=true`), enum `type:string`, HTTP -32603->500 / -32601->404
+mapping, CLI catch-all masked JSON exit 3. CI 50626557974 + main CI
+50626968900 success; 544 tests. Deferred: cross-envelope machine
+codes, schema length bounds (A14 scope). Next: A06 claim, A11
+rechecks of `2abae7f`/`6de03f6`.
+
 ## 2026-12-20 — V16 A02/A03 fixes (2abae7f)
 
 SHWTY V16-A02 (7886550034) and V16-A03 (7886649352), both PGP-verified
