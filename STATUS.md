@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-23 — P08 Bernoulli's Inequality: DONE (Lead) ✅
+
+**Bernoulli's inequality formalized and kernel-checked.**
+
+- `lean/HCSMath/Bernoulli.lean` (new): `bernoulli_inequality`,
+  `bernoulli_inequality_nonneg`, `bernoulli_square`, `bernoulli_cube`.
+- Statement: For x ≥ -1 and n : ℕ, (1+x)^n ≥ 1 + n*x.
+- Proof: induction on n. Axioms: [propext, Classical.choice, Quot.sound].
+- Corpus: 478 declarations (freeze v18). self_audit 0/0. 632 tests pass.
+- No novelty claimed — classical theorem (Bernoulli 1713, Pascal 1653).
+
 ## 2026-12-23 — P07 Goldbach 102..200 + Twin Primes 100..200: DONE (Lead) ✅
 
 **Goldbach finite verification extended from 4..100 to 4..200.**

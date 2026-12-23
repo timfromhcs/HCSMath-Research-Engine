@@ -58,3 +58,4 @@ import HCSMath.ErdosSzekeres
 import HCSMath.SchurS2
 import HCSMath.GoldbachFinite
 import HCSMath.GoldbachExtended
+import HCSMath.Bernoulli

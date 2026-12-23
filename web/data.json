@@ -20,6 +20,7 @@
     "Erdos406G": 2,
     "Erdos406General": 11,
     "ErdosSzekeres": 30,
+    "Bernoulli": 4,
     "GoldbachFinite": 4,
     "GoldbachExtended": 3,
     "GreenAdditive": 7,
@@ -48,6 +49,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 474,
+  "theorems_total": 478,
   "version": "1.0.0"
 }

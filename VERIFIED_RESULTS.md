@@ -1,5 +1,22 @@
 # VERIFIED_RESULTS.md
 
+## P08 Bernoulli's Inequality (kernel-checked, 2026-12-23)
+
+`HCSMath.Bernoulli` in `lean/HCSMath/Bernoulli.lean` kernel-checks
+Bernoulli's inequality: for real x ≥ -1 and natural n, (1+x)^n ≥ 1 + n*x.
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `bernoulli_inequality` | ∀ x ≥ -1, n : ℕ, (1+x)^n ≥ 1 + n*x | [propext, Classical.choice, Quot.sound] |
+| `bernoulli_inequality_nonneg` | ∀ x ≥ 0, n : ℕ, (1+x)^n ≥ 1 + n*x | [propext, Classical.choice, Quot.sound] |
+| `bernoulli_square` | ∀ x ≥ -1, (1+x)^2 ≥ 1 + 2x | [propext, Classical.choice, Quot.sound] |
+| `bernoulli_cube` | ∀ x ≥ -1, (1+x)^3 ≥ 1 + 3x | [propext, Classical.choice, Quot.sound] |
+
+- Source: Jacob Bernoulli, Ars Conjectandi (1713); also Pascal (1653).
+- Proof: induction on n. No `sorry`/`admit`, no `native_decide`.
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.Bernoulli` exit 0.
+- No novelty claimed — classical theorem.
+
 ## P07 Goldbach finite verification 102..200 + twin primes 100..200 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended` in `lean/HCSMath/GoldbachExtended.lean` extends the

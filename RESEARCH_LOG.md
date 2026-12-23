@@ -5,6 +5,20 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — P08 Bernoulli's Inequality
+
+- Role: Lead (formalizer/builder). Task: Formalize Bernoulli's inequality.
+- Statement: For real x ≥ -1 and natural n, (1+x)^n ≥ 1 + n*x.
+  Source: Jacob Bernoulli, Ars Conjectandi (1713); also Pascal (1653).
+- File: `lean/HCSMath/Bernoulli.lean` with 4 theorems:
+  `bernoulli_inequality`, `bernoulli_inequality_nonneg`,
+  `bernoulli_square`, `bernoulli_cube`.
+- Proof: induction on n. Axioms: [propext, Classical.choice, Quot.sound].
+- Kernel check: WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.Bernoulli` exit 0.
+- Corpus: 474 → 478 declarations. Freeze v18 generated.
+- self_audit: 0 failures. pytest: 632 passed, 4 skipped. ruff: clean.
+- Commit: pending.
+
 ## 2026-12-23 — P07 Goldbach Extended 102..200 + Twin Primes 100..200
 
 - Role: Lead (formalizer/builder). Task: Extend Goldbach finite verification
