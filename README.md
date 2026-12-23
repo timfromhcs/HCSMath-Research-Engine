@@ -18,7 +18,7 @@ kernel checks. The Lean kernel and axiom audit establish the exact proposition
 that was checked. Search results, model suggestions and matching statement text
 remain evidence for further review.
 
-**Version** 0.7.13. The corpus contains 407 Lean declarations and 552
+**Version** 0.7.15. The corpus contains 412 Lean declarations and 591
 Python test methods. There are **0 claimed solved** prize problems. Most
 declarations support the engine or prove finite and structural cases.
 See [verified results](VERIFIED_RESULTS.md) for exact statements and

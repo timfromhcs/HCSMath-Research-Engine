@@ -6,10 +6,17 @@ This file is for HCSMath approaches only.
 
 ## Entries
 
-None yet (2026-12-15). Wave 2's deliberate non-attempts (no local
-Mathlib build, no push) are recorded in [STATUS.md](STATUS.md) and
-[RESEARCH_LOG.md](RESEARCH_LOG.md), not here, because they were
-scope decisions, not failed approaches.
+### 2026-12-23 — Wave16 gcd_mul_right wrong argument order
+
+- Target: Q-V17-24 sub-lemma `gcd_mul_right` (Wave16.lean)
+- Approach: `exact Nat.gcd_mul_right a b c` with wrong argument order
+- Evidence: `attempts.jsonl` record with `outcome: error`, detail
+  "temporary candidate rejected by Lean: wrong gcd_mul_right argument order"
+- Failure mode: Lean kernel rejected the proof term due to incorrect
+  argument order in `Nat.gcd_mul_right`
+- Cost: ~9s kernel check (recorded in attempts.jsonl)
+- Retry condition: use correct argument order (already fixed in Wave16.lean)
+- Status: superseded by corrected proof in `lean/HCSMath/Wave16.lean`
 
 ## Template
 
