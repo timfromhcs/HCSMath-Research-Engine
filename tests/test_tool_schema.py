@@ -110,3 +110,33 @@ class TestToolSchema(unittest.TestCase):
         self.assertTrue(defs["verify_statement"]["readOnlyHint"])
         for ann in defs.values():
             self.assertFalse(ann["destructiveHint"])
+
+    def test_tool_definitions_freeze_hash(self):
+        # OQ-19 / Q-V17-16: freeze a SHA-256 of the canonical tool definitions
+        # so accidental description/schema drift is caught in review.
+        # Update PINNED_HASH only when definitions change intentionally.
+        import hashlib
+        import json
+        from hcsmath.api import tool_definitions
+        canonical = json.dumps(tool_definitions(), sort_keys=True)
+        digest = hashlib.sha256(canonical.encode()).hexdigest()
+        # Pinned at 2026-12-23 (12 tools, v0.7.13). Update on intentional change.
+        PINNED_HASH = "03a2e7d4b5b4e046e4892c718e6c9a881891533736c1b1263b7786521af26c35"
+        self.assertEqual(digest, PINNED_HASH,
+                         f"Tool definitions changed: {digest}. "
+                         "Update PINNED_HASH if intentional.")
+
+    def test_tool_descriptions_no_injection_patterns(self):
+        # OQ-19: scan tool descriptions for prompt-injection / external-URL
+        # patterns that could hijack host agents.
+        import re
+        from hcsmath.api import tool_definitions
+        suspicious = re.compile(
+            r"ignore\s+(all\s+)?(previous|above)\s+instructions|"
+            r"system\s+prompt|jailbreak|"
+            r"https?://(?!github\.com/timfromhcs)",
+            re.IGNORECASE)
+        for t in tool_definitions():
+            desc = t.get("description", "")
+            self.assertIsNone(suspicious.search(desc),
+                              f"Suspicious pattern in {t['name']}: {desc}")
