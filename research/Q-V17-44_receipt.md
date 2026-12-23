@@ -32,8 +32,8 @@ Deklarationen:
 |---|---|---|
 | `benchmarkC1_counterexample_val` | `18 * 18 + 18 + 1 = 343` | keine |
 | `benchmarkC1_343_eq_7_cubed` | `343 = 7 * 7 * 7` | keine |
-| `benchmarkC1_343_powerful` | `isPowerful 343 = true` | keine |
-| `benchmarkC1_refutation` | `¬ (∀ n, 1 ≤ n → isPowerful (n*n + n + 1) = false)` | `[propext, Quot.sound]` |
+| `benchmarkC1_343_powerful` | `benchmarkC1IsPowerful 343 = true` | keine |
+| `benchmarkC1_refutation` | `¬ (∀ n, 1 ≤ n → benchmarkC1IsPowerful (n*n + n + 1) = false)` | `[propext, Quot.sound]` |
 
 ## Befehle und Exit-Codes (WSL Ubuntu)
 
@@ -59,7 +59,7 @@ Axiom-Audit (aus Build-Output):
 $ /c/Users/hcsme/bin/python -c "..."
 n=18: n^2+n+1 = 343
   Factorization: 7^3
-  is_powerful(343) = True
+  benchmarkC1IsPowerful(343) = True
 All counterexamples for n <= 1000:
   n=18: 343 = 7^3
 Total: 1

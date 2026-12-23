@@ -11,8 +11,8 @@ and 343 is powerful (prime factor 7 with exponent 3 ≥ 2).
 |---|---|---|
 | `benchmarkC1_counterexample_val` | `18 * 18 + 18 + 1 = 343` | none |
 | `benchmarkC1_343_eq_7_cubed` | `343 = 7 * 7 * 7` | none |
-| `benchmarkC1_343_powerful` | `isPowerful 343 = true` | none |
-| `benchmarkC1_refutation` | `¬ (∀ n, 1 ≤ n → isPowerful (n*n + n + 1) = false)` | `[propext, Quot.sound]` |
+| `benchmarkC1_343_powerful` | `benchmarkC1IsPowerful 343 = true` | none |
+| `benchmarkC1_refutation` | `¬ (∀ n, 1 ≤ n → benchmarkC1IsPowerful (n*n + n + 1) = false)` | `[propext, Quot.sound]` |
 
 - Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.BenchmarkC1` exit 0.
 - No `sorry`/`admit`, no `native_decide` (only `decide`).

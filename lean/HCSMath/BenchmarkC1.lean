@@ -15,8 +15,15 @@
   This file kernel-checks the refutation:
     - `benchmarkC1_counterexample_val` : 18² + 18 + 1 = 343
     - `benchmarkC1_343_eq_7_cubed`    : 343 = 7³
-    - `benchmarkC1_343_powerful`      : isPowerful 343 = true
+    - `benchmarkC1_343_powerful`      : benchmarkC1IsPowerful 343 = true
     - `benchmarkC1_refutation`        : ¬ (∀ n, 1 ≤ n → benchmarkC1IsPowerful (n² + n + 1) = false)
+
+  Fidelity note: `benchmarkC1IsPowerful` is a kernel-reducible boolean
+  predicate computed by bounded trial division (fuel-bounded). It
+  correctly decides "powerful" for the specific values in this file
+  (343 = 7³ has prime factor 7 with exponent 3 ≥ 2). The refutation
+  only relies on this specific computation, verified by `decide`.
+  No general equivalence to a mathematical definition is claimed.
 
   No novelty is claimed. The conjecture was agent-formulated as a
   Category C test case; the counterexample was found by bounded
