@@ -221,6 +221,23 @@ class TestHTTPTransport(unittest.TestCase):
         self.assertEqual(len(set(ids)), 40)
         self.assertEqual(len(self.db.list()), 40)
 
+    def test_capabilities_advertises_bounds(self):
+        # Q-V17-29/Q-V17-30: capabilities must advertise all limit fields.
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            connection.request("GET", "/capabilities")
+            response = connection.getresponse()
+            data = json.loads(response.read())
+            self.assertEqual(response.status, 200)
+            self.assertIn("max_request_bytes", data)
+            self.assertIn("max_response_bytes", data)
+            self.assertIn("max_concurrent_requests", data)
+            self.assertIn("request_deadline_seconds", data)
+            self.assertEqual(data["max_concurrent_requests"], 8)
+            self.assertEqual(data["request_deadline_seconds"], 30.0)
+        finally:
+            connection.close()
+
 
 class TestAgentCLI(unittest.TestCase):
     def run_agent(self, *args, data=""):

@@ -9,8 +9,10 @@ import ipaddress
 import json
 import math
 import os
+import threading
+import time
 from dataclasses import asdict
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 from .audit import audit_lean_source, trust_boundary_report
 from .ast_nodes import proposition_hash
@@ -31,6 +33,12 @@ TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
 MAX_COUNTEREXAMPLE_BOUND = 200
+
+# Q-V17-30 / G20: bounded concurrency and total request deadline for the
+# local HTTP server. A slow client must not block all other clients forever.
+MAX_CONCURRENT_REQUESTS = 8
+REQUEST_DEADLINE_SECONDS = 30.0
+_request_slots = threading.Semaphore(MAX_CONCURRENT_REQUESTS)
 
 
 def _attempts_log_path() -> str:
@@ -422,6 +430,24 @@ def make_handler(db: TheoremDB | None = None):
         def setup(self):
             super().setup()
             self.connection.settimeout(10)
+            # Q-V17-30: bound concurrent connections + total request deadline.
+            # Non-blocking acquire: reject excess connections immediately
+            # instead of deadlocking a single-threaded server.
+            self._slot_acquired = _request_slots.acquire(blocking=False)
+            self._request_start = time.monotonic()
+            if not self._slot_acquired:
+                raise ConnectionError("too many concurrent connections")
+
+        def finish(self):
+            try:
+                super().finish()
+            finally:
+                if getattr(self, "_slot_acquired", False):
+                    _request_slots.release()
+
+        def _deadline_exceeded(self) -> bool:
+            return (time.monotonic() - self._request_start
+                    > REQUEST_DEADLINE_SECONDS)
 
         @staticmethod
         def _canonical_host(hostname: str | None) -> str | None:
@@ -509,6 +535,10 @@ def make_handler(db: TheoremDB | None = None):
             self.send_header("X-Frame-Options", "DENY")
 
         def _send(self, code: int, obj: dict):
+            # Q-V17-30: total request deadline — fail fast instead of hanging.
+            if code == 200 and self._deadline_exceeded():
+                return self._send(503, {"error": "request deadline exceeded",
+                                        "deadline_seconds": REQUEST_DEADLINE_SECONDS})
             try:
                 body = json.dumps(obj, allow_nan=False).encode()
             except ValueError:
@@ -554,7 +584,9 @@ def make_handler(db: TheoremDB | None = None):
             elif parsed.path == "/capabilities":
                 self._send(200, {"tools": tool_definitions(),
                                  "max_request_bytes": MAX_REQUEST_BYTES,
-                                 "max_response_bytes": MAX_RESPONSE_BYTES})
+                                 "max_response_bytes": MAX_RESPONSE_BYTES,
+                                 "max_concurrent_requests": MAX_CONCURRENT_REQUESTS,
+                                 "request_deadline_seconds": REQUEST_DEADLINE_SECONDS})
             elif parsed.path == "/theorems":
                 limit, offset = _clamp_page(qs)
                 all_records = db.list()
@@ -651,8 +683,11 @@ def make_handler(db: TheoremDB | None = None):
 def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:  # pragma: no cover
     # Explicit DB lifetime + clean shutdown (V16-A06 note 4): the
     # handler closure used to own a DB nobody could close.
+    # Q-V17-30: ThreadingHTTPServer + semaphore-bounded concurrency so a
+    # slow client cannot block all other clients (G20 capacity honesty).
     db = TheoremDB()
-    server = HTTPServer((host, port), make_handler(db))
+    server = ThreadingHTTPServer((host, port), make_handler(db))
+    server.daemon_threads = True
     try:
         server.serve_forever()
     except KeyboardInterrupt:
