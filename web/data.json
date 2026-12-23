@@ -33,12 +33,13 @@
     "Wave13": 12,
     "Wave14": 12,
     "Wave15": 12,
+    "Wave16": 5,
     "Wave5": 20,
     "Wave6": 12,
     "Wave7": 14,
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 407,
+  "theorems_total": 412,
   "version": "0.7.14"
 }

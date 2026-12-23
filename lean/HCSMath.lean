@@ -24,6 +24,7 @@ import HCSMath.Wave12
 import HCSMath.Wave13
 import HCSMath.Wave14
 import HCSMath.Wave15
+import HCSMath.Wave16
 import HCSMath.MathlibExamples
 import HCSMath.AmGm
 import HCSMath.Imo2010P4
