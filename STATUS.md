@@ -1,5 +1,14 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-22 branch disposition audit (local, stacked, docs only)
+
+- Snapshot: 174 remote branches, 149 merged into main, 25 unmerged.
+  Full table with ahead/behind counts and per-branch disposition in
+  `research/BRANCH_DISPOSITION_V17.md`. Active: the two stacked V17
+  branches. Dependabot: checkout obsolete, cache×3 superseded by the
+  stacked Q-V17-14 bump. All other unmerged branches are historical
+  archive candidates (no wholesale merges; no deletions performed).
+
 ## 2026-12-23 — V17 Q-V17-29 response cap + pagination on list routes (local, stacked)
 
 - `transport.MAX_RESPONSE_BYTES` (1 MiB): the HTTP `_send` degrades

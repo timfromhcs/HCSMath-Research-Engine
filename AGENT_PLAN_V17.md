@@ -525,7 +525,7 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 | **Q-V17-19** | Lead | Add Python 3.14 CI matrix leg alongside Python 3.12; fix SQLite `ResourceWarning`s. | Green CI matrix on 3.12 + 3.14, 0 resource warnings | **done (0 SQLite ResourceWarnings; 3.14 CI leg queued)** |
 | **Q-V17-20** | Lead | Expand `ruff` lint set with `B` (flake8-bugbear) subset and clean all findings. | `ruff check` 0 errors | **done (local, stacked: `B` added to pyproject select, 5 findings fixed, ruff clean incl. `web/`)** |
 | **Q-V17-21** | Lead | Reconcile `hcsmath` `.venv` editable metadata drift (`0.7.9` → current) and verify `agent doctor` reports `version_match: true`. | `hcsmath agent doctor` JSON verified | **done (setuptools+wheel installed into `.venv`, editable reinstall; `doctor` → version_match true, 0.7.13)** |
-| **Q-V17-22** | Lead | Audit remaining historical remote branches (`lead-hunt30`, `lead-hunt26-fh31`, `lead-heavy-ci-*`) and record final disposition. | Branch disposition table updated |
+| **Q-V17-22** | Lead | Audit remaining historical remote branches (`lead-hunt30`, `lead-hunt26-fh31`, `lead-heavy-ci-*`) and record final disposition. | Branch disposition table updated | **done (local, stacked: 174 remote / 149 merged / 25 unmerged table in `research/BRANCH_DISPOSITION_V17.md`; no deletions)** |
 | **Q-V17-23** | Lead | Generate and kernel-check `PowerfulFinite50.lean` (starts 1..180) + measure build time/RSS. | `lake build` + `axiom_sweep.py` clean |
 | **Q-V17-24** | Lead | Produce ≥5 independently audited sub-lemmas via `LoopRunner` + append-only ledger (unlocks `v0.8.0`). | 5 audited records + `v0.8.0` release receipt |
 
