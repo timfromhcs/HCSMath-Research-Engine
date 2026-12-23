@@ -165,5 +165,87 @@ class TestIngest(unittest.TestCase):
             )
 
 
+class TestRecoveryDrillMalformedRejection(unittest.TestCase):
+    """Q-V17-48: Recovery drill 2 — malformed/poisoned external conjecture
+    rejection. All malformed input must be rejected BEFORE reaching
+    Lean/kernel; logged cleanly via ValueError."""
+
+    def _base_kwargs(self):
+        return {
+            "title": "test conjecture",
+            "lean_source": "theorem t : True := trivial",
+            "source_url": "https://example.org/paper",
+            "date_checked": "2026-12-23",
+            "origin": "formal_conjectures",
+        }
+
+    def test_rejects_url_with_credentials(self):
+        kw = self._base_kwargs()
+        kw["source_url"] = "https://user:pass@example.org/paper"
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(**kw)
+
+    def test_rejects_non_http_url(self):
+        for bad_url in ("ftp://example.org/paper", "file:///etc/passwd",
+                        "javascript:alert(1)"):
+            with self.subTest(url=bad_url):
+                kw = self._base_kwargs()
+                kw["source_url"] = bad_url
+                with self.assertRaises(ValueError):
+                    ingest_lean_conjecture(**kw)
+
+    def test_rejects_invalid_host(self):
+        for bad_url in ("https://", "https://exa mple.org",
+                        "https://-invalid-.org"):
+            with self.subTest(url=bad_url):
+                kw = self._base_kwargs()
+                kw["source_url"] = bad_url
+                with self.assertRaises(ValueError):
+                    ingest_lean_conjecture(**kw)
+
+    def test_rejects_invalid_port(self):
+        kw = self._base_kwargs()
+        kw["source_url"] = "https://example.org:99999/paper"
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(**kw)
+
+    def test_rejects_invalid_date(self):
+        for bad_date in ("not-a-date", "2026-13-45", "12/23/2026", ""):
+            with self.subTest(date=bad_date):
+                kw = self._base_kwargs()
+                kw["date_checked"] = bad_date
+                with self.assertRaises(ValueError):
+                    ingest_lean_conjecture(**kw)
+
+    def test_rejects_empty_lean_source(self):
+        kw = self._base_kwargs()
+        kw["lean_source"] = ""
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(**kw)
+
+    def test_rejects_empty_title(self):
+        kw = self._base_kwargs()
+        kw["title"] = ""
+        with self.assertRaises(ValueError):
+            ingest_lean_conjecture(**kw)
+
+    def test_rejects_whitespace_only_fields(self):
+        for field in ("title", "lean_source"):
+            with self.subTest(field=field):
+                kw = self._base_kwargs()
+                kw[field] = "   "
+                with self.assertRaises(ValueError):
+                    ingest_lean_conjecture(**kw)
+
+    def test_rejection_logged_cleanly(self):
+        """Rejection raises ValueError with clear message — no crash,
+        no partial state, no Lean/kernel involvement."""
+        kw = self._base_kwargs()
+        kw["source_url"] = "file:///etc/passwd"
+        with self.assertRaises(ValueError) as ctx:
+            ingest_lean_conjecture(**kw)
+        self.assertIn("http", str(ctx.exception).lower())
+
+
 if __name__ == "__main__":
     unittest.main()
