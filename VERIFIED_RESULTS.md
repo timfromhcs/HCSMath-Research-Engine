@@ -19,7 +19,8 @@ and 343 is powerful (prime factor 7 with exponent 3 ≥ 2).
 - File SHA-256: `c8f11fb457d8fee7ab01cfc6634d8a209a40b946e2b1007e924d6b1658de0e46`
 - Receipt: `research/Q-V17-44_receipt.md`
 - No novelty claimed — agent-formulated Category C test case.
-- Independent audit (G3) pending; full corpus build in progress.
+- Independent audit (G3): **PASS** by SHWTY on `e72edd7` (2026-12-23).
+  CI green, axioms verified, freeze v9 consistent, no name collisions.
 
 ## Collatz parity prefix - local kernel check 2026-12-19
 

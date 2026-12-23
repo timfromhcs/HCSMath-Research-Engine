@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-23 — Q-V17-44 Category C Benchmark Target: G3 AUDIT PASS ✅
+
+**Category C refutation fully verified with independent audit.**
+
+- Conjecture "For all n ≥ 1, n²+n+1 is not powerful" **REFUTED** by n=18:
+  18²+18+1 = 343 = 7³ (powerful, exponent 3 ≥ 2)
+- `lean/HCSMath/BenchmarkC1.lean`: 4 theorems using canonical
+  `PowerfulByPrimes` predicate, kernel-checked via WSL
+- **SHWTY G3 audit: PASS** on `e72edd7` — CI green, axioms verified,
+  freeze v9 consistent, no name collisions
+- Corpus: 412 → **416 declarations** (freeze v9, SHA `bbb4d34d…`)
+- Receipt: `research/Q-V17-44_receipt.md`
+
 ## 2026-12-23 — Q-V17-44 Category C Benchmark Target DONE (local)
 
 **Category C benchmark target completed** (Q-V17-44).

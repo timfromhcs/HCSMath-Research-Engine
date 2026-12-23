@@ -71,8 +71,9 @@ Exit code: 0
 - **formally_verified** für die exakten Propositionen oben (kernel-checked, WSL Ubuntu, Lean 4.36.0).
 - **Nicht** claim: die allgemeine Konjektur ist refuted (durch n=18), aber keine Aussage über andere Polynome/Formeln.
 - **Keine Novelty** claimed — agent-formulierter Testfall.
-- **Unabhängige Audit** durch andere Session/Agent ausstehend (G3).
-- Full `lake build` (gesamtes Corpus) läuft als Background-Prozess; Einzelmodul-Build ist grün.
+- **Unabhängige Audit (G3): PASS** durch SHWTY auf `e72edd7` (2026-12-23).
+  CI grün, Axiome verifiziert, Freeze v9 konsistent, keine Namenskollisionen.
+- Full `lake build` (gesamtes Corpus): Exit 0 via WSL, axiom sweep OK (416).
 - Kein Push/Tag/Release durch diese Session (G7).
 
 Erstellt: 2026-12-23T19:02:54Z (UTC)
