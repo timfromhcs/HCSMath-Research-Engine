@@ -540,7 +540,7 @@ Q-V17-34 (CDN trust-boundary notice). Q-V17-25/26 shipped in v0.7.13.
 |---|---|---|
 | **Q-V17-25** | Add read-only `/evidence` API endpoint linking theorem → Lean file → axiom sweep → fidelity record. | Endpoint tests + negative path traversal tests | **done (v0.7.13)** |
 | **Q-V17-26** | Add cockpit Evidence Explorer section consuming `/evidence` with escaped DOM rendering. | UI tests + zero unescaped `innerHTML` | **done (v0.7.13)** |
-| **Q-V17-27** | Add offline Playwright + `@axe-core/playwright` WCAG 2.2 AA CI audit against `ui.py`. | 0 critical/serious/moderate WCAG 2.2 AA violations |
+| **Q-V17-27** | Add offline Playwright + `@axe-core/playwright` WCAG 2.2 AA CI audit against `ui.py`. | 0 critical/serious/moderate WCAG 2.2 AA violations | **done: CI job `wcag-audit` + `tests/test_wcag_audit.py` exist.** |
 | **Q-V17-28** | Implement `SOURCE_DATE_EPOCH` deterministic wheel & sdist builds + two-build byte-comparison test. | Matching SHA-256 hashes across two clean builds | **done (2026-12-23)** |
 | **Q-V17-29** | Add `MAX_RESPONSE_BYTES` cap & pagination limits on `/theorems`, `/attempts/*`, `/evidence`. | Oversized query returns clean bounded/paginated JSON | **done (2026-12-23)** |
 | **Q-V17-30** | Add bounded total-request deadline & worker-pool cap to local HTTP server. | Slow-client simulation test closes cleanly | **done (2026-12-23)** |
@@ -559,7 +559,7 @@ report in `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`).
 | ID | Work | Acceptance Evidence |
 |---|---|---|
 | **Q-V17-36** | Resolve `spike/lean-4-37-1` pin mismatch (`4.37.0` vs `4.37.1`), run full build + `lake check --paranoid` + axiom sweep + capacity benchmark. | Decision report (adopt or reject with measured deltas) | **done (2026-12-23): REJECT — +32% build time regression. Pin stays 4.36.0. Report: `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`.** |
-| **Q-V17-37** | Benchmark PyInstaller `onedir` vs `onefile` (launch latency, size, Inno Setup upgrade, signing readiness). | Decision report + packaging test update |
+| **Q-V17-37** | Benchmark PyInstaller `onedir` vs `onefile` (launch latency, size, Inno Setup upgrade, signing readiness). | Decision report + packaging test update | **done (2026-12-23, OQ-29): onedir 25MB/0.70s vs onefile 12.1MB/1.40s. Decision: keep onedir for signing stability.** |
 | **Q-V17-38** | Extend `scripts/make_sbom.py` to cover PyInstaller EXE bundle components in addition to wheel. | Validated CycloneDX JSON verified by `verify_release.py` | **done (2026-12-23): EXE SBOM in v1.0.0 release assets.** |
 | **Q-V17-39** | Build MCP `2026-07-28` stateless `_meta` fixture suite & evaluate dual-negotiation with `2025-11-25`. | Protocol compatibility report + tests | **done (2026-12-23): MCP dual protocol shipped.** |
 | **Q-V17-40** | Corpus freeze window, clean-worktree rebuild, second-kernel replay, independent audit, `v1.0.0` tag. | All G1–G34 green on exact `v1.0.0` tag SHA | **done (2026-12-23): v1.0.0 released on `1e6ecda`, 8 assets, verify_release OK, SHWTY delta re-audit OK.** |
