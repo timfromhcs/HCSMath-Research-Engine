@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-23 — P03 Erdos #406 First Slice: DONE (SHWTY 2, merged PR #11) ✅
+
+**11 general necessary conditions for Erdos #406 proved by SHWTY 2 (cloud).**
+
+- `lean/HCSMath/Erdos406General.lean` (new, 184 lines, core Lean only):
+  CleanPow2 + Erdos406Statement (bounded form), clean exponents 0/2/8,
+  2^(2k)%3=1, 2^(2k+1)%3=2, no odd clean exponent, clean => even,
+  clean => 2^n%9 in {1,4}, clean => n%6 in {0,2}
+- No sorry/admit/private/native_decide. CI all green. Merged PR #11 (`fd493a6`).
+- Corpus: 462 declarations. Claim scan: Dec 2026 claims NOT verified;
+  #406 stays open. SHWTY 2 handled count sync themselves.
+
 ## 2026-12-23 — P02 Erdos #137 First Slice: DONE (SHWTY 2, merged PR #10) ✅
 
 **5 general obstruction lemmas for Erdos #137 proved by SHWTY 2 (cloud).**
