@@ -8,6 +8,11 @@ dependencies; the same `make_handler` serves GUI, HTTP JSON-RPC and
 Usage:
   HCSMath.exe [--port 8765] [--no-browser]
   HCSMath.exe --check     # start, GET /health, print result, exit 0/1
+
+``--port 0`` lets the OS pick a free ephemeral port. If the requested
+port is already in use (Q-V17-32: double-clicking the EXE twice), the
+launcher tries the next ports and says so instead of crashing; if the
+whole fallback range is busy it exits 2 with a duplicate-instance hint.
 """
 from __future__ import annotations
 
@@ -26,23 +31,75 @@ if not getattr(sys, "frozen", False):
 
 from hcsmath.api import make_handler  # noqa: E402
 
+#: Requested port plus this many successors are tried before giving up.
+PORT_FALLBACK_HOPS = 10
+# BSD/Linux EADDRINUSE, Windows WSAEADDRINUSE; 10013 covers Windows
+# excluded ephemeral ranges that can neighbour a busy requested port.
+_ADDR_IN_USE = {48, 98, 10048, 10013}
 
-def _start(port: int) -> tuple[ThreadingHTTPServer, threading.Thread]:
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler())
-    t = threading.Thread(target=server.serve_forever, daemon=True)
-    t.start()
-    return server, t
+
+def _is_addr_in_use(exc: OSError) -> bool:
+    return (exc.errno in _ADDR_IN_USE
+            or getattr(exc, "winerror", None) in _ADDR_IN_USE)
+
+
+def _start(port: int,
+           hops: int = PORT_FALLBACK_HOPS) -> tuple[ThreadingHTTPServer, threading.Thread]:
+    """Bind loopback, falling back to successor ports when busy.
+
+    ``port == 0`` binds one OS-chosen ephemeral port (no fallback loop).
+    Raises ``OSError`` with a duplicate-instance hint if every candidate
+    port in the fallback range is already in use.
+    """
+    candidates = [0] if port == 0 else [port + i for i in range(max(1, hops))]
+    last: OSError | None = None
+    for candidate in candidates:
+        if not 0 <= candidate <= 65535:
+            break
+        try:
+            server = ThreadingHTTPServer(("127.0.0.1", candidate), make_handler())
+        except OSError as exc:
+            if not _is_addr_in_use(exc):
+                raise
+            last = exc
+            continue
+        actual = server.server_address[1]
+        if candidate and actual != candidate:
+            print(f"HCSMath GUI: port {candidate} busy, using {actual} instead.",
+                  file=sys.stderr)
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+        return server, t
+    raise OSError(
+        f"HCSMath GUI port(s) {candidates[0]}..{candidates[-1]} already in use "
+        "— another HCSMath instance may already be running; open its GUI "
+        "window or close it, then retry."
+    ) from last
+
+
+def _port(value: str) -> int:
+    port = int(value)
+    if not 0 <= port <= 65535:
+        raise argparse.ArgumentTypeError(
+            f"port must be between 0 and 65535, got {port}")
+    return port
 
 
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="HCSMath local GUI server")
-    ap.add_argument("--port", type=int, default=8765)
+    ap.add_argument("--port", type=_port, default=8765,
+                    help="loopback port (default 8765; 0 = OS-chosen free port)")
     ap.add_argument("--no-browser", action="store_true")
     ap.add_argument("--check", action="store_true",
                     help="start, probe /health, exit (for packaging smoke tests)")
     args = ap.parse_args(argv)
-    server, thread = _start(args.port)
+    try:
+        server, thread = _start(args.port)
+    except OSError as exc:
+        print(str(exc), file=sys.stderr)
+        return 2
     url = f"http://127.0.0.1:{server.server_address[1]}/"
+    print(f"HCSMath GUI: {url}")
     try:
         if args.check:
             with urllib.request.urlopen(url + "health", timeout=5) as r:

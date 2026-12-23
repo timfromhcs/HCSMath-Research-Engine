@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-559%20passing-success" alt="559 test methods">
+  <img src="https://img.shields.io/badge/Tests-564%20passing-success" alt="564 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-407-blueviolet" alt="407 Lean declarations">
 </div>
 
@@ -18,7 +18,7 @@ kernel checks. The Lean kernel and axiom audit establish the exact proposition
 that was checked. Search results, model suggestions and matching statement text
 remain evidence for further review.
 
-**Version** 0.7.13. The corpus contains 407 Lean declarations and 552
+**Version** 0.7.13. The corpus contains 407 Lean declarations and 564
 Python test methods. There are **0 claimed solved** prize problems. Most
 declarations support the engine or prove finite and structural cases.
 See [verified results](VERIFIED_RESULTS.md) for exact statements and
@@ -151,8 +151,8 @@ the private channel described in [SECURITY.md](SECURITY.md).
 
 ## Research and roadmap
 
-The active [V16 plan](AGENT_PLAN_V16.md) organizes engineering-first work
-through v6.0.0. [V15](AGENT_PLAN_V15.md) retains the research queue.
+The active [V17 plan](AGENT_PLAN_V17.md) organizes engineering-first work
+through v6.0.0. [V16](AGENT_PLAN_V16.md) retains the previous wave evidence.
 Milestones require evidence and have no promised dates. Current open questions
 and source checks are in [the research register](research/OPEN_QUESTIONS_V15.md).
 See [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md), [FAILED_APPROACHES.md](FAILED_APPROACHES.md)

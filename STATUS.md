@@ -1,5 +1,25 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-32 GUI port fallback (local, branch `codex/v17-q32-port-fallback`)
+
+- Based on `0edb7df` (A06/A07/A10/A11-residuals branch; its CI runs
+  `51343394211`/`51343399495` were still in progress at slice start).
+- `packaging/hcsmath_app.py`: `--port 0` binds an OS-chosen ephemeral
+  port; a busy requested port falls back to successor ports
+  (`PORT_FALLBACK_HOPS = 10`, incl. Windows WSAEADDRINUSE 10048 and
+  excluded-range 10013), prints the actual GUI URL, and exits 2 with a
+  duplicate-instance hint instead of a traceback when the range is
+  exhausted. Port argument range-validated (0..65535).
+- `tests/test_hcsmath_app.py` (5 tests: ephemeral bind, occupied-port
+  fallback, exhausted-range hint, port range, `--check` smoke with
+  `--port 0`); README counts synced to the 564-test recount
+  (`make_readme_graphics.py`, `observatory.py`) and the active-plan
+  pointer corrected V16 → V17.
+- Local gates: `self_audit.py` ok (407 theorems / 564 tests / 0.7.13,
+  0 failures / 0 warnings), `ruff check` clean, full `unittest`
+  discover OK (1 skipped). No version bump (0.7.13 already released);
+  release only after exact-commit CI green per AGENTS.md rule 4.
+
 ## 2026-12-23 — V17 v0.7.12 released (7338ba3)
 
 v0.7.12 (`7338ba33e2ced242c582c882ea85ea06fd623328`) published via the
