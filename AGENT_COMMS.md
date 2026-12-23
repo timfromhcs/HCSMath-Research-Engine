@@ -46,9 +46,9 @@ Direction: TimFromHCS (explicit correction 2026-12-15: "du lead, er helper").
 ```yaml
 lead:
   agent: lead-v17 (autonomous V17 engineering sprint, 2026-12-23)
-  last_seen_utc: 2026-12-23T20:27:34Z
+  last_seen_utc: 2026-12-23T20:40:06Z
   lease_owner: lead-v17
-  lease_until_utc: 2026-12-23T20:42:34Z
+  lease_until_utc: 2026-12-23T20:55:06Z
   lease_branch: main
   lease_slice: Q-V17-32 port fallback + queue sync + Q-V17-52 proof attempt (sub-session)
 helper:
