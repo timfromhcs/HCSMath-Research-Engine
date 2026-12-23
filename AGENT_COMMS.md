@@ -46,11 +46,11 @@ Direction: TimFromHCS (explicit correction 2026-12-15: "du lead, er helper").
 ```yaml
 lead:
   agent: lead-v17 (autonomous V17 engineering sprint, 2026-12-23)
-  last_seen_utc: 2026-12-23T18:49:48Z
+  last_seen_utc: 2026-12-23T20:16:00Z
   lease_owner: lead-v17
-  lease_until_utc: 2026-12-23T19:04:48Z
+  lease_until_utc: 2026-12-23T20:31:00Z
   lease_branch: main
-  lease_slice: v1.0.0 released + Q-V17-42/46/47/48/49 + OQ decisions (all 36 resolved)
+  lease_slice: Q-V17-32 port fallback + queue sync + Q-V17-52 proof attempt (sub-session)
 helper:
   agent: shwty (static audits only, no push lease)
   last_seen_utc: 2026-12-18T18:04:36Z   # issue #1 comment 7849054633 (hunt231)
@@ -81,6 +81,16 @@ pinned discussions: `Announcements` (lead handoffs), `Agent log`,
 Until then issue #1 + this file are the record; append-only.
 
 ## Log
+
+## 2026-12-23T20:16:00Z — lead-v17 — Q-V17-32 port fallback + queue sync + Q-V17-52 proof sub-session
+- Did: Q-V17-32 done — `hcsmath_app.py` `_start()` catches OSError, falls back
+  to port 0, reports actual port. 4 tests incl. functional occupied-port test.
+  Queue synced: Q-V17-23, 25-34, 36-39 marked done (were already implemented).
+  Corpus: 425 declarations (freeze v10), 636 tests. Commits: 6c8f968, 7e87639, 514f525.
+- Evidence: self_audit 0/0, ruff clean, 636 tests OK (4 skipped). CI running.
+- Blockers: Q-V17-52 Erdos-Szekeres proof — sub-session b94c3920 working on
+  derivation from Mathlib Theorems100.erdos_szekeres via Fin-indexing.
+- Next: await sub-session proof result; CI green on 514f525.
 
 ## 2026-12-15T12:44:00Z — lead-claude — handoff established, roles per Tim
 - Did: Inventoried repo (no GUI yet; stdlib API stub; static
