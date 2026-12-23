@@ -165,5 +165,47 @@ class TestDBGuardProperties(unittest.TestCase):
                 self.assertEqual(rec.status, Status.FORMALLY_VERIFIED)
 
 
+class TestLatexProperties(unittest.TestCase):
+    """OQ-11: LaTeX parsing error paths and round-trip invariants."""
+
+    def test_stray_dollar_rejected(self):
+        from hcsmath.translator import parse_latex
+        for bad in ["$x$ + $y$", "x$", "$x", "$$x$$"]:
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    parse_latex(bad)
+
+    def test_wrapped_dollar_accepted(self):
+        from hcsmath.translator import parse_latex
+        # $...$ wrapping a single expression is accepted
+        stmt = parse_latex("$n + 1 = 2$")
+        self.assertIsNotNone(stmt)
+
+    def test_unknown_latex_command_rejected(self):
+        from hcsmath.translator import parse_latex
+        for bad in [r"\forall n \in \mathbb{N}, n+1>0 \\\\foo",
+                    r"\\unknowncmd x"]:
+            with self.subTest(bad=bad):
+                with self.assertRaises(ValueError):
+                    parse_latex(bad)
+
+    def test_latex_roundtrip(self):
+        """LaTeX → AST → Lean → parse → same AST (hash preserved)."""
+        from hcsmath.translator import parse_latex, to_lean, parse_lean
+        cases = [
+            r"\forall n \in \mathbb{N}, n + 1 > 0",
+            r"\exists n \in \mathbb{N}, n = 42",
+            r"\sum_{i=0}^{10} i = 55",
+        ]
+        for latex in cases:
+            with self.subTest(latex=latex):
+                stmt = parse_latex(latex)
+                lean = to_lean(stmt)
+                reparsed = parse_lean(lean)
+                from hcsmath.ast_nodes import proposition_hash
+                self.assertEqual(proposition_hash(stmt),
+                                 proposition_hash(reparsed))
+
+
 if __name__ == "__main__":
     unittest.main()
