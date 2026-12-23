@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-23 — P07 Goldbach 102..200 + Twin Primes 100..200: DONE (Lead) ✅
+
+**Goldbach finite verification extended from 4..100 to 4..200.**
+
+- `lean/HCSMath/GoldbachExtended.lean` (new): `goldbach_even_102_to_200`,
+  `goldbach_200_explicit`, `twin_primes_100_to_200`.
+- All 3 theorems depend on NO axioms (pure `decide` computation).
+- 50 even numbers 102..200 verified as sum of two primes.
+- 7 twin prime pairs (p, p+2) with 100 ≤ p ≤ 197 verified.
+- Full Goldbach conjecture: **OPEN**. Full Twin Prime conjecture: **OPEN**.
+- Corpus: 474 declarations (freeze v17). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P06 Erdős #406 Extended to n ≤ 1200: DONE (Lead, commit d96c5b5) ✅
 
 **Erdős #406 finite classification extended from n ≤ 1152 to n ≤ 1200.**

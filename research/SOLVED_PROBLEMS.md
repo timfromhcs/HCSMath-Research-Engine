@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 471 declarations (freeze v16), 636 Python tests.
+Corpus: 474 declarations (freeze v17), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 
@@ -26,8 +26,8 @@ Corpus: 471 declarations (freeze v16), 636 Python tests.
 | 9 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
 | 10 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
 | 11 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
-| 12 | Goldbach conjecture | even numbers 4..100 verified as sum of two primes; 100=47+53 | `lean/HCSMath/GoldbachFinite.lean`, `Wave14.lean` | OPEN (finite check 4..100 done, full conjecture open) |
-| 13 | Twin Prime conjecture | all 8 twin prime pairs (p, p+2) with p ≤ 97 | `lean/HCSMath/GoldbachFinite.lean`, `Wave14.lean` | OPEN (finite pairs done, full conjecture open) |
+| 12 | Goldbach conjecture | even numbers 4..200 verified as sum of two primes; 100=47+53, 200=3+197 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `Wave14.lean` | OPEN (finite check 4..200 done, full conjecture open) |
+| 13 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 197 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `Wave14.lean` | OPEN (finite pairs to 197 done, full conjecture open) |
 
 ## In Progress
 
@@ -53,6 +53,6 @@ Corpus: 471 declarations (freeze v16), 636 Python tests.
 - No novelty claimed — all targets are known published results or open problems
   being partially formalized.
 - Statement fidelity records in each Lean file header (per AGENTS.md rule 8).
-- P01-P06 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
-  Schur S(2)=5, Goldbach finite 4..100 + twin primes) completed 2026-12-23 via
+- P01-P07 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
+  Schur S(2)=5, Goldbach finite 4..200 + twin primes to 197) completed 2026-12-23 via
   Lead + SHWTY 2 (cloud) collaboration.

@@ -1,5 +1,23 @@
 # VERIFIED_RESULTS.md
 
+## P07 Goldbach finite verification 102..200 + twin primes 100..200 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended` in `lean/HCSMath/GoldbachExtended.lean` extends the
+finite verification of the Goldbach conjecture from 4..100 (P05) to 102..200,
+plus twin prime pairs in 100..200. These are FINITE CHECKS — both full
+conjectures remain **OPEN**.
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `goldbach_even_102_to_200` | All 50 even numbers 102..200 are sums of two primes | none (pure `decide`) |
+| `goldbach_200_explicit` | 200 = 3 + 197, both prime | none |
+| `twin_primes_100_to_200` | All 7 twin prime pairs (p, p+2) with 100 ≤ p ≤ 197 | none |
+
+- Uses `goldbachCheck` and `twinPrimeCheck` from `GoldbachFinite.lean`.
+- `primeCheck` = explicit trial division, agrees with `Nat.Prime` for n ≤ 200.
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.GoldbachExtended` exit 0.
+- Full Goldbach conjecture: **OPEN**. Full Twin Prime conjecture: **OPEN**.
+
 ## P06 Erdős #406 finite checks extended to n ≤ 1200 (kernel-checked, 2026-12-23)
 
 `HCSMath.Erdos406G` in `lean/HCSMath/Erdos406G.lean` extends the finite
