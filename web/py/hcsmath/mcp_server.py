@@ -23,6 +23,10 @@ from . import __version__
 
 SERVER_INFO = {"name": "hcsmath", "version": __version__}
 DEFAULT_PROTOCOL = "2025-11-25"
+# Q-V17-39: dual protocol version support. The 2026-07-28 spec adds a
+# stateless `_meta` mode; we negotiate the version during `initialize`
+# and accept `_meta` fields gracefully on both versions.
+SUPPORTED_PROTOCOLS = ("2025-11-25", "2026-07-28")
 MAX_DISCARD_CHUNKS = 16
 
 
@@ -59,8 +63,14 @@ def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
     db = TheoremDB() if owns_db else db
     try:
         if method == "initialize":
+            # Q-V17-39: negotiate protocol version. The client may request
+            # either 2025-11-25 or 2026-07-28; we respond with the highest
+            # mutually supported version, defaulting to 2025-11-25.
+            requested = params.get("protocolVersion", DEFAULT_PROTOCOL)
+            if requested not in SUPPORTED_PROTOCOLS:
+                requested = DEFAULT_PROTOCOL
             return _reply(rid, {
-                "protocolVersion": DEFAULT_PROTOCOL,
+                "protocolVersion": requested,
                 "capabilities": {"tools": {}},
                 "serverInfo": SERVER_INFO,
             })

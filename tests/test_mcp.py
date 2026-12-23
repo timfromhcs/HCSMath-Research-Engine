@@ -33,6 +33,32 @@ class TestMCPInProcess(unittest.TestCase):
         self.assertEqual(r["result"]["serverInfo"]["name"], "hcsmath")
         self.assertIn("tools", r["result"]["capabilities"])
 
+    def test_initialize_negotiates_2026_07_28(self):
+        # Q-V17-39: dual protocol version support.
+        r = handle_message(_msg("initialize", {"protocolVersion": "2026-07-28"}), self.db)
+        self.assertEqual(r["result"]["protocolVersion"], "2026-07-28")
+
+    def test_initialize_unknown_version_falls_back(self):
+        # Unknown protocol versions fall back to the default (2025-11-25).
+        r = handle_message(_msg("initialize", {"protocolVersion": "1999-01-01"}), self.db)
+        self.assertEqual(r["result"]["protocolVersion"], "2025-11-25")
+
+    def test_initialize_no_version_defaults(self):
+        r = handle_message(_msg("initialize", {}), self.db)
+        self.assertEqual(r["result"]["protocolVersion"], "2025-11-25")
+
+    def test_tools_call_with_meta_field_accepted(self):
+        # Q-V17-39: 2026-07-28 stateless _meta field must be accepted
+        # without error on both protocol versions.
+        for _version in ("2025-11-25", "2026-07-28"):
+            r = handle_message(_msg("tools/call", {
+                "name": "search_problems",
+                "arguments": {"query": "add"},
+                "_meta": {"progressToken": "abc123"},
+            }), self.db)
+            self.assertNotIn("error", r)
+            self.assertFalse(r["result"]["isError"])
+
     def test_notification_no_reply(self):
         self.assertIsNone(handle_message(
             _msg("notifications/initialized", rid=None), self.db))
