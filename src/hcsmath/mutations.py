@@ -48,7 +48,7 @@ def _children(node) -> list:
 def _rebuild(node, new_children: list):
     names = [f.name for f in fields(node)
              if hasattr(getattr(node, f.name), "__dataclass_fields__")]
-    return replace(node, **dict(zip(names, new_children)))
+    return replace(node, **dict(zip(names, new_children, strict=False)))
 
 
 def mutate(node: Node) -> list[tuple[str, Node]]:

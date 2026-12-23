@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-20 ruff `B` subset enabled (local, stacked)
+
+- `pyproject.toml`: added `B` (flake8-bugbear) to the gated ruff set.
+  Fixed the only 5 findings repo-wide: unused loop var in
+  `scripts/make_graphics.py`, explicit `zip(strict=True)` in
+  `counterexample.py` (length guaranteed by `itertools.product`),
+  explicit `strict=False` in `mutations.py` (behavior-preserving),
+  and blind `assertRaises(Exception)` → `ArgumentTypeError` in
+  `tests/test_hcsmath_app.py`. `web/py` mirror resynced;
+  `ruff check src scripts tests packaging web` clean.
+
 ## 2026-12-23 — V17 Q-V17-14 Dependabot disposition: actions/cache v6.1.0 (local, stacked on Q-V17-32)
 
 - checkout v7.0.1 / setup-node v7.2.0 / upload-artifact v7.0.2 were

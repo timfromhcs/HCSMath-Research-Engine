@@ -1,4 +1,5 @@
 """GUI launcher port handling (Q-V17-32): --port 0 and busy-port fallback."""
+import argparse
 import importlib.util
 import socket
 import unittest
@@ -57,9 +58,9 @@ class TestHcsmathAppPorts(unittest.TestCase):
     def test_port_argument_range(self):
         self.assertEqual(app._port("0"), 0)
         self.assertEqual(app._port("65535"), 65535)
-        with self.assertRaises(Exception):
+        with self.assertRaises(argparse.ArgumentTypeError):
             app._port("65536")
-        with self.assertRaises(Exception):
+        with self.assertRaises(argparse.ArgumentTypeError):
             app._port("-1")
 
     def test_main_check_with_port_zero(self):
