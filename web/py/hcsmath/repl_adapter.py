@@ -31,7 +31,7 @@ import threading
 import time
 from pathlib import Path
 
-from .subprocess_utils import spawn_kwargs
+from .subprocess_utils import sanitized_env
 
 
 class ReplError(RuntimeError):
@@ -110,7 +110,11 @@ class LeanReplSession:
             self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, errors="replace",
             cwd=str(cwd) if cwd else None,
-            **spawn_kwargs(memory_mb=4096))  # 4 GiB RAM cap for Lean REPL
+            # Q-V17-43 / SHWTY re-audit: NO RLIMIT_AS for the REPL.
+            # The REPL loads Mathlib oleans via mmap, which counts toward
+            # address space; 4 GiB RLIMIT_AS killed it after ~14s in CI
+            # (run 51399792970). Wall-clock timeout still applies per-command.
+            env=sanitized_env())
         # ~10MB in flight, aligned with send()'s response cap (auditor A5-4).
         self._lines: queue.Queue[str | None] = queue.Queue(maxsize=160)
         self._reader = threading.Thread(target=self._pump, daemon=True)
