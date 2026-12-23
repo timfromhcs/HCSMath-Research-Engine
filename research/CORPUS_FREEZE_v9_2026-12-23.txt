@@ -1,6 +1,6 @@
-# Frozen corpus inventory v7 2026-12-18 (416 declarations).
-# Regenerated 2026-12-18 by Lead V11 (explicit G9 re-hash, VERSION bump):
-# full coverage of every theorem/lemma under lean/HCSMath, including the split
+# Frozen corpus inventory v9 2026-12-23 (416 declarations).
+# Regenerated 2026-12-23 by Lead V17 (explicit G9 re-hash, Q-V17-44):
+# Adds BenchmarkC1 Category C refutation (4 declarations).
 # Erdos406 chain (Erdos406, Erdos406B..F) and erdos137_k47_le_180.
 # Format: file:namespace-qualified-name:sha256(statement, comments blanked only).
 # Terminator: first depth-0 := before next theorem (auditor A9).
