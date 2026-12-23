@@ -1,5 +1,21 @@
 # STATUS.md
 
+## 2026-12-24 — V16-A06/A07/A10 + A11 residuals dispositioned (6567f93)
+
+SHWTY reports A06 (7886892077), A07 (7886952524), A10 (7887081865) and
+A11 rechecks (7887499870, 7887597326) accepted; signed disposition
+8013566870 + PGP-encrypted fresh V17 queue (A12/A13/A14) 8013568861
+posted (remedying the unsigned V17 issue in 7993865825). Fixes at
+`6567f93` (already in `origin/main` via parallel merge; branch CI
+51343394211 + Packaging 51343399495 success): finite-float JSON guards
+on all transports, HTTP `allow_nan=False`, CLI non-finite = masked
+exit 3, SQLite `busy_timeout`, `run_server` closes its DB, cache keys
+gained `runner.arch` + packaging source hash, benchmark warmup/min/max
++ compare guards. Branch inventory recorded in
+`research/BRANCH_DISPOSITION_V17.md` (Q-V17-22). Deferred: WAL
+(benchmark first), cross-envelope machine codes, schema-length
+bounds beyond current caps.
+
 ## 2026-12-23 — P09 Goldbach 202..300 + Twin Primes 200..300: DONE (Lead) ✅
 
 **Goldbach finite verification extended from 4..200 to 4..300.**
