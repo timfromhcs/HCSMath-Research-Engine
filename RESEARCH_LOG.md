@@ -5,6 +5,23 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — P04 Schur S(2) = 5 Formalization
+
+- Role: Lead (formalizer/builder). Task: Formalize Schur number S(2) = 5.
+- Statement: Every 2-coloring of {1..5} has a monochromatic x+y=z triple;
+  there exists a 2-coloring of {1..4} without one (sharpness).
+  Source: I. Schur, J. reine angew. Math. 152 (1916), 95–101.
+- File: `lean/HCSMath/SchurS2.lean` with 3 theorems:
+  `schur_s2_lower`, `schur_s2_upper`, `schur_s2_eq_5`.
+- Encoding: all 32 colorings of {1..5} as `Fin 32` via bit manipulation
+  (`decodeColoring5`), enabling `decide` computation.
+- Axioms: [propext, Classical.choice, Quot.sound] for all three theorems.
+- Kernel check: WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.SchurS2` exit 0.
+- Corpus: 462 → 465 declarations. Freeze v14 generated.
+- self_audit: 0 failures. pytest: 632 passed, 4 skipped. ruff: clean.
+- Commit: 56eaa5d (Lean code), 9d288df (freeze + self_audit).
+- Receipt: `research/P04_schur_s2_receipt.md`.
+
 ## 2026-12-23 — Q-V17-52 Erdős–Szekeres Theorem Formalization
 
 - Role: Lead (formalizer/builder). Task: Complete Lean 4 formalization of the

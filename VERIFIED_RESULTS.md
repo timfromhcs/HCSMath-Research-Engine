@@ -1,5 +1,38 @@
 # VERIFIED_RESULTS.md
 
+## P04 Schur S(2) = 5 (kernel-checked, 2026-12-23)
+
+`HCSMath.SchurS2` in `lean/HCSMath/SchurS2.lean` kernel-checks the Schur number
+S(2) = 5: every 2-coloring of {1..5} has a monochromatic x+y=z triple, and
+there exists a 2-coloring of {1..4} without one (sharpness).
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `schur_s2_lower` | `∀ i : Fin 32, hasMonoSchurTripleBool (decodeColoring5 i)` | [propext, Classical.choice, Quot.sound] |
+| `schur_s2_upper` | `∃ c : Coloring 4, ¬ hasMonoSchurTripleBool c` | [propext, Classical.choice, Quot.sound] |
+| `schur_s2_eq_5` | conjunction of both bounds | [propext, Classical.choice, Quot.sound] |
+
+- Encoding: all 32 colorings of {1..5} encoded as `Fin 32` via bit manipulation
+  (`decodeColoring5`), enabling `decide` computation.
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.SchurS2` exit 0.
+- No `sorry`/`admit`, no `native_decide`.
+- Receipt: `research/P04_schur_s2_receipt.md`.
+
+## P01 Erdős–Szekeres theorem (full proof, kernel-checked, 2026-12-23)
+
+`HCSMath.ErdosSzekeres` in `lean/HCSMath/ErdosSzekeres.lean` contains the full
+proof of the Erdős–Szekeres theorem on monotone subsequences by SHWTY 2 (cloud),
+merged via PR #9.
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `erdos_szekeres_list` | List version: any sequence of ≥ (r−1)(s−1)+1 distinct elements has an increasing subsequence of length r or decreasing of length s | [propext, Classical.choice, Quot.sound] |
+| `erdos_szekeres_real` | Real version for `ℝ` | [propext, Classical.choice, Quot.sound] |
+
+- Mathlib duplicate: `Theorems100.erdos_szekeres` exists but this is an
+  independent core-Lean proof (no Mathlib Archive import).
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0.
+
 ## Q-V17-52 Erdős–Szekeres definitions (kernel-checked, 2026-12-23)
 
 `HCSMath.ErdosSzekeres` in `lean/HCSMath/ErdosSzekeres.lean` kernel-checks

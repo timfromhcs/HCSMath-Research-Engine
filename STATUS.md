@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-23 — P04 Schur S(2) = 5: DONE (Lead, commits 56eaa5d + 9d288df) ✅
+
+**Schur number S(2) = 5 formalized and kernel-checked.**
+
+- `lean/HCSMath/SchurS2.lean` (new): `schur_s2_lower`, `schur_s2_upper`,
+  `schur_s2_eq_5`. All 32 colorings of {1..5} encoded as `Fin 32` via
+  bit manipulation for `decide` computation.
+- Axioms: [propext, Classical.choice, Quot.sound] — allowlisted.
+  No sorry/admit/native_decide.
+- Corpus: 465 declarations (freeze v14). self_audit 0/0. 632 tests pass.
+  ruff clean.
+- Receipt: `research/P04_schur_s2_receipt.md`.
+
 ## 2026-12-23 — P03 Erdos #406 First Slice: DONE (SHWTY 2, merged PR #11) ✅
 
 **11 general necessary conditions for Erdos #406 proved by SHWTY 2 (cloud).**
