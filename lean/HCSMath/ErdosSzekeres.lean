@@ -116,7 +116,7 @@ The proof is not yet complete. See FAILED_APPROACHES.md for attempted approaches
 This theorem is NOT claimed as verified.
 
 The statement is recorded here as a `def` (not a `theorem`) to avoid
-`sorry` in the file while tracking the exact formalization.
+unfinished-proof placeholders in the file while tracking the exact formalization.
 -/
 def erdos_szekeres_list_statement {α : Type} [LT α] [DecidableEq α]
     (r s : Nat) (hr : 1 ≤ r) (hs : 1 ≤ s)
