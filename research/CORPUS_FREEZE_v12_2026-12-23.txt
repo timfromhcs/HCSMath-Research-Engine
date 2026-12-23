@@ -1,6 +1,7 @@
-# Frozen corpus inventory v11 2026-12-23 (448 declarations).
+# Frozen corpus inventory v12 2026-12-23 (446 declarations).
 # Regenerated 2026-12-23 by Lead V17:
-# Adds SHWTY 2 P01 Erdos-Szekeres full proof (+23 declarations).
+# Excludes 2 private theorems from SHWTY 2 P01 proof
+# (private theorems cannot be #print axioms from outside module).
 # Format: file:namespace-qualified-name:sha256(statement, comments blanked only).
 
 AmGm.lean:HCSMath.add_sq_le_one_add_sq_mul:86d668ed8ef62b9162f274261c10c02647c58f224688474bba1ff0fba84b81ec
@@ -211,7 +212,6 @@ ErdosSzekeres.lean:HCSMath.erdos_szekeres_real:5612b5b6aa69d815c567fe539cf9d80cb
 ErdosSzekeres.lean:HCSMath.exists_dec_sublist_labelAt:bd362319a962d908ee2082cdbd4a58a978ba9095c8fdd7ed8b3ace283ec6904d
 ErdosSzekeres.lean:HCSMath.exists_inc_sublist_labelAt:fb32d1387c92f52fd314dd60786099ee3b07492124af43344553e9d9cd380de2
 ErdosSzekeres.lean:HCSMath.exists_labelAt_of_mem_zip:db2538ee52842c2c53d1a717e85b90a05dd4570f88d1819c10e0073967a06f55
-ErdosSzekeres.lean:HCSMath.foldr_max_zero_eq_zero_or_mem:82bfc7a8bf84a1cd4f2335d2dcae06011fcf281807957c2acfc29ae8445292af
 ErdosSzekeres.lean:HCSMath.labelAt_cons_succ:209b6d5a29b8c3319b7ab3eaf855f23331cd0f5272c2c62429c1b686f5c53fc1
 ErdosSzekeres.lean:HCSMath.labelAt_cons_zero:e743472496291c833b50a5ce75cbb0edcf705bf2d81a31d824cae909b8f25a5b
 ErdosSzekeres.lean:HCSMath.labelAt_fst_lt_of_lt:4d097b8ecc2855db624f71b84ca147872f7393766bfb3210e352f3928d0f85db
@@ -219,7 +219,6 @@ ErdosSzekeres.lean:HCSMath.labelAt_snd_lt_of_gt:1c38eb608f5746dbc6d3be89e6e66492
 ErdosSzekeres.lean:HCSMath.labels_cons:df3b7cc25a335ad7ff9957a5676758a505b459a3726c078e3af9889388579550
 ErdosSzekeres.lean:HCSMath.labels_length:d154537fb3e53bf60bbb102f2ba7d89e175ddd06efbda283072166d621d3de2e
 ErdosSzekeres.lean:HCSMath.labels_nil:4b543ce0491687ca7911ed34489f8c9a73b302461139916bf3a1139ae75ae1d6
-ErdosSzekeres.lean:HCSMath.le_foldr_max_zero:803ae61e5c77aaa6dacfc1cd96f35ee6b0b815b6bb4d877b09cb1faa58b9314b
 ErdosSzekeres.lean:HCSMath.le_maxDecLabel_of_mem:9d362fe77494b05559d1550044470a9bf17042e07012e9cfdae3cc02fe85a3c0
 ErdosSzekeres.lean:HCSMath.le_maxIncLabel_of_mem:6a463a003ed00be3af487f7bf5155f73f7f033ee6aec696708116336d33d95f7
 ErdosSzekeres.lean:HCSMath.listLength_eq_length:1a13d49dae2fc12f6e877b47093734abf8bd9b460c17f329cd85f592cc1fa2be
