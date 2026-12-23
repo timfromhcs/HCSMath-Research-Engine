@@ -1,0 +1,51 @@
+# Solved Problems Registry
+
+Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
+only `formally_verified` (kernel-checked exact proposition) counts as solved.
+
+Last updated: 2026-12-23
+Corpus: 425 declarations (freeze v10), 636 Python tests.
+
+## Solved (full kernel-checked proof)
+
+| # | Problem | Statement | Proof File | Axioms | Date |
+|---|---|---|---|---|---|
+| 1 | AM-GM inequality (2-var, squared) | `four_mul_le_add_sq`, `ratio_add_ratio_ge_two`, etc. | `lean/HCSMath/AmGm.lean` | propext, Quot.sound | 2026-12-15 |
+| 2 | Category C refutation | "n²+n+1 never powerful" refuted by n=18 (343=7³) | `lean/HCSMath/BenchmarkC1.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
+
+## Partial (finite checks / sub-lemmas, full conjecture open)
+
+| # | Problem | Scope | Proof File | Full Status |
+|---|---|---|---|---|
+| 3 | Erdős #406 (powers of 2, ternary 0/2) | n ≤ 1152 | `lean/HCSMath/Erdos406*.lean` | OPEN |
+| 4 | Erdős #137 (powerful consecutive products) | lengths 46,47; starts 1..180 | `lean/HCSMath/PowerfulFinite*.lean` | OPEN |
+| 5 | Erdős #373 | factorial divisibility lemmas | `lean/HCSMath/Erdos373.lean` | partial |
+| 6 | Erdős #1004 | Euler totient sub-lemmas | `lean/HCSMath/Erdos1004.lean` | partial |
+| 7 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
+| 8 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
+| 9 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
+
+## In Progress
+
+| # | Problem | Owner | Branch | Status |
+|---|---|---|---|---|
+| 10 | Erdős-Szekeres theorem | SHWTY 2 (cloud, P01) | `shwty2/p01-erdos-szekeres` | claimed, proof pending |
+
+## Open / Not Targeted
+
+| # | Problem | Reason |
+|---|---|---|
+| — | Millennium Prize Problems | Difficulty 10, not feasible for autonomous system |
+| — | Beal Conjecture | Difficulty 9, only finite bounds possible |
+| — | Goldbach Conjecture | Difficulty 9, only finite ranges possible |
+| — | Twin Prime Conjecture | Difficulty 9, only explicit pairs possible |
+| — | abc Conjecture | Difficulty 10, only concrete triples possible |
+
+## Scope Notes
+
+- `solved` = full kernel-checked proof of the EXACT statement, nothing stronger.
+- `partial` = finite checks or sub-lemmas. Does NOT solve the full conjecture.
+- Finite checks (e.g., Erdős #406 up to n=1152) are honest partial results.
+- No novelty claimed — all targets are known published results or open problems
+  being partially formalized.
+- Statement fidelity records in each Lean file header (per AGENTS.md rule 8).

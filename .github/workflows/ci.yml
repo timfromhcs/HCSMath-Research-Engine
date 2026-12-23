@@ -276,6 +276,8 @@ jobs:
         run: python scripts/check_change.py
       - name: Lease collision check (Q-V17-41 / G21)
         run: python scripts/check_lease_collision.py
+      - name: Solved problems soft-gate report (informational, never fails)
+        run: python scripts/solved_problems_report.py
 
   wcag-audit:
     name: WCAG 2.2 AA audit (Playwright + axe-core, Q-V17-27 / OQ-10)
