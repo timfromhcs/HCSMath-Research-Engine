@@ -15,8 +15,9 @@ approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
   18² + 18 + 1 = 343 = 7³, which is powerful.
 - Lean formalization: `lean/HCSMath/BenchmarkC1.lean` with 4 theorems.
   Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build
-  HCSMath.BenchmarkC1` exit 0. Axioms: none or `[propext, Quot.sound]`
-  (allowlisted). No `sorry`/`admit`, no `native_decide`.
+  HCSMath.BenchmarkC1` exit 0. Axioms: none or `[propext, Classical.choice,
+  Quot.sound]` (allowlisted). Uses canonical `PowerfulByPrimes` predicate.
+  No `sorry`/`admit`, no `native_decide`.
 - File SHA-256: `c8f11fb457d8fee7ab01cfc6634d8a209a40b946e2b1007e924d6b1658de0e46`
 - Receipt: `research/Q-V17-44_receipt.md`. Failed approaches in
   `FAILED_APPROACHES.md` (initial `native_decide` + `sorry` attempt).

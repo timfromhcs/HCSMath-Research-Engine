@@ -26,7 +26,7 @@ and 343 is powerful (prime factor 7 with exponent 3 ≥ 2).
 `HCSMath.Collatz.parityPrefix_shift` states
 `∀ k n m : Nat, parityPrefix k (n + 2 ^ k * m) = parityPrefix k n`.
 The definition records the first k parities of the halved Collatz map. Lean
-4.36.0 accepted this auxiliary lemma with `[propext, Classical.choice, Quot.sound]`. It does
+4.36.0 accepted this auxiliary lemma with `[propext, Quot.sound]`. It does
 not prove orbit termination or the Collatz conjecture. Full CI and independent
 review remain pending. The proof follows SHWTY's R11 sketch.
 
@@ -101,7 +101,7 @@ Check record (Wave 2):
   `HCSMath.Basic` olean (`LEAN_PATH` pointing at the olean dir),
   exit code 0. Output summary: 11 theorems depend on no axioms;
   `mul_assoc_nat` depends on `[propext]`;
-  `add_self_eq_two_mul_nat` depends on `[propext, Classical.choice, Quot.sound]`.
+  `add_self_eq_two_mul_nat` depends on `[propext, Quot.sound]`.
   No `sorryAx` anywhere.
 - Novelty: **none claimed.** These are elementary, well-known facts
   about natural numbers, restated to smoke-test the pipeline.
@@ -748,7 +748,7 @@ at the end of the file is recorded here.
 - Kernel-checked locally 2026-12-17 with Lean 4.36.0
   (`lake env lean lean/HCSMath/Erdos406.lean` exit 0);
   `#print axioms`: `pow2_21/32_has_digit2` depend on no axioms,
-  `erdos406_le_32` on `[propext, Classical.choice, Quot.sound]` — no `sorryAx`.
+  `erdos406_le_32` on `[propext, Quot.sound]` — no `sorryAx`.
   Independent pre-check (own arithmetic, not a proof): no
   digit-2-free power beyond 0/2/8 for n ≤ 60. Full local
   `lake build` exit 0 (18300 jobs) 2026-12-17; self-audit green
