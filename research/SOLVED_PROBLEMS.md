@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 425 declarations (freeze v10), 636 Python tests.
+Corpus: 465 declarations (freeze v14), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 
@@ -12,19 +12,20 @@ Corpus: 425 declarations (freeze v10), 636 Python tests.
 |---|---|---|---|---|---|
 | 1 | AM-GM inequality (2-var, squared) | `four_mul_le_add_sq`, `ratio_add_ratio_ge_two`, etc. | `lean/HCSMath/AmGm.lean` | propext, Quot.sound | 2026-12-15 |
 | 2 | Category C refutation | "n²+n+1 never powerful" refuted by n=18 (343=7³) | `lean/HCSMath/BenchmarkC1.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
-| 3 | Erdős-Szekeres theorem | Monotone subsequences in any sequence of distinct reals | `lean/HCSMath/ErdosSzekeres.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
+| 3 | Erdős-Szekeres theorem | Monotone subsequences in any sequence of ≥(r−1)(s−1)+1 distinct reals | `lean/HCSMath/ErdosSzekeres.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
+| 4 | Schur number S(2) = 5 | Every 2-coloring of {1..5} has monochromatic x+y=z; sharpness for {1..4} | `lean/HCSMath/SchurS2.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
 
 ## Partial (finite checks / sub-lemmas, full conjecture open)
 
 | # | Problem | Scope | Proof File | Full Status |
 |---|---|---|---|---|
-| 4 | Erdős #406 (powers of 2, ternary 0/2) | n ≤ 1152; +11 general necessary conditions | `lean/HCSMath/Erdos406*.lean` | OPEN (general conditions proved, full conjecture open) |
-| 5 | Erdős #137 (powerful consecutive products) | lengths 46,47; starts 1..180; +5 general obstruction lemmas | `lean/HCSMath/Erdos137*.lean`, `PowerfulFinite*.lean` | OPEN (general lemmas proved, full conjecture open) |
-| 6 | Erdős #373 | factorial divisibility lemmas | `lean/HCSMath/Erdos373.lean` | partial |
-| 7 | Erdős #1004 | Euler totient sub-lemmas | `lean/HCSMath/Erdos1004.lean` | partial |
-| 8 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
-| 9 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
-| 10 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
+| 5 | Erdős #406 (powers of 2, ternary 0/2) | n ≤ 1152; +11 general necessary conditions | `lean/HCSMath/Erdos406*.lean`, `Erdos406General.lean` | OPEN (general conditions proved, full conjecture open) |
+| 6 | Erdős #137 (powerful consecutive products) | lengths 46,47; starts 1..180; +5 general obstruction lemmas | `lean/HCSMath/Erdos137*.lean`, `Erdos137General.lean`, `PowerfulFinite*.lean` | OPEN (general lemmas proved, full conjecture open) |
+| 7 | Erdős #373 | factorial divisibility lemmas | `lean/HCSMath/Erdos373.lean` | partial |
+| 8 | Erdős #1004 | Euler totient sub-lemmas | `lean/HCSMath/Erdos1004.lean` | partial |
+| 9 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
+| 10 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
+| 11 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
 
 ## In Progress
 
@@ -50,3 +51,5 @@ Corpus: 425 declarations (freeze v10), 636 Python tests.
 - No novelty claimed — all targets are known published results or open problems
   being partially formalized.
 - Statement fidelity records in each Lean file header (per AGENTS.md rule 8).
+- P01-P04 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice, Schur S(2)=5)
+  completed 2026-12-23 via Lead + SHWTY 2 (cloud) collaboration.

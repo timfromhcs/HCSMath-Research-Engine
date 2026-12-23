@@ -58,24 +58,35 @@ def parse_registry() -> list[dict]:
 
 
 def check_proof_file_exists(proof_file: str) -> bool:
-    """Check if the referenced Lean proof file exists."""
+    """Check if the referenced Lean proof file(s) exist.
+
+    Supports comma-separated multiple files/patterns.
+    """
     # Strip backticks and whitespace
     proof_file = proof_file.strip().strip("`").strip()
     if not proof_file or proof_file in ("—", "-", ""):
         return True
-    # Handle glob patterns
-    if "*" in proof_file:
-        # Extract just the filename pattern
-        fname = Path(proof_file).name
-        matches = list((ROOT / "lean" / "HCSMath").glob(fname))
-        return len(matches) > 0
-    # Handle direct paths — try as-is, then under lean/HCSMath/
-    p = ROOT / proof_file
-    if p.is_file():
-        return True
-    fname = Path(proof_file).name
-    p2 = ROOT / "lean" / "HCSMath" / fname
-    return p2.is_file()
+    # Split on commas for multiple files
+    parts = [p.strip().strip("`") for p in proof_file.split(",")]
+    for part in parts:
+        if not part:
+            continue
+        # Handle glob patterns
+        if "*" in part:
+            fname = Path(part).name
+            matches = list((ROOT / "lean" / "HCSMath").glob(fname))
+            if not matches:
+                return False
+            continue
+        # Handle direct paths — try as-is, then under lean/HCSMath/
+        p = ROOT / part
+        if p.is_file():
+            continue
+        fname = Path(part).name
+        p2 = ROOT / "lean" / "HCSMath" / fname
+        if not p2.is_file():
+            return False
+    return True
 
 
 def safe_print(s: str) -> None:
