@@ -216,6 +216,15 @@ def _proof_terminator(text: str, start: int, limit: int) -> int:
                     f"extractor: unbalanced brackets in statement at {i}")
         elif depth == 0 and text.startswith(":=", i):
             return i
+        # Pattern-matching style: `|` at depth 0 at start of line (after
+        # whitespace) starts the proof cases (auditor A14-3).
+        elif depth == 0 and ch == "|":
+            # Check if this | is at start of line (only whitespace before)
+            j = i - 1
+            while j >= start and text[j] in " \t":
+                j -= 1
+            if j < start or text[j] == "\n":
+                return i
         i += 1
     return -1
 
