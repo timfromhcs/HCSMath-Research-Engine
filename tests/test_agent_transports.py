@@ -136,6 +136,24 @@ class TestHTTPTransport(unittest.TestCase):
         self.assertEqual(self.request("", {**headers, "Content-Length":
                          str(MAX_REQUEST_BYTES + 1)})[0], 413)
 
+    def test_rapid_4xx_with_bodies_no_connection_abort(self):
+        # OQ-9: WinError 10053 / connection-abort flakes on Windows when
+        # early 4xx/403 responses close without draining the request body.
+        # The _drain_declared_body() fix must prevent RST on rapid requests.
+        headers = {"Content-Type": "application/json",
+                   "Host": "evil.test"}  # triggers 403 + body drain
+        body = '{"source":"' + "x" * 200 + '"}'  # non-trivial body
+        errors = []
+        for _ in range(50):
+            try:
+                status, _ = self.request(body, headers)
+                if status != 403:
+                    errors.append(f"expected 403, got {status}")
+            except (ConnectionError, OSError) as exc:
+                errors.append(f"connection error: {exc}")
+        self.assertEqual(errors, [],
+                         f"connection aborts detected: {errors[:5]}")
+
     def test_accepts_canonical_loopback_forms(self):
         # SHWTY V16-A01 notes 1-4: expanded IPv6, trailing dot, omitted
         # Host port and leading-zero port compare canonically.

@@ -46,11 +46,11 @@ Direction: TimFromHCS (explicit correction 2026-12-15: "du lead, er helper").
 ```yaml
 lead:
   agent: lead-v17 (autonomous V17 engineering sprint, 2026-12-23)
-  last_seen_utc: 2026-12-23T18:06:53Z
+  last_seen_utc: 2026-12-23T18:11:15Z
   lease_owner: lead-v17
-  lease_until_utc: 2026-12-23T18:21:53Z
+  lease_until_utc: 2026-12-23T18:26:15Z
   lease_branch: main
-  lease_slice: Q-V17-43..45 + OQ-15 + SHWTY audit remediation + G3 decision (v1.0.0 prep)
+  lease_slice: Q-V17-43..45 + OQ-15/31 + SHWTY audit remediation + G3 decision (v1.0.0 prep)
 helper:
   agent: shwty (static audits only, no push lease)
   last_seen_utc: 2026-12-18T18:04:36Z   # issue #1 comment 7849054633 (hunt231)
