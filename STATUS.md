@@ -1,5 +1,33 @@
 # STATUS.md
 
+## 2026-12-23 — V17 v0.7.15 released + Wave C complete + Corpus freeze v8
+
+**Releases published:**
+- **v0.7.14** (`6567f93`): Engineering sprint — 17 queue items + 3 OQs
+  (api.py→registry.py, ruff B-subset, MAX_RESPONSE_BYTES, SOURCE_DATE_EPOCH,
+  concurrency+deadline, anti-CSRF token, EXE SBOM, MCP dual protocol,
+  WCAG audit, PyInstaller benchmark, subprocess sanitization, tool hash lock)
+- **v0.7.15** (`50be306`): Q-V17-24 Wave16 sub-lemmas — 5 new kernel-checked
+  lemmas (`add_swap_middle`, `mul_add_one`, `mod_add_div`, `gcd_mul_right`,
+  `pow_succ`), corpus 407→412 declarations. Q-V17-36 Lean 4.37.1 rejected
+  (+32% build time despite -30% RSS).
+
+**Corpus freeze v8** (`aead976`): `research/CORPUS_FREEZE_v8_2026-12-23.txt`
+with 412 declarations. `self_audit.py` updated (new path, SHA, count).
+CI green on freeze commit (clean rebuild + leanchecker replay).
+
+**Wave C complete:** Q-V17-25 through Q-V17-35 all done.
+**Wave D:** Q-V17-36 through Q-V17-39 done; Q-V17-40 freeze done, CI green,
+pending SHWTY independent audit + v1.0.0 tag.
+
+**Local verification (all green):** 585 tests (584 passed + 1 skipped),
+`self_audit.py` `ok: true` (412 theorems, 490 files), `ruff check` clean
+(incl. B subset). WCAG 2.2 AA audit job in CI passing.
+
+**Benchmarks:** PyInstaller onedir vs onefile (onedir 2x faster launch),
+SQLite WAL vs rollback (WAL 5x write throughput, 187x lower read latency),
+CI timing ledger (14+ green runs).
+
 ## 2026-12-23 — V17 Wave B/C/D engineering sprint (branch `codex/v17-a06-a07-a10-a11resid`, 12 commits ahead of main)
 
 Autonomous Lead engineering session (endless-work mode, 2026-12-23).
