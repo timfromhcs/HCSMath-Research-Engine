@@ -1,5 +1,15 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-21 `.venv` metadata drift resolved (environment only)
+
+- Root cause of the earlier `blocked`: `setuptools` missing in `.venv`,
+  so `--no-build-isolation` could not import `setuptools.build_meta`.
+  Fixed by installing `setuptools` + `wheel` into `.venv` and
+  reinstalling editable; `python -m hcsmath agent doctor` now reports
+  `hcsmath_version == metadata_version == 0.7.13`,
+  `version_match: true` (Python 3.14.6, Lean/Z3 present). No repo
+  change beyond this receipt.
+
 ## 2026-12-23 — V17 Q-V17-20 ruff `B` subset enabled (local, stacked)
 
 - `pyproject.toml`: added `B` (flake8-bugbear) to the gated ruff set.
