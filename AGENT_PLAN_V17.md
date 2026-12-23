@@ -573,7 +573,7 @@ report in `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`).
 | **Q-V17-43** | `v2.0.0` | Subprocess sandbox wrapper (env scrub + wall/RAM caps) for Lean/REPL/Z3. | Resource-limit tests pass on Linux & Windows | **done (2026-12-23, `9330685`): `spawn_kwargs()` + `make_resource_limits()` in subprocess_utils.py; kernel.py/repl_adapter.py use 4 GiB RAM cap; 12 tests (9 passed, 3 POSIX-skipped on Windows).** |
 | **Q-V17-44** | `v2.0.0` | ≥1 independently audited Category B/C benchmark target. | Exact proposition + kernel check + independent sign-off |
 | **Q-V17-45** | `v2.0.0` | Optional ASGI remote-mode RFC (design doc only unless human requests deployment). | Reviewed security architecture RFC | **done (2026-12-23): `research/ASGI_REMOTE_MODE_RFC_2026-12-23.md` — stdlib kept for v1.0.0; ASGI deferred to v2.0+ with full security requirements catalogued.** |
-| **Q-V17-46** | `v3.0.0` | Automated failure classifier & ledger analytics dashboard. | Categorized failure buckets across historical logs |
+| **Q-V17-46** | `v3.0.0` | Automated failure classifier & ledger analytics dashboard. | Categorized failure buckets across historical logs | **done (2026-12-23): `scripts/failure_classifier.py` categorizes 70 unique CI runs into success/code_failure/ci_infra/flake/cancelled/skipped/pending buckets. 13 tests.** |
 | **Q-V17-47** | `v3.0.0` | Recovery drill 1: corrupted/cold Mathlib cache recovery. | Logged automated recovery + green build |
 | **Q-V17-48** | `v3.0.0` | Recovery drill 2: malformed/poisoned external conjecture rejection. | Rejected before Lean/kernel; logged cleanly |
 | **Q-V17-49** | `v3.0.0` | Recovery drill 3: 3-attempt circuit breaker → honest `blocked` state. | Verified blocked receipt without fake green |
