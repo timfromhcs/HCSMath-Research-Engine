@@ -209,6 +209,12 @@ jobs:
         run: |
           $p = Start-Process dist-exe/HCSMath.exe -ArgumentList '--check','--port','8791' -Wait -PassThru -WindowStyle Hidden
           if ($p.ExitCode -ne 0) { throw "EXE smoke test failed" }
+      - name: Generate CycloneDX SBOM for EXE bundle (Q-V17-38)
+        shell: pwsh
+        run: |
+          $version = (Get-Content VERSION -Raw).Trim()
+          python scripts/make_sbom.py dist-exe/HCSMath.exe --kind exe `
+            --version $version --out "dist-exe/hcsmath-$version.exe.sbom.cdx.json"
       - name: Build Inno installer (version from VERSION)
         shell: pwsh
         run: |
@@ -223,10 +229,16 @@ jobs:
           # F-H223 (2026-12-19): stage both files in ONE directory so the
           # manifest entries are bare filenames - downloadable and verifiable
           # from the release page itself (v0.7.2 shipped ../dist-exe/... paths).
+          # Q-V17-38: include the EXE SBOM in the checksum manifest.
+          $version = (Get-Content VERSION -Raw).Trim()
           New-Item -ItemType Directory -Force dist-windows-assets | Out-Null
           Copy-Item dist-exe/HCSMath.exe dist-windows-assets/
+          Copy-Item "dist-exe/hcsmath-$version.exe.sbom.cdx.json" dist-windows-assets/
           Copy-Item dist-installer/HCSMath-Setup.exe dist-windows-assets/
-          python scripts/checksums.py dist-windows-assets/HCSMath.exe dist-windows-assets/HCSMath-Setup.exe --out dist-windows-assets/SHA256SUMS-windows.txt
+          python scripts/checksums.py dist-windows-assets/HCSMath.exe `
+            "dist-windows-assets/hcsmath-$version.exe.sbom.cdx.json" `
+            dist-windows-assets/HCSMath-Setup.exe `
+            --out dist-windows-assets/SHA256SUMS-windows.txt
           python scripts/checksums.py --verify dist-windows-assets/SHA256SUMS-windows.txt --strict
           Copy-Item dist-windows-assets/SHA256SUMS-windows.txt dist-installer/
       - name: Attest Windows EXE/installer build provenance (SLSA)
@@ -235,13 +247,19 @@ jobs:
           subject-path: |
             dist-exe/HCSMath.exe
             dist-installer/HCSMath-Setup.exe
+            dist-exe/hcsmath-*.exe.sbom.cdx.json
       - name: Attach Windows assets to the release
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           $version = (Get-Content VERSION -Raw).Trim()
-          gh release upload "v$version" dist-exe/HCSMath.exe dist-installer/HCSMath-Setup.exe dist-installer/SHA256SUMS-windows.txt --clobber
+          # Q-V17-38: include the EXE SBOM as a release asset.
+          gh release upload "v$version" `
+            dist-exe/HCSMath.exe `
+            "dist-exe/hcsmath-$version.exe.sbom.cdx.json" `
+            dist-installer/HCSMath-Setup.exe `
+            dist-installer/SHA256SUMS-windows.txt --clobber
           if ($LASTEXITCODE -ne 0) { throw "gh release upload failed" }
 
   # Q-V13-3: publish gate. Runs only after BOTH asset jobs succeeded on a
@@ -279,7 +297,8 @@ jobs:
           VERSION: ${{ needs.auto-release.outputs.version }}
         run: |
           test -n "$VERSION" || { echo "::error::empty version output"; exit 1; }
-          expected="hcsmath-$VERSION-py3-none-any.whl hcsmath-$VERSION.tar.gz hcsmath-$VERSION.sbom.cdx.json SHA256SUMS.txt HCSMath.exe HCSMath-Setup.exe SHA256SUMS-windows.txt"
+          # Q-V17-38: EXE SBOM added to the expected asset set.
+          expected="hcsmath-$VERSION-py3-none-any.whl hcsmath-$VERSION.tar.gz hcsmath-$VERSION.sbom.cdx.json hcsmath-$VERSION.exe.sbom.cdx.json SHA256SUMS.txt HCSMath.exe HCSMath-Setup.exe SHA256SUMS-windows.txt"
           actual="$(gh release view "v$VERSION" --json assets --jq '[.assets[].name] | sort | join(" ")')"
           want="$(printf '%s\n' $expected | sort | paste -sd' ' -)"
           echo "actual: $actual"

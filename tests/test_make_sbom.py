@@ -73,5 +73,58 @@ class Sbom(unittest.TestCase):
             self.assertTrue(out.is_file())
 
 
+class SbomExe(unittest.TestCase):
+    """Q-V17-38: SBOM for PyInstaller EXE bundles."""
+
+    def make_exe(self, d: Path) -> Path:
+        exe = d / "HCSMath.exe"
+        exe.write_bytes(b"MZ" + b"\x00" * 1024)  # minimal PE-like header
+        return exe
+
+    def test_exe_sbom_single_file_component(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            exe = self.make_exe(Path(td))
+            sbom = make_sbom.build_sbom_exe(exe, "9.9.9")
+            self.assertEqual("CycloneDX", sbom["bomFormat"])
+            comp = sbom["metadata"]["component"]
+            self.assertEqual("application", comp["type"])
+            self.assertEqual("pkg:generic/hcsmath-windows@9.9.9", comp["purl"])
+            self.assertEqual(1, len(sbom["components"]))
+            fc = sbom["components"][0]
+            self.assertEqual("HCSMath.exe", fc["name"])
+            expect = hashlib.sha256(exe.read_bytes()).hexdigest()
+            self.assertEqual(expect, fc["hashes"][0]["content"])
+            self.assertEqual("1026", fc["properties"][0]["value"])  # 2 + 1024
+
+    def test_exe_cli_kind_detection(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            exe = self.make_exe(Path(td))
+            out = Path(td) / "exe-sbom.json"
+            rc = make_sbom.main([str(exe), "--version", "9.9.9", "--out", str(out)])
+            self.assertEqual(0, rc)
+            data = json.loads(out.read_text(encoding="utf-8"))
+            self.assertEqual("application", data["metadata"]["component"]["type"])
+
+    def test_exe_cli_explicit_kind(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            exe = self.make_exe(Path(td))
+            # Rename to .bin to test explicit --kind
+            bin_file = Path(td) / "HCSMath.bin"
+            bin_file.write_bytes(exe.read_bytes())
+            out = Path(td) / "bin-sbom.json"
+            rc = make_sbom.main([str(bin_file), "--kind", "exe",
+                                 "--version", "9.9.9", "--out", str(out)])
+            self.assertEqual(0, rc)
+
+    def test_unknown_extension_fails(self) -> None:
+        with tempfile.TemporaryDirectory() as td:
+            weird = Path(td) / "artifact.dat"
+            weird.write_bytes(b"data")
+            out = Path(td) / "o.json"
+            rc = make_sbom.main([str(weird), "--version", "1", "--out", str(out)])
+            self.assertEqual(1, rc)
+            self.assertFalse(out.exists())
+
+
 if __name__ == "__main__":
     unittest.main()
