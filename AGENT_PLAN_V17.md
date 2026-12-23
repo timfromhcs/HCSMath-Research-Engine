@@ -570,7 +570,7 @@ report in `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`).
 |---|---|---|---|
 | **Q-V17-41** | `v2.0.0` | Mechanical lease/claim collision checker in CI. | Overlapping-claim negative test fails CI | **done (2026-12-23): `scripts/check_lease_collision.py` parses AGENT_COMMS.md heartbeat, added to CI lint job, 6 tests.** |
 | **Q-V17-42** | `v2.0.0` | PGP key rotation & succession drill. | Rehearsed rotation log in `docs/AGENT_IDENTITY.md` |
-| **Q-V17-43** | `v2.0.0` | Subprocess sandbox wrapper (env scrub + wall/RAM caps) for Lean/REPL/Z3. | Resource-limit tests pass on Linux & Windows |
+| **Q-V17-43** | `v2.0.0` | Subprocess sandbox wrapper (env scrub + wall/RAM caps) for Lean/REPL/Z3. | Resource-limit tests pass on Linux & Windows | **done (2026-12-23, `9330685`): `spawn_kwargs()` + `make_resource_limits()` in subprocess_utils.py; kernel.py/repl_adapter.py use 4 GiB RAM cap; 12 tests (9 passed, 3 POSIX-skipped on Windows).** |
 | **Q-V17-44** | `v2.0.0` | ≥1 independently audited Category B/C benchmark target. | Exact proposition + kernel check + independent sign-off |
 | **Q-V17-45** | `v2.0.0` | Optional ASGI remote-mode RFC (design doc only unless human requests deployment). | Reviewed security architecture RFC |
 | **Q-V17-46** | `v3.0.0` | Automated failure classifier & ledger analytics dashboard. | Categorized failure buckets across historical logs |

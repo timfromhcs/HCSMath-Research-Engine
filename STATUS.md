@@ -1,5 +1,26 @@
 # STATUS.md
 
+## 2026-12-23 — SHWTY audit remediation + Q-V17-43 sandbox + G1/G11 closed
+
+**SHWTY v1.0.0 audit blockers remediated** (commit `04d021a`, CI green):
+- README.md: version/test count corrected (0.7.15, 412 declarations, 603 tests)
+- FAILED_APPROACHES.md: gcd_mul_right error record added
+- attempts.jsonl: duration_ms, source_snapshot_hash, closed details fixed
+- CI_TIMING_LEDGER.md: ISO dates added to all table rows (G22 freshness OK)
+
+**G1/G11 closed**: WSL Ubuntu `lake build` + `axiom_sweep.py` OK on `04d021a`
+(412 declarations, exit 0). Lean toolchain 4.36.0 (pinned).
+
+**Q-V17-43 done** (commit `9330685`): subprocess sandbox with RAM/CPU caps —
+`spawn_kwargs()` + `make_resource_limits()` in subprocess_utils.py; kernel.py
+and repl_adapter.py use 4 GiB RAM cap. 12 new tests (9 passed, 3 POSIX-skipped).
+Total: 599 passed + 4 skipped = 603 tests. ruff clean, self_audit 0/0.
+
+**Remaining for v1.0.0:**
+- G3: SHWTY audit report PGP signature (needs SHWTY private key in keyring)
+- G4: green CI on exact v1.0.0 release SHA
+- VERSION bump to 1.0.0, tag, auto-release
+
 ## 2026-12-23 — V17 v0.7.15 released + Wave C complete + Corpus freeze v8
 
 **Releases published:**
