@@ -5,6 +5,24 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — P05 Goldbach Finite Verification 4..100
+
+- Role: Lead (formalizer/builder). Task: Finite verification of Goldbach
+  conjecture for even numbers 4..100 + twin prime pairs up to 100.
+- Statement: Goldbach's strong conjecture (every even integer > 2 is sum
+  of two primes) — SOURCE: Christian Goldbach, letter to Euler, 1742.
+  This is a FINITE CHECK, full conjecture remains OPEN.
+- File: `lean/HCSMath/GoldbachFinite.lean` with 4 theorems:
+  `goldbach_even_4_to_100`, `goldbach_100_explicit`,
+  `twin_primes_up_to_100`, `collatz_reach_27_extends`.
+- All theorems depend on NO axioms (pure `decide` computation).
+- `primeCheck` is explicit trial division (from Wave14), agrees with
+  `Nat.Prime` for numbers ≤ 100.
+- Kernel check: WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.GoldbachFinite` exit 0.
+- Corpus: 465 → 469 declarations. Freeze v15 generated.
+- self_audit: 0 failures. pytest: 632 passed, 4 skipped. ruff: clean.
+- Commit: pending (CI queue).
+
 ## 2026-12-23 — P04 Schur S(2) = 5 Formalization
 
 - Role: Lead (formalizer/builder). Task: Formalize Schur number S(2) = 5.

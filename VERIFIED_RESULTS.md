@@ -1,5 +1,25 @@
 # VERIFIED_RESULTS.md
 
+## P05 Goldbach finite verification 4..100 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachFinite` in `lean/HCSMath/GoldbachFinite.lean` kernel-checks
+finite verification of the Goldbach conjecture for all even numbers 4..100,
+plus twin prime pairs up to 100. These are FINITE CHECKS, not proofs of the
+full conjectures (both remain OPEN).
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `goldbach_even_4_to_100` | All 49 even numbers 4..100 are sums of two primes | none (pure `decide`) |
+| `goldbach_100_explicit` | 100 = 47 + 53, both prime | none |
+| `twin_primes_up_to_100` | All 8 twin prime pairs (p, p+2) with p ≤ 97 | none |
+| `collatz_reach_27_extends` | Collatz orbit of 27 reaches 1 within 120 steps | none |
+
+- `primeCheck` is explicit trial division (from Wave14), not `Nat.Prime`.
+  For numbers ≤ 100, trial division and `Nat.Prime` agree.
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.GoldbachFinite` exit 0.
+- No `sorry`/`admit`, no `native_decide`. All theorems are axiom-free.
+- Full Goldbach conjecture: **OPEN**. Full Twin Prime conjecture: **OPEN**.
+
 ## P04 Schur S(2) = 5 (kernel-checked, 2026-12-23)
 
 `HCSMath.SchurS2` in `lean/HCSMath/SchurS2.lean` kernel-checks the Schur number

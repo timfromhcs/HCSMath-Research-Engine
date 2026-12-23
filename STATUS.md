@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-23 — P05 Goldbach Finite 4..100 + Twin Primes: DONE (Lead) ✅
+
+**Finite verification of Goldbach conjecture for even numbers 4..100.**
+
+- `lean/HCSMath/GoldbachFinite.lean` (new): `goldbach_even_4_to_100`,
+  `goldbach_100_explicit`, `twin_primes_up_to_100`, `collatz_reach_27_extends`.
+- All 4 theorems depend on NO axioms (pure `decide` computation).
+- 49 even numbers 4..100 verified as sum of two primes.
+- 8 twin prime pairs (p, p+2) with p ≤ 97 verified.
+- Full Goldbach conjecture: **OPEN**. Full Twin Prime conjecture: **OPEN**.
+- Corpus: 469 declarations (freeze v15). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P04 Schur S(2) = 5: DONE (Lead, commits 56eaa5d + 9d288df) ✅
 
 **Schur number S(2) = 5 formalized and kernel-checked.**

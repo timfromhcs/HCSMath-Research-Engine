@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 465 declarations (freeze v14), 636 Python tests.
+Corpus: 469 declarations (freeze v15), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 
@@ -26,6 +26,8 @@ Corpus: 465 declarations (freeze v14), 636 Python tests.
 | 9 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
 | 10 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
 | 11 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
+| 12 | Goldbach conjecture | even numbers 4..100 verified as sum of two primes; 100=47+53 | `lean/HCSMath/GoldbachFinite.lean`, `Wave14.lean` | OPEN (finite check 4..100 done, full conjecture open) |
+| 13 | Twin Prime conjecture | all 8 twin prime pairs (p, p+2) with p ≤ 97 | `lean/HCSMath/GoldbachFinite.lean`, `Wave14.lean` | OPEN (finite pairs done, full conjecture open) |
 
 ## In Progress
 
@@ -51,5 +53,6 @@ Corpus: 465 declarations (freeze v14), 636 Python tests.
 - No novelty claimed — all targets are known published results or open problems
   being partially formalized.
 - Statement fidelity records in each Lean file header (per AGENTS.md rule 8).
-- P01-P04 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice, Schur S(2)=5)
-  completed 2026-12-23 via Lead + SHWTY 2 (cloud) collaboration.
+- P01-P05 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice, Schur S(2)=5,
+  Goldbach finite 4..100 + twin primes) completed 2026-12-23 via Lead + SHWTY 2
+  (cloud) collaboration.
