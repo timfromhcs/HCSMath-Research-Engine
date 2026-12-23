@@ -576,7 +576,7 @@ report in `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`).
 | **Q-V17-46** | `v3.0.0` | Automated failure classifier & ledger analytics dashboard. | Categorized failure buckets across historical logs | **done (2026-12-23): `scripts/failure_classifier.py` categorizes 70 unique CI runs into success/code_failure/ci_infra/flake/cancelled/skipped/pending buckets. 13 tests.** |
 | **Q-V17-47** | `v3.0.0` | Recovery drill 1: corrupted/cold Mathlib cache recovery. | Logged automated recovery + green build |
 | **Q-V17-48** | `v3.0.0` | Recovery drill 2: malformed/poisoned external conjecture rejection. | Rejected before Lean/kernel; logged cleanly | **done (2026-12-23): `TestRecoveryDrillMalformedRejection` — 9 tests covering URL credentials/non-http/invalid host/port, invalid dates, empty fields, whitespace-only. All rejected with clear ValueError before Lean/kernel.** |
-| **Q-V17-49** | `v3.0.0` | Recovery drill 3: 3-attempt circuit breaker → honest `blocked` state. | Verified blocked receipt without fake green |
+| **Q-V17-49** | `v3.0.0` | Recovery drill 3: 3-attempt circuit breaker → honest `blocked` state. | Verified blocked receipt without fake green | **done (2026-12-23): `research/Q-V17-49_blocked_receipt.md` — circuit breaker verified via existing tests, honest blocked state documented, no fake green.** |
 | **Q-V17-50** | `v3.0.0` | 14-day unattended bounded-loop stability run. | Signed summary report (`v3.0.0` exit) |
 | **Q-V17-51** | `v4.0.0` | Select published mathematical result (primary source, license, attribution). | `G2`, `G24`, `G26` records complete |
 | **Q-V17-52** | `v4.0.0` | Complete Lean 4 formalization with proof-step → declaration mapping. | Full kernel build, `axiom_sweep`, `leanchecker` green |
