@@ -156,6 +156,16 @@ class TestPackaging(unittest.TestCase):
         for action, pin in expected.items():
             self.assertEqual(seen.get(action), {pin}, action)
 
+    def test_web_pyodide_loader_is_hash_verified(self):
+        # Q-V17-34: the CDN loader must be SHA-384-verified before import;
+        # a bare dynamic import of the CDN URL would bypass the pin.
+        page = (ROOT / "web/index.html").read_text(encoding="utf-8")
+        self.assertIn("PYODIDE_LOADER_SHA384_B64", page)
+        self.assertIn("VR+eYp8LZKGhhQ7Nql3TONJIMizM0VRxz87k6V7IyuQHElicjy7ULmkOuB2LFR3b", page)
+        self.assertIn("importVerifiedPyodideLoader", page)
+        self.assertNotIn("await import(PYODIDE_URL)", page)
+        self.assertIn("Trust boundary (Q-V17-34)", page)
+
     def test_web_engine_copies_match_src(self):
         names = json.loads((ROOT / "web/py/modules.json").read_text(
             encoding="utf-8"))

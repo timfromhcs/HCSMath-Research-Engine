@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-34 Pyodide loader SHA-384 verification (local, stacked)
+
+- `web/index.html`: the pinned pyodide v314.0.8 loader is fetched,
+  SHA-384-verified against the in-page pin
+  (`VR+eYp8LZKGhhQ7Nql3TONJIMizM0VRxz87k6V7IyuQHElicjy7ULmkOuB2LFR3b`,
+  recomputed from the live CDN file 2026-12-23 and the verify loop
+  reproduced in Node: MATCH), and only the verified bytes are imported
+  (blob URL). A mismatch or an unreachable CDN aborts loading with an
+  offline/local-install hint. Documented residual risk: the WASM/
+  stdlib files the loader fetches afterwards are not covered by the
+  loader hash (in-page trust-boundary note). Guarded by
+  `test_web_pyodide_loader_is_hash_verified`; counts synced to 568.
+
 ## 2026-12-23 — V17 Q-V17-33 Observatory streaming aggregation (local, stacked)
 
 - `scripts/observatory.py`: ledger files are streamed line-by-line

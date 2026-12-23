@@ -35,6 +35,12 @@ table { border-collapse:collapse; width:100%; } th,td { border-bottom:1px solid 
   <em>formally_verified</em>. Real kernel checks, GUI, API and MCP run
   locally (Windows EXE/installer or <code>python -m hcsmath serve|mcp</code>).</p>
   <p>Engine status: <span id="engine-status" class="badge b-info">… loading Pyodide (first load ~9 MB WASM, then cached)</span></p>
+  <p><small>Trust boundary (Q-V17-34): the Pyodide loader module is fetched
+  from jsDelivr and executed only after its SHA-384 matches the pinned
+  hash in this page; a mismatch aborts loading. The WASM/stdlib files
+  the loader then fetches from the same pinned CDN path are <em>not</em>
+  covered by that hash. Offline? The demo engine will not load — use the
+  local EXE or <code>python -m hcsmath serve</code> instead.</small></p>
 </header>
 <main>
   <section aria-labelledby="counts-h">
@@ -100,6 +106,26 @@ Made with love by HCSMEDIA and TimFromHCS.</p></footer>
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
+// SHA-384 (base64) of the pinned pyodide.mjs loader above (Q-V17-34).
+// Recompute and update together with any Pyodide version bump:
+//   curl -sL <PYODIDE_URL> | sha384sum  (then base64-encode the digest)
+const PYODIDE_LOADER_SHA384_B64 = "VR+eYp8LZKGhhQ7Nql3TONJIMizM0VRxz87k6V7IyuQHElicjy7ULmkOuB2LFR3b";
+
+async function importVerifiedPyodideLoader() {
+  // Fetch the loader bytes, verify SHA-384, then import the exact
+  // verified bytes via a blob URL (a plain dynamic import of the CDN
+  // URL could execute different bytes than the ones hashed).
+  const resp = await fetch(PYODIDE_URL);
+  if (!resp.ok) throw new Error("Pyodide CDN unreachable (HTTP " + resp.status + ") — offline? Use the local EXE or `python -m hcsmath serve`.");
+  const buf = await resp.arrayBuffer();
+  const digest = await crypto.subtle.digest("SHA-384", buf);
+  let binary = "";
+  for (const byte of new Uint8Array(digest)) binary += String.fromCharCode(byte);
+  if (btoa(binary) !== PYODIDE_LOADER_SHA384_B64)
+    throw new Error("Pyodide loader SHA-384 mismatch — refusing to execute CDN code");
+  const blob = new Blob([buf], {type: "text/javascript"});
+  return import(URL.createObjectURL(blob));
+}
 let pyodide = null;
 
 fetch("data.json").then(r => r.json()).then(d => {
@@ -126,7 +152,7 @@ $("tracker-run").addEventListener("click", async () => {
 
 async function initEngine() {
   try {
-    const { loadPyodide } = await import(PYODIDE_URL);
+    const { loadPyodide } = await importVerifiedPyodideLoader();
     pyodide = await loadPyodide({ indexURL: "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/" });
     const names = await (await fetch("py/modules.json")).json();
     pyodide.FS.mkdir("/pkg");
