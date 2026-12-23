@@ -1,5 +1,28 @@
 # STATUS.md
 
+## 2026-12-23 — V17 v0.7.12 released (7338ba3)
+
+v0.7.12 (`7338ba33e2ced242c582c882ea85ea06fd623328`) published via the
+gated Auto Release workflow:
+- CI run `51338553044`: **success** (`sorry/admit audit` 6s, `Lint (ruff)` 7s,
+  `Lean core` 20s, `Python tests` 21s, `Python tests (Windows)` 42s,
+  `Lean build (pinned toolchain + Mathlib)` + `leanchecker` replay 3m10s).
+- Auto Release run `51339208848`: **success** (draft created, wheel/sdist/SBOM
+  built + attested, EXE/installer built + smoke-tested + attested, asset set
+  asserted, published).
+- `python scripts/verify_release.py v0.7.12`: **exit 0**, `failures: []`,
+  `skipped: []` — all 7 assets verified (`HCSMath-Setup.exe`, `HCSMath.exe`,
+  `hcsmath-0.7.12-py3-none-any.whl`, `hcsmath-0.7.12.sbom.cdx.json`,
+  `hcsmath-0.7.12.tar.gz`, `SHA256SUMS.txt`, `SHA256SUMS-windows.txt`),
+  both checksum files `ok: true`, all 5 attestations `ok: true`.
+- Local gates: `self_audit.py` 405/551/0.7.12 (`0` failures / `0` warnings),
+  `ruff check` clean, `check_freshness.py` OK, `slice_gate.py` OK,
+  `release_gate.py --offline --require-contract` OK, full suite **551 OK
+  (1 skipped, 30.7 s, 0 SQLite ResourceWarnings)**.
+- Next per V17: continue Wave B/C (`Q-V17-25`/`Q-V17-26` Evidence Explorer,
+  `Q-V17-15` `api.py` modularization, `Q-V17-23` `PowerfulFinite50.lean`,
+  `Q-V17-14` Dependabot bumps), plus SHWTY `V16-A06..A14` independent audits.
+
 ## 2026-12-23 — AGENT_PLAN_V17 created + Wave A executed (Q-V17-0..Q-V17-6)
 
 Created comprehensive masterplan [AGENT_PLAN_V17.md](AGENT_PLAN_V17.md)

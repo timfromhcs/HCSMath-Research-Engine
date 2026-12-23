@@ -510,7 +510,7 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 
 | ID | Owner | Work | Acceptance Evidence |
 |---|---|---|---|
-| **Q-V17-7** | Lead | Bump `VERSION` to `0.7.12`, sync `pyproject.toml`, `CHANGELOG.md`, `web/data.json`, README graphics; commit & gate for release once CI green. | Exact-SHA CI green, `verify_release.py v0.7.12` exit 0 |
+| **Q-V17-7** | Lead | Bump `VERSION` to `0.7.12`, sync `pyproject.toml`, `CHANGELOG.md`, `web/data.json`, README graphics; commit & gate for release once CI green. | Exact-SHA CI green, `verify_release.py v0.7.12` exit 0 | **done (`7338ba3`, CI `51338553044`, Auto Release `51339208848`)** |
 | **Q-V17-8** | SHWTY | Complete `V16-A06` (SQLite locking & GUI shutdown) static audit. | PGP-signed report in issue #1 |
 | **Q-V17-9** | SHWTY | Complete `V16-A07` (CI cache keys/trust) static audit. | PGP-signed report in issue #1 |
 | **Q-V17-10** | SHWTY | Complete `V16-A08` (release preflight & provenance) static audit. | PGP-signed report in issue #1 |
