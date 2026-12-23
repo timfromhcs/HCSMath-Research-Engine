@@ -1,6 +1,7 @@
 """Shared limits and JSON-RPC error envelopes for local transports."""
 
 MAX_REQUEST_BYTES = 1_048_576
+MAX_RESPONSE_BYTES = 1_048_576
 
 ERROR_CODES = {
     -32700: "parse_error",

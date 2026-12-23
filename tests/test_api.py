@@ -84,5 +84,41 @@ class TestAPI(unittest.TestCase):
                             "params": {"statement": "something vague"}}, self.db)
         self.assertIn("error", r)
 
+    def test_list_theorems_pagination(self):
+        # Add more theorems for pagination testing
+        for i in range(5):
+            self.db.add(f"theorem_{i}", parse_natural_language(f"for all natural n, n + {i} = n + {i}"))
+        # Default pagination
+        r = handle_request({"method": "list_theorems"}, self.db)
+        self.assertEqual(r["result"]["total"], 6)
+        self.assertEqual(r["result"]["limit"], 50)
+        self.assertEqual(r["result"]["offset"], 0)
+        self.assertEqual(len(r["result"]["theorems"]), 6)
+        # Limit to 2
+        r = handle_request({"method": "list_theorems", "params": {"limit": 2}}, self.db)
+        self.assertEqual(len(r["result"]["theorems"]), 2)
+        self.assertEqual(r["result"]["total"], 6)
+        self.assertEqual(r["result"]["limit"], 2)
+        # Offset
+        r = handle_request({"method": "list_theorems", "params": {"limit": 2, "offset": 2}}, self.db)
+        self.assertEqual(len(r["result"]["theorems"]), 2)
+        self.assertEqual(r["result"]["offset"], 2)
+        # Limit beyond schema maximum is rejected by argument validation
+        r = handle_request({"method": "list_theorems", "params": {"limit": 9999}}, self.db)
+        self.assertIn("error", r)
+        # Invalid limit type is rejected by argument validation
+        r = handle_request({"method": "list_theorems", "params": {"limit": "not_a_number"}}, self.db)
+        self.assertIn("error", r)
+
+    def test_search_problems_pagination(self):
+        for i in range(5):
+            self.db.add(f"search_target_{i}", parse_natural_language(f"for all natural n, n + {i} = n + {i}"))
+        r = handle_request({"method": "tools/call", "params":
+                            {"name": "search_problems",
+                             "arguments": {"query": "search_target", "limit": 3}}}, self.db)
+        self.assertEqual(len(r["result"]["theorems"]), 3)
+        self.assertEqual(r["result"]["total"], 5)
+        self.assertEqual(r["result"]["limit"], 3)
+
 if __name__ == "__main__":
     unittest.main()

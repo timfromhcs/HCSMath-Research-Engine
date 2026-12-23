@@ -19,7 +19,7 @@ from .db import TheoremDB
 from .fidelity import check_fidelity
 from .kernel import axiom_audit, kernel_check
 from .translator import parse_lean, parse_natural_language, to_lean
-from .transport import MAX_REQUEST_BYTES
+from .transport import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
 from .tool_schema import validate_arguments
 from .ui import render_index_html
 
@@ -171,12 +171,33 @@ def _axiom_audit(params: dict, db: TheoremDB) -> dict:
                        timeout_s=float(params.get("timeout_s", 60)))
 
 
+def _clamp_page(params: dict, default_limit: int = 50, max_limit: int = 200) -> tuple[int, int]:
+    """Clamp limit/offset pagination params (Q-V17-29)."""
+    try:
+        limit = int(params.get("limit", default_limit))
+    except (TypeError, ValueError):
+        limit = default_limit
+    try:
+        offset = int(params.get("offset", 0))
+    except (TypeError, ValueError):
+        offset = 0
+    return max(1, min(max_limit, limit)), max(0, offset)
+
+
 def _list_theorems(params: dict, db: TheoremDB) -> dict:
-    return {"theorems": [r.to_dict() for r in db.list()]}
+    limit, offset = _clamp_page(params)
+    all_records = db.list()
+    total = len(all_records)
+    return {"theorems": [r.to_dict() for r in all_records[offset:offset + limit]],
+            "total": total, "limit": limit, "offset": offset}
 
 
 def _search_problems(params: dict, db: TheoremDB) -> dict:
-    return {"theorems": [r.to_dict() for r in db.search(params.get("query", ""))]}
+    limit, offset = _clamp_page(params)
+    all_records = db.search(params.get("query", ""))
+    total = len(all_records)
+    return {"theorems": [r.to_dict() for r in all_records[offset:offset + limit]],
+            "total": total, "limit": limit, "offset": offset}
 
 
 def _audit_lean(params: dict, db: TheoremDB) -> dict:
@@ -225,8 +246,9 @@ def _ingest_conjecture_tool(params: dict, db: TheoremDB) -> dict:
 TOOL_REGISTRY = {
     "list_theorems": {
         "handler": _list_theorems, "read_only": True,
-        "description": "List theorem records (statuses are evidence-derived).",
-        "inputSchema": _schema({})},
+        "description": "List theorem records (statuses are evidence-derived). Paginated via limit/offset.",
+        "inputSchema": _schema({"limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+                                "offset": {"type": "integer", "minimum": 0, "default": 0}})},
     "verify_statement": {
         "handler": _verify_tool, "read_only": True,
         "description": "Parse a statement and check fidelity hash. Never proves anything.",
@@ -239,8 +261,10 @@ TOOL_REGISTRY = {
         "inputSchema": _schema({"source": _SOURCE}, ("source",))},
     "search_problems": {
         "handler": _search_problems, "read_only": True,
-        "description": "Search theorem records by title substring.",
-        "inputSchema": _schema({"query": _QUERY})},
+        "description": "Search theorem records by title substring. Paginated via limit/offset.",
+        "inputSchema": _schema({"query": _QUERY,
+                                "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+                                "offset": {"type": "integer", "minimum": 0, "default": 0}})},
     "counterexample_search": {
         "handler": _counterexample_search, "read_only": True,
         "description": "Bounded brute-force counterexample search over Nat ranges. Absence within bound is not a proof.",
@@ -493,6 +517,10 @@ def make_handler(db: TheoremDB | None = None):
                 if code == 500:
                     raise
                 return self._send(500, {"error": "internal error"})
+            if len(body) > MAX_RESPONSE_BYTES and code == 200:
+                # Q-V17-29: cap response size; degrade to a bounded 413.
+                return self._send(413, {"error": "response too large",
+                                        "max_response_bytes": MAX_RESPONSE_BYTES})
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -525,9 +553,14 @@ def make_handler(db: TheoremDB | None = None):
                 self._send(200, {"status": "ok", "service": "hcsmath-api-stub"})
             elif parsed.path == "/capabilities":
                 self._send(200, {"tools": tool_definitions(),
-                                 "max_request_bytes": MAX_REQUEST_BYTES})
+                                 "max_request_bytes": MAX_REQUEST_BYTES,
+                                 "max_response_bytes": MAX_RESPONSE_BYTES})
             elif parsed.path == "/theorems":
-                self._send(200, {"theorems": [r.to_dict() for r in db.list()]})
+                limit, offset = _clamp_page(qs)
+                all_records = db.list()
+                total = len(all_records)
+                self._send(200, {"theorems": [r.to_dict() for r in all_records[offset:offset + limit]],
+                                 "total": total, "limit": limit, "offset": offset})
             elif parsed.path == "/attempts/summary":
                 self._send(200, attempts_summary(qs, db))
             elif parsed.path == "/attempts/statements":
