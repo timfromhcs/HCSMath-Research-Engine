@@ -135,6 +135,15 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("py/modules.json", page)
         self.assertIn("/attempts/tracker", page)
 
+    def test_web_demo_trust_boundary_cdn_notice(self):
+        # Q-V17-34: the page must document the external CDN trust boundary
+        # for the Pyodide dynamic import (no SRI possible on import()).
+        page = (ROOT / "web/index.html").read_text(encoding="utf-8")
+        self.assertIn("Trust boundary", page)
+        self.assertIn("cdn.jsdelivr.net", page)
+        self.assertIn("no SRI pin", page)
+        self.assertIn("fails closed", page)
+
     def test_web_engine_copies_match_src(self):
         names = json.loads((ROOT / "web/py/modules.json").read_text(
             encoding="utf-8"))
