@@ -505,7 +505,7 @@ def search_counterexample(stmt: Node, bound: int = 100) -> CounterexampleResult:
                  f"({len(names)} > {_MAX_FREE_VARS})",
             bound_coupling_warning=warning)
     for values in itertools.product(range(bound + 1), repeat=len(names)):
-        env = dict(zip(names, values))
+        env = dict(zip(names, values, strict=True))
         try:
             falsified = not evaluate(target, env, bound, _budget)
         except EvaluationLimitError as e:

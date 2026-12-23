@@ -124,7 +124,7 @@ def experiment_svg() -> str:
                 'font-family="sans-serif">Goldbach partitions, even '
                 'n=4..100 (real computed data)</text>')
     max_g = max(v for _, v in gold)
-    for i, (n, v) in enumerate(gold):
+    for i, (_n, v) in enumerate(gold):
         x, bh = 40 + i * 13, v / max_g * 110
         body.append(f'<rect x="{x}" y="{380-bh:.1f}" width="9" '
                     f'height="{bh:.1f}" fill="#fc6"/>')
