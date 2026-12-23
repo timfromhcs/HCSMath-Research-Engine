@@ -226,3 +226,26 @@ Operational rule (added to the release playbook):
 | 51345144223 | CI | `5ccf900` | completed/cancelled | 1m50s |  |
 | 51344756397 | Packaging artifacts only, no publish | `ffb2e64` | completed/cancelled | 1m59s |  |
 | 51344750651 | CI | `ffb2e64` | completed/cancelled | 1m59s |  |
+
+| Run | Workflow | Commit | Status | Duration | Failing jobs |
+|---|---|---|---|---|---|
+| 51386856325 | Auto Release | `6e64b78` | completed/success | 0m13s |  |
+| 51386057783 | Packaging artifacts only, no publish | `6e64b78` | completed/success | 2m11s |  |
+| 51386057743 | CI | `6e64b78` | completed/success | 3m45s |  |
+| 51385740237 | Auto Release | `86f058b` | completed/success | 0m14s |  |
+| 51384933795 | CI | `86f058b` | completed/success | 3m46s |  |
+| 51384933664 | Packaging artifacts only, no publish | `86f058b` | completed/success | 2m34s |  |
+| 51383989881 | Auto Release | `c4e75e2` | completed/skipped | 0m01s |  |
+| 51383191784 | Auto Release | `c4e75e2` | completed/success | 0m13s |  |
+| 51382494385 | Auto Release | `c4e75e2` | completed/skipped | 0m01s |  |
+| 51382476956 | Packaging artifacts only, no publish | `c4e75e2` | completed/success | 4m35s |  |
+| 51382476353 | CI | `c4e75e2` | completed/failure | 6m58s | WCAG 2.2 AA audit (Playwright + axe-core, Q-V17-27 / OQ-10)=failure |
+| 51382445453 | CI | `799bddf` | completed/cancelled | 0m10s |  |
+| 51382445288 | Packaging artifacts only, no publish | `799bddf` | completed/cancelled | 0m10s |  |
+| 51382364110 | CI | `c2960ad` | completed/success | 3m45s |  |
+| 51382364080 | Packaging artifacts only, no publish | `c2960ad` | completed/success | 2m32s |  |
+| 51381550805 | Auto Release | `50be306` | completed/success | 2m07s |  |
+| 51380896164 | Packaging artifacts only, no publish | `50be306` | completed/success | 3m49s |  |
+| 51380896029 | CI | `50be306` | completed/success | 2m59s |  |
+| 51380014751 | Auto Release | `73938b1` | completed/success | 0m15s |  |
+| 51379253224 | Auto Release | `73938b1` | completed/success | 0m16s |  |

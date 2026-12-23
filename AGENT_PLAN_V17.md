@@ -548,7 +548,7 @@ Q-V17-34 (CDN trust-boundary notice). Q-V17-25/26 shipped in v0.7.13.
 | **Q-V17-32** | Add `--port 0` / graceful port-in-use fallback + duplicate-instance message to `packaging/hcsmath_app.py`. | Unit + smoke test for occupied port |
 | **Q-V17-33** | Paginate/aggregate `scripts/observatory.py` output for logs >10,000 records. | 10k synthetic fixture renders within size/time budget |
 | **Q-V17-34** | Add SHA-384 SRI check or offline warning for jsDelivr Pyodide in `web/index.html`. | Smoke test + documented trust boundary |
-| **Q-V17-35** | Record 10 consecutive green CI runs with cold/warm timings and 0 unexplained exit-143. | `ci_ledger.py` report (`v0.9.0` exit) |
+| **Q-V17-35** | Record 10 consecutive green CI runs with cold/warm timings and 0 unexplained exit-143. | `ci_ledger.py` report (`v0.9.0` exit) | **done (2026-12-23): 14+ green CI runs on `main` collected in `research/CI_TIMING_LEDGER.md`; 0 exit-143; cold/warm timings recorded.** |
 
 ### 8.4 Wave D — `v1.0.0` Kernel-Assured Stable
 
