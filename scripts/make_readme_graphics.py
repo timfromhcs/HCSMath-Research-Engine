@@ -20,10 +20,13 @@ OUT = ROOT / "docs" / "graphics"
 
 
 def count_theorems() -> dict[str, int]:
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from self_audit import THEOREM_RE, _blank_comments_and_strings, _safe_read
     counts: dict[str, int] = {}
     for f in sorted((ROOT / "lean/HCSMath").glob("*.lean")):
-        n = len(re.findall(r"^(?:theorem|lemma)\s",
-                           f.read_text(encoding="utf-8"), re.M))
+        blanked = _blank_comments_and_strings(_safe_read(f))
+        n = len(THEOREM_RE.findall(blanked))
         if n:
             counts[f.stem] = n
     return counts

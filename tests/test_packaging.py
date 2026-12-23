@@ -1,6 +1,5 @@
 """Packaging/web invariants: metadata, honest README/web claims, scripts."""
 import json
-import re
 import tomllib
 import unittest
 from pathlib import Path
@@ -9,11 +8,10 @@ ROOT = Path(__file__).resolve().parent.parent
 
 
 def _theorem_total() -> int:
-    n = 0
-    for f in (ROOT / "lean/HCSMath").glob("*.lean"):
-        n += len(re.findall(r"^(?:theorem|lemma)\s",
-                            f.read_text(encoding="utf-8"), re.M))
-    return n
+    import sys
+    sys.path.insert(0, str(ROOT / "scripts"))
+    from self_audit import count_theorems
+    return count_theorems(ROOT)
 
 
 class TestPackaging(unittest.TestCase):
