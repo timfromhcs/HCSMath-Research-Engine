@@ -55,3 +55,4 @@ import HCSMath.CollatzPrefix
 import HCSMath.BenchmarkC1
 import HCSMath.ErdosSzekeres
 import HCSMath.SchurS2
+import HCSMath.GoldbachFinite
