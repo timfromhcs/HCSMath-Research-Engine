@@ -1,5 +1,20 @@
 # VERIFIED_RESULTS.md
 
+## P06 Erdős #406 finite checks extended to n ≤ 1200 (kernel-checked, 2026-12-23)
+
+`HCSMath.Erdos406G` in `lean/HCSMath/Erdos406G.lean` extends the finite
+classification of powers of two without ternary digit 2 from n ≤ 1152 to
+n ≤ 1200. Erdős Problem #406 remains **OPEN** — these are finite checks only.
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `erdos406_le_1176` | ∀ n ≤ 1176, hasDigit2(2^n)=false ↔ n∈{0,2,8} | [propext, Quot.sound] |
+| `erdos406_le_1200` | ∀ n ≤ 1200, hasDigit2(2^n)=false ↔ n∈{0,2,8} | [propext, Quot.sound] |
+
+- Build time: 95s in WSL Ubuntu, Lean 4.36.0.
+- No `sorry`/`admit`, no `native_decide`.
+- Full Erdős #406 conjecture: **OPEN** (finite check 0..1200 done).
+
 ## P05 Goldbach finite verification 4..100 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachFinite` in `lean/HCSMath/GoldbachFinite.lean` kernel-checks

@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 469 declarations (freeze v15), 636 Python tests.
+Corpus: 471 declarations (freeze v16), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 
@@ -19,7 +19,7 @@ Corpus: 469 declarations (freeze v15), 636 Python tests.
 
 | # | Problem | Scope | Proof File | Full Status |
 |---|---|---|---|---|
-| 5 | Erdős #406 (powers of 2, ternary 0/2) | n ≤ 1152; +11 general necessary conditions | `lean/HCSMath/Erdos406*.lean`, `Erdos406General.lean` | OPEN (general conditions proved, full conjecture open) |
+| 5 | Erdős #406 (powers of 2, ternary 0/2) | n ≤ 1200; +11 general necessary conditions | `lean/HCSMath/Erdos406*.lean`, `Erdos406General.lean` | OPEN (general conditions proved, finite check to 1200, full conjecture open) |
 | 6 | Erdős #137 (powerful consecutive products) | lengths 46,47; starts 1..180; +5 general obstruction lemmas | `lean/HCSMath/Erdos137*.lean`, `Erdos137General.lean`, `PowerfulFinite*.lean` | OPEN (general lemmas proved, full conjecture open) |
 | 7 | Erdős #373 | factorial divisibility lemmas | `lean/HCSMath/Erdos373.lean` | partial |
 | 8 | Erdős #1004 | Euler totient sub-lemmas | `lean/HCSMath/Erdos1004.lean` | partial |
@@ -53,6 +53,6 @@ Corpus: 469 declarations (freeze v15), 636 Python tests.
 - No novelty claimed — all targets are known published results or open problems
   being partially formalized.
 - Statement fidelity records in each Lean file header (per AGENTS.md rule 8).
-- P01-P05 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice, Schur S(2)=5,
-  Goldbach finite 4..100 + twin primes) completed 2026-12-23 via Lead + SHWTY 2
-  (cloud) collaboration.
+- P01-P06 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
+  Schur S(2)=5, Goldbach finite 4..100 + twin primes) completed 2026-12-23 via
+  Lead + SHWTY 2 (cloud) collaboration.

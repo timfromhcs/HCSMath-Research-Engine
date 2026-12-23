@@ -1,5 +1,15 @@
 # STATUS.md
 
+## 2026-12-23 — P06 Erdős #406 Extended to n ≤ 1200: DONE (Lead, commit d96c5b5) ✅
+
+**Erdős #406 finite classification extended from n ≤ 1152 to n ≤ 1200.**
+
+- `lean/HCSMath/Erdos406G.lean` (new): `erdos406_le_1176`, `erdos406_le_1200`.
+- Axioms: [propext, Quot.sound] — allowlisted. No sorry/admit/native_decide.
+- Build time: 95s in WSL. Corpus: 471 declarations (freeze v16).
+- self_audit 0/0. 632 tests pass. ruff clean.
+- Full Erdős #406 conjecture: **OPEN** (finite check 0..1200 done).
+
 ## 2026-12-23 — P05 Goldbach Finite 4..100 + Twin Primes: DONE (Lead) ✅
 
 **Finite verification of Goldbach conjecture for even numbers 4..100.**

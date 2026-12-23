@@ -5,6 +5,23 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — P06 Erdős #406 Extended to n ≤ 1200
+
+- Role: Lead (formalizer/builder). Task: Extend Erdős #406 finite checks
+  from n ≤ 1152 to n ≤ 1200 (per SYSTEM_EXPANSION_PLAN.md recommendation).
+- Statement: Powers of two without ternary digit 2 are exactly n ∈ {0,2,8}.
+  Source: https://erdosproblems.com/406 (checked 2026-12-23).
+  Full conjecture: **OPEN**. This is a finite check 0..1200 only.
+- File: `lean/HCSMath/Erdos406G.lean` with 2 theorems:
+  `erdos406_le_1176`, `erdos406_le_1200`.
+- Pattern: each theorem extends the bound by 24 values, using `decide`
+  for the new range and the previous theorem for the old range.
+- Axioms: [propext, Quot.sound] — allowlisted.
+- Build time: 95s in WSL Ubuntu, Lean 4.36.0.
+- Corpus: 469 → 471 declarations. Freeze v16 generated.
+- self_audit: 0 failures. pytest: 632 passed, 4 skipped. ruff: clean.
+- Commit: `d96c5b5`.
+
 ## 2026-12-23 — P05 Goldbach Finite Verification 4..100
 
 - Role: Lead (formalizer/builder). Task: Finite verification of Goldbach
