@@ -19,7 +19,7 @@ from .db import TheoremDB
 from .fidelity import check_fidelity
 from .kernel import axiom_audit, kernel_check
 from .translator import parse_lean, parse_natural_language, to_lean
-from .transport import MAX_REQUEST_BYTES
+from .transport import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
 from .tool_schema import validate_arguments
 from .ui import render_index_html
 
@@ -36,6 +36,24 @@ MAX_COUNTEREXAMPLE_BOUND = 200
 def _attempts_log_path() -> str:
     """Server-configured attempt-log path (never browser-supplied, spec §2.5)."""
     return os.environ.get("HCSMATH_ATTEMPTS_LOG", "attempts.jsonl")
+
+
+def _page(params: dict, *, default_limit: int = 100,
+          max_limit: int = 500) -> tuple[int, int]:
+    """Clamp limit/offset query params (Q-V17-29).
+
+    Invalid or non-numeric values fall back to the defaults, matching
+    the attempts clamp behavior; limit is capped, offset floored at 0.
+    """
+    try:
+        limit = int(params.get("limit", default_limit))
+    except (TypeError, ValueError):
+        limit = default_limit
+    try:
+        offset = int(params.get("offset", 0))
+    except (TypeError, ValueError):
+        offset = 0
+    return max(1, min(max_limit, limit)), max(0, offset)
 
 
 def attempts_summary(params: dict, db: TheoremDB) -> dict:
@@ -62,7 +80,7 @@ def attempts_records(params: dict, db: TheoremDB) -> dict:
                        offset=params.get("offset", 0))
 
 
-def evidence_summary() -> dict:
+def evidence_summary(limit: int | None = None, offset: int = 0) -> dict:
     """Read-only corpus provenance summary for the local cockpit (Q-V17-25).
 
     Reads only the fixed repository-relative ``web/data.json`` snapshot —
@@ -79,12 +97,16 @@ def evidence_summary() -> dict:
         by_file = data.get("theorems_by_file") or {}
         modules = [{"module": str(k), "declarations": int(v)}
                    for k, v in sorted(by_file.items())]
+        total_modules = len(modules)
+        if limit is not None:
+            modules = modules[offset:offset + limit]
         return {
             "available": True,
             "version": str(data.get("version", "")),
             "theorems_total": int(data.get("theorems_total", 0)),
             "test_methods": int(data.get("test_methods", 0)),
             "modules": modules,
+            "modules_total": total_modules,
             "note": "Snapshot metadata only; kernel verification requires lake build + axiom_sweep.",
         }
     except (OSError, ValueError, TypeError):
@@ -493,6 +515,13 @@ def make_handler(db: TheoremDB | None = None):
                 if code == 500:
                     raise
                 return self._send(500, {"error": "internal error"})
+            if len(body) > MAX_RESPONSE_BYTES and code != 413:
+                # Q-V17-29: never emit an unbounded body; the 413
+                # envelope itself is far below the cap.
+                return self._send(413, {
+                    "error": "response too large",
+                    "error_code": "limit_exceeded",
+                    "max_response_bytes": MAX_RESPONSE_BYTES})
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -525,9 +554,15 @@ def make_handler(db: TheoremDB | None = None):
                 self._send(200, {"status": "ok", "service": "hcsmath-api-stub"})
             elif parsed.path == "/capabilities":
                 self._send(200, {"tools": tool_definitions(),
-                                 "max_request_bytes": MAX_REQUEST_BYTES})
+                                 "max_request_bytes": MAX_REQUEST_BYTES,
+                                 "max_response_bytes": MAX_RESPONSE_BYTES})
             elif parsed.path == "/theorems":
-                self._send(200, {"theorems": [r.to_dict() for r in db.list()]})
+                limit, offset = _page(qs)
+                rows = db.list()
+                self._send(200, {"theorems": [r.to_dict()
+                                              for r in rows[offset:offset + limit]],
+                                 "total": len(rows), "limit": limit,
+                                 "offset": offset})
             elif parsed.path == "/attempts/summary":
                 self._send(200, attempts_summary(qs, db))
             elif parsed.path == "/attempts/statements":
@@ -537,7 +572,8 @@ def make_handler(db: TheoremDB | None = None):
             elif parsed.path == "/attempts/tracker":
                 self._send(200, attempts_tracker(qs, db))
             elif parsed.path == "/evidence":
-                self._send(200, evidence_summary())
+                limit, offset = _page(qs, default_limit=500, max_limit=500)
+                self._send(200, evidence_summary(limit=limit, offset=offset))
             else:
                 self._send(404, {"error": "not found"})
         def do_POST(self):

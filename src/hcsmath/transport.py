@@ -1,6 +1,10 @@
 """Shared limits and JSON-RPC error envelopes for local transports."""
 
 MAX_REQUEST_BYTES = 1_048_576
+#: Q-V17-29: hard cap on serialized JSON responses from the local HTTP
+#: server; oversized payloads degrade to a small 413 envelope instead
+#: of an unbounded body. List routes additionally paginate (see api.py).
+MAX_RESPONSE_BYTES = 1_048_576
 
 ERROR_CODES = {
     -32700: "parse_error",

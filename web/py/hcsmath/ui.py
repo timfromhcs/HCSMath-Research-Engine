@@ -188,7 +188,7 @@ function renderTheorems(rows) {
 }
 async function loadTheorems() {
   const q = $("q").value.trim();
-  const r = await fetch("/theorems");
+  const r = await fetch("/theorems?limit=500&offset=0");
   const data = await r.json();
   let rows = data.theorems || [];
   if (q) rows = rows.filter(t => t.title.includes(q));

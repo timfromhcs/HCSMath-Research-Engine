@@ -111,6 +111,15 @@ class TestHTTPTransport(unittest.TestCase):
         self.thread.join()
         self.db.close()
 
+    def get(self, path):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=10)
+        try:
+            connection.request("GET", path)
+            response = connection.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            connection.close()
+
     def request(self, body, headers, path="/audit_lean"):
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
         try:
@@ -119,6 +128,39 @@ class TestHTTPTransport(unittest.TestCase):
             return response.status, json.loads(response.read())
         finally:
             connection.close()
+
+    def test_theorems_pagination_and_clamping(self):
+        # Q-V17-29: /theorems paginates; limit clamps to 500, junk -> default.
+        for i in range(3):
+            self.db.add(f"t{i}", parse_natural_language(
+                "for all natural n, n + 0 = n"))
+        status, body = self.get("/theorems?limit=2&offset=0")
+        self.assertEqual(status, 200)
+        self.assertEqual(len(body["theorems"]), 2)
+        self.assertEqual(body["total"], 3)
+        status, body = self.get("/theorems?limit=99999&offset=-5")
+        self.assertEqual(body["limit"], 500)
+        self.assertEqual(body["offset"], 0)
+        status, body = self.get("/theorems?limit=abc")
+        self.assertEqual(body["limit"], 100)
+
+    def test_evidence_pagination(self):
+        status, body = self.get("/evidence?limit=2&offset=1")
+        self.assertEqual(status, 200)
+        if not body.get("available"):
+            self.skipTest("web/data.json snapshot not present in this layout")
+        self.assertEqual(len(body["modules"]), 2)
+        self.assertGreaterEqual(body["modules_total"], 3)
+
+    def test_oversized_response_degrades_to_413(self):
+        # Q-V17-29: a page whose serialized body exceeds
+        # MAX_RESPONSE_BYTES returns the small 413 envelope, not the body.
+        for i in range(600):
+            self.db.add(f"t{i}-" + "x" * 3000, parse_natural_language(
+                "for all natural n, n + 0 = n"))
+        status, body = self.get("/theorems?limit=500")
+        self.assertEqual(status, 413)
+        self.assertEqual(body["error_code"], "limit_exceeded")
 
     def test_rejects_cross_origin_and_rebinding(self):
         for headers in ({"Content-Type": "application/json", "Origin": "https://evil.test"},

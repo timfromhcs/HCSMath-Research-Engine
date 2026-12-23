@@ -1,5 +1,19 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-29 response cap + pagination on list routes (local, stacked)
+
+- `transport.MAX_RESPONSE_BYTES` (1 MiB): the HTTP `_send` degrades
+  oversized JSON to a small 413 `limit_exceeded` envelope instead of
+  an unbounded body; `/capabilities` advertises both caps.
+- `GET /theorems` now paginates (`limit` default 100, clamped ≤500,
+  `offset` ≥0, junk → defaults; response carries `total/limit/offset`)
+  and `GET /evidence` paginates its module list (default 500,
+  `modules_total` added). `/attempts/*` already clamped via
+  `attempts._clamp_limit_offset`. Cockpit UI requests
+  `/theorems?limit=500&offset=0`. Tests: pagination/clamping,
+  evidence paging, and a 600×3 KB-title 413 case in
+  `test_agent_transports`. Counts synced to 572.
+
 ## 2026-12-23 — V17 Q-V17-28 deterministic wheel/sdist builds (local, stacked)
 
 - Finding: the wheel was already byte-reproducible under
