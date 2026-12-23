@@ -193,9 +193,9 @@ class TestReplAdapter(unittest.TestCase):
         self.assertFalse(ev["formally_verified"])
 
     def test_probe_via_api_fails_closed_without_repl(self):
-        db = TheoremDB()
-        r = handle_request({"method": "repl_probe", "params": {
-            "commands": ["def f := 2"]}}, db)
+        with TheoremDB() as db:
+            r = handle_request({"method": "repl_probe", "params": {
+                "commands": ["def f := 2"]}}, db)
         # Either a real REPL is found (CI may build one later) or the
         # adapter fails closed; both must keep formally_verified False.
         if "result" in r:
@@ -204,9 +204,9 @@ class TestReplAdapter(unittest.TestCase):
             self.assertIn("error", r)
 
     def test_probe_rejects_non_string_commands(self):
-        db = TheoremDB()
-        r = handle_request({"method": "repl_probe", "params": {
-            "commands": [1, 2]}}, db)
+        with TheoremDB() as db:
+            r = handle_request({"method": "repl_probe", "params": {
+                "commands": [1, 2]}}, db)
         self.assertIn("error", r)
 
 

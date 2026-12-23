@@ -26,11 +26,15 @@ SetupIconFile=hcsmath.ico
 Compression=lzma2
 SolidCompression=yes
 PrivilegesRequired=lowest
+CloseApplications=yes
+AppMutex=HCSMathResearchEngineMutex
+UninstallDisplayIcon={app}\{#MyAppExeName}
 ArchitecturesAllowed=x64compatible
 ArchitecturesInstallIn64BitMode=x64compatible
 
 [Languages]
 Name: "en"; MessagesFile: "compiler:Default.isl"
+Name: "de"; MessagesFile: "compiler:Languages\German.isl"
 
 [Tasks]
 Name: "desktopicon"; Description: "Create a desktop shortcut"; GroupDescription: "Shortcuts:"

@@ -45,12 +45,12 @@ Direction: TimFromHCS (explicit correction 2026-12-15: "du lead, er helper").
 
 ```yaml
 lead:
-  agent: lead-v11 (new session, 2026-12-18; PGP E2D2...358D)
-  last_seen_utc: 2026-12-18T18:30:00Z
-  lease_owner: lead-v11
-  lease_until_utc: 2026-12-18T18:45:00Z
+  agent: lead-v17 (autonomous Wave A execution, 2026-12-23)
+  last_seen_utc: 2026-12-23T12:55:00Z
+  lease_owner: lead-v17
+  lease_until_utc: 2026-12-23T13:15:00Z
   lease_branch: main
-  lease_slice: Q-V11-0..Q-V11-9 (plan V11, CI attempt 3, identity, release prep)
+  lease_slice: Q-V17-0..Q-V17-6 (plan V17, transport parity, UI WCAG 2.2 AA, installer polish)
 helper:
   agent: shwty (hunts up to 231; findings F-H652..F-H658 awaiting disposition)
   last_seen_utc: 2026-12-18T18:04:36Z   # issue #1 comment 7849054633 (hunt231)

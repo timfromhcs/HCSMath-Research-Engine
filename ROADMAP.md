@@ -1,6 +1,6 @@
 # ROADMAP.md
 
-The active execution order is [V16](AGENT_PLAN_V16.md). The historical waves below retain their original status at the time of writing.
+The active execution order is [V17](AGENT_PLAN_V17.md). The historical waves below retain their original status at the time of writing.
 
 Waves are sequential gates, not dates. A wave is done only when its
 exit criteria are evidenced (build/test/kernel output, sourced data),

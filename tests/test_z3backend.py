@@ -51,8 +51,9 @@ class TestZ3Backend(unittest.TestCase):
         for timeout in (0, -1, 60001, True, 1.5):
             with self.subTest(timeout=timeout), self.assertRaises(ValueError):
                 self.search("for all natural n, n = n", timeout_ms=timeout)
-            response = handle_request({"method": "counterexample_search_z3", "params": {
-                "statement": "for all natural n, n = n", "timeout_ms": timeout}}, TheoremDB())
+            with TheoremDB() as db:
+                response = handle_request({"method": "counterexample_search_z3", "params": {
+                    "statement": "for all natural n, n = n", "timeout_ms": timeout}}, db)
             self.assertIn("error", response)
         self.assertEqual(self.search("for all natural n, n = n", timeout_ms=1000).status,
                          "none_within_bound")
@@ -70,18 +71,18 @@ class TestZ3Backend(unittest.TestCase):
                 z3_counterexample_search(stmt)
 
     def test_via_api_tool(self):
-        db = TheoremDB()
-        r = handle_request({"method": "counterexample_search_z3", "params": {
-            "statement": "for all natural n, n + 1 = n", "bound": 10}}, db)
+        with TheoremDB() as db:
+            r = handle_request({"method": "counterexample_search_z3", "params": {
+                "statement": "for all natural n, n + 1 = n", "bound": 10}}, db)
         self.assertEqual(r["result"]["status"], "counterexample_found")
 
 
 @unittest.skipIf(HAS_Z3, "z3 installed")
 class TestZ3Missing(unittest.TestCase):
     def test_api_tool_reports_missing_dependency_as_error(self):
-        db = TheoremDB()
-        r = handle_request({"method": "counterexample_search_z3", "params": {
-            "statement": "for all natural n, n = n"}}, db)
+        with TheoremDB() as db:
+            r = handle_request({"method": "counterexample_search_z3", "params": {
+                "statement": "for all natural n, n = n"}}, db)
         self.assertIn("error", r)
 
 

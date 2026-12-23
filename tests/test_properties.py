@@ -150,19 +150,19 @@ class TestDBGuardProperties(unittest.TestCase):
            st.text(alphabet="0123456789abcdef", min_size=64, max_size=64))
     @SETTINGS
     def test_wrong_hash_never_admits_verified(self, stmt, fake_hash):
-        db = TheoremDB()
-        real = proposition_hash(stmt)
-        assume_wrong = fake_hash != real
-        if assume_wrong:
-            with self.assertRaises(ValueError):
-                db.add("p", stmt, Status.FORMALLY_VERIFIED,
-                       lean_kernel_checked=True,
-                       proposition_hash_value=fake_hash)
-        else:
-            rec = db.add("p", stmt, Status.FORMALLY_VERIFIED,
-                         lean_kernel_checked=True,
-                         proposition_hash_value=real)
-            self.assertEqual(rec.status, Status.FORMALLY_VERIFIED)
+        with TheoremDB() as db:
+            real = proposition_hash(stmt)
+            assume_wrong = fake_hash != real
+            if assume_wrong:
+                with self.assertRaises(ValueError):
+                    db.add("p", stmt, Status.FORMALLY_VERIFIED,
+                           lean_kernel_checked=True,
+                           proposition_hash_value=fake_hash)
+            else:
+                rec = db.add("p", stmt, Status.FORMALLY_VERIFIED,
+                             lean_kernel_checked=True,
+                             proposition_hash_value=real)
+                self.assertEqual(rec.status, Status.FORMALLY_VERIFIED)
 
 
 if __name__ == "__main__":

@@ -96,10 +96,15 @@ audit assignments. V12 gates and the hard rules above remain in force.
 [AGENT_PLAN_V15.md](AGENT_PLAN_V15.md) for the updated v6.0.0 horizon, release
 queue and acceptance criteria. V14 evidence and V12 gates remain in force.
 
-**V16 (2026-12-19) is the active execution order.** See
+**V16 (2026-12-19) was the previous execution order.** See
 [AGENT_PLAN_V16.md](AGENT_PLAN_V16.md) for the engineering-first waves,
 measured acceptance criteria and v6.0.0 horizon. V15 research evidence and
 the V12 gates remain in force.
+
+**V17 (2026-12-23) is the active execution order.** See
+[AGENT_PLAN_V17.md](AGENT_PLAN_V17.md) for the comprehensive 10-domain
+roadmap (`v0.7.11 -> v6.0.0`), HARD GATES v6 (G1–G34), 36 open questions,
+cloud/branch inventory, and autonomous execution queue (`Q-V17-0..60`).
 Shared checks and optional hooks are documented in [docs/AGENT_CHECKS.md](docs/AGENT_CHECKS.md).
 
 ## Roles

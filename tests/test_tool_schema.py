@@ -76,3 +76,37 @@ class TestToolSchema(unittest.TestCase):
             request["params"]["arguments"] = invalid
             self.assertEqual(handle_request(request, self.db)["error"]["code"], -32602)
         self.assertEqual(handle_request([])["error"]["code"], -32600)
+
+    def test_max_length_and_max_items_bounds(self):
+        # V17 Q-V17-18 (A04/A14 deferred): strings and arrays have explicit caps.
+        cases = [
+            ("search_problems", {"query": "q" * 513}),
+            ("verify_statement", {"statement": "x" * 65537}),
+            ("audit_lean", {"source": "a" * 262145}),
+            ("axiom_audit", {"source": "theorem t : True := trivial", "theorem_name": "n" * 257}),
+            ("repl_probe", {"commands": ["ok"] * 65}),
+            ("repl_probe", {"commands": ["c" * 1025]}),
+            ("repl_search", {"theorem": "t", "ladder": ["simp"] * 65}),
+            ("ingest_conjecture", {"title": "t" * 257, "lean_source": "x",
+                                   "source_url": "https://example.org",
+                                   "date_checked": "2026-12-23"}),
+            ("ingest_conjecture", {"title": "t", "lean_source": "x",
+                                   "source_url": "https://example.org/" + "u" * 2049,
+                                   "date_checked": "2026-12-23"}),
+            ("ingest_conjecture", {"title": "t", "lean_source": "x",
+                                   "source_url": "https://example.org",
+                                   "date_checked": "2" * 33}),
+        ]
+        for name, arguments in cases:
+            with self.subTest(name=name), self.assertRaises(ValueError):
+                call_tool(name, arguments, self.db)
+
+    def test_mcp_annotations_include_open_world_hint(self):
+        from hcsmath.api import tool_definitions
+        defs = {t["name"]: t["annotations"] for t in tool_definitions()}
+        self.assertTrue(defs["llm_propose"]["openWorldHint"])
+        self.assertTrue(defs["ingest_conjecture"]["openWorldHint"])
+        self.assertFalse(defs["verify_statement"]["openWorldHint"])
+        self.assertTrue(defs["verify_statement"]["readOnlyHint"])
+        for ann in defs.values():
+            self.assertFalse(ann["destructiveHint"])

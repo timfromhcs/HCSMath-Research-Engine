@@ -57,9 +57,9 @@ class TestTacticSearch(unittest.TestCase):
         self.assertTrue(all(a["outcome"] == "error" for a in ev["attempts"]))
 
     def test_via_api_fail_closed_without_repl_binary(self):
-        db = TheoremDB()
-        r = handle_request({"method": "repl_search", "params": {
-            "theorem": "theorem t : True := by sorry", "budget": 4}}, db)
+        with TheoremDB() as db:
+            r = handle_request({"method": "repl_search", "params": {
+                "theorem": "theorem t : True := by sorry", "budget": 4}}, db)
         if "result" in r:
             self.assertFalse(r["result"]["formally_verified"])
             self.assertEqual(r["result"]["status"], "pending_verification")
@@ -67,9 +67,9 @@ class TestTacticSearch(unittest.TestCase):
             self.assertIn("error", r)
 
     def test_api_rejects_bad_ladder(self):
-        db = TheoremDB()
-        r = handle_request({"method": "repl_search", "params": {
-            "theorem": "theorem t : True := by sorry", "ladder": [1]}}, db)
+        with TheoremDB() as db:
+            r = handle_request({"method": "repl_search", "params": {
+                "theorem": "theorem t : True := by sorry", "ladder": [1]}}, db)
         self.assertIn("error", r)
 
 

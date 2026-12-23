@@ -24,6 +24,7 @@ def _msg(method, params=None, rid=1):
 class TestMCPInProcess(unittest.TestCase):
     def setUp(self):
         self.db = TheoremDB()
+        self.addCleanup(self.db.close)
         self.db.add("add_zero", parse_natural_language("for all natural n, n + 0 = n"))
 
     def test_initialize(self):
@@ -101,6 +102,28 @@ class TestMCPStdio(unittest.TestCase):
         names = {t["name"] for t in replies[1]["result"]["tools"]}
         self.assertIn("kernel_check", names)
         self.assertFalse(replies[2]["result"]["structuredContent"]["ok"])
+
+    def test_unterminated_oversized_line_is_bounded(self):
+        import io
+
+        from hcsmath.mcp_server import MAX_DISCARD_CHUNKS, serve_stdio
+        from hcsmath.transport import MAX_REQUEST_BYTES
+
+        class EndlessNoNewline:
+            def __init__(self):
+                self.reads = 0
+
+            def readline(self, size=-1):
+                self.reads += 1
+                return b"a" * min(size, MAX_REQUEST_BYTES + 1)
+
+        src = EndlessNoNewline()
+        out = io.StringIO()
+        with TheoremDB() as db:
+            serve_stdio(db, stdin=src, stdout=out)
+        self.assertLessEqual(src.reads, MAX_DISCARD_CHUNKS + 2)
+        reply = json.loads(out.getvalue().strip())
+        self.assertEqual(reply["error"]["code"], -32600)
 
 
 if __name__ == "__main__":

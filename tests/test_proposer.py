@@ -60,9 +60,9 @@ class TestProposer(unittest.TestCase):
         self.assertIsNone(parse_assignment('{"n": "x"}'))
 
     def test_via_api_tool_fail_closed_without_server(self):
-        db = TheoremDB()
-        r = handle_request({"method": "llm_propose", "params": {
-            "statement": "theorem t : True := by", "timeout_s": 2}}, db)
+        with TheoremDB() as db:
+            r = handle_request({"method": "llm_propose", "params": {
+                "statement": "theorem t : True := by", "timeout_s": 2}}, db)
         if "result" in r:
             self.assertFalse(r["result"]["formally_verified"])
             self.assertEqual(r["result"]["status"], "proposal_unverified")

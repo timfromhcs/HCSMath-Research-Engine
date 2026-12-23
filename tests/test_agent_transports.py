@@ -219,7 +219,42 @@ class TestAgentCLI(unittest.TestCase):
         self.assertIn("verify_statement", {t["name"] for t in result["result"]["tools"]})
         code, result = self.run_agent("doctor")
         self.assertEqual(code, 0)
-        self.assertIn("lean_on_path", result["result"])
+        doctor = result["result"]
+        self.assertIn("lean_on_path", doctor)
+        self.assertIn("hcsmath_version", doctor)
+        self.assertIn("metadata_version", doctor)
+        self.assertIn("version_match", doctor)
+        self.assertIn("max_request_bytes", doctor)
+
+    def test_rejects_non_standard_json_constants(self):
+        # V17 G31: CLI input matches HTTP/MCP strict JSON (no NaN/Infinity).
+        for payload in ('{"x": NaN}', '{"x": Infinity}', '{"x": -Infinity}'):
+            code, result = self.run_agent("call", "verify_statement", data=payload)
+            self.assertEqual(code, 2)
+            self.assertFalse(result["ok"])
+
+    def test_rejects_invalid_utf8_stdin(self):
+        env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))
+        proc = subprocess.run(
+            [sys.executable, "-m", "hcsmath", "agent", "call", "verify_statement"],
+            input=b"\xff\xfe{invalid}", capture_output=True, env=env, timeout=15)
+        self.assertEqual(proc.returncode, 2)
+        result = json.loads(proc.stdout.decode("utf-8"))
+        self.assertFalse(result["ok"])
+        self.assertIn("UTF-8", result["error"])
+
+    def test_shared_rpc_error_code_mapping(self):
+        # V17 Q-V17-17: shared machine-readable error_code enum.
+        from hcsmath.transport import classify_rpc_code, rpc_error
+        for code, expected in ((-32700, "parse_error"),
+                               (-32600, "invalid_request"),
+                               (-32601, "not_found"),
+                               (-32602, "invalid_input"),
+                               (-32603, "internal_error"),
+                               (-32099, "internal_error")):
+            self.assertEqual(classify_rpc_code(code), expected)
+            env = rpc_error(1, code, "msg")
+            self.assertEqual(env["error"]["data"]["error_code"], expected)
 
     def test_unexpected_error_is_masked_json_exit3(self):
         # V16-A05: CLI catch-all emits one masked JSON line, exit 3.

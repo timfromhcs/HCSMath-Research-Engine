@@ -46,10 +46,10 @@ class DeepInputTests(unittest.TestCase):
         self.assertIn("too deep", resp["error"]["message"])
 
     def test_call_tool_deep_raises_valueerror_not_recursionerror(self):
-        with self.assertRaises(ValueError) as ctx:
+        with TheoremDB() as db, self.assertRaises(ValueError) as ctx:
             call_tool("verify_statement",
                       {"statement": _deep_parens(1000), "format": "lean"},
-                      TheoremDB())
+                      db)
         self.assertIn("too deep", str(ctx.exception))
 
     def test_from_dict_deep_left_deep_and_clean_valueerror(self):
@@ -62,11 +62,11 @@ class DeepInputTests(unittest.TestCase):
         self.assertIsInstance(node, And)
 
     def test_search_counterexample_deep_ast_clean_valueerror(self):
-        with self.assertRaises(ValueError) as ctx:
+        with TheoremDB() as db, self.assertRaises(ValueError) as ctx:
             call_tool("counterexample_search",
                       {"statement": _deep_parens(1000), "format": "lean",
                        "bound": 10},
-                      TheoremDB())
+                      db)
         self.assertIn("too deep", str(ctx.exception))
 
     def test_search_counterexample_deep_node_guard(self):

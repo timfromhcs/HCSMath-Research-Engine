@@ -33,6 +33,10 @@ class TestPackaging(unittest.TestCase):
         iss = (ROOT / "packaging/hcsmath.iss").read_text(encoding="utf-8")
         self.assertIn("HCSMath.exe", iss)
         self.assertIn("LicenseFile=..\\LICENSE", iss)
+        self.assertIn("CloseApplications=yes", iss)
+        self.assertIn("AppMutex=HCSMathResearchEngineMutex", iss)
+        self.assertIn("UninstallDisplayIcon=", iss)
+        self.assertIn('Name: "de";', iss)
 
     def test_readme_graphics_match_recount(self):
         for rel in ["docs/graphics/readme-corpus.svg",

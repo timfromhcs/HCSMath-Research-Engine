@@ -1,5 +1,70 @@
 # STATUS.md
 
+## 2026-12-23 — AGENT_PLAN_V17 created + Wave A executed (Q-V17-0..Q-V17-6)
+
+Created comprehensive masterplan [AGENT_PLAN_V17.md](AGENT_PLAN_V17.md)
+(78.6 KB, longer and more detailed than V11/V12/V16) covering
+`v0.7.11 -> v6.0.0`, HARD GATES v6 (G1–G34), 36 dated open questions across
+10 domains (Frontend, Backend, Tests, Structure, MCP, API, Wheels, EXE,
+Installer, GUI), full remote-branch/worktree inventory (19 unmerged remote
+branches, dirty `spike/lean-4-37-1` preserved untouched), and queue
+`Q-V17-0..Q-V17-60`. Updated active-plan pointers in `AGENTS.md`,
+`ROADMAP.md`, and `AGENT_COMMS.md`.
+
+Autonomous Wave A hardening (`v0.7.12` prep, local working tree, not yet
+pushed/released — CI pending):
+- `src/hcsmath/agent_cli.py` (Q-V17-1 / G31): strict JSON rejecting
+  `NaN`/`Infinity`/`-Infinity`, binary stdin UTF-8 decoding with byte-accurate
+  `MAX_REQUEST_BYTES` enforcement, enriched `doctor` (`hcsmath_version`,
+  `metadata_version`, `version_match`, `max_request_bytes`).
+- `src/hcsmath/mcp_server.py` (Q-V17-2 / G31): bounded `MAX_DISCARD_CHUNKS = 16`
+  for unterminated oversized lines; `allow_nan=False` on stdout serialization.
+- `src/hcsmath/ui.py` (Q-V17-3 / G33): WCAG 2.2 AA skip-link,
+  `<main id="main" tabindex="-1">`, minimum `28px` interactive target sizing,
+  explicit `unsigned local build` / loopback-only footer.
+- `packaging/hcsmath.iss` (Q-V17-4 / G32): German language (`de`),
+  `CloseApplications=yes`, `AppMutex=HCSMathResearchEngineMutex`,
+  `UninstallDisplayIcon`.
+- `web/py/hcsmath/` mirror synced (`build_web_demo.py`, 30 modules);
+  `README.md` (405 declarations / 548 tests), `docs/graphics/readme-*.svg`, and
+  `web/data.json` regenerated (`make_readme_graphics.py`).
+- Added 4 regression tests (`tests/test_agent_transports.py`, `tests/test_mcp.py`,
+  `tests/test_ui.py`, `tests/test_packaging.py`) bringing total to **548**.
+
+Wave B engineering slices (Q-V17-16 & Q-V17-18, local working tree, CI pending):
+- `src/hcsmath/tool_schema.py`: added `maxLength` validation for strings and
+  `maxItems` validation for arrays before handler dispatch.
+- `src/hcsmath/api.py`: added explicit `maxLength`/`maxItems` caps across all
+  12 tool schemas (`_STR` 64 KiB, `_SOURCE` 256 KiB, `_SHORT` 256, `_QUERY`
+  512, `_URL` 2048, `_DATE` 32, `_TACTIC` 1024, `_MAX_ITEMS` 64) and added
+  MCP `annotations.openWorldHint` (`True` for `llm_propose` and
+  `ingest_conjecture`, `False` for local tools).
+- `tests/test_tool_schema.py`: added boundary tests for `maxLength`/`maxItems`
+  and `openWorldHint` annotations; full count now **550**.
+- Verified: `build_web_demo.py` (30 modules), `make_readme_graphics.py`,
+  `observatory.py`, `ruff check` (`All checks passed!`), `self_audit.py`
+  (`ok: true`, 405/550/0.7.11/471 files), full suite **550 OK (1 skipped,
+  69.1 s)**. Note: Python 3.14 emits `ResourceWarning: unclosed database`
+  in older tests (tracked under Q-V17-19).
+
+Wave B follow-up (Q-V17-17, Q-V17-19, Q-V17-21, local working tree, CI pending):
+- `src/hcsmath/transport.py`: added `ERROR_CODES`, `classify_rpc_code()`, and
+  `error["data"]["error_code"]` in `rpc_error()` (non-breaking).
+- `tests/test_agent_transports.py`: added `test_shared_rpc_error_code_mapping`
+  (total now **551**).
+- Closed unclosed `TheoremDB()` handles across 10 test files (`test_api`,
+  `test_deep_input`, `test_mcp`, `test_mutations`, `test_properties`,
+  `test_proposer`, `test_repl_adapter`, `test_search`, `test_ui`,
+  `test_z3backend`). Only 2 `ResourceWarning`s remain (from `db = db or
+  TheoremDB()` defaults inside handlers).
+- `Q-V17-21`: `.venv\Scripts\python.exe -m pip install --no-deps
+  --no-build-isolation -e .` failed (`BackendUnavailable: Cannot import
+  'setuptools.build_meta'`) because `setuptools` is absent in `.venv`;
+  marked `blocked` honestly in `AGENT_PLAN_V17.md`.
+- Verified: `build_web_demo.py`, `make_readme_graphics.py`, `observatory.py`,
+  `ruff check` (`All checks passed!`), `self_audit.py` (`ok: true`,
+  405/551/0.7.11/471 files), full suite **551 OK (1 skipped, 31.7 s)**.
+
 ## 2026-12-20 — V16 A04/A05/A11 fixes (6de03f6)
 
 SHWTY V16-A04 (7886773118), V16-A05 (7886836149) and A11 A01-recheck

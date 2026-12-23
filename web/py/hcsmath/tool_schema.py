@@ -43,6 +43,11 @@ def _validate_value(value, schema: dict, name: str) -> None:
             raise ValueError(f"{name!r} is below its minimum")
         if "maximum" in schema and value > schema["maximum"]:
             raise ValueError(f"{name!r} exceeds its maximum")
-    if kind == "array" and "items" in schema:
-        for item in value:
-            _validate_value(item, schema["items"], name + "[]")
+    if kind == "string" and "maxLength" in schema and len(value) > schema["maxLength"]:
+        raise ValueError(f"{name!r} exceeds maximum length {schema['maxLength']}")
+    if kind == "array":
+        if "maxItems" in schema and len(value) > schema["maxItems"]:
+            raise ValueError(f"{name!r} exceeds maximum items {schema['maxItems']}")
+        if "items" in schema:
+            for item in value:
+                _validate_value(item, schema["items"], name + "[]")

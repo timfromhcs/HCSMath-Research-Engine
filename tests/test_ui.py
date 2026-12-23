@@ -38,8 +38,18 @@ class TestUIPage(unittest.TestCase):
                      "conjecture", "refuted"):
             self.assertIn(word, html)
 
+    def test_accessibility_landmarks_and_targets(self):
+        html = render_index_html()
+        self.assertIn('class="skip-link"', html)
+        self.assertIn('href="#main"', html)
+        self.assertIn('<main id="main" tabindex="-1">', html)
+        self.assertIn("min-height:28px", html)
+        self.assertIn("unsigned local build", html)
+
     def test_served_at_root(self):
-        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(TheoremDB()))
+        db = TheoremDB()
+        self.addCleanup(db.close)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler(db))
         t = threading.Thread(target=server.serve_forever, daemon=True)
         t.start()
         try:

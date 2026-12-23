@@ -22,6 +22,7 @@ from . import __version__
 
 SERVER_INFO = {"name": "hcsmath", "version": __version__}
 DEFAULT_PROTOCOL = "2025-11-25"
+MAX_DISCARD_CHUNKS = 16
 
 
 def _reject_constant(value: str):
@@ -46,42 +47,47 @@ def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
     rid = msg.get("id")
     if rid is None:  # notification: never reply
         return None
-    db = db or TheoremDB()
-    if method == "initialize":
-        return _reply(rid, {
-            "protocolVersion": DEFAULT_PROTOCOL,
-            "capabilities": {"tools": {}},
-            "serverInfo": SERVER_INFO,
-        })
-    if method == "ping":
-        return _reply(rid, {})
-    if method == "tools/list":
-        return _reply(rid, {"tools": tool_definitions()})
-    if method == "tools/call":
-        name = params.get("name", "")
-        arguments = params.get("arguments", {})
-        if not isinstance(name, str) or not isinstance(arguments, dict):
-            return rpc_error(rid, -32602, "name and arguments have invalid types")
-        try:
-            result = call_tool(name, arguments, db)
-            text = json.dumps(result, allow_nan=False)
-        except (ValueError, KeyError, TypeError) as e:
+    owns_db = db is None
+    db = TheoremDB() if owns_db else db
+    try:
+        if method == "initialize":
             return _reply(rid, {
-                "content": [{"type": "text", "text": f"error: {e}"}],
-                "isError": True,
+                "protocolVersion": DEFAULT_PROTOCOL,
+                "capabilities": {"tools": {}},
+                "serverInfo": SERVER_INFO,
             })
-        except Exception:
-            # A failed tool must not terminate the stdio session or leak internals.
+        if method == "ping":
+            return _reply(rid, {})
+        if method == "tools/list":
+            return _reply(rid, {"tools": tool_definitions()})
+        if method == "tools/call":
+            name = params.get("name", "")
+            arguments = params.get("arguments", {})
+            if not isinstance(name, str) or not isinstance(arguments, dict):
+                return rpc_error(rid, -32602, "name and arguments have invalid types")
+            try:
+                result = call_tool(name, arguments, db)
+                text = json.dumps(result, allow_nan=False)
+            except (ValueError, KeyError, TypeError) as e:
+                return _reply(rid, {
+                    "content": [{"type": "text", "text": f"error: {e}"}],
+                    "isError": True,
+                })
+            except Exception:
+                # A failed tool must not terminate the stdio session or leak internals.
+                return _reply(rid, {
+                    "content": [{"type": "text", "text": "Tool execution failed"}],
+                    "isError": True,
+                })
             return _reply(rid, {
-                "content": [{"type": "text", "text": "Tool execution failed"}],
-                "isError": True,
+                "content": [{"type": "text", "text": text}],
+                "structuredContent": result,
+                "isError": False,
             })
-        return _reply(rid, {
-            "content": [{"type": "text", "text": text}],
-            "structuredContent": result,
-            "isError": False,
-        })
-    return rpc_error(rid, -32601, f"unknown method {method!r}")
+        return rpc_error(rid, -32601, f"unknown method {method!r}")
+    finally:
+        if owns_db:
+            db.close()
 
 
 def _reply(rid, result: dict) -> dict:
@@ -90,41 +96,55 @@ def _reply(rid, result: dict) -> dict:
 
 def serve_stdio(db: TheoremDB | None = None, stdin=None, stdout=None) -> None:
     """Read newline-delimited JSON-RPC from stdin, reply on stdout."""
-    db = db or TheoremDB()
+    owns_db = db is None
+    db = TheoremDB() if owns_db else db
     stdin = stdin if stdin is not None else getattr(sys.stdin, "buffer", sys.stdin)
     stdout = stdout if stdout is not None else sys.stdout
-    while True:
-        line = stdin.readline(MAX_REQUEST_BYTES + 1)
-        if not line:
-            break
-        size = len(line) if isinstance(line, bytes) else len(line.encode("utf-8"))
-        newline = b"\n" if isinstance(line, bytes) else "\n"
-        if size > MAX_REQUEST_BYTES:
-            # Consume only bounded chunks until the next message boundary.
-            while line and not line.endswith(newline):
-                line = stdin.readline(MAX_REQUEST_BYTES + 1)
-            reply = rpc_error(None, -32600, "Request too large")
-        elif not line.strip():
-            continue
-        else:
-            try:
-                if isinstance(line, bytes):
-                    # Tolerate one leading UTF-8 BOM (some Windows
-                    # clients emit it); everything else stays strict.
-                    raw = line[3:] if line.startswith(b"\xef\xbb\xbf") else line
-                    line = raw.decode("utf-8")
-                elif line.startswith("\ufeff"):
-                    line = line[1:]
-                msg = json.loads(line, parse_constant=_reject_constant)
-                reply = handle_message(msg, db)
-            except (ValueError, RecursionError, UnicodeError):
-                reply = rpc_error(None, -32700, "Parse error")
-        if reply is not None:
-            try:
-                stdout.write(json.dumps(reply) + "\n")
-                stdout.flush()
-            except (BrokenPipeError, OSError):
-                return  # client disconnected; exit silently (V16-A03 note 4)
+    try:
+        while True:
+            line = stdin.readline(MAX_REQUEST_BYTES + 1)
+            if not line:
+                break
+            size = len(line) if isinstance(line, bytes) else len(line.encode("utf-8"))
+            newline = b"\n" if isinstance(line, bytes) else "\n"
+            if size > MAX_REQUEST_BYTES:
+                # Consume only bounded chunks until the next message boundary.
+                chunks = 0
+                while line and not line.endswith(newline) and chunks < MAX_DISCARD_CHUNKS:
+                    line = stdin.readline(MAX_REQUEST_BYTES + 1)
+                    chunks += 1
+                reply = rpc_error(None, -32600, "Request too large")
+                if chunks >= MAX_DISCARD_CHUNKS and line and not line.endswith(newline):
+                    try:
+                        stdout.write(json.dumps(reply, allow_nan=False) + "\n")
+                        stdout.flush()
+                    except (BrokenPipeError, OSError):
+                        pass
+                    return
+            elif not line.strip():
+                continue
+            else:
+                try:
+                    if isinstance(line, bytes):
+                        # Tolerate one leading UTF-8 BOM (some Windows
+                        # clients emit it); everything else stays strict.
+                        raw = line[3:] if line.startswith(b"\xef\xbb\xbf") else line
+                        line = raw.decode("utf-8")
+                    elif line.startswith("\ufeff"):
+                        line = line[1:]
+                    msg = json.loads(line, parse_constant=_reject_constant)
+                    reply = handle_message(msg, db)
+                except (ValueError, RecursionError, UnicodeError):
+                    reply = rpc_error(None, -32700, "Parse error")
+            if reply is not None:
+                try:
+                    stdout.write(json.dumps(reply, allow_nan=False) + "\n")
+                    stdout.flush()
+                except (BrokenPipeError, OSError):
+                    return  # client disconnected; exit silently (V16-A03 note 4)
+    finally:
+        if owns_db:
+            db.close()
 
 
 def main() -> None:  # pragma: no cover - thin entry point

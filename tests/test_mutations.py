@@ -86,6 +86,7 @@ class TestAuditCatchesMutants(unittest.TestCase):
 class TestDBGuardCatchesMutants(unittest.TestCase):
     def setUp(self):
         self.db = TheoremDB()
+        self.addCleanup(self.db.close)
         self.ast = parse_natural_language("for all natural n, n + 0 = n")
 
     def test_verified_without_kernel_rejected(self):

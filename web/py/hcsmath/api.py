@@ -163,7 +163,14 @@ def _schema(properties: dict, required: tuple = ()) -> dict:
             "required": list(required), "additionalProperties": False}
 
 
-_STR = {"type": "string"}
+_STR = {"type": "string", "maxLength": 65536}
+_SOURCE = {"type": "string", "maxLength": 262144}
+_SHORT = {"type": "string", "maxLength": 256}
+_QUERY = {"type": "string", "maxLength": 512, "default": ""}
+_URL = {"type": "string", "maxLength": 2048}
+_DATE = {"type": "string", "maxLength": 32}
+_TACTIC = {"type": "string", "maxLength": 1024}
+_MAX_ITEMS = 64
 _TIMEOUT = {"type": "number", "minimum": 0.001, "maximum": 600}
 
 def _timeout(default):
@@ -200,11 +207,11 @@ TOOL_REGISTRY = {
     "audit_lean": {
         "handler": _audit_lean, "read_only": True,
         "description": "Textual trust-boundary audit of Lean source (sorry/admit/axiom/unsafe/native_decide).",
-        "inputSchema": _schema({"source": _STR}, ("source",))},
+        "inputSchema": _schema({"source": _SOURCE}, ("source",))},
     "search_problems": {
         "handler": _search_problems, "read_only": True,
         "description": "Search theorem records by title substring.",
-        "inputSchema": _schema({"query": {"type": "string", "default": ""}})},
+        "inputSchema": _schema({"query": _QUERY})},
     "counterexample_search": {
         "handler": _counterexample_search, "read_only": True,
         "description": "Bounded brute-force counterexample search over Nat ranges. Absence within bound is not a proof.",
@@ -228,18 +235,19 @@ TOOL_REGISTRY = {
     "kernel_check": {
         "handler": _kernel_check, "read_only": False,
         "description": "Run the Lean kernel on candidate source; returns evidence only, never formally_verified.",
-        "inputSchema": _schema({"source": _STR,
+        "inputSchema": _schema({"source": _SOURCE,
                                 "timeout_s": _timeout(60)},
                                ("source",))},
     "repl_probe": {
         "handler": _repl_probe, "read_only": False,
         "description": "Exploratory Lean REPL command-mode probe (evidence only; never formally_verified). Requires a REPL built against this toolchain.",
         "inputSchema": _schema({"commands": {"type": "array",
-                                              "items": {"type": "string"}},
+                                              "maxItems": _MAX_ITEMS,
+                                              "items": _TACTIC},
                                 "timeout_s": _timeout(60)},
                                ("commands",))},
     "llm_propose": {
-        "handler": _llm_propose, "read_only": False,
+        "handler": _llm_propose, "read_only": False, "open_world": True,
         "description": "Ask a LOCAL loopback LLM endpoint for tactic/counterexample proposals. Untrusted: returned as proposal_unverified, never a proof.",
         "inputSchema": _schema({"statement": _STR,
                                 "mode": {"type": "string", "enum": ["tactics", "counterexample"], "default": "tactics"},
@@ -250,7 +258,8 @@ TOOL_REGISTRY = {
         "description": "Budgeted tactic-ladder search over a live Lean REPL (depth 1-2). Returns candidate tactics + attempt log; never formally_verified.",
         "inputSchema": _schema({"theorem": _STR,
                                 "ladder": {"type": "array",
-                                           "items": {"type": "string"}},
+                                           "maxItems": _MAX_ITEMS,
+                                           "items": _TACTIC},
                                 "max_depth": {"type": "integer", "minimum": 1, "maximum": 2, "default": 2},
                                 "budget": {"type": "integer", "minimum": 1, "maximum": 256, "default": 32},
                                 "timeout_s": _timeout(120)},
@@ -258,14 +267,14 @@ TOOL_REGISTRY = {
     "axiom_audit": {
         "handler": _axiom_audit, "read_only": False,
         "description": "Kernel-check plus #print axioms parse for one theorem; evidence only.",
-        "inputSchema": _schema({"source": _STR, "theorem_name": _STR,
+        "inputSchema": _schema({"source": _SOURCE, "theorem_name": _SHORT,
                                 "timeout_s": _timeout(60)},
                                ("source", "theorem_name"))},
     "ingest_conjecture": {
-        "handler": _ingest_conjecture_tool, "read_only": False,
+        "handler": _ingest_conjecture_tool, "read_only": False, "open_world": True,
         "description": "Ingest an external Lean 4 conjecture with provenance (source_url, date_checked) as conjecture; never marks formally_verified.",
-        "inputSchema": _schema({"title": _STR, "lean_source": _STR,
-                                "source_url": _STR, "date_checked": _STR,
+        "inputSchema": _schema({"title": _SHORT, "lean_source": _SOURCE,
+                                "source_url": _URL, "date_checked": _DATE,
                                 "origin": {"type": "string", "enum": ["formal_conjectures", "sorrydb", "compfiles", "manual"], "default": "formal_conjectures"},
                                 "proposition_text": _STR, "store": {"type": "boolean", "default": True}},
                                ("title", "lean_source", "source_url", "date_checked"))},
@@ -277,7 +286,8 @@ def tool_definitions() -> list[dict]:
     return [{"name": name, "description": meta["description"],
              "inputSchema": meta["inputSchema"],
              "annotations": {"readOnlyHint": meta["read_only"],
-                             "destructiveHint": False}}
+                             "destructiveHint": False,
+                             "openWorldHint": bool(meta.get("open_world", False))}}
             for name, meta in TOOL_REGISTRY.items()]
 
 
@@ -313,7 +323,8 @@ def handle_request(request: dict, db: TheoremDB | None = None) -> dict:
     if not isinstance(request, dict):
         return {"jsonrpc": "2.0", "id": None,
                 "error": {"code": -32600, "message": "request must be an object"}}
-    db = db or TheoremDB()
+    owns_db = db is None
+    db = TheoremDB() if owns_db else db
     rid = request.get("id")
     try:
         method, params = request.get("method", ""), request.get("params", {})
@@ -335,6 +346,9 @@ def handle_request(request: dict, db: TheoremDB | None = None) -> dict:
     except Exception:
         return {"jsonrpc": "2.0", "id": rid,
                 "error": {"code": -32603, "message": "Tool execution failed"}}
+    finally:
+        if owns_db:
+            db.close()
 
 def _reject_json_constant(value: str):
     raise ValueError(f"non-standard JSON constant: {value}")

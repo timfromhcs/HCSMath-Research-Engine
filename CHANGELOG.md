@@ -8,6 +8,18 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.12 - 2026-12-23
+
+- Integrate `AGENT_PLAN_V17.md` (`v0.7.11 -> v6.0.0`, HARD GATES v6 G1–G34, 36 open questions across 10 domains, branch/worktree inventory).
+- Ship post-v0.7.11 A01–A05 fixes and `PowerfulFinite49.lean` (already merged on `main`: `7c6c055`, `4428d83`, `2abae7f`, `6de03f6`).
+- Harden `agent_cli.py`: strict JSON rejecting `NaN`/`Infinity`, binary UTF-8 stdin with byte-accurate `MAX_REQUEST_BYTES`, enriched `doctor` diagnostics.
+- Harden `mcp_server.py`: bounded `MAX_DISCARD_CHUNKS` for unterminated oversized lines, `allow_nan=False` on stdout replies, explicit `TheoremDB` close.
+- Enforce `maxLength` and `maxItems` bounds across all 12 tool schemas (`tool_schema.py` / `api.py`) and expose MCP `annotations.openWorldHint`.
+- Add shared machine-readable `ERROR_CODES` / `classify_rpc_code()` mapping and `error.data.error_code` in `transport.py`.
+- Polish embedded cockpit (`ui.py`) for WCAG 2.2 AA (skip-link, `<main id="main" tabindex="-1">`, minimum `28px` target sizing, honest unsigned/loopback footer).
+- Upgrade Windows installer (`packaging/hcsmath.iss`): German (`de`) language, `CloseApplications=yes`, `AppMutex`, `UninstallDisplayIcon`.
+- Close unclosed `TheoremDB()` handles across 10 test files and handler defaults (`api.py`, `mcp_server.py`), cutting full-suite runtime from ~69 s to ~32 s.
+
 ## v0.7.11 - 2026-12-19
 
 - Fix duplicate audit-button IDs and prevent overlapping audit results.

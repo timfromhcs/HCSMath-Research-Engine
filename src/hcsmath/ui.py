@@ -26,7 +26,10 @@ body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); colo
 header, nav, main, footer { max-width:64rem; margin:0 auto; padding:1rem; }
 h1 { font-size:1.4rem; margin:.2rem 0; }
 h2 { font-size:1.1rem; margin-top:0; }
-nav a { margin-right:1rem; color:var(--info); }
+.skip-link { position:absolute; left:-9999px; top:auto; width:1px; height:1px; overflow:hidden; }
+.skip-link:focus { position:static; width:auto; height:auto; display:inline-block;
+  padding:.4rem .8rem; background:var(--card); color:var(--info); border:2px solid var(--info); }
+nav a { display:inline-flex; align-items:center; min-height:28px; margin-right:1rem; color:var(--info); }
 section { background:var(--card); border:1px solid var(--line); border-radius:.6rem;
   padding:1rem; margin-bottom:1rem; }
 .badge { display:inline-block; padding:.05rem .5rem; border:1px solid currentColor;
@@ -39,9 +42,9 @@ th, td { border-bottom:1px solid var(--line); text-align:left; padding:.35rem .5
 code, pre { font-family:ui-monospace, monospace; font-size:.9em; }
 pre { white-space:pre-wrap; background:var(--bg); border:1px solid var(--line);
   border-radius:.4rem; padding:.6rem; min-height:2.2rem; }
-textarea, input, select { width:100%; padding:.5rem; margin:.3rem 0 .7rem;
+textarea, input, select { width:100%; min-height:28px; padding:.5rem; margin:.3rem 0 .7rem;
   background:var(--card); color:var(--fg); border:1px solid var(--line); border-radius:.4rem; }
-button { padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
+button { min-height:28px; min-width:28px; padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
   background:var(--card); color:var(--fg); font-weight:600; cursor:pointer; }
 button:disabled { opacity:.65; cursor:default; }
 .chart-row { display:grid; grid-template-columns:7rem minmax(5rem, 1fr) 4rem;
@@ -52,6 +55,7 @@ button:disabled { opacity:.65; cursor:default; }
 </style>
 </head>
 <body>
+<a class="skip-link" href="#main">Skip to main content</a>
 <header>
   <h1>HCSMath Research Engine</h1>
   <p>Local-first research cockpit. A status shown here is only ever as
@@ -64,7 +68,7 @@ button:disabled { opacity:.65; cursor:default; }
     <a href="#counter">Counter-prover</a><a href="#explorer">Tool explorer</a>
   </nav>
 </header>
-<main>
+<main id="main" tabindex="-1">
   <section id="dashboard" aria-labelledby="dashboard-h">
     <h2 id="dashboard-h">Dashboard</h2>
     <div id="health">API health: <span class="badge b-warn">… loading</span></div>
@@ -136,6 +140,7 @@ button:disabled { opacity:.65; cursor:default; }
 <footer>
   <p>Verification rule: only Lean kernel-checked exact propositions with a
      clean axiom audit are <em>formally verified</em>. See VERIFIED_RESULTS.md.
+     Local loopback only — unsigned local build; this UI never upgrades a claim.
      Made with love by HCSMEDIA and TimFromHCS.</p>
 </footer>
 <script>
