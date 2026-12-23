@@ -568,7 +568,7 @@ report in `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`).
 
 | ID | Milestone | Work | Acceptance Evidence |
 |---|---|---|---|
-| **Q-V17-41** | `v2.0.0` | Mechanical lease/claim collision checker in CI. | Overlapping-claim negative test fails CI |
+| **Q-V17-41** | `v2.0.0` | Mechanical lease/claim collision checker in CI. | Overlapping-claim negative test fails CI | **done (2026-12-23): `scripts/check_lease_collision.py` parses AGENT_COMMS.md heartbeat, added to CI lint job, 6 tests.** |
 | **Q-V17-42** | `v2.0.0` | PGP key rotation & succession drill. | Rehearsed rotation log in `docs/AGENT_IDENTITY.md` |
 | **Q-V17-43** | `v2.0.0` | Subprocess sandbox wrapper (env scrub + wall/RAM caps) for Lean/REPL/Z3. | Resource-limit tests pass on Linux & Windows |
 | **Q-V17-44** | `v2.0.0` | ≥1 independently audited Category B/C benchmark target. | Exact proposition + kernel check + independent sign-off |
