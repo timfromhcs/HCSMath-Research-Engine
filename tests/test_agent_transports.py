@@ -239,6 +239,80 @@ class TestHTTPTransport(unittest.TestCase):
             connection.close()
 
 
+class TestCSRFToken(unittest.TestCase):
+    """Q-V17-31: optional anti-CSRF session-token mode for POST requests."""
+
+    TOKEN = "test-secret-token-abc123"
+
+    def setUp(self):
+        self.db = TheoremDB()
+        self.server = HTTPServer(
+            ("127.0.0.1", 0), make_handler(self.db, csrf_token=self.TOKEN))
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.port = self.server.server_address[1]
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join()
+        self.db.close()
+
+    def _post(self, headers, path="/audit_lean", body=None):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            body = body or json.dumps({"source": "theorem t : True := trivial"})
+            connection.request("POST", path, body, headers)
+            response = connection.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            connection.close()
+
+    def test_post_without_token_fails_closed(self):
+        status, data = self._post({"Content-Type": "application/json"})
+        self.assertEqual(status, 403)
+        self.assertIn("X-HCSMath-Token", data["error"])
+
+    def test_post_with_wrong_token_fails_closed(self):
+        status, data = self._post({"Content-Type": "application/json",
+                                   "X-HCSMath-Token": "wrong-token"})
+        self.assertEqual(status, 403)
+
+    def test_post_with_correct_token_succeeds(self):
+        status, data = self._post({"Content-Type": "application/json",
+                                   "X-HCSMath-Token": self.TOKEN})
+        self.assertEqual(status, 200)
+
+    def test_get_endpoints_do_not_require_token(self):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            connection.request("GET", "/health")
+            response = connection.getresponse()
+            self.assertEqual(response.status, 200)
+            response.read()
+        finally:
+            connection.close()
+
+    def test_duplicate_token_headers_rejected(self):
+        # The server requires exactly one X-HCSMath-Token header; duplicates
+        # are rejected with 403. Uses raw socket to send duplicate headers.
+        import socket
+        body = json.dumps({"source": "theorem t : True := trivial"}).encode()
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as sock:
+            request = (
+                b"POST /audit_lean HTTP/1.1\r\n"
+                b"Host: 127.0.0.1:" + str(self.port).encode() + b"\r\n"
+                b"Content-Type: application/json\r\n"
+                b"X-HCSMath-Token: " + self.TOKEN.encode() + b"\r\n"
+                b"X-HCSMath-Token: " + self.TOKEN.encode() + b"\r\n"
+                b"Content-Length: " + str(len(body)).encode() + b"\r\n"
+                b"\r\n" + body
+            )
+            sock.sendall(request)
+            response = sock.recv(4096)
+            self.assertIn(b"403", response)
+
+
 class TestAgentCLI(unittest.TestCase):
     def run_agent(self, *args, data=""):
         env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))

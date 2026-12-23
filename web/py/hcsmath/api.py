@@ -424,7 +424,11 @@ def _finite_json_float(value: str) -> float:
     return result
 
 
-def make_handler(db: TheoremDB | None = None):
+def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
+    """Build the HTTP handler. When ``csrf_token`` is set, all POST requests
+    must carry a matching ``X-HCSMath-Token`` header (Q-V17-31 anti-CSRF
+    session-token mode for GUI-launched HCSMath.exe). GET endpoints are
+    unaffected (read-only, same-origin Host check still applies)."""
     db = db or TheoremDB()
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
@@ -630,6 +634,14 @@ def make_handler(db: TheoremDB | None = None):
                 if not valid_origin:
                     self._drain_declared_body()
                     return self._send(403, {"error": "cross-origin requests are forbidden"})
+            # Q-V17-31: optional anti-CSRF session-token mode. When the server
+            # was started with a csrf_token, every POST must carry a matching
+            # X-HCSMath-Token header; missing/wrong token fails closed (403).
+            if csrf_token is not None:
+                tokens = self.headers.get_all("X-HCSMath-Token", [])
+                if len(tokens) != 1 or tokens[0] != csrf_token:
+                    self._drain_declared_body()
+                    return self._send(403, {"error": "missing or invalid X-HCSMath-Token"})
             if self.headers.get("Transfer-Encoding") is not None:
                 return self._send(400, {"error": "transfer encoding is unsupported"})
             # Strict framing (SHWTY V16-A02 notes): exactly one
@@ -680,13 +692,15 @@ def make_handler(db: TheoremDB | None = None):
             pass
     return Handler
 
-def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:  # pragma: no cover
+def run_server(host: str = "127.0.0.1", port: int = 8765,
+               csrf_token: str | None = None) -> None:  # pragma: no cover
     # Explicit DB lifetime + clean shutdown (V16-A06 note 4): the
     # handler closure used to own a DB nobody could close.
     # Q-V17-30: ThreadingHTTPServer + semaphore-bounded concurrency so a
     # slow client cannot block all other clients (G20 capacity honesty).
+    # Q-V17-31: optional anti-CSRF session-token mode for GUI-launched EXE.
     db = TheoremDB()
-    server = ThreadingHTTPServer((host, port), make_handler(db))
+    server = ThreadingHTTPServer((host, port), make_handler(db, csrf_token=csrf_token))
     server.daemon_threads = True
     try:
         server.serve_forever()
