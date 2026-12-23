@@ -1,5 +1,21 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-28 deterministic wheel/sdist builds (local, stacked)
+
+- Finding: the wheel was already byte-reproducible under
+  `SOURCE_DATE_EPOCH`, but the sdist was not — setuptools stamps
+  generated entries (egg-info/PKG-INFO) and the gzip header with
+  build time (verified by archive diff). Fix: `setup.py` adds a
+  `_DeterministicSdist` that re-packs the gztar with member
+  mtimes/owners clamped to `SOURCE_DATE_EPOCH`; `packaging.yml` and
+  `auto-release.yml` now export `SOURCE_DATE_EPOCH` from the exact
+  commit time (`git log -1 --format=%ct`) plus `PYTHONHASHSEED=0`.
+- `tests/test_deterministic_build.py`: two clean
+  `python -m build --no-isolation` runs produce byte-identical wheel
+  and sdist (SHA-256 equal); `build>=1.2,<3` added to
+  `requirements-dev.txt` (test skips cleanly without it/setuptools).
+  Counts synced to 569 tests.
+
 ## 2026-12-23 — V17 Q-V17-34 Pyodide loader SHA-384 verification (local, stacked)
 
 - `web/index.html`: the pinned pyodide v314.0.8 loader is fetched,

@@ -536,7 +536,7 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 | **Q-V17-25** | Add read-only `/evidence` API endpoint linking theorem → Lean file → axiom sweep → fidelity record. | Endpoint tests + negative path traversal tests |
 | **Q-V17-26** | Add cockpit Evidence Explorer section consuming `/evidence` with escaped DOM rendering. | UI tests + zero unescaped `innerHTML` |
 | **Q-V17-27** | Add offline Playwright + `@axe-core/playwright` WCAG 2.2 AA CI audit against `ui.py`. | 0 critical/serious/moderate WCAG 2.2 AA violations |
-| **Q-V17-28** | Implement `SOURCE_DATE_EPOCH` deterministic wheel & sdist builds + two-build byte-comparison test. | Matching SHA-256 hashes across two clean builds |
+| **Q-V17-28** | Implement `SOURCE_DATE_EPOCH` deterministic wheel & sdist builds + two-build byte-comparison test. | Matching SHA-256 hashes across two clean builds | **done (local, stacked: commit-time SOURCE_DATE_EPOCH in packaging/auto-release + deterministic sdist repack in setup.py; two-build SHA-256 test green)** |
 | **Q-V17-29** | Add `MAX_RESPONSE_BYTES` cap & pagination limits on `/theorems`, `/attempts/*`, `/evidence`. | Oversized query returns clean bounded/paginated JSON |
 | **Q-V17-30** | Add bounded total-request deadline & worker-pool cap to local HTTP server. | Slow-client simulation test closes cleanly |
 | **Q-V17-31** | Add optional ephemeral anti-CSRF session-token mode for GUI-launched `HCSMath.exe`. | Cross-origin POST without token fails closed (403) |

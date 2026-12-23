@@ -39,6 +39,9 @@ jobs:
         run: |
           # F-H207: bounded build-tool version instead of a floating install.
           python -m pip install "build>=1.2,<3"
+          # Q-V17-28: reproducible archives from the exact commit time.
+          export SOURCE_DATE_EPOCH="$(git log -1 --format=%ct)"
+          export PYTHONHASHSEED=0
           python -m build --outdir dist-test .
       - name: Smoke test installed wheel
         run: |
