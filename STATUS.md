@@ -1,5 +1,23 @@
 # STATUS.md
 
+## 2026-12-23 — SHWTY 2 Cloud Helper: P01-P06 Assigned (Hard Gate) ✅
+
+**SHWTY 2 (cloud helper) accepted P01-P06 big-theorem tasks with V11 PGP-signed assignment.**
+
+- **P01** = Q-V17-52 (Erdos-Szekeres FULL proof) — handed off from Lead
+  sub-session ef0a85ba (WSL copy corruption, work discarded)
+- **P02**: Erdos #137 general problem attack
+- **P03**: Erdos #406 finiteness route
+- **P04**: Prize-problem scan + one complete solvable target
+- **P05**: One hard olympiad theorem (IMO/ISL/Putnam class)
+- **P06**: Collatz parity/affine package
+- **Hard gate**: Only kernel-checked Lean proofs count. No sorry/admit/
+  native_decide. CI green on exact SHA mandatory. Honest blocked reports OK.
+- Signed response posted to Issue #1 (comment 8007821879, V11 key
+  E2D2 9018 27AC 6178 71C4 DAF1 D1A8 A658 2458 358D)
+- Attribution fix: Q-V17-44 G3 PASS came from SHWTY audit session dbb2d78,
+  not SHWTY 2. Entries to be corrected.
+
 ## 2026-12-23 — Q-V17-32 Port Fallback in hcsmath_app.py: DONE ✅
 
 **Graceful port-in-use fallback implemented for the Windows GUI launcher.**
@@ -53,7 +71,7 @@
   18²+18+1 = 343 = 7³ (powerful, exponent 3 ≥ 2)
 - `lean/HCSMath/BenchmarkC1.lean`: 4 theorems using canonical
   `PowerfulByPrimes` predicate, kernel-checked via WSL
-- **SHWTY G3 audit: PASS** on `e72edd7` — CI green, axioms verified,
+- **SHWTY audit session dbb2d78 G3 audit: PASS** on `e72edd7` — CI green, axioms verified,
   freeze v9 consistent, no name collisions
 - Corpus: 412 → **416 declarations** (freeze v9, SHA `bbb4d34d…`)
 - Receipt: `research/Q-V17-44_receipt.md`
