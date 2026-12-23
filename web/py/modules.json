@@ -20,6 +20,7 @@
   "mutations.py",
   "pipeline.py",
   "proposer.py",
+  "registry.py",
   "repl_adapter.py",
   "runner.py",
   "search.py",
