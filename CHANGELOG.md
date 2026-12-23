@@ -8,6 +8,20 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v1.0.0 - 2026-12-23
+
+- **Stable release**: 412 kernel-checked Lean declarations (freeze v8),
+  610 Python tests, all HARD GATES G1–G34 evaluated.
+- **Q-V17-43**: Subprocess sandbox with RAM/CPU caps (POSIX) for
+  Lean/Z3/REPL — `spawn_kwargs()` + `make_resource_limits()`.
+- **OQ-15**: ruff S (security) subset — curated rules active.
+- **OQ-9/OQ-31**: HTTP hardening — body-drain stress test + port fallback.
+- **Q-V17-45**: ASGI remote-mode RFC (design only, deferred to v2.0+).
+- **SHWTY independent re-audit**: CI/REPL blockers fixed; WSL
+  `lake build` + `axiom sweep: OK (412 declarations)`.
+- **G3 decision**: Release without PGP signature (TimFromHCS 2026-12-23);
+  session independence (Author ≠ Auditor) suffices.
+
 ## v0.7.15 - 2026-12-23
 
 - **Q-V17-24**: Add `lean/HCSMath/Wave16.lean` with 5 new kernel-checked

@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-23 — v1.0.0 RELEASE PREPARATION
+
+**VERSION bumped to 1.0.0.** All SHWTY re-audit blockers addressed:
+- CI/REPL fixes committed (`93f8a60`): pytest→unittest, REPL RLIMIT_AS removed
+- G18 claim clarified, Windows RAM cap documented as known limitation
+- SHWTY re-audit report committed (`research/SHWTY_V1_REAUDIT_2026-12-23.md`)
+
+**Current state:** 412 Lean declarations (freeze v8), 610 Python tests,
+ruff clean, self_audit 0/0. WSL `lake build` + `axiom sweep` OK.
+
+**Remaining:** CI green on release SHA → tag v1.0.0 → auto-release (8 assets).
+Delta re-audit on exact final SHA per SHWTY recommendation.
+
 ## 2026-12-23 — SHWTY audit remediation + Q-V17-43 sandbox + G1/G11 closed
 
 **SHWTY v1.0.0 audit blockers remediated** (commit `04d021a`, CI green):
