@@ -36,6 +36,7 @@ import HCSMath.Erdos406C
 import HCSMath.Erdos406D
 import HCSMath.Erdos406E
 import HCSMath.Erdos406F
+import HCSMath.Erdos406General
 import HCSMath.Erdos137
 import HCSMath.Erdos137General
 import HCSMath.PowerfulPredicateAudit
