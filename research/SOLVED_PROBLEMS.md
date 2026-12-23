@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 478 declarations (freeze v18), 636 Python tests.
+Corpus: 481 declarations (freeze v19), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 
@@ -27,8 +27,8 @@ Corpus: 478 declarations (freeze v18), 636 Python tests.
 | 10 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
 | 11 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
 | 12 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
-| 13 | Goldbach conjecture | even numbers 4..200 verified as sum of two primes; 100=47+53, 200=3+197 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `Wave14.lean` | OPEN (finite check 4..200 done, full conjecture open) |
-| 14 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 197 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `Wave14.lean` | OPEN (finite pairs to 197 done, full conjecture open) |
+| 13 | Goldbach conjecture | even numbers 4..300 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `Wave14.lean` | OPEN (finite check 4..300 done, full conjecture open) |
+| 14 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 299 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `Wave14.lean` | OPEN (finite pairs to 299 done, full conjecture open) |
 
 ## In Progress
 
@@ -54,6 +54,6 @@ Corpus: 478 declarations (freeze v18), 636 Python tests.
 - No novelty claimed — all targets are known published results or open problems
   being partially formalized.
 - Statement fidelity records in each Lean file header (per AGENTS.md rule 8).
-- P01-P08 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
-  Schur S(2)=5, Goldbach finite 4..200 + twin primes to 197, Bernoulli's inequality)
+- P01-P09 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
+  Schur S(2)=5, Goldbach finite 4..300 + twin primes to 299, Bernoulli's inequality)
   completed 2026-12-23 via Lead + SHWTY 2 (cloud) collaboration.

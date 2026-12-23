@@ -1,5 +1,23 @@
 # VERIFIED_RESULTS.md
 
+## P09 Goldbach finite verification 202..300 + twin primes 200..300 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended300` in `lean/HCSMath/GoldbachExtended300.lean` extends
+the finite verification of the Goldbach conjecture from 4..200 (P05+P07) to
+202..300, plus twin prime pairs in 200..300. These are FINITE CHECKS — both
+full conjectures remain **OPEN**.
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `goldbach_even_202_to_300` | All 50 even numbers 202..300 are sums of two primes | none (pure `decide`) |
+| `goldbach_300_explicit` | 300 = 7 + 293, both prime | none |
+| `twin_primes_200_to_300` | All 4 twin prime pairs (p, p+2) with 200 ≤ p ≤ 299 | none |
+
+- Uses `goldbachCheck` and `twinPrimeCheck` from `GoldbachFinite.lean`.
+- `primeCheck` = explicit trial division, agrees with `Nat.Prime` for n ≤ 300.
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.GoldbachExtended300` exit 0.
+- Full Goldbach conjecture: **OPEN**. Full Twin Prime conjecture: **OPEN**.
+
 ## P08 Bernoulli's Inequality (kernel-checked, 2026-12-23)
 
 `HCSMath.Bernoulli` in `lean/HCSMath/Bernoulli.lean` kernel-checks

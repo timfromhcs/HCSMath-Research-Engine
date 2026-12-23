@@ -5,6 +5,22 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — P09 Goldbach Extended 202..300 + Twin Primes 200..300
+
+- Role: Lead (formalizer/builder). Task: Extend Goldbach finite verification
+  from 4..200 (P05+P07) to 202..300, plus twin primes in 200..300.
+- Statement: Goldbach's strong conjecture — SOURCE: Christian Goldbach,
+  letter to Euler, 1742. FINITE CHECK only; full conjecture remains OPEN.
+- File: `lean/HCSMath/GoldbachExtended300.lean` with 3 theorems:
+  `goldbach_even_202_to_300`, `goldbach_300_explicit`,
+  `twin_primes_200_to_300`.
+- All theorems depend on NO axioms (pure `decide` computation).
+- Reuses `goldbachCheck` and `twinPrimeCheck` from `GoldbachFinite.lean`.
+- Kernel check: WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.GoldbachExtended300` exit 0.
+- Corpus: 478 → 481 declarations. Freeze v19 generated.
+- self_audit: 0 failures. pytest: 632 passed, 4 skipped. ruff: clean.
+- Commit: pending.
+
 ## 2026-12-23 — P08 Bernoulli's Inequality
 
 - Role: Lead (formalizer/builder). Task: Formalize Bernoulli's inequality.

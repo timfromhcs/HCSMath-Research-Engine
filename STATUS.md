@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-23 — P09 Goldbach 202..300 + Twin Primes 200..300: DONE (Lead) ✅
+
+**Goldbach finite verification extended from 4..200 to 4..300.**
+
+- `lean/HCSMath/GoldbachExtended300.lean` (new): `goldbach_even_202_to_300`,
+  `goldbach_300_explicit`, `twin_primes_200_to_300`.
+- All 3 theorems depend on NO axioms (pure `decide` computation).
+- 50 even numbers 202..300 verified as sum of two primes.
+- 4 twin prime pairs (p, p+2) with 200 ≤ p ≤ 299 verified.
+- Full Goldbach conjecture: **OPEN**. Full Twin Prime conjecture: **OPEN**.
+- Corpus: 481 declarations (freeze v19). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P08 Bernoulli's Inequality: DONE (Lead) ✅
 
 **Bernoulli's inequality formalized and kernel-checked.**
