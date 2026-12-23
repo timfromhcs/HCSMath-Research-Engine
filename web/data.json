@@ -17,6 +17,7 @@
     "Erdos406D": 6,
     "Erdos406E": 5,
     "Erdos406F": 2,
+    "Erdos406G": 2,
     "Erdos406General": 11,
     "ErdosSzekeres": 30,
     "GoldbachFinite": 4,
@@ -46,6 +47,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 469,
+  "theorems_total": 471,
   "version": "1.0.0"
 }
