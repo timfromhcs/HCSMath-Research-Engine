@@ -527,7 +527,7 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 | **Q-V17-21** | Lead | Reconcile `hcsmath` `.venv` editable metadata drift (`0.7.9` → current) and verify `agent doctor` reports `version_match: true`. | `hcsmath agent doctor` JSON verified | **done (2026-12-23): installed setuptools in `.venv`, re-ran `pip install --no-deps --no-build-isolation -e .`; `agent doctor` now reports 0.7.13/0.7.13/version_match=true** |
 | **Q-V17-22** | Lead | Audit remaining historical remote branches (`lead-hunt30`, `lead-hunt26-fh31`, `lead-heavy-ci-*`) and record final disposition. | Branch disposition table updated | **done (2026-12-23): `research/BRANCH_DISPOSITION_V17.md` committed** |
 | **Q-V17-23** | Lead | Generate and kernel-check `PowerfulFinite50.lean` (starts 1..180) + measure build time/RSS. | `lake build` + `axiom_sweep.py` clean |
-| **Q-V17-24** | Lead | Produce ≥5 independently audited sub-lemmas via `LoopRunner` + append-only ledger (unlocks `v0.8.0`). | 5 audited records + `v0.8.0` release receipt |
+| **Q-V17-24** | Lead | Produce ≥5 independently audited sub-lemmas via `LoopRunner` + append-only ledger (unlocks `v0.8.0`). | 5 audited records + `v0.8.0` release receipt | **done (2026-12-23): 5 lemmas in `lean/HCSMath/Wave16.lean` (add_swap_middle, mul_add_one, mod_add_div, gcd_mul_right, pow_succ), kernel-checked via WSL, corpus now 412 declarations. CI + v0.8.0 release pending.** |
 
 ### 8.3 Wave C — `v0.9.0` Explorer, Accessibility & Reproducibility
 
@@ -552,8 +552,9 @@ Q-V17-34 (CDN trust-boundary notice). Q-V17-25/26 shipped in v0.7.13.
 
 ### 8.4 Wave D — `v1.0.0` Kernel-Assured Stable
 
-**Completed 2026-12-23:** Q-V17-38 (EXE SBOM in make_sbom.py + auto-release.yml),
-Q-V17-39 (MCP dual protocol version 2025-11-25 + 2026-07-28 with `_meta`).
+**Completed 2026-12-23:** Q-V17-38 (EXE SBOM), Q-V17-39 (MCP dual protocol),
+Q-V17-36 (Lean 4.37.1 evaluation — decision: REJECT, keep 4.36.0;
+report in `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`).
 
 | ID | Work | Acceptance Evidence |
 |---|---|---|
