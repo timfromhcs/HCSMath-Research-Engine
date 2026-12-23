@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-33 Observatory streaming aggregation (local, stacked)
+
+- `scripts/observatory.py`: ledger files are streamed line-by-line
+  (`_ledger_stats`: valid/closed/corrupt aggregates only, corrupt
+  lines now reported instead of silently dropped) and the module
+  table is capped at `MAX_MODULE_ROWS = 500` with a deterministic
+  "+N more modules" row. A 12,000-record synthetic ledger test
+  asserts aggregates-only output (<30 KB page).
+- Counts synced to 567 tests (`make_readme_graphics.py`,
+  `observatory.py` regenerated).
+
 ## 2026-12-23 — V17 Q-V17-21 `.venv` metadata drift resolved (environment only)
 
 - Root cause of the earlier `blocked`: `setuptools` missing in `.venv`,

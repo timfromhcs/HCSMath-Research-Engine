@@ -77,6 +77,29 @@ class Content(unittest.TestCase):
             text = observatory.build(root)
             self.assertIn("rows: 2", text)
             self.assertIn("closed outcomes: 1", text)
+            self.assertIn("corrupt lines skipped: 1", text)
+
+    def test_large_ledger_streams_to_aggregates_only(self) -> None:
+        # Q-V17-33: >10k synthetic records aggregate without per-row output.
+        rows = ([json.dumps({"outcome": "closed"})] * 4000
+                + [json.dumps({"outcome": "goals"})] * 8000
+                + ["not json"] * 25)
+        with tempfile.TemporaryDirectory() as d:
+            root = make_tree(Path(d), DATA, ledger_rows=rows)
+            text = observatory.build(root)
+            self.assertIn("rows: 12000", text)
+            self.assertIn("closed outcomes: 4000", text)
+            self.assertIn("corrupt lines skipped: 25", text)
+            self.assertLess(len(text), 30000)  # aggregates only, no row dump
+
+    def test_module_table_is_capped(self) -> None:
+        big = {"theorems_by_file": {f"M{i:04d}.lean": 1 for i in range(600)},
+               "test_methods": 1}
+        with tempfile.TemporaryDirectory() as d:
+            root = make_tree(Path(d), big)
+            text = observatory.build(root)
+            self.assertIn("100 more modules", text)
+            self.assertNotIn("M0599.lean", text)
 
     def test_missing_ledger_is_zero(self) -> None:
         with tempfile.TemporaryDirectory() as d:

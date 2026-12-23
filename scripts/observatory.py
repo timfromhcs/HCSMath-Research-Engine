@@ -27,6 +27,34 @@ import sys
 from pathlib import Path
 
 FREEZE = "research/CORPUS_FREEZE_v7_2026-12-18.txt"
+#: Q-V17-33: cap rendered module rows so a huge data.json cannot blow up
+#: the page; the full counts stay in web/data.json.
+MAX_MODULE_ROWS = 500
+
+
+def _ledger_stats(ledgers: list[Path]) -> tuple[int, int, int]:
+    """Stream ledger files line by line (Q-V17-33).
+
+    Returns (valid_rows, closed_rows, corrupt_lines). Streaming keeps
+    memory bounded for ledgers with >10,000 records; only aggregates
+    are rendered, never per-row output.
+    """
+    rows = closed = corrupt = 0
+    for path in ledgers:
+        with path.open(encoding="utf-8") as handle:
+            for line in handle:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    corrupt += 1
+                    continue
+                rows += 1
+                if isinstance(rec, dict) and rec.get("outcome") == "closed":
+                    closed += 1
+    return rows, closed, corrupt
 
 
 def _esc(value: object) -> str:
@@ -49,24 +77,16 @@ def build(root: Path) -> str:
 
     ledgers = sorted((root / "research" / "ledger").glob("*.jsonl")) \
         if (root / "research" / "ledger").is_dir() else []
-    ledger_rows = 0
-    closed_rows = 0
-    for path in ledgers:
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                rec = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            ledger_rows += 1
-            if isinstance(rec, dict) and rec.get("outcome") == "closed":
-                closed_rows += 1
+    ledger_rows, closed_rows, corrupt_rows = _ledger_stats(ledgers)
 
+    items = list(theorems_by_file.items())
+    shown = items[:MAX_MODULE_ROWS]
     rows = "\n".join(
         f"<tr><th scope=\"row\">{_esc(name)}</th><td>{int(count)}</td></tr>"
-        for name, count in theorems_by_file.items())
+        for name, count in shown)
+    if len(items) > MAX_MODULE_ROWS:
+        rows += (f"\n<tr><th scope=\"row\">… {len(items) - MAX_MODULE_ROWS} "
+                 f"more modules (see web/data.json)</th><td>—</td></tr>")
 
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -126,7 +146,7 @@ def build(root: Path) -> str:
 
 <section aria-labelledby="ledger">
   <h2 id="ledger">Attempt ledger</h2>
-  <p>Ledger files: {len(ledgers)} · rows: {ledger_rows} · closed outcomes: {closed_rows}</p>
+  <p>Ledger files: {len(ledgers)} · rows: {ledger_rows} · closed outcomes: {closed_rows} · corrupt lines skipped: {corrupt_rows}</p>
   <p class="note">Analytics over logged attempts only. A closed outcome is a
   kernel-checked success; it is never a prize claim.</p>
 </section>
