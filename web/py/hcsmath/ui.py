@@ -87,7 +87,7 @@ button:disabled { opacity:.65; cursor:default; }
   <section id="campaign" aria-labelledby="campaign-h">
     <h2 id="campaign-h">Campaign (attempt log — measurement, not proof)</h2>
     <div id="campaign-summary" aria-live="polite">Loading…</div>
-    <div id="campaign-chart" aria-label="Attempts by outcome"></div>
+    <div id="campaign-chart" role="img" aria-label="Attempts by outcome"></div>
     <div id="campaign-list" aria-live="polite"></div>
     <div id="campaign-history" aria-live="polite"></div>
     <p><small>Closed = REPL reported zero goals during search. Candidate only —
