@@ -45,14 +45,14 @@ Direction: TimFromHCS (explicit correction 2026-12-15: "du lead, er helper").
 
 ```yaml
 lead:
-  agent: lead-v17 (autonomous Wave A execution, 2026-12-23)
-  last_seen_utc: 2026-12-23T12:55:00Z
+  agent: lead-v17 (autonomous V17 engineering sprint, 2026-12-23)
+  last_seen_utc: 2026-12-23T17:10:00Z
   lease_owner: lead-v17
-  lease_until_utc: 2026-12-23T13:15:00Z
+  lease_until_utc: 2026-12-23T17:25:00Z
   lease_branch: main
-  lease_slice: Q-V17-0..Q-V17-6 (plan V17, transport parity, UI WCAG 2.2 AA, installer polish)
+  lease_slice: Q-V17-14..Q-V17-40 (V17 Wave B/C/D engineering, releases v0.7.14/v0.7.15, corpus freeze v8)
 helper:
-  agent: shwty (hunts up to 231; findings F-H652..F-H658 awaiting disposition)
+  agent: shwty (static audits only, no push lease)
   last_seen_utc: 2026-12-18T18:04:36Z   # issue #1 comment 7849054633 (hunt231)
   lease_owner: none-known
   lease_until_utc: none
