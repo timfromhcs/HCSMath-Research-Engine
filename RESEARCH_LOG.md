@@ -5,6 +5,25 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — Q-V17-44 Category C Benchmark Target
+
+- Role: Lead (formalizer/builder). Category C (Finite-in-Disguise Refutation).
+- Conjecture (agent-formulated): "For all n ≥ 1, n² + n + 1 is not a
+  powerful number." No external primary source; autonomously formulated
+  as a Category C test case.
+- Counterexample found by bounded Python search (n ≤ 1000): n = 18,
+  18² + 18 + 1 = 343 = 7³, which is powerful.
+- Lean formalization: `lean/HCSMath/BenchmarkC1.lean` with 4 theorems.
+  Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build
+  HCSMath.BenchmarkC1` exit 0. Axioms: none or `[propext, Quot.sound]`
+  (allowlisted). No `sorry`/`admit`, no `native_decide`.
+- File SHA-256: `54f5e756ee84c8029effaa7a7cba9a60397fb4394fd0baa3ab43c9fec484ce1e`
+- Receipt: `research/Q-V17-44_receipt.md`. Failed approaches in
+  `FAILED_APPROACHES.md` (initial `native_decide` + `sorry` attempt).
+- Status: `formally_verified` for the exact refutation proposition.
+  No novelty claimed. Independent audit (G3) pending.
+- Next: independent sign-off, full corpus build confirmation.
+
 ## 2026-12-19 — V14 certificate bridge and helper dispositions
 
 - Lean 4.36.0 accepted `PowerfulCertificates.lean` and

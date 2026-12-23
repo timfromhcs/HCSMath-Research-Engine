@@ -1,5 +1,26 @@
 # VERIFIED_RESULTS.md
 
+## Q-V17-44 Category C Benchmark — Refutation of "n²+n+1 never powerful" (2026-12-23)
+
+`HCSMath.BenchmarkC1` in `lean/HCSMath/BenchmarkC1.lean` kernel-checks the
+refutation of the agent-formulated conjecture "For all n ≥ 1, n² + n + 1 is
+not a powerful number." Counterexample: n = 18, since 18² + 18 + 1 = 343 = 7³,
+and 343 is powerful (prime factor 7 with exponent 3 ≥ 2).
+
+| Theorem | Exact proposition | Axioms |
+|---|---|---|
+| `benchmarkC1_counterexample_val` | `18 * 18 + 18 + 1 = 343` | none |
+| `benchmarkC1_343_eq_7_cubed` | `343 = 7 * 7 * 7` | none |
+| `benchmarkC1_343_powerful` | `isPowerful 343 = true` | none |
+| `benchmarkC1_refutation` | `¬ (∀ n, 1 ≤ n → isPowerful (n*n + n + 1) = false)` | `[propext, Quot.sound]` |
+
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.BenchmarkC1` exit 0.
+- No `sorry`/`admit`, no `native_decide` (only `decide`).
+- File SHA-256: `54f5e756ee84c8029effaa7a7cba9a60397fb4394fd0baa3ab43c9fec484ce1e`
+- Receipt: `research/Q-V17-44_receipt.md`
+- No novelty claimed — agent-formulated Category C test case.
+- Independent audit (G3) pending; full corpus build in progress.
+
 ## Collatz parity prefix - local kernel check 2026-12-19
 
 `HCSMath.Collatz.parityPrefix_shift` states

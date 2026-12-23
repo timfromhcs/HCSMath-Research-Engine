@@ -6,6 +6,19 @@ This file is for HCSMath approaches only.
 
 ## Entries
 
+### 2026-12-23 — Q-V17-44 BenchmarkC1 initial proof attempt
+
+- Target: Q-V17-44 Category C benchmark — refutation of "∀ n ≥ 1, n²+n+1 is not powerful"
+- Approach: First draft used `native_decide` for arithmetic and a manual `Powerful` Prop with a `sorry` for the prime-divisor argument
+- Evidence: WSL `lake build HCSMath.BenchmarkC1` failed with:
+  - `native_decide` not allowed per AGENTS.md (adds compiler trust axiom)
+  - `sorry` in `benchmarkC1_343_powerful` proof
+  - `Bool.false_ne_true h18` type mismatch (h18 : true = false, expected false = true)
+- Failure mode: Wrong tactic choice (`native_decide` instead of `decide`), incomplete proof term, wrong lemma direction
+- Cost: ~2 minutes (WSL build attempt)
+- Retry condition: Use `decide` for decidable Nat arithmetic, `simp` for Bool contradiction — already fixed
+- Status: superseded by corrected proof in `lean/HCSMath/BenchmarkC1.lean` (build exit 0)
+
 ### 2026-12-23 — Wave16 gcd_mul_right wrong argument order
 
 - Target: Q-V17-24 sub-lemma `gcd_mul_right` (Wave16.lean)

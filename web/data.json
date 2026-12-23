@@ -5,6 +5,7 @@
     "AmGm": 22,
     "Basic": 13,
     "BealBounds": 7,
+    "BenchmarkC1": 4,
     "CollatzPrefix": 3,
     "Erdos1004": 13,
     "Erdos137": 44,
@@ -40,6 +41,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 412,
+  "theorems_total": 416,
   "version": "1.0.0"
 }

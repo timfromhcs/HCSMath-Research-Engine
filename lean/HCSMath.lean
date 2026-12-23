@@ -50,3 +50,4 @@ import HCSMath.Sidon
 import HCSMath.GreenAdditive
 import HCSMath.BealBounds
 import HCSMath.CollatzPrefix
+import HCSMath.BenchmarkC1

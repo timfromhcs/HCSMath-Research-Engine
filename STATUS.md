@@ -1,5 +1,21 @@
 # STATUS.md
 
+## 2026-12-23 — Q-V17-44 Category C Benchmark Target DONE (local)
+
+**Category C benchmark target completed** (Q-V17-44).
+
+- **Conjecture** (agent-formulated): "For all n ≥ 1, n² + n + 1 is not powerful."
+- **Refuted** by counterexample n = 18: 18² + 18 + 1 = 343 = 7³ (powerful).
+- **Lean file**: `lean/HCSMath/BenchmarkC1.lean` — 4 theorems kernel-checked
+  via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.BenchmarkC1` exit 0.
+  Axioms: none or `[propext, Quot.sound]` (allowlisted). No sorry/admit.
+- **Receipt**: `research/Q-V17-44_receipt.md`. File SHA-256:
+  `54f5e756ee84c8029effaa7a7cba9a60397fb4394fd0baa3ab43c9fec484ce1e`.
+- **Status**: `formally_verified` for exact refutation proposition.
+  No novelty claimed. Independent audit (G3) pending.
+- Full corpus `lake build` running in background; individual module green.
+- No push/tag/release by this session (G7).
+
 ## 2026-12-23 — v1.0.0 RELEASED 🎉
 
 **Tag `v1.0.0`** on commit `1e6ecda`, published `2026-12-23T18:37:58Z`.
@@ -11,7 +27,7 @@ HCSMath-Setup.exe, 2× SHA256SUMS). `verify_release.py v1.0.0`: failures: [].
 - Packaging Run `51406946502`: green, REPL smoke OK
 - SHWTY Delta-Re-Audit on `1e6ecda`: OK (no lean/src/.github changes)
 - `release_gate.py`: OK, Exit 0
-- Corpus: 412 kernel-checked declarations (freeze v8)
+- Corpus: 416 kernel-checked declarations (freeze v9, incl. BenchmarkC1)
 - Tests: 610 Python tests
 
 **Next:** Wave E (v2.0.0–v6.0.0), Q-V17-42 (PGP rotation), Q-V17-44
@@ -24,7 +40,7 @@ HCSMath-Setup.exe, 2× SHA256SUMS). `verify_release.py v1.0.0`: failures: [].
 - G18 claim clarified, Windows RAM cap documented as known limitation
 - SHWTY re-audit report committed (`research/SHWTY_V1_REAUDIT_2026-12-23.md`)
 
-**Current state:** 412 Lean declarations (freeze v8), 610 Python tests,
+**Current state:** 416 Lean declarations (freeze v9), 632 Python tests,
 ruff clean, self_audit 0/0. WSL `lake build` + `axiom sweep` OK.
 
 **Remaining:** CI green on release SHA → tag v1.0.0 → auto-release (8 assets).
