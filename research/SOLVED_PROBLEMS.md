@@ -19,7 +19,7 @@ Corpus: 425 declarations (freeze v10), 636 Python tests.
 | # | Problem | Scope | Proof File | Full Status |
 |---|---|---|---|---|
 | 4 | Erdős #406 (powers of 2, ternary 0/2) | n ≤ 1152 | `lean/HCSMath/Erdos406*.lean` | OPEN |
-| 5 | Erdős #137 (powerful consecutive products) | lengths 46,47; starts 1..180 | `lean/HCSMath/PowerfulFinite*.lean` | OPEN |
+| 5 | Erdős #137 (powerful consecutive products) | lengths 46,47; starts 1..180; +5 general obstruction lemmas | `lean/HCSMath/Erdos137*.lean`, `PowerfulFinite*.lean` | OPEN (general lemmas proved, full conjecture open) |
 | 6 | Erdős #373 | factorial divisibility lemmas | `lean/HCSMath/Erdos373.lean` | partial |
 | 7 | Erdős #1004 | Euler totient sub-lemmas | `lean/HCSMath/Erdos1004.lean` | partial |
 | 8 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |

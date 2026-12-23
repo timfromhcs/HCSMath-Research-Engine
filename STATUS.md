@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-23 — P02 Erdos #137 First Slice: DONE (SHWTY 2, merged PR #10) ✅
+
+**5 general obstruction lemmas for Erdos #137 proved by SHWTY 2 (cloud).**
+
+- `lean/HCSMath/Erdos137General.lean` (new, 104 lines):
+  not_powerful_of_prime_dvd_not_sq, powerful_eight_mul_nine,
+  prime_gt_length_dvd_unique, not_powerful_block_of_simple_prime,
+  not_powerful_block_of_prime_term
+- Axioms: [propext], [propext, Classical.choice, Quot.sound] — allowlisted
+- No sorry/admit, no private theorems. CI all green. Merged PR #10 (`20d858f`).
+- Corpus: 451 declarations (freeze v13). Claim scan: Dec 2026 claims NOT
+  verified; #137 stays open. First general obstruction lemmas in corpus.
+
 ## 2026-12-23 — Q-V17-52 / P01 Erdős-Szekeres: SOLVED ✅ (SHWTY 2, merged PR #9)
 
 **Full kernel-checked Lean proof of the Erdős-Szekeres theorem by SHWTY 2 (cloud).**
