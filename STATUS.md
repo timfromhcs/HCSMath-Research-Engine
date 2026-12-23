@@ -1,5 +1,22 @@
 # STATUS.md
 
+## 2026-12-23 — v1.0.0 RELEASED 🎉
+
+**Tag `v1.0.0`** on commit `1e6ecda`, published `2026-12-23T18:37:58Z`.
+All 8 assets published (wheel, sdist, 2× SBOM, HCSMath.exe,
+HCSMath-Setup.exe, 2× SHA256SUMS). `verify_release.py v1.0.0`: failures: [].
+
+**Final gates:**
+- CI Run `51406945948`: fully green (Lean build + axiom sweep + leanchecker)
+- Packaging Run `51406946502`: green, REPL smoke OK
+- SHWTY Delta-Re-Audit on `1e6ecda`: OK (no lean/src/.github changes)
+- `release_gate.py`: OK, Exit 0
+- Corpus: 412 kernel-checked declarations (freeze v8)
+- Tests: 610 Python tests
+
+**Next:** Wave E (v2.0.0–v6.0.0), Q-V17-42 (PGP rotation), Q-V17-44
+(benchmark target), Q-V17-46..60.
+
 ## 2026-12-23 — v1.0.0 RELEASE PREPARATION
 
 **VERSION bumped to 1.0.0.** All SHWTY re-audit blockers addressed:

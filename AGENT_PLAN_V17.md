@@ -562,7 +562,7 @@ report in `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`).
 | **Q-V17-37** | Benchmark PyInstaller `onedir` vs `onefile` (launch latency, size, Inno Setup upgrade, signing readiness). | Decision report + packaging test update |
 | **Q-V17-38** | Extend `scripts/make_sbom.py` to cover PyInstaller EXE bundle components in addition to wheel. | Validated CycloneDX JSON verified by `verify_release.py` |
 | **Q-V17-39** | Build MCP `2026-07-28` stateless `_meta` fixture suite & evaluate dual-negotiation with `2025-11-25`. | Protocol compatibility report + tests |
-| **Q-V17-40** | Corpus freeze window, clean-worktree rebuild, second-kernel replay, independent audit, `v1.0.0` tag. | All G1–G34 green on exact `v1.0.0` tag SHA |
+| **Q-V17-40** | Corpus freeze window, clean-worktree rebuild, second-kernel replay, independent audit, `v1.0.0` tag. | All G1–G34 green on exact `v1.0.0` tag SHA | **done (2026-12-23): v1.0.0 released on `1e6ecda`, 8 assets, verify_release OK, SHWTY delta re-audit OK.** |
 
 ### 8.5 Wave E — `v2.0.0` to `v6.0.0` Milestones
 
