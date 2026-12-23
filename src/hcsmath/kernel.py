@@ -18,7 +18,7 @@ import tempfile
 from pathlib import Path
 
 from .audit import audit_lean_source
-from .subprocess_utils import sanitized_env
+from .subprocess_utils import spawn_kwargs
 
 STANDARD_AXIOMS = ("propext", "Classical.choice", "Quot.sound")
 MAX_TIMEOUT_S = 600
@@ -65,7 +65,7 @@ def _run_lean(source: str, timeout_s: float, lean_cmd: list[str] | None) -> dict
             proc = subprocess.run(
                 [*cmd_prefix, str(path)], capture_output=True, text=True,
                 encoding="utf-8", errors="replace", timeout=timeout_s,
-                env=sanitized_env())
+                **spawn_kwargs(memory_mb=4096))  # 4 GiB RAM cap for Lean
         except subprocess.TimeoutExpired:
             base.update({"kernel_available": True, "kernel_exit_code": None,
                          "timeout_s": timeout_s,

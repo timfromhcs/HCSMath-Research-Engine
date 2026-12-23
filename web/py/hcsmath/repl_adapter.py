@@ -31,7 +31,7 @@ import threading
 import time
 from pathlib import Path
 
-from .subprocess_utils import sanitized_env
+from .subprocess_utils import spawn_kwargs
 
 
 class ReplError(RuntimeError):
@@ -109,7 +109,8 @@ class LeanReplSession:
         self._proc = subprocess.Popen(
             self.cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE,
             stderr=subprocess.PIPE, text=True, errors="replace",
-            cwd=str(cwd) if cwd else None, env=sanitized_env())
+            cwd=str(cwd) if cwd else None,
+            **spawn_kwargs(memory_mb=4096))  # 4 GiB RAM cap for Lean REPL
         # ~10MB in flight, aligned with send()'s response cap (auditor A5-4).
         self._lines: queue.Queue[str | None] = queue.Queue(maxsize=160)
         self._reader = threading.Thread(target=self._pump, daemon=True)

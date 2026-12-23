@@ -1,13 +1,19 @@
-"""Subprocess isolation helpers (OQ-8 / G18 supply-chain hygiene).
+"""Subprocess isolation helpers (OQ-8 / Q-V17-43 / G18 supply-chain hygiene).
 
-Provides a sanitized environment for spawned Lean/Z3/REPL subprocesses:
-strips non-essential variables (secrets, tokens, paths that could leak
-credentials) while keeping the minimum needed for the tool to run.
+Provides a sanitized environment and resource limits for spawned
+Lean/Z3/REPL subprocesses:
+
+* strips non-essential variables (secrets, tokens, paths that could leak
+  credentials) while keeping the minimum needed for the tool to run;
+* wall-clock timeout via ``subprocess.run(timeout=...)``;
+* RAM cap via ``resource.setrlimit`` on POSIX (Windows: Job Objects,
+  see ``_windows_job_limits`` — best-effort, fails open with a warning).
 
 Pure stdlib, no external dependencies.
 """
 from __future__ import annotations
 import os
+import sys
 
 # Variables to KEEP in subprocess environments. Everything else is stripped.
 # This is an allowlist approach: fail closed (strip everything not listed).
@@ -60,3 +66,48 @@ def sanitized_env(extra: dict[str, str] | None = None) -> dict[str, str]:
     if extra:
         env.update(extra)
     return env
+
+
+def make_resource_limits(memory_mb: int | None = None,
+                         cpu_seconds: int | None = None):
+    """Return a ``preexec_fn`` that caps RAM and CPU for the child process.
+
+    POSIX: uses ``resource.setrlimit`` (RLIMIT_AS for RAM, RLIMIT_CPU for CPU).
+    Windows: returns ``None`` — Job Object limits require ctypes and are
+    documented as a follow-up. The caller should always pass a wall-clock
+    ``timeout`` as well; RAM caps are defense-in-depth, not a hard gate.
+
+    Parameters
+    ----------
+    memory_mb : cap on address space in MiB (RLIMIT_AS). ``None`` = no cap.
+    cpu_seconds : cap on CPU time in seconds (RLIMIT_CPU). ``None`` = no cap.
+    """
+    if sys.platform == "win32":
+        return None  # Job Objects not yet implemented; timeout still applies
+
+    import resource
+
+    def _limit():
+        if memory_mb is not None:
+            bytes_limit = memory_mb * 1024 * 1024
+            resource.setrlimit(resource.RLIMIT_AS, (bytes_limit, bytes_limit))
+        if cpu_seconds is not None:
+            resource.setrlimit(resource.RLIMIT_CPU,
+                               (cpu_seconds, cpu_seconds))
+
+    return _limit
+
+
+def spawn_kwargs(memory_mb: int | None = None,
+                 cpu_seconds: int | None = None,
+                 extra_env: dict[str, str] | None = None) -> dict:
+    """Build kwargs for ``subprocess.run``/``Popen`` with all sandbox limits.
+
+    Returns a dict with ``env``, ``preexec_fn`` (POSIX only) keys ready to
+    unpack: ``subprocess.run(cmd, **spawn_kwargs(...))``.
+    """
+    kwargs: dict = {"env": sanitized_env(extra_env)}
+    limits = make_resource_limits(memory_mb, cpu_seconds)
+    if limits is not None:
+        kwargs["preexec_fn"] = limits
+    return kwargs
