@@ -60,6 +60,15 @@ class TestUIPage(unittest.TestCase):
                 self.assertEqual(r.status, 200)
                 self.assertIn("text/html", r.headers["Content-Type"])
             self.assertIn("HCSMath Research Engine", body)
+            self.assertIn('id="evidence"', body)
+            import json
+            with urllib.request.urlopen(
+                    f"http://127.0.0.1:{port}/evidence", timeout=5) as r:
+                self.assertEqual(r.status, 200)
+                ev = json.loads(r.read().decode("utf-8"))
+            self.assertIn("available", ev)
+            self.assertIn("modules", ev)
+            self.assertIn("theorems_total", ev)
         finally:
             server.shutdown()
             server.server_close()

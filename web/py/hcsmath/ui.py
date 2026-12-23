@@ -66,6 +66,7 @@ button:disabled { opacity:.65; cursor:default; }
     <a href="#campaign">Campaign</a>
     <a href="#statement">Statement check</a><a href="#audit">Audit / kernel</a>
     <a href="#counter">Counter-prover</a><a href="#explorer">Tool explorer</a>
+    <a href="#evidence">Evidence</a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -135,6 +136,12 @@ button:disabled { opacity:.65; cursor:default; }
     <textarea id="tool-args" rows="4">{"statement":"for all natural n, n + 0 = n"}</textarea>
     <button id="tool-run" type="button" disabled>Run read-only tool</button>
     <pre id="tool-out" aria-live="polite"></pre>
+  </section>
+
+  <section id="evidence" aria-labelledby="evidence-h">
+    <h2 id="evidence-h">Evidence explorer (corpus snapshot — not a kernel verdict)</h2>
+    <p id="evidence-summary" aria-live="polite">Loading…</p>
+    <div id="evidence-modules" aria-live="polite"></div>
   </section>
 </main>
 <footer>
@@ -302,8 +309,38 @@ $("tool-run").addEventListener("click", async () => {
     show("tool-out", {error: String(e)});
   }
 });
+async function loadEvidence() {
+  try {
+    const r = await fetch("/evidence");
+    const d = await r.json();
+    if (!d.available) {
+      $("evidence-summary").textContent = d.note || "Snapshot unavailable.";
+      return;
+    }
+    $("evidence-summary").textContent =
+      "Version " + d.version + " · " + d.theorems_total +
+      " Lean declarations · " + d.test_methods + " tests (" + d.note + ")";
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    thead.innerHTML = "<tr><th>Module</th><th>Declarations</th></tr>";
+    const tbody = document.createElement("tbody");
+    for (const m of (d.modules || [])) {
+      const tr = document.createElement("tr");
+      const tdName = document.createElement("td");
+      tdName.textContent = m.module;
+      const tdCount = document.createElement("td");
+      tdCount.textContent = String(m.declarations);
+      tr.append(tdName, tdCount);
+      tbody.append(tr);
+    }
+    table.append(thead, tbody);
+    $("evidence-modules").replaceChildren(table);
+  } catch (e) {
+    $("evidence-summary").textContent = "Evidence load failed: " + String(e);
+  }
+}
 loadHealth(); loadTheorems().catch(e => { $("theorem-list").textContent = String(e); });
-loadCampaign(); loadTools();
+loadCampaign(); loadTools(); loadEvidence();
 </script>
 </body>
 </html>

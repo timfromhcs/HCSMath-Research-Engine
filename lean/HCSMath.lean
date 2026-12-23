@@ -40,6 +40,7 @@ import HCSMath.PowerfulPredicateAudit
 import HCSMath.PowerfulCertificates
 import HCSMath.PowerfulFinite48
 import HCSMath.PowerfulFinite49
+import HCSMath.PowerfulFinite50
 import HCSMath.PowerfulFinite47
 import HCSMath.PowerfulFinite46
 import HCSMath.Erdos373

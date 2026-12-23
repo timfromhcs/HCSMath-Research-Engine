@@ -61,6 +61,36 @@ def attempts_records(params: dict, db: TheoremDB) -> dict:
                        offset=params.get("offset", 0))
 
 
+def evidence_summary() -> dict:
+    """Read-only corpus provenance summary for the local cockpit (Q-V17-25).
+
+    Reads only the fixed repository-relative ``web/data.json`` snapshot —
+    never accepts user-supplied paths. Metadata only, never a proof verdict.
+    """
+    from pathlib import Path
+    root = Path(__file__).resolve().parents[2]
+    data_path = root / "web" / "data.json"
+    if not data_path.is_file():
+        return {"available": False, "modules": [], "theorems_total": 0,
+                "note": "Corpus snapshot (web/data.json) not found in this runtime."}
+    try:
+        data = json.loads(data_path.read_text(encoding="utf-8"))
+        by_file = data.get("theorems_by_file") or {}
+        modules = [{"module": str(k), "declarations": int(v)}
+                   for k, v in sorted(by_file.items())]
+        return {
+            "available": True,
+            "version": str(data.get("version", "")),
+            "theorems_total": int(data.get("theorems_total", 0)),
+            "test_methods": int(data.get("test_methods", 0)),
+            "modules": modules,
+            "note": "Snapshot metadata only; kernel verification requires lake build + axiom_sweep.",
+        }
+    except (OSError, ValueError, TypeError):
+        return {"available": False, "modules": [], "theorems_total": 0,
+                "note": "Corpus snapshot could not be read."}
+
+
 def _parse_statement(params: dict):
     text = params.get("statement", "")
     fmt = params.get("format", "natural_language")
@@ -491,6 +521,8 @@ def make_handler(db: TheoremDB | None = None):
                 self._send(200, attempts_records(qs, db))
             elif parsed.path == "/attempts/tracker":
                 self._send(200, attempts_tracker(qs, db))
+            elif parsed.path == "/evidence":
+                self._send(200, evidence_summary())
             else:
                 self._send(404, {"error": "not found"})
         def do_POST(self):

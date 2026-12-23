@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.13 - 2026-12-23
+
+- Add read-only `GET /evidence` corpus provenance endpoint (`src/hcsmath/api.py`, fixed repo-relative `web/data.json`, zero user paths).
+- Add offline **Evidence explorer** section to the embedded cockpit (`src/hcsmath/ui.py`, escaped DOM rendering via `textContent`).
+- Extend `scripts/generate_powerful_lean.py` to length 50 and add `lean/HCSMath/PowerfulFinite50.lean` (180 starts, Python witnesses verified, Lean 4.36.0 kernel + `axiom_sweep` + `leanchecker` checked in CI).
+
 ## v0.7.12 - 2026-12-23
 
 - Integrate `AGENT_PLAN_V17.md` (`v0.7.11 -> v6.0.0`, HARD GATES v6 G1–G34, 36 open questions across 10 domains, branch/worktree inventory).

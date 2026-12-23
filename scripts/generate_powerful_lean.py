@@ -13,8 +13,8 @@ from powerful_witness import find_witness, verify_witness
 
 
 def render(length: int, starts: int) -> str:
-    if not 3 <= length <= 49 or not 1 <= starts <= 180:
-        raise ValueError("length must be 3..48 and starts must be 1..180")
+    if not 3 <= length <= 50 or not 1 <= starts <= 180:
+        raise ValueError("length must be 3..50 and starts must be 1..180")
     witnesses = []
     for n in range(1, starts + 1):
         p = find_witness(n, length)
