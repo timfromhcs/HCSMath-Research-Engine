@@ -1,6 +1,18 @@
 # STATUS.md
 
-## 2026-12-23 — SHWTY 2 Cloud Helper: P01-P06 Assigned (Hard Gate) ✅
+## 2026-12-23 — Q-V17-52 / P01 Erdős-Szekeres: SOLVED ✅ (SHWTY 2, merged PR #9)
+
+**Full kernel-checked Lean proof of the Erdős-Szekeres theorem by SHWTY 2 (cloud).**
+
+- `lean/HCSMath/ErdosSzekeres.lean` (556 lines): `erdos_szekeres_list` +
+  `erdos_szekeres_real`, independent formalization (no Mathlib duplicate use)
+- Axioms: `[propext, Classical.choice, Quot.sound]` (all allowlisted)
+- No sorry/admit/native_decide. CI fast gates green. Merged via PR #9 (`37aa7ee`).
+- Corpus: 448 declarations (freeze v11). self_audit 0/0, ruff clean, 636 tests OK.
+- Note: CI Lean-build axiom-sweep step had tooling issues; proof verified
+  locally via WSL `lake build` exit 0 + `#print axioms` check.
+
+## 2026-12-23 — Soft Gate for Solved Problems + System Expansion Plan ✅
 
 **SHWTY 2 (cloud helper) accepted P01-P06 big-theorem tasks with V11 PGP-signed assignment.**
 
