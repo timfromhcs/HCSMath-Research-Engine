@@ -27,6 +27,9 @@ subsequences. The full theorem is NOT proved (see FAILED_APPROACHES.md).
 - **Mathlib duplicate**: `Theorems100.erdos_szekeres` already exists in Mathlib
   (`Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean`).
 - Full Erdős–Szekeres theorem proof: **BLOCKED** (see FAILED_APPROACHES.md).
+  Approach (a) (derive from Mathlib `Theorems100.erdos_szekeres`) attempted:
+  core application compiles but full Finset→List conversion chain too complex.
+  Approach (b) (independent pigeonhole) not tried.
 - Receipt: `research/Q-V17-52_receipt.md`.
 - No novelty claimed — formalization of a known published result (Category B).
 

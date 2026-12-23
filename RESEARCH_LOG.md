@@ -25,10 +25,13 @@ approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
   - No `sorry`/`admit`, no Mathlib imports (core Lean only).
 - Kernel check via WSL Ubuntu: `lean HCSMath/ErdosSzekeres.lean` → **exit 0**,
   Lean 4.36.0. Only warnings: unused variables in the `def` (expected).
-- **Proof attempt: FAILED** — logged in `FAILED_APPROACHES.md`. The full
-  pigeonhole-principle proof for lists is non-trivial. Two viable approaches
-  identified: (a) derive from Mathlib's Finset-based theorem, (b) independent
-  pigeonhole proof.
+- **Proof attempt (a): FAILED** — Deriving List version from
+  `Theorems100.erdos_szekeres`. Core application compiles (using
+  `List.nodup_iff_injective_get` for injectivity, `Fintype.card_fin` for
+  cardinality), but the full conversion chain (Finset → sorted List →
+  sublist of original, StrictMonoOn → StrictlyIncreasing) requires
+  100+ lines of helper lemmas. Logged in `FAILED_APPROACHES.md`.
+- **Proof attempt (b): NOT TRIED** — Independent pigeonhole proof for lists.
 - Status: `blocked` — definitions and statement kernel-checked, full theorem
   proof pending. No novelty claimed (formalization of known result, Category B).
 - Receipt: `research/Q-V17-52_receipt.md`.

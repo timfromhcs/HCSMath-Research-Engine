@@ -6,6 +6,50 @@ This file is for HCSMath approaches only.
 
 ## Entries
 
+### 2026-12-23 — Q-V17-52 Erdős–Szekeres: Approach (a) — Derive from Mathlib Theorems100
+
+- Target: Q-V17-52 — Derive List version of Erdős–Szekeres from
+  `Theorems100.erdos_szekeres` (Mathlib v4.36.0)
+- Approach: Apply `Theorems100.erdos_szekeres` with `α := Fin l.length`,
+  `f := l.get`. From the resulting `Finset t` of positions with
+  `StrictMonoOn l.get t`, extract a subset of exact size `r`, sort it,
+  map `l.get`, and prove the result is a sublist of `l`.
+- Evidence:
+  - `Theorems100.erdos_szekeres` signature confirmed:
+    `{α β} [Fintype α] [LinearOrder α] [LinearOrder β] {f : α → β}
+    (hn : r*s < Fintype.card α) (hf : Injective f) :
+    (∃ t, r < #t ∧ StrictMonoOn f ↑t) ∨ ∃ t, s < #t ∧ StrictAntiOn f ↑t`
+  - `List.nodup_iff_injective_get` exists: `l.Nodup ↔ Function.Injective l.get`
+  - `Fintype.card_fin` exists: `Fintype.card (Fin n) = n`
+  - `Finset.exists_subset_card_eq` exists: `n ≤ s.card → ∃ t ⊆ s, t.card = n`
+  - `Finset.sort` and `Finset.orderEmbOfFin` exist (in `Mathlib.Data.Finset.Sort`)
+  - `List.sublist_iff_exists_fin_orderEmbedding_get_eq` exists
+  - Core application of the Mathlib theorem (getting `hinj` and `hcard`)
+    compiles successfully.
+- Failure mode: The proof requires multiple non-trivial conversion layers:
+  1. **Typeclass mismatch**: Mathlib needs `[LinearOrder β]` on the element
+     type; the target statement only has `[LT α] [DecidableEq α]`.
+     Requires changing the statement to `[LinearOrder α]`.
+  2. **Finset → List sublist**: Converting a `Finset (Fin l.length)` to a
+     sorted list and proving `(sorted.map l.get) <+ l` requires a custom
+     lemma `sublist_of_sorted_fin_map_get` that needs induction on the
+     sorted list with careful handling of `Fin` indices.
+  3. **StrictMonoOn → StrictlyIncreasing**: Converting `StrictMonoOn l.get t`
+     on a `Finset` to `StrictlyIncreasing` on the mapped list requires
+     additional lemmas connecting the two predicates.
+  4. **Exact length**: From `r-1 < #t` we get `r ≤ #t`, then need
+     `Finset.exists_subset_card_eq` to get exact size `r`, then
+     `Finset.length_sort` to get list length `r`.
+  The cumulative complexity (estimated 100+ lines of Lean with several
+  helper lemmas) exceeded the scope of this slice after 2-3 focused attempts.
+- Cost: ~45 minutes (lemma discovery, proof sketch iterations, WSL builds)
+- Retry condition: Needs a dedicated slice with:
+  - Statement changed to `[LinearOrder α]` (or proof specialized to `ℝ`)
+  - Helper lemma `sublist_of_sorted_fin_map_get` proved by induction
+  - Lemma connecting `StrictMonoOn` on Finset to `StrictlyIncreasing` on List
+  - Or alternatively: independent pigeonhole proof adapted for lists
+- Status: `blocked` — core application works, full conversion chain too complex
+
 ### 2026-12-23 — Q-V17-52 Erdős–Szekeres full proof attempt
 
 - Target: Q-V17-52 — Complete Lean 4 formalization of the Erdős–Szekeres theorem

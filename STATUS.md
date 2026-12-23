@@ -21,9 +21,11 @@
 - **Lean file:** `lean/HCSMath/ErdosSzekeres.lean` — definitions (`StrictlyIncreasing`,
   `StrictlyDecreasing`, `listLength`) and statement (`erdos_szekeres_list_statement`)
   kernel-checked via WSL Ubuntu, Lean 4.36.0, `lean` exit 0. No `sorry`/`admit`.
-- **Proof status:** Full Erdős–Szekeres proof NOT complete. Logged in
-  `FAILED_APPROACHES.md`. Two viable approaches: derive from Mathlib Finset version,
-  or complete independent pigeonhole proof.
+- **Proof status:** Full Erdős–Szekeres proof NOT complete. Approach (a)
+  (derive from Mathlib `Theorems100.erdos_szekeres`) attempted: core
+  application compiles but full Finset→List conversion chain too complex
+  (100+ lines of helper lemmas needed). Logged in `FAILED_APPROACHES.md`.
+  Approach (b) (independent pigeonhole) not tried.
 - **Status:** `blocked` — statement recorded as `def`, not `theorem`.
   No novelty claimed (formalization of known result, Category B).
 - **Receipt:** `research/Q-V17-52_receipt.md`

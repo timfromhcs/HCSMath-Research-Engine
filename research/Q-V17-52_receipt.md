@@ -39,12 +39,20 @@ the full theorem proof is not complete. The theorem is already in Mathlib
 - No `sorry`/`admit` in the file.
 - No Mathlib imports needed (works with core Lean `[LT α] [DecidableEq α]`).
 
-### Step 4: Proof attempt
-- Attempted pigeonhole-principle proof for lists.
-- **Failed**: Full proof is non-trivial. Two viable approaches identified:
-  1. Derive from Mathlib's `Theorems100.erdos_szekeres` via List↔Finset conversion
-  2. Complete independent pigeonhole proof adapted for lists
-- Logged in `FAILED_APPROACHES.md`.
+### Step 4: Proof attempt (a) — Derive from Mathlib
+- Attempted to derive List version from `Theorems100.erdos_szekeres`.
+- **Core application compiles**: `List.nodup_iff_injective_get` gives
+  injectivity of `l.get`, `Fintype.card_fin` gives cardinality.
+- **Full conversion chain FAILED**: Converting the resulting `Finset (Fin l.length)`
+  to a sorted `List` that is a sublist of `l` requires:
+  1. Typeclass change: `[LinearOrder α]` instead of `[LT α] [DecidableEq α]`
+  2. Helper lemma `sublist_of_sorted_fin_map_get` (induction on sorted list)
+  3. Lemma connecting `StrictMonoOn` on Finset to `StrictlyIncreasing` on List
+  4. Exact length handling via `Finset.exists_subset_card_eq`
+- Estimated 100+ lines of Lean with several helper lemmas — too complex for
+  this slice after 2-3 focused attempts.
+- Logged in `FAILED_APPROACHES.md` (new entry: "Q-V17-52 Approach (a)").
+- Approach (b) (independent pigeonhole) NOT attempted.
 
 ### Step 5: Kernel check via WSL Ubuntu
 - Command: `lean HCSMath/ErdosSzekeres.lean` (from `lean/` directory)
@@ -68,10 +76,17 @@ the full theorem proof is not complete. The theorem is already in Mathlib
 
 ## Next Steps
 
-1. **Derive from Mathlib**: Convert `Theorems100.erdos_szekeres` (Finset-based)
-   to a List-based corollary. This is the most practical approach.
-2. **Independent proof**: Complete the pigeonhole-principle proof for lists.
-3. **Update documentation**: VERIFIED_RESULTS.md, RESEARCH_LOG.md, STATUS.md,
+1. **Change statement typeclass**: Modify `erdos_szekeres_list_statement`
+   to require `[LinearOrder α]` instead of `[LT α] [DecidableEq α]` to match
+   Mathlib's `Theorems100.erdos_szekeres` requirements.
+2. **Prove helper lemma**: `sublist_of_sorted_fin_map_get` — if `is` is a
+   sorted list of distinct `Fin n` values, then `is.map l.get <+ l`.
+   Prove by induction on `is`.
+3. **Prove StrictMonoOn → StrictlyIncreasing**: Connect Mathlib's
+   `StrictMonoOn` on a Finset to the custom `StrictlyIncreasing` on a List.
+4. **Alternative**: Complete independent pigeonhole proof adapted for lists
+   (approach b, not yet tried).
+5. **Update documentation**: VERIFIED_RESULTS.md, RESEARCH_LOG.md, STATUS.md,
    AGENT_PLAN_V17.md need updates reflecting the blocked status.
 
 ## File SHA-256
