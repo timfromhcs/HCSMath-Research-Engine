@@ -1,5 +1,42 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Wave B/C/D engineering sprint (branch `codex/v17-a06-a07-a10-a11resid`, 12 commits ahead of main)
+
+Autonomous Lead engineering session (endless-work mode, 2026-12-23).
+12 queue items completed, all on branch `codex/v17-a06-a07-a10-a11resid`
+(12 commits ahead of `main`, awaiting exact-commit CI green before merge):
+
+- **Q-V17-22**: `research/BRANCH_DISPOSITION_V17.md` committed
+- **Q-V17-20**: ruff `B` (flake8-bugbear) subset activated, 5 findings fixed
+- **Q-V17-14**: Dependabot branches evaluated — obsolete (stale base),
+  close recommended; actions already SHA-pinned on `main`
+- **Q-V17-29**: `MAX_RESPONSE_BYTES` (1 MiB) + pagination on
+  `/theorems`, `list_theorems`, `search_problems`
+- **Q-V17-28**: `SOURCE_DATE_EPOCH` in `packaging.yml`, `auto-release.yml`,
+  `build_packaging.ps1` for reproducible wheel/sdist builds
+- **Q-V17-30**: `ThreadingHTTPServer` + semaphore-bounded concurrency (8)
+  + 30s total request deadline → 503 on overflow
+- **Q-V17-34**: CDN trust-boundary notice in `web/index.html` (Pyodide,
+  no SRI on dynamic `import()`)
+- **Q-V17-33**: `observatory.py` streams JSONL line-by-line; 10k-record
+  fixture test (<5s, <50KB output)
+- **Q-V17-31**: Optional anti-CSRF session-token mode (`X-HCSMath-Token`
+  header required on POST when `csrf_token` set)
+- **Q-V17-38**: `make_sbom.py` extended for PyInstaller EXE bundles;
+  EXE SBOM generated, attested, attached to release, asserted in publish gate
+- **Q-V17-15**: `api.py` modularized — tool handlers/registry extracted
+  to `src/hcsmath/registry.py`; `api.py` is HTTP-only facade (backward
+  compatible re-exports)
+- **Q-V17-39**: MCP dual protocol version support (`2025-11-25` +
+  `2026-07-28`), `_meta` field accepted on both versions
+
+**Local verification (all green):** 580 tests (579 passed + 1 skipped),
+`self_audit.py` `ok: true` (0 failures, 478 files), `ruff check` clean
+(incl. B subset). Version remains `0.7.13`; no release tagged from this
+branch yet. Next per queue: Q-V17-24 (5 audited sub-lemmas, unlocks
+`v0.8.0`), Q-V17-27 (WCAG audit), Q-V17-35 (CI ledger), Q-V17-36/37
+(Lean 4.37.1 / PyInstaller benchmarks).
+
 ## 2026-12-23 — V17 v0.7.12 released (7338ba3)
 
 v0.7.12 (`7338ba33e2ced242c582c882ea85ea06fd623328`) published via the

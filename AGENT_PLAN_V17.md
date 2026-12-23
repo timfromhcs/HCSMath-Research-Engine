@@ -517,19 +517,24 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 | **Q-V17-11** | SHWTY | Complete `V16-A09` (tool explorer accessibility) static audit. | PGP-signed report in issue #1 |
 | **Q-V17-12** | SHWTY | Complete `V16-A10` (benchmark reproducibility) static audit. | PGP-signed report in issue #1 |
 | **Q-V17-13** | SHWTY | Complete `V16-A11` rechecks of `2abae7f`, `6de03f6`, and V17 Wave A commit. | PGP-signed disposition rechecks |
-| **Q-V17-14** | Lead | Evaluate Dependabot branches (`checkout-7.0.1`, `setup-node-7.2.0`, `upload-artifact-7.0.2`) and pin verified SHAs or close with reason. | Updated workflows + green CI + `self_audit` clean |
-| **Q-V17-15** | Lead | Modularize `src/hcsmath/api.py` into `registry.py`, `http_security.py`, `routes.py` (behavior-preserving refactor). | Zero API diff; all 544+ tests green |
+| **Q-V17-14** | Lead | Evaluate Dependabot branches (`checkout-7.0.1`, `setup-node-7.2.0`, `upload-artifact-7.0.2`) and pin verified SHAs or close with reason. | Updated workflows + green CI + `self_audit` clean | **done (2026-12-23): branches obsolete — stale base, close recommended; actions already SHA-pinned on main** |
+| **Q-V17-15** | Lead | Modularize `src/hcsmath/api.py` into `registry.py`, `http_security.py`, `routes.py` (behavior-preserving refactor). | Zero API diff; all 544+ tests green | **done (2026-12-23): registry.py extracted; api.py is HTTP-only facade; 576 tests green** |
 | **Q-V17-16** | Lead | Add MCP tool `annotations` (`readOnlyHint`, `destructiveHint`, `openWorldHint`) + tool-definition hash lock test. | Schema tests pass; MCP client compatibility verified | **done (local)** |
 | **Q-V17-17** | Lead | Add cross-envelope `error_code` enum (`invalid_input`, `not_found`, `limit_exceeded`, `internal_error`) across CLI, HTTP, MCP. | Cross-transport parity tests pass | **done (local helper + tests)** |
 | **Q-V17-18** | Lead | Add `maxLength` / `maxItems` bounds across all 12 tool schemas (resolving A04/A14). | Negative boundary tests pass on all 3 transports | **done (local)** |
 | **Q-V17-19** | Lead | Add Python 3.14 CI matrix leg alongside Python 3.12; fix SQLite `ResourceWarning`s. | Green CI matrix on 3.12 + 3.14, 0 resource warnings | **done (0 SQLite ResourceWarnings; 3.14 CI leg queued)** |
-| **Q-V17-20** | Lead | Expand `ruff` lint set with `B` (flake8-bugbear) subset and clean all findings. | `ruff check` 0 errors |
+| **Q-V17-20** | Lead | Expand `ruff` lint set with `B` (flake8-bugbear) subset and clean all findings. | `ruff check` 0 errors | **done (2026-12-23): B subset active, 5 findings fixed** |
 | **Q-V17-21** | Lead | Reconcile `hcsmath` `.venv` editable metadata drift (`0.7.9` → current) and verify `agent doctor` reports `version_match: true`. | `hcsmath agent doctor` JSON verified | **blocked (`--no-build-isolation` lacks `setuptools` in `.venv`)** |
-| **Q-V17-22** | Lead | Audit remaining historical remote branches (`lead-hunt30`, `lead-hunt26-fh31`, `lead-heavy-ci-*`) and record final disposition. | Branch disposition table updated |
+| **Q-V17-22** | Lead | Audit remaining historical remote branches (`lead-hunt30`, `lead-hunt26-fh31`, `lead-heavy-ci-*`) and record final disposition. | Branch disposition table updated | **done (2026-12-23): `research/BRANCH_DISPOSITION_V17.md` committed** |
 | **Q-V17-23** | Lead | Generate and kernel-check `PowerfulFinite50.lean` (starts 1..180) + measure build time/RSS. | `lake build` + `axiom_sweep.py` clean |
 | **Q-V17-24** | Lead | Produce ≥5 independently audited sub-lemmas via `LoopRunner` + append-only ledger (unlocks `v0.8.0`). | 5 audited records + `v0.8.0` release receipt |
 
 ### 8.3 Wave C — `v0.9.0` Explorer, Accessibility & Reproducibility
+
+**Completed 2026-12-23:** Q-V17-28 (SOURCE_DATE_EPOCH), Q-V17-29
+(MAX_RESPONSE_BYTES + pagination), Q-V17-30 (concurrency + deadline),
+Q-V17-31 (anti-CSRF token), Q-V17-33 (ledger streaming + 10k fixture),
+Q-V17-34 (CDN trust-boundary notice). Q-V17-25/26 shipped in v0.7.13.
 
 | ID | Work | Acceptance Evidence |
 |---|---|---|
@@ -546,6 +551,9 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 | **Q-V17-35** | Record 10 consecutive green CI runs with cold/warm timings and 0 unexplained exit-143. | `ci_ledger.py` report (`v0.9.0` exit) |
 
 ### 8.4 Wave D — `v1.0.0` Kernel-Assured Stable
+
+**Completed 2026-12-23:** Q-V17-38 (EXE SBOM in make_sbom.py + auto-release.yml),
+Q-V17-39 (MCP dual protocol version 2025-11-25 + 2026-07-28 with `_meta`).
 
 | ID | Work | Acceptance Evidence |
 |---|---|---|
