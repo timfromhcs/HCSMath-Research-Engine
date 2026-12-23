@@ -48,10 +48,12 @@ def check_loopback_url(base_url: str) -> str:
 
 
 def _urllib_transport(url: str, payload: dict, timeout_s: float) -> dict:
-    req = urllib.request.Request(
+    # noqa: S310 — url is always validated by check_loopback_url() before
+    # reaching here: scheme must be http/https and host must be loopback.
+    req = urllib.request.Request(  # noqa: S310
         url, data=json.dumps(payload).encode("utf-8"),
         headers={"Content-Type": "application/json"}, method="POST")
-    with urllib.request.urlopen(req, timeout=timeout_s) as resp:
+    with urllib.request.urlopen(req, timeout=timeout_s) as resp:  # noqa: S310
         return json.loads(resp.read().decode("utf-8"))
 
 

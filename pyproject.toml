@@ -38,8 +38,17 @@ line-length = 100
 target-version = "py312"
 
 [tool.ruff.lint]
-select = ["E9", "F63", "F7", "F82", "F401", "W292", "E401", "B"]
+select = ["E9", "F63", "F7", "F82", "F401", "W292", "E401", "B",
+          "S105", "S106", "S107", "S310", "S324"]
 
 [tool.ruff.lint.per-file-ignores]
 "src/hcsmath/__init__.py" = ["F401"]
 "web/py/hcsmath/__init__.py" = ["F401"]
+# S101: assert is the test oracle — expected in tests
+# S105/S106/S107: test fixtures use fake credentials
+"tests/**" = ["S101", "S105", "S106", "S107"]
+# S603/S607: build/release scripts intentionally spawn subprocesses
+"scripts/**" = ["S603", "S607"]
+# S110: best-effort patterns where silent failure is acceptable
+"src/hcsmath/mutations.py" = ["S110"]
+"src/hcsmath/z3backend.py" = ["S110"]
