@@ -517,7 +517,7 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 | **Q-V17-11** | SHWTY | Complete `V16-A09` (tool explorer accessibility) static audit. | PGP-signed report in issue #1 |
 | **Q-V17-12** | SHWTY | Complete `V16-A10` (benchmark reproducibility) static audit. | PGP-signed report in issue #1 |
 | **Q-V17-13** | SHWTY | Complete `V16-A11` rechecks of `2abae7f`, `6de03f6`, and V17 Wave A commit. | PGP-signed disposition rechecks |
-| **Q-V17-14** | Lead | Evaluate Dependabot branches (`checkout-7.0.1`, `setup-node-7.2.0`, `upload-artifact-7.0.2`) and pin verified SHAs or close with reason. | Updated workflows + green CI + `self_audit` clean |
+| **Q-V17-14** | Lead | Evaluate Dependabot branches (`checkout-7.0.1`, `setup-node-7.2.0`, `upload-artifact-7.0.2`) and pin verified SHAs or close with reason. | Updated workflows + green CI + `self_audit` clean | **done (local, stacked: checkout/setup-node/upload already current on main → branches obsolete; actions/cache* v4→v6.1.0 `55cc834…` per PRs #6/#7/#8 + pin test; CI pending)** |
 | **Q-V17-15** | Lead | Modularize `src/hcsmath/api.py` into `registry.py`, `http_security.py`, `routes.py` (behavior-preserving refactor). | Zero API diff; all 544+ tests green |
 | **Q-V17-16** | Lead | Add MCP tool `annotations` (`readOnlyHint`, `destructiveHint`, `openWorldHint`) + tool-definition hash lock test. | Schema tests pass; MCP client compatibility verified | **done (local)** |
 | **Q-V17-17** | Lead | Add cross-envelope `error_code` enum (`invalid_input`, `not_found`, `limit_exceeded`, `internal_error`) across CLI, HTTP, MCP. | Cross-transport parity tests pass | **done (local helper + tests)** |

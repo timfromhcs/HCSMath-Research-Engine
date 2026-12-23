@@ -135,6 +135,27 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("py/modules.json", page)
         self.assertIn("/attempts/tracker", page)
 
+    def test_action_pins_match_verified_dependabot_disposition(self):
+        # Q-V17-14: checkout v7.0.1 / setup-node v7.2.0 / upload-artifact
+        # v7.0.2 were already on main (their Dependabot branches are
+        # obsolete); actions/cache* moved v4 -> v6.1.0 (Dependabot PRs
+        # #6/#7/#8, one monorepo SHA for cache, cache/restore, cache/save).
+        expected = {
+            "actions/checkout": "3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1",
+            "actions/setup-node": "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0",
+            "actions/upload-artifact": "cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2",
+            "actions/cache": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0",
+            "actions/cache/restore": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0",
+            "actions/cache/save": "55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0",
+        }
+        seen = {}
+        for wf in (ROOT / ".github/workflows").glob("*.yml"):
+            for action, pin in re.findall(r"uses: (actions/[\w/-]+)@([0-9a-f]{40} # [^\s]+)", wf.read_text(encoding="utf-8")):
+                if action in expected:
+                    seen.setdefault(action, set()).add(pin)
+        for action, pin in expected.items():
+            self.assertEqual(seen.get(action), {pin}, action)
+
     def test_web_engine_copies_match_src(self):
         names = json.loads((ROOT / "web/py/modules.json").read_text(
             encoding="utf-8"))

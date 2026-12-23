@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-14 Dependabot disposition: actions/cache v6.1.0 (local, stacked on Q-V17-32)
+
+- checkout v7.0.1 / setup-node v7.2.0 / upload-artifact v7.0.2 were
+  already at those pins on `main` (their Dependabot branches are
+  obsolete and can be closed); `actions/cache`, `cache/restore`,
+  `cache/save` moved from v4 (`0057852…`) to v6.1.0
+  (`55cc8345863c7cc4c66a329aec7e433d2d1c52a9`, Dependabot PRs #6/#7/#8)
+  in `ci.yml` + `packaging.yml`, guarded by
+  `test_action_pins_match_verified_dependabot_disposition`.
+- Counts synced to 565 tests (`make_readme_graphics.py`,
+  `observatory.py`); `self_audit` re-run required green before merge
+  (see commit message / CI runs on this branch).
+
 ## 2026-12-23 — V17 Q-V17-32 GUI port fallback (local, branch `codex/v17-q32-port-fallback`)
 
 - Based on `0edb7df` (A06/A07/A10/A11-residuals branch; its CI runs

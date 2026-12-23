@@ -92,7 +92,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Cache Lake build dirs (exact key incl. the REPL pin)
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           # F-H662: the pin of the REPL checkout and its own toolchain/manifest
           # are part of the key, otherwise a REPL bump restores stale oleans.
