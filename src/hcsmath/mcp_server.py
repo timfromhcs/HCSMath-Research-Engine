@@ -13,6 +13,7 @@ Run: ``PYTHONPATH=src python -m hcsmath.mcp_server``
 from __future__ import annotations
 
 import json
+import math
 import sys
 
 from .api import call_tool, tool_definitions
@@ -27,6 +28,13 @@ MAX_DISCARD_CHUNKS = 16
 
 def _reject_constant(value: str):
     raise ValueError(f"non-standard JSON constant: {value}")
+
+
+def _finite_float(value: str) -> float:
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"non-finite JSON number: {value}")
+    return result
 
 
 def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
@@ -132,7 +140,8 @@ def serve_stdio(db: TheoremDB | None = None, stdin=None, stdout=None) -> None:
                         line = raw.decode("utf-8")
                     elif line.startswith("\ufeff"):
                         line = line[1:]
-                    msg = json.loads(line, parse_constant=_reject_constant)
+                    msg = json.loads(line, parse_constant=_reject_constant,
+                                     parse_float=_finite_float)
                     reply = handle_message(msg, db)
                 except (ValueError, RecursionError, UnicodeError):
                     reply = rpc_error(None, -32700, "Parse error")

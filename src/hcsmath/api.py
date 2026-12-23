@@ -7,6 +7,7 @@ and never marks a statement formally verified."""
 from __future__ import annotations
 import ipaddress
 import json
+import math
 import os
 from dataclasses import asdict
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -201,8 +202,6 @@ _URL = {"type": "string", "maxLength": 2048}
 _DATE = {"type": "string", "maxLength": 32}
 _TACTIC = {"type": "string", "maxLength": 1024}
 _MAX_ITEMS = 64
-_TIMEOUT = {"type": "number", "minimum": 0.001, "maximum": 600}
-
 def _timeout(default):
     return {"type": "number", "minimum": 0.001, "maximum": 600, "default": default}
 def _ingest_conjecture_tool(params: dict, db: TheoremDB) -> dict:
@@ -384,6 +383,15 @@ def _reject_json_constant(value: str):
     raise ValueError(f"non-standard JSON constant: {value}")
 
 
+def _finite_json_float(value: str) -> float:
+    # parse_float guard (V16-A11 recheck): 1e999 parses to inf via
+    # float() and bypasses parse_constant; reject non-finite on input.
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"non-finite JSON number: {value}")
+    return result
+
+
 def make_handler(db: TheoremDB | None = None):
     db = db or TheoremDB()
     class Handler(BaseHTTPRequestHandler):
@@ -477,7 +485,14 @@ def make_handler(db: TheoremDB | None = None):
             self.send_header("X-Frame-Options", "DENY")
 
         def _send(self, code: int, obj: dict):
-            body = json.dumps(obj).encode()
+            try:
+                body = json.dumps(obj, allow_nan=False).encode()
+            except ValueError:
+                # Non-finite floats must never emit invalid JSON tokens
+                # (V16-A11 recheck); degrade to one masked 500 body.
+                if code == 500:
+                    raise
+                return self._send(500, {"error": "internal error"})
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
@@ -572,7 +587,8 @@ def make_handler(db: TheoremDB | None = None):
                 if len(body) != length:
                     return self._send(400, {"error": "incomplete request body"})
                 payload = json.loads(body.decode("utf-8"),
-                                     parse_constant=_reject_json_constant)
+                                     parse_constant=_reject_json_constant,
+                                     parse_float=_finite_json_float)
             except (ValueError, RecursionError, OSError):
                 return self._send(400, {"error": "invalid JSON"})
             if not isinstance(payload, dict):
@@ -600,4 +616,14 @@ def make_handler(db: TheoremDB | None = None):
     return Handler
 
 def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:  # pragma: no cover
-    HTTPServer((host, port), make_handler()).serve_forever()
+    # Explicit DB lifetime + clean shutdown (V16-A06 note 4): the
+    # handler closure used to own a DB nobody could close.
+    db = TheoremDB()
+    server = HTTPServer((host, port), make_handler(db))
+    try:
+        server.serve_forever()
+    except KeyboardInterrupt:
+        pass
+    finally:
+        server.server_close()
+        db.close()

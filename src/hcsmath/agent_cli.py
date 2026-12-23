@@ -5,6 +5,7 @@ import argparse
 import importlib.metadata
 import importlib.util
 import json
+import math
 import platform
 import shutil
 import sys
@@ -15,6 +16,23 @@ from .transport import MAX_REQUEST_BYTES
 
 def _reject_constant(value: str):
     raise ValueError(f"non-standard JSON constant: {value}")
+
+
+def _finite_float(value: str) -> float:
+    result = float(value)
+    if not math.isfinite(result):
+        raise ValueError(f"non-finite JSON number: {value}")
+    return result
+
+
+def _has_nonfinite(value) -> bool:
+    if isinstance(value, float):
+        return not math.isfinite(value)
+    if isinstance(value, dict):
+        return any(_has_nonfinite(v) for v in value.values())
+    if isinstance(value, (list, tuple)):
+        return any(_has_nonfinite(v) for v in value)
+    return False
 
 
 def _metadata_version() -> str | None:
@@ -44,7 +62,8 @@ def _arguments(value: str) -> dict:
     if encoded_len > MAX_REQUEST_BYTES:
         raise ValueError("input too large")
     try:
-        data = json.loads(value, parse_constant=_reject_constant)
+        data = json.loads(value, parse_constant=_reject_constant,
+                          parse_float=_finite_float)
     except (ValueError, RecursionError) as exc:
         raise ValueError("invalid JSON") from exc
     if not isinstance(data, dict):
@@ -83,6 +102,10 @@ def main(argv: list[str] | None = None) -> int:
             arguments = _arguments(args.input)
             with TheoremDB(args.db) as db:
                 result = call_tool(args.name, arguments, db)
+        if _has_nonfinite(result):
+            # Non-finite results are internal errors (exit 3 masked),
+            # not input errors (V16-A11 recheck note 3).
+            raise RuntimeError("non-finite result")
         print(json.dumps({"ok": True, "result": result}, sort_keys=True,
                          allow_nan=False))
         return 0

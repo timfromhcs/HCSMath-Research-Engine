@@ -57,6 +57,18 @@ class TestMCPTransport(unittest.TestCase):
         replies = [json.loads(line) for line in output.getvalue().splitlines()]
         self.assertEqual([r["id"] for r in replies], [3, 4])
 
+    def test_overflow_exponent_is_parse_error(self):
+        # 1e999 parses to inf via float(); parse_float guard (parse_constant
+        # only sees literal NaN/Infinity tokens) must reject it (A11 note).
+        source = io.StringIO('{"jsonrpc":"2.0","id":7,"method":"ping","params":{"x":1e999}}\n'
+                             '{"jsonrpc":"2.0","id":8,"method":"ping"}\n')
+        output = io.StringIO()
+        with TheoremDB() as db:
+            serve_stdio(db, source, output)
+        replies = [json.loads(line) for line in output.getvalue().splitlines()]
+        self.assertEqual(replies[0]["error"]["code"], -32700)
+        self.assertEqual(replies[1]["result"], {})
+
     def test_nan_is_parse_error(self):
         source = io.StringIO('{"jsonrpc":"2.0","id":5,"method":"ping","params":{"x":NaN}}\n'
                              '{"jsonrpc":"2.0","id":6,"method":"ping"}\n')
@@ -173,6 +185,10 @@ class TestHTTPTransport(unittest.TestCase):
         finally:
             connection.close()
 
+    def test_rejects_overflow_exponent(self):
+        self.assertEqual(self.request('{"source": 1e999}',
+                                      {"Content-Type": "application/json"})[0], 400)
+
     def test_accepts_leading_zero_content_length(self):
         body = '{"source":"theorem t : True := by trivial"}'
         headers = {"Content-Type": "application/json",
@@ -270,6 +286,19 @@ class TestAgentCLI(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertEqual(result, {"error": "internal error", "ok": False})
         self.assertNotIn("secret", out.getvalue())
+
+    def test_nonfinite_result_is_masked_exit3(self):
+        import contextlib
+
+        from hcsmath.agent_cli import main as agent_main
+        out = io.StringIO()
+        with patch("hcsmath.api.call_tool", return_value={"x": float("inf")}):
+            with contextlib.redirect_stdout(out):
+                code = agent_main(["call", "verify_statement",
+                                   "--input", '{"statement":"x"}'])
+        self.assertEqual(code, 3)
+        self.assertEqual(json.loads(out.getvalue()),
+                         {"error": "internal error", "ok": False})
 
     def test_call_and_errors(self):
         code, result = self.run_agent("call", "verify_statement", data=json.dumps(

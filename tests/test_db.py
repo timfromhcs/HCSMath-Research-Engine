@@ -11,6 +11,13 @@ class TestDB(unittest.TestCase):
         self.ast = parse_natural_language("for all natural n, n + 0 = n")
     def tearDown(self): self.db.close()
 
+    def test_busy_timeout_pragma_and_idempotent_close(self):
+        # V16-A06: explicit cross-process contention policy, close twice.
+        row = self.db.conn.execute("PRAGMA busy_timeout").fetchone()
+        self.assertEqual(row[0], 5000)
+        self.db.close()
+        self.db.close()  # second close is a no-op, not an error
+
     def test_crud(self):
         rec = self.db.add("add_zero", self.ast)
         self.assertEqual(rec.status, Status.CONJECTURE)

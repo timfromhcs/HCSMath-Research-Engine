@@ -67,12 +67,25 @@ class TheoremDB:
         # The local GUI serves requests on worker threads. Serialize access to
         # this connection, including nested operations such as add -> get.
         self._lock = RLock()
-        self.conn = sqlite3.connect(str(path), check_same_thread=False)
+        # Explicit cross-process contention policy (V16-A06 note 1):
+        # named timeout + busy_timeout instead of relying on stdlib
+        # defaults. WAL stays off (V17 OQ-6: benchmark first).
+        self.conn = sqlite3.connect(str(path), check_same_thread=False, timeout=5.0)
         self.conn.row_factory = sqlite3.Row
-        self.conn.execute(_SCHEMA); self.conn.commit()
+        self._closed = False
+        try:
+            self.conn.execute("PRAGMA busy_timeout = 5000")
+            self.conn.execute(_SCHEMA); self.conn.commit()
+        except Exception:
+            self.conn.close()
+            self._closed = True
+            raise
 
     @_synchronized
-    def close(self): self.conn.close()
+    def close(self):
+        if not self._closed:
+            self._closed = True
+            self.conn.close()
     def __enter__(self): return self
     def __exit__(self, *a): self.close()
 
