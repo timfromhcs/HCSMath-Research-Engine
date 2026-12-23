@@ -9,8 +9,11 @@ import ipaddress
 import json
 import math
 import os
+import socket
+import threading
+import time
 from dataclasses import asdict
-from http.server import BaseHTTPRequestHandler, HTTPServer
+from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 from .audit import audit_lean_source, trust_boundary_report
 from .ast_nodes import proposition_hash
@@ -414,12 +417,93 @@ def _finite_json_float(value: str) -> float:
     return result
 
 
-def make_handler(db: TheoremDB | None = None):
+#: Q-V17-30 defaults: total per-request deadline (seconds) and the
+#: maximum number of concurrently serviced connections.
+DEFAULT_REQUEST_TIMEOUT_S = 30.0
+DEFAULT_MAX_WORKERS = 32
+
+
+class BoundedHTTPServer(ThreadingHTTPServer):
+    """ThreadingHTTPServer with a worker cap (Q-V17-30).
+
+    At most ``max_workers`` connections are serviced concurrently;
+    excess connections are closed immediately instead of spawning
+    unbounded threads. Threads are daemons so shutdown never hangs
+    on a slow client.
+    """
+
+    daemon_threads = True
+
+    def __init__(self, server_address, handler_class, max_workers: int = DEFAULT_MAX_WORKERS):
+        if max_workers < 1:
+            raise ValueError("max_workers must be >= 1")
+        self.max_workers = max_workers
+        self._worker_slots = threading.Semaphore(max_workers)
+        super().__init__(server_address, handler_class)
+
+    def process_request(self, request, client_address):
+        if not self._worker_slots.acquire(blocking=False):
+            try:
+                request.shutdown(socket.SHUT_RDWR)
+            except OSError:
+                pass
+            request.close()
+            return
+        try:
+            super().process_request(request, client_address)
+        except Exception:
+            self._worker_slots.release()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._worker_slots.release()
+
+
+def make_server(host: str = "127.0.0.1", port: int = 8765,
+                db: TheoremDB | None = None, *,
+                max_workers: int = DEFAULT_MAX_WORKERS,
+                request_timeout_s: float = DEFAULT_REQUEST_TIMEOUT_S) -> BoundedHTTPServer:
+    """Bounded local HTTP server (worker cap + request deadline)."""
+    handler = make_handler(db, request_timeout_s=request_timeout_s)
+    return BoundedHTTPServer((host, port), handler, max_workers=max_workers)
+
+
+def make_handler(db: TheoremDB | None = None,
+                 request_timeout_s: float = DEFAULT_REQUEST_TIMEOUT_S):
+    if not (request_timeout_s > 0) or not math.isfinite(request_timeout_s):
+        raise ValueError("request_timeout_s must be a positive finite number")
     db = db or TheoremDB()
     class Handler(BaseHTTPRequestHandler):
         def setup(self):
             super().setup()
             self.connection.settimeout(10)
+            self._request_started = time.monotonic()
+
+        def _read_body(self, length: int) -> bytes:
+            """Read exactly ``length`` bytes under the total deadline.
+
+            The socket timeout is re-armed to the remaining budget
+            before each chunk, so a slow-drip client cannot reset the
+            clock byte by byte (Q-V17-30). Raises TimeoutError when
+            the budget is exhausted.
+            """
+            deadline = self._request_started + request_timeout_s
+            chunks: list[bytes] = []
+            remaining = length
+            while remaining > 0:
+                left = deadline - time.monotonic()
+                if left <= 0:
+                    raise TimeoutError("request deadline exceeded")
+                self.connection.settimeout(min(10.0, left))
+                chunk = self.rfile.read(min(65536, remaining))
+                if not chunk:
+                    break
+                chunks.append(chunk)
+                remaining -= len(chunk)
+            return b"".join(chunks)
 
         @staticmethod
         def _canonical_host(hostname: str | None) -> str | None:
@@ -555,7 +639,10 @@ def make_handler(db: TheoremDB | None = None):
             elif parsed.path == "/capabilities":
                 self._send(200, {"tools": tool_definitions(),
                                  "max_request_bytes": MAX_REQUEST_BYTES,
-                                 "max_response_bytes": MAX_RESPONSE_BYTES})
+                                 "max_response_bytes": MAX_RESPONSE_BYTES,
+                                 "request_timeout_s": request_timeout_s,
+                                 "max_workers": getattr(self.server, "max_workers",
+                                                        DEFAULT_MAX_WORKERS)})
             elif parsed.path == "/theorems":
                 limit, offset = _page(qs)
                 rows = db.list()
@@ -619,12 +706,20 @@ def make_handler(db: TheoremDB | None = None):
             if length > MAX_REQUEST_BYTES:
                 return self._send(413, {"error": "request too large"})
             try:
-                body = self.rfile.read(length)
+                body = self._read_body(length)
                 if len(body) != length:
                     return self._send(400, {"error": "incomplete request body"})
                 payload = json.loads(body.decode("utf-8"),
                                      parse_constant=_reject_json_constant,
                                      parse_float=_finite_json_float)
+            except TimeoutError:
+                try:
+                    return self._send(408, {
+                        "error": "request deadline exceeded",
+                        "error_code": "limit_exceeded",
+                        "request_timeout_s": request_timeout_s})
+                except OSError:
+                    return
             except (ValueError, RecursionError, OSError):
                 return self._send(400, {"error": "invalid JSON"})
             if not isinstance(payload, dict):
@@ -655,7 +750,7 @@ def run_server(host: str = "127.0.0.1", port: int = 8765) -> None:  # pragma: no
     # Explicit DB lifetime + clean shutdown (V16-A06 note 4): the
     # handler closure used to own a DB nobody could close.
     db = TheoremDB()
-    server = HTTPServer((host, port), make_handler(db))
+    server = make_server(host, port, db)
     try:
         server.serve_forever()
     except KeyboardInterrupt:

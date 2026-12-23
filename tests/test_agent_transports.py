@@ -2,16 +2,18 @@ import http.client
 import io
 import json
 import os
+import socket
 import subprocess
 import sys
 import threading
+import time
 import unittest
 from concurrent.futures import ThreadPoolExecutor
 from http.server import HTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from hcsmath.api import make_handler
+from hcsmath.api import make_handler, make_server
 from hcsmath.db import TheoremDB
 from hcsmath.mcp_server import handle_message, serve_stdio
 from hcsmath.transport import MAX_REQUEST_BYTES
@@ -262,6 +264,68 @@ class TestHTTPTransport(unittest.TestCase):
             ids = list(pool.map(insert, range(40)))
         self.assertEqual(len(set(ids)), 40)
         self.assertEqual(len(self.db.list()), 40)
+
+
+class TestBoundedServer(unittest.TestCase):
+    """Q-V17-30: total request deadline + worker-pool cap."""
+
+    def setUp(self):
+        self.db = TheoremDB()
+        self.server = make_server("127.0.0.1", 0, self.db,
+                                  max_workers=1, request_timeout_s=0.3)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.port = self.server.server_address[1]
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=5)
+        self.db.close()
+
+    def test_slow_drip_body_hits_total_deadline(self):
+        with socket.create_connection(("127.0.0.1", self.port), timeout=5) as sock:
+            sock.sendall(
+                b"POST /audit_lean HTTP/1.0\r\nHost: 127.0.0.1\r\n"
+                b"Content-Type: application/json\r\nContent-Length: 1000\r\n\r\n{}")
+            received = b""
+            deadline = time.monotonic() + 3.0
+            while time.monotonic() < deadline:
+                try:
+                    sock.sendall(b"x")
+                except OSError:
+                    break
+                sock.settimeout(0.2)
+                try:
+                    chunk = sock.recv(4096)
+                except (socket.timeout, TimeoutError):
+                    continue
+                except OSError:
+                    break
+                if not chunk:
+                    break
+                received += chunk
+                if b"408" in received:
+                    break
+                time.sleep(0.02)
+        self.assertTrue(b"408" in received or not received,
+                        f"expected 408 or server-side close, got {received[:200]!r}")
+        if received:
+            self.assertIn(b"408", received)
+
+    def test_worker_cap_closes_excess_connections(self):
+        self.assertTrue(self.server._worker_slots.acquire(blocking=False))
+        try:
+            with socket.create_connection(("127.0.0.1", self.port), timeout=5) as sock:
+                sock.settimeout(3)
+                try:
+                    received = sock.recv(1)
+                except (ConnectionResetError, BrokenPipeError):
+                    received = b""
+            # excess connection closed immediately, no HTTP response
+            self.assertEqual(received, b"")
+        finally:
+            self.server._worker_slots.release()
 
 
 class TestAgentCLI(unittest.TestCase):

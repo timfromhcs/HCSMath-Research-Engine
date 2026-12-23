@@ -29,7 +29,7 @@ if not getattr(sys, "frozen", False):
     if _src.is_dir():
         sys.path.insert(0, str(_src))
 
-from hcsmath.api import make_handler  # noqa: E402
+from hcsmath.api import make_server  # noqa: E402
 
 #: Requested port plus this many successors are tried before giving up.
 PORT_FALLBACK_HOPS = 10
@@ -57,7 +57,7 @@ def _start(port: int,
         if not 0 <= candidate <= 65535:
             break
         try:
-            server = ThreadingHTTPServer(("127.0.0.1", candidate), make_handler())
+            server = make_server("127.0.0.1", candidate)
         except OSError as exc:
             if not _is_addr_in_use(exc):
                 raise

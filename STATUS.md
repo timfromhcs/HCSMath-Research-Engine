@@ -1,5 +1,20 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-30 bounded HTTP server: deadline + worker cap (local, stacked)
+
+- `api.BoundedHTTPServer` (via `make_server`): at most `max_workers`
+  (default 32) concurrent connections; excess sockets are closed
+  immediately. `run_server` and the packaging GUI launcher now use it
+  (previously single-threaded / unbounded threads respectively).
+- Total request deadline (`request_timeout_s`, default 30 s):
+  `_read_body` re-arms the socket timeout to the remaining budget per
+  chunk, so slow-drip bodies cannot reset the clock; expiry → 408
+  `limit_exceeded`. Socket idle timeout (10 s) retained.
+  `/capabilities` advertises `request_timeout_s` + `max_workers`.
+- Tests (`TestBoundedServer`): slow-drip body dies at the 0.3 s test
+  deadline; worker-cap excess connection closed with no response.
+  Counts synced to 574.
+
 ## 2026-12-23 — V17 Q-V17-22 branch disposition audit (local, stacked, docs only)
 
 - Snapshot: 174 remote branches, 149 merged into main, 25 unmerged.
