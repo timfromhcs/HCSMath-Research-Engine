@@ -21,6 +21,7 @@
     "Erdos406General": 11,
     "ErdosSzekeres": 30,
     "GoldbachFinite": 4,
+    "GoldbachExtended": 3,
     "GreenAdditive": 7,
     "Imo2010P4Bridge": 19,
     "Imo2010P4Complex": 9,
@@ -47,6 +48,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 471,
+  "theorems_total": 474,
   "version": "1.0.0"
 }
