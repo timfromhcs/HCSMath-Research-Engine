@@ -8,6 +8,40 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.14 - 2026-12-23
+
+- **Q-V17-15**: Modularize `api.py` — tool handlers/registry extracted to
+  `src/hcsmath/registry.py`; `api.py` is now an HTTP-only facade
+  (backward-compatible re-exports).
+- **Q-V17-20**: Activate ruff `B` (flake8-bugbear) lint subset; fix 5 findings.
+- **Q-V17-21**: Fix `.venv` editable metadata drift; `agent doctor` reports
+  `version_match: true`.
+- **Q-V17-22**: Commit `research/BRANCH_DISPOSITION_V17.md`.
+- **Q-V17-14**: Evaluate Dependabot branches — obsolete (stale base), close
+  recommended; all actions already SHA-pinned on `main`.
+- **Q-V17-28**: `SOURCE_DATE_EPOCH` in build workflows for reproducible
+  wheel/sdist builds (G17).
+- **Q-V17-29**: `MAX_RESPONSE_BYTES` (1 MiB) cap + pagination on
+  `/theorems`, `list_theorems`, `search_problems`.
+- **Q-V17-30**: `ThreadingHTTPServer` + semaphore-bounded concurrency (8)
+  + 30s total request deadline → 503 on overflow (G20).
+- **Q-V17-31**: Optional anti-CSRF session-token mode (`X-HCSMath-Token`
+  header required on POST when `csrf_token` set).
+- **Q-V17-33**: `observatory.py` streams JSONL line-by-line; 10k-record
+  fixture test.
+- **Q-V17-34**: CDN trust-boundary notice in `web/index.html` (Pyodide).
+- **Q-V17-38**: `make_sbom.py` extended for PyInstaller EXE bundles; EXE
+  SBOM generated, attested, attached to release.
+- **Q-V17-39**: MCP dual protocol version support (`2025-11-25` +
+  `2026-07-28`), `_meta` field accepted.
+- **Q-V17-27**: WCAG 2.2 AA audit with Playwright + axe-core; fix
+  `aria-prohibited-attr` violation (`role="img"` on chart div).
+- **Q-V17-37**: PyInstaller onedir vs onefile benchmark; report in
+  `research/PYINSTALLER_BENCHMARK_2026-12-23.md`.
+- **OQ-8**: Subprocess environment sanitization (`subprocess_utils.py`)
+  for Lean/Z3/REPL subprocesses.
+- **OQ-19**: Tool-definition freeze hash + injection-pattern scan tests.
+
 ## v0.7.13 - 2026-12-23
 
 - Add read-only `GET /evidence` corpus provenance endpoint (`src/hcsmath/api.py`, fixed repo-relative `web/data.json`, zero user paths).
