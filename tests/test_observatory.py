@@ -84,6 +84,23 @@ class Content(unittest.TestCase):
             text = observatory.build(root)
             self.assertIn("Ledger files: 0", text)
 
+    def test_10k_ledger_records_within_budget(self):
+        # Q-V17-33 / G20: 10k synthetic records must render within a
+        # reasonable time and produce bounded output (aggregate counts only).
+        import time
+        rows = [json.dumps({"outcome": "closed" if i % 2 == 0 else "goals",
+                            "index": i}) for i in range(10_000)]
+        with tempfile.TemporaryDirectory() as d:
+            root = make_tree(Path(d), DATA, ledger_rows=rows)
+            start = time.monotonic()
+            text = observatory.build(root)
+            elapsed = time.monotonic() - start
+            self.assertLess(elapsed, 5.0, f"10k records took {elapsed:.2f}s")
+            self.assertIn("rows: 10000", text)
+            self.assertIn("closed outcomes: 5000", text)
+            # Output must be bounded (aggregate counts, no per-record dump)
+            self.assertLess(len(text), 50_000)
+
     def test_self_contained(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             root = make_tree(Path(d), DATA)

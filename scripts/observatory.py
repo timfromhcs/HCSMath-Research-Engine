@@ -51,18 +51,21 @@ def build(root: Path) -> str:
         if (root / "research" / "ledger").is_dir() else []
     ledger_rows = 0
     closed_rows = 0
+    # Q-V17-33: stream line-by-line instead of read_text().splitlines() so
+    # logs >10k records stay within memory budget (G20 capacity honesty).
     for path in ledgers:
-        for line in path.read_text(encoding="utf-8").splitlines():
-            line = line.strip()
-            if not line:
-                continue
-            try:
-                rec = json.loads(line)
-            except json.JSONDecodeError:
-                continue
-            ledger_rows += 1
-            if isinstance(rec, dict) and rec.get("outcome") == "closed":
-                closed_rows += 1
+        with path.open("r", encoding="utf-8") as fh:
+            for line in fh:
+                line = line.strip()
+                if not line:
+                    continue
+                try:
+                    rec = json.loads(line)
+                except json.JSONDecodeError:
+                    continue
+                ledger_rows += 1
+                if isinstance(rec, dict) and rec.get("outcome") == "closed":
+                    closed_rows += 1
 
     rows = "\n".join(
         f"<tr><th scope=\"row\">{_esc(name)}</th><td>{int(count)}</td></tr>"
