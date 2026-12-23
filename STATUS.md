@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-23 — Q-V17-32 Port Fallback in hcsmath_app.py: DONE ✅
+
+**Graceful port-in-use fallback implemented for the Windows GUI launcher.**
+
+- `packaging/hcsmath_app.py`: `_start()` now catches `OSError` when the
+  requested port is in use and falls back to port 0 (OS-assigned),
+  reporting the actual port on stderr. `--port 0` always lets the OS pick.
+- 4 new tests in `tests/test_packaging.py` (`TestHcsmathAppPortFallback`),
+  including a functional test that occupies a port and verifies fallback.
+- Corpus: 425 Lean declarations (freeze v10), 636 Python tests.
+- Local gates: self_audit 0/0, ruff clean, 636 tests OK (4 skipped).
+
 ## 2026-12-23 — Q-V17-52 Erdős–Szekeres Theorem Formalization: BLOCKED ⚠️
 
 **Lean file created and kernel-checked, but full theorem proof pending.**

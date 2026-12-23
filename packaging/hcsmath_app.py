@@ -8,6 +8,10 @@ dependencies; the same `make_handler` serves GUI, HTTP JSON-RPC and
 Usage:
   HCSMath.exe [--port 8765] [--no-browser]
   HCSMath.exe --check     # start, GET /health, print result, exit 0/1
+
+If the requested port is already in use, the server automatically falls
+back to an OS-assigned port (port 0) and reports the actual port on stderr.
+Use --port 0 to always let the OS pick a free port.
 """
 from __future__ import annotations
 
@@ -28,7 +32,20 @@ from hcsmath.api import make_handler  # noqa: E402
 
 
 def _start(port: int) -> tuple[ThreadingHTTPServer, threading.Thread]:
-    server = ThreadingHTTPServer(("127.0.0.1", port), make_handler())
+    # Q-V17-32: graceful port fallback — if the requested port is in use,
+    # fall back to port 0 (OS-assigned) and report the actual port.
+    try:
+        server = ThreadingHTTPServer(("127.0.0.1", port), make_handler())
+    except OSError as exc:
+        if port == 0:
+            raise  # port 0 should never fail; surface the real error
+        import sys as _sys
+        print(f"hcsmath: port {port} in use ({exc}); "
+              f"falling back to an OS-assigned port", file=_sys.stderr)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler())
+        actual_port = server.server_address[1]
+        print(f"hcsmath: listening on http://127.0.0.1:{actual_port}",
+              file=_sys.stderr)
     t = threading.Thread(target=server.serve_forever, daemon=True)
     t.start()
     return server, t

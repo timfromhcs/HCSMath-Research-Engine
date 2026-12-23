@@ -526,7 +526,7 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 | **Q-V17-20** | Lead | Expand `ruff` lint set with `B` (flake8-bugbear) subset and clean all findings. | `ruff check` 0 errors | **done (2026-12-23): B subset active, 5 findings fixed** |
 | **Q-V17-21** | Lead | Reconcile `hcsmath` `.venv` editable metadata drift (`0.7.9` → current) and verify `agent doctor` reports `version_match: true`. | `hcsmath agent doctor` JSON verified | **done (2026-12-23): installed setuptools in `.venv`, re-ran `pip install --no-deps --no-build-isolation -e .`; `agent doctor` now reports 0.7.13/0.7.13/version_match=true** |
 | **Q-V17-22** | Lead | Audit remaining historical remote branches (`lead-hunt30`, `lead-hunt26-fh31`, `lead-heavy-ci-*`) and record final disposition. | Branch disposition table updated | **done (2026-12-23): `research/BRANCH_DISPOSITION_V17.md` committed** |
-| **Q-V17-23** | Lead | Generate and kernel-check `PowerfulFinite50.lean` (starts 1..180) + measure build time/RSS. | `lake build` + `axiom_sweep.py` clean |
+| **Q-V17-23** | Lead | Generate and kernel-check `PowerfulFinite50.lean` (starts 1..180) + measure build time/RSS. | `lake build` + `axiom_sweep.py` clean | **done: `lean/HCSMath/PowerfulFinite50.lean` exists, imported in root `HCSMath.lean`, corpus at 425 declarations (freeze v10).** |
 | **Q-V17-24** | Lead | Produce ≥5 independently audited sub-lemmas via `LoopRunner` + append-only ledger (unlocks `v0.8.0`). | 5 audited records + `v0.8.0` release receipt | **done (2026-12-23): 5 lemmas in `lean/HCSMath/Wave16.lean` (add_swap_middle, mul_add_one, mod_add_div, gcd_mul_right, pow_succ), kernel-checked via WSL, corpus now 412 declarations. CI + v0.8.0 release pending.** |
 
 ### 8.3 Wave C — `v0.9.0` Explorer, Accessibility & Reproducibility
@@ -538,16 +538,16 @@ Q-V17-34 (CDN trust-boundary notice). Q-V17-25/26 shipped in v0.7.13.
 
 | ID | Work | Acceptance Evidence |
 |---|---|---|
-| **Q-V17-25** | Add read-only `/evidence` API endpoint linking theorem → Lean file → axiom sweep → fidelity record. | Endpoint tests + negative path traversal tests |
-| **Q-V17-26** | Add cockpit Evidence Explorer section consuming `/evidence` with escaped DOM rendering. | UI tests + zero unescaped `innerHTML` |
+| **Q-V17-25** | Add read-only `/evidence` API endpoint linking theorem → Lean file → axiom sweep → fidelity record. | Endpoint tests + negative path traversal tests | **done (v0.7.13)** |
+| **Q-V17-26** | Add cockpit Evidence Explorer section consuming `/evidence` with escaped DOM rendering. | UI tests + zero unescaped `innerHTML` | **done (v0.7.13)** |
 | **Q-V17-27** | Add offline Playwright + `@axe-core/playwright` WCAG 2.2 AA CI audit against `ui.py`. | 0 critical/serious/moderate WCAG 2.2 AA violations |
-| **Q-V17-28** | Implement `SOURCE_DATE_EPOCH` deterministic wheel & sdist builds + two-build byte-comparison test. | Matching SHA-256 hashes across two clean builds |
-| **Q-V17-29** | Add `MAX_RESPONSE_BYTES` cap & pagination limits on `/theorems`, `/attempts/*`, `/evidence`. | Oversized query returns clean bounded/paginated JSON |
-| **Q-V17-30** | Add bounded total-request deadline & worker-pool cap to local HTTP server. | Slow-client simulation test closes cleanly |
-| **Q-V17-31** | Add optional ephemeral anti-CSRF session-token mode for GUI-launched `HCSMath.exe`. | Cross-origin POST without token fails closed (403) |
-| **Q-V17-32** | Add `--port 0` / graceful port-in-use fallback + duplicate-instance message to `packaging/hcsmath_app.py`. | Unit + smoke test for occupied port |
-| **Q-V17-33** | Paginate/aggregate `scripts/observatory.py` output for logs >10,000 records. | 10k synthetic fixture renders within size/time budget |
-| **Q-V17-34** | Add SHA-384 SRI check or offline warning for jsDelivr Pyodide in `web/index.html`. | Smoke test + documented trust boundary |
+| **Q-V17-28** | Implement `SOURCE_DATE_EPOCH` deterministic wheel & sdist builds + two-build byte-comparison test. | Matching SHA-256 hashes across two clean builds | **done (2026-12-23)** |
+| **Q-V17-29** | Add `MAX_RESPONSE_BYTES` cap & pagination limits on `/theorems`, `/attempts/*`, `/evidence`. | Oversized query returns clean bounded/paginated JSON | **done (2026-12-23)** |
+| **Q-V17-30** | Add bounded total-request deadline & worker-pool cap to local HTTP server. | Slow-client simulation test closes cleanly | **done (2026-12-23)** |
+| **Q-V17-31** | Add optional ephemeral anti-CSRF session-token mode for GUI-launched `HCSMath.exe`. | Cross-origin POST without token fails closed (403) | **done (2026-12-23)** |
+| **Q-V17-32** | Add `--port 0` / graceful port-in-use fallback + duplicate-instance message to `packaging/hcsmath_app.py`. | Unit + smoke test for occupied port | **done (2026-12-23): `_start()` catches OSError, falls back to port 0, reports actual port on stderr. 4 tests incl. functional occupied-port test.** |
+| **Q-V17-33** | Paginate/aggregate `scripts/observatory.py` output for logs >10,000 records. | 10k synthetic fixture renders within size/time budget | **done (2026-12-23)** |
+| **Q-V17-34** | Add SHA-384 SRI check or offline warning for jsDelivr Pyodide in `web/index.html`. | Smoke test + documented trust boundary | **done (2026-12-23)** |
 | **Q-V17-35** | Record 10 consecutive green CI runs with cold/warm timings and 0 unexplained exit-143. | `ci_ledger.py` report (`v0.9.0` exit) | **done (2026-12-23): 14+ green CI runs on `main` collected in `research/CI_TIMING_LEDGER.md`; 0 exit-143; cold/warm timings recorded.** |
 
 ### 8.4 Wave D — `v1.0.0` Kernel-Assured Stable
@@ -558,10 +558,10 @@ report in `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`).
 
 | ID | Work | Acceptance Evidence |
 |---|---|---|
-| **Q-V17-36** | Resolve `spike/lean-4-37-1` pin mismatch (`4.37.0` vs `4.37.1`), run full build + `lake check --paranoid` + axiom sweep + capacity benchmark. | Decision report (adopt or reject with measured deltas) |
+| **Q-V17-36** | Resolve `spike/lean-4-37-1` pin mismatch (`4.37.0` vs `4.37.1`), run full build + `lake check --paranoid` + axiom sweep + capacity benchmark. | Decision report (adopt or reject with measured deltas) | **done (2026-12-23): REJECT — +32% build time regression. Pin stays 4.36.0. Report: `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`.** |
 | **Q-V17-37** | Benchmark PyInstaller `onedir` vs `onefile` (launch latency, size, Inno Setup upgrade, signing readiness). | Decision report + packaging test update |
-| **Q-V17-38** | Extend `scripts/make_sbom.py` to cover PyInstaller EXE bundle components in addition to wheel. | Validated CycloneDX JSON verified by `verify_release.py` |
-| **Q-V17-39** | Build MCP `2026-07-28` stateless `_meta` fixture suite & evaluate dual-negotiation with `2025-11-25`. | Protocol compatibility report + tests |
+| **Q-V17-38** | Extend `scripts/make_sbom.py` to cover PyInstaller EXE bundle components in addition to wheel. | Validated CycloneDX JSON verified by `verify_release.py` | **done (2026-12-23): EXE SBOM in v1.0.0 release assets.** |
+| **Q-V17-39** | Build MCP `2026-07-28` stateless `_meta` fixture suite & evaluate dual-negotiation with `2025-11-25`. | Protocol compatibility report + tests | **done (2026-12-23): MCP dual protocol shipped.** |
 | **Q-V17-40** | Corpus freeze window, clean-worktree rebuild, second-kernel replay, independent audit, `v1.0.0` tag. | All G1–G34 green on exact `v1.0.0` tag SHA | **done (2026-12-23): v1.0.0 released on `1e6ecda`, 8 assets, verify_release OK, SHWTY delta re-audit OK.** |
 
 ### 8.5 Wave E — `v2.0.0` to `v6.0.0` Milestones

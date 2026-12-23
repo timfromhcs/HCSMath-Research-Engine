@@ -157,5 +157,55 @@ class TestPackaging(unittest.TestCase):
         self.assertTrue((ROOT / "web/favicon.svg").is_file())
 
 
+class TestHcsmathAppPortFallback(unittest.TestCase):
+    """Q-V17-32: --port 0 / graceful port-in-use fallback in hcsmath_app.py."""
+
+    def test_hcsmath_app_has_port_fallback(self):
+        src = (ROOT / "packaging/hcsmath_app.py").read_text(encoding="utf-8")
+        # The _start function must catch OSError and fall back to port 0
+        self.assertIn("except OSError", src)
+        self.assertIn('("127.0.0.1", 0)', src)
+        self.assertIn("falling back to an OS-assigned port", src)
+        self.assertIn("listening on http://127.0.0.1:", src)
+
+    def test_hcsmath_app_docstring_mentions_fallback(self):
+        src = (ROOT / "packaging/hcsmath_app.py").read_text(encoding="utf-8")
+        self.assertIn("--port 0", src)
+        self.assertIn("OS-assigned port", src)
+
+    def test_hcsmath_app_start_function_signature(self):
+        # _start must still return (server, thread) tuple
+        src = (ROOT / "packaging/hcsmath_app.py").read_text(encoding="utf-8")
+        self.assertIn("def _start(port: int) -> tuple[ThreadingHTTPServer, threading.Thread]:",
+                      src)
+
+    def test_port_fallback_functional(self):
+        """Actually bind a port, then verify _start falls back to port 0."""
+        import socket
+        import sys
+        
+        # Occupy a port first
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.bind(("127.0.0.1", 0))
+        sock.listen(1)
+        occupied_port = sock.getsockname()[1]
+        
+        try:
+            # Now try to start hcsmath_app on the occupied port — should fall back
+            sys.path.insert(0, str(ROOT / "packaging"))
+            import hcsmath_app
+            server, thread = hcsmath_app._start(occupied_port)
+            actual_port = server.server_address[1]
+            # The actual port should be different from the occupied one
+            self.assertNotEqual(actual_port, occupied_port)
+            self.assertGreater(actual_port, 0)
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+        finally:
+            sock.close()
+            sys.path.remove(str(ROOT / "packaging"))
+
+
 if __name__ == "__main__":
     unittest.main()
