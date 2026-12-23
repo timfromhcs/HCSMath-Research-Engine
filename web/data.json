@@ -30,6 +30,7 @@
     "PowerfulFinite49": 2,
     "PowerfulFinite50": 2,
     "PowerfulPredicateAudit": 6,
+    "SchurS2": 3,
     "Sidon": 7,
     "Wave10": 12,
     "Wave11": 12,
@@ -44,6 +45,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 462,
+  "theorems_total": 465,
   "version": "1.0.0"
 }
