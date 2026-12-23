@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-603%20passing-success" alt="603 test methods">
+  <img src="https://img.shields.io/badge/Tests-605%20passing-success" alt="605 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-412-blueviolet" alt="412 Lean declarations">
 </div>
 
@@ -18,7 +18,7 @@ kernel checks. The Lean kernel and axiom audit establish the exact proposition
 that was checked. Search results, model suggestions and matching statement text
 remain evidence for further review.
 
-**Version** 0.7.15. The corpus contains 412 Lean declarations and 603
+**Version** 0.7.15. The corpus contains 412 Lean declarations and 605
 Python test methods. There are **0 claimed solved** prize problems. Most
 declarations support the engine or prove finite and structural cases.
 See [verified results](VERIFIED_RESULTS.md) for exact statements and

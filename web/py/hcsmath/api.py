@@ -311,8 +311,23 @@ def run_server(host: str = "127.0.0.1", port: int = 8765,
     # Q-V17-30: ThreadingHTTPServer + semaphore-bounded concurrency so a
     # slow client cannot block all other clients (G20 capacity honesty).
     # Q-V17-31: optional anti-CSRF session-token mode for GUI-launched EXE.
+    # OQ-31: port fallback — if the requested port is in use, fall back to
+    # port 0 (OS-assigned) and report the actual port to stderr.
     db = TheoremDB()
-    server = ThreadingHTTPServer((host, port), make_handler(db, csrf_token=csrf_token))
+    try:
+        server = ThreadingHTTPServer(
+            (host, port), make_handler(db, csrf_token=csrf_token))
+    except OSError as exc:
+        if port == 0:
+            raise  # port 0 should never fail; surface the real error
+        import sys as _sys
+        print(f"hcsmath: port {port} in use ({exc}); "
+              f"falling back to an OS-assigned port", file=_sys.stderr)
+        server = ThreadingHTTPServer(
+            (host, 0), make_handler(db, csrf_token=csrf_token))
+        actual_port = server.server_address[1]
+        print(f"hcsmath: listening on http://{host}:{actual_port}",
+              file=_sys.stderr)
     server.daemon_threads = True
     try:
         server.serve_forever()

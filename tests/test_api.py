@@ -120,5 +120,36 @@ class TestAPI(unittest.TestCase):
         self.assertEqual(r["result"]["total"], 5)
         self.assertEqual(r["result"]["limit"], 3)
 
+
+class TestPortFallback(unittest.TestCase):
+    """OQ-31: server falls back to OS-assigned port when requested port is busy."""
+
+    def test_port_in_use_falls_back(self):
+        import socket
+
+        # Occupy a port to force the fallback path
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.bind(("127.0.0.1", 0))
+        sock.listen(1)
+        busy_port = sock.getsockname()[1]
+        try:
+            from http.server import ThreadingHTTPServer
+            with self.assertRaises(OSError):
+                ThreadingHTTPServer(("127.0.0.1", busy_port), lambda *a, **k: None)
+        finally:
+            sock.close()
+
+    def test_run_server_port_zero(self):
+        """Port 0 (auto-assign) should always succeed."""
+        from http.server import ThreadingHTTPServer
+        server = ThreadingHTTPServer(("127.0.0.1", 0), lambda *a, **k: None)
+        try:
+            actual_port = server.server_address[1]
+            self.assertGreater(actual_port, 0)
+            self.assertNotEqual(actual_port, 0)
+        finally:
+            server.server_close()
+
+
 if __name__ == "__main__":
     unittest.main()

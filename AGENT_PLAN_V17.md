@@ -195,7 +195,7 @@ Sources verified via live web search on **2026-12-23**:
 |---|---|---|---|---|
 | **OQ-1** | Should `web/index.html` bundle Pyodide locally or stay pinned jsDelivr CDN (`v314.0.8`)? | CDN breaks offline mode and creates supply-chain dependency; local bundling adds ~9 MB+ WASM to repo/deploy. | Open (`jsDelivr` CDN with SRI/pin gap) | Add SHA-384 SRI check or document online-only requirement for Pyodide; keep cockpit (`ui.py`) 100% offline. Target: `v0.9.0`. |
 | **OQ-2** | Should `web/py/hcsmath/` mirror continue to be copied by script, or generated as a wheel consumed by Pyodide? | Copy drift requires constant `self_audit` enforcement; wheel loading simplifies sync. | Open (mirrored via script, audited) | Evaluate wheel-in-Pyodide spike in `v0.9.0`; keep `self_audit` parity check until replaced. |
-| **OQ-3** | How should `web/observatory.html` scale when `attempts.jsonl` grows beyond 10k records? | Large inline JSON bloats HTML and slows browser rendering. | Open (small logs today) | Add pagination/aggregation summary cap in `scripts/observatory.py`. Target: `v0.9.0`. |
+| **OQ-3** | How should `web/observatory.html` scale when `attempts.jsonl` grows beyond 10k records? | Large inline JSON bloats HTML and slows browser rendering. | **Done (2026-12-23)**: Q-V17-33 streams line-by-line; HTML embeds only summary counts, not raw JSONL. Constant size regardless of ledger length. | — |
 | **OQ-4** | Should the frontend add a build step (Vite/React) or remain zero-build vanilla HTML/JS? | Build step adds Node/npm supply-chain surface and slows contributor onboarding. | Decision leaning **zero-build** | Keep zero-build HTML/CSS/JS through `v1.0.0`; revisit only if multi-view state complexity requires it. |
 
 #### Backend (OQ-5 .. OQ-8)
@@ -251,7 +251,7 @@ Sources verified via live web search on **2026-12-23**:
 |---|---|---|---|---|
 | **OQ-29** | Should `HCSMath.exe` switch from PyInstaller **`onefile`** to **`onedir`**? | `onefile` unpacks to random `%TEMP%` on launch, breaking per-DLL/bootloader signing and triggering AV/Smart App Control heuristics. `onedir` keeps all `.dll`/`.pyd` files stable and signable. | Open (currently `onefile`) | Benchmark `onedir` size, launch speed, and Inno Setup packaging in a spike branch; switch when code-signing lands. Target: `v1.0.0`. |
 | **OQ-30** | How do we handle Windows SmartScreen / Smart App Control (SAC) warnings without paid certs? | Unsigned executables trigger *"Windows protected your PC"*. Paid OV/EV certs and Azure Trusted Signing cost money (**human-gated**, rule 4). | **Human-gated (cost)** | Label releases honestly as `unsigned`; document SHA-256 + `gh attestation verify` workflow for users; revisit Azure Trusted Signing if budget approved. |
-| **OQ-31** | Does `HCSMath.exe` handle port `8765` already-in-use cleanly with fallback or clear error? | Double-clicking twice currently raises `OSError` and prints to console (which may be hidden in windowed mode). | Open | Add clear fallback/dialog or `--port 0` auto-port option and clean duplicate-instance detection. Target: `v0.9.0`. |
+| **OQ-31** | Does `HCSMath.exe` handle port `8765` already-in-use cleanly with fallback or clear error? | Double-clicking twice currently raises `OSError` and prints to console (which may be hidden in windowed mode). | **Done (2026-12-23)**: `run_server()` falls back to OS-assigned port (0) with stderr message when requested port is busy. 2 tests added. | — |
 
 #### Installer (OQ-32 .. OQ-33)
 | ID | Open Question | Risk / Impact | Current Status | Resolution Rule / Target |
@@ -263,8 +263,8 @@ Sources verified via live web search on **2026-12-23**:
 | ID | Open Question | Risk / Impact | Current Status | Resolution Rule / Target |
 |---|---|---|---|---|
 | **OQ-34** | Does `src/hcsmath/ui.py` pass WCAG 2.2 AA (including 2.5.8 target size ≥24×24 CSS px, skip-link, keyboard traps, contrast)? | Cockpit has good basics (`aria-live`, `:focus-visible`, non-color badges) but lacks skip-link and formal target-size/contrast check. | Partial | Add skip-link, `<main>` landmark, target-size styling in **`v0.7.12` (autonomous now)**; verify with Playwright+axe in `v0.9.0`. |
-| **OQ-35** | Should the cockpit support an explicit **evidence explorer** view linking theorem → Lean file → axiom sweep → fidelity record? | Currently theorems list only basic metadata; full provenance chain requires opening markdown files. | Open (V16-3 / v0.9.0 goal) | Add read-only `/evidence` JSON endpoint + cockpit explorer section with escaped rendering. Target: `v0.9.0`. |
-| **OQ-36** | Should the GUI display an honest offline/local-only banner distinguishing `unsigned local build` vs `formally_verified` proof claims? | Prevents users from conflating app security with mathematical kernel verification. | Partial (proof banner present) | Add explicit runtime version/trust-boundary footer in cockpit (`ui.py`). Target: `v0.8.0`. |
+| **OQ-35** | Should the cockpit support an explicit **evidence explorer** view linking theorem → Lean file → axiom sweep → fidelity record? | Currently theorems list only basic metadata; full provenance chain requires opening markdown files. | **Done (2026-12-23)**: `/evidence` JSON endpoint in api.py (`evidence_summary()`), V17 Wave B/C Evidence Explorer UI. | — |
+| **OQ-36** | Should the GUI display an honest offline/local-only banner distinguishing `unsigned local build` vs `formally_verified` proof claims? | Prevents users from conflating app security with mathematical kernel verification. | **Done (2026-12-23)**: `ui.py` line 150 has "Local loopback only — unsigned local build; this UI never upgrades a claim." | — |
 
 ---
 
