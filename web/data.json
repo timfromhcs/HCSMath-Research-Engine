@@ -9,6 +9,7 @@
     "CollatzPrefix": 3,
     "Erdos1004": 13,
     "Erdos137": 44,
+    "Erdos137General": 5,
     "Erdos373": 12,
     "Erdos406": 55,
     "Erdos406B": 8,
@@ -42,6 +43,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 446,
+  "theorems_total": 451,
   "version": "1.0.0"
 }

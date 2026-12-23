@@ -1,8 +1,6 @@
-# Frozen corpus inventory v12 2026-12-23 (446 declarations).
-# Regenerated 2026-12-23 by Lead V17:
-# Excludes 2 private theorems from SHWTY 2 P01 proof
-# (private theorems cannot be #print axioms from outside module).
-# Format: file:namespace-qualified-name:sha256(statement, comments blanked only).
+# Frozen corpus inventory v13 2026-12-23 (451 declarations).
+# Adds SHWTY 2 P02 Erdos #137 general obstruction lemmas (+5).
+# Format: file:namespace-qualified-name:sha256.
 
 AmGm.lean:HCSMath.add_sq_le_one_add_sq_mul:86d668ed8ef62b9162f274261c10c02647c58f224688474bba1ff0fba84b81ec
 AmGm.lean:HCSMath.arith_le_quadratic_mean_two:0e660ed3a78219afd260c31e2ad0063baac07ed8905e4ed732ab13e594c48e87
@@ -110,6 +108,11 @@ Erdos137.lean:HCSMath.isPowerfulFast_four:48523b28fb43d4aa669dd94fe394f7f0df5911
 Erdos137.lean:HCSMath.isPowerfulFast_nine:9f960314e567befbdb266d25a3fbd8f8cbfd5a32bc9b66eb94bc73acbf45698e
 Erdos137.lean:HCSMath.isPowerfulFast_one:f4258720c0792c34a9838d72c5f2655d8e86c1a2e31697e936281c3f8346d856
 Erdos137.lean:HCSMath.isPowerfulFast_zero:7a16971c3d2fa099c2770bd3586e7b8eabe94fd98678315e62414b3a11a4a9e4
+Erdos137General.lean:HCSMath.Erdos137General.not_powerful_block_of_prime_term:80e9cabb2d770ae03f1e248ad19a343cd035572683a102db3d8940474d9c70d6
+Erdos137General.lean:HCSMath.Erdos137General.not_powerful_block_of_simple_prime:b71399996e3abfb6fafad1b230e4808408a2a85b050385e3c1564e0ca0188648
+Erdos137General.lean:HCSMath.Erdos137General.not_powerful_of_prime_dvd_not_sq:a2723f3858263873fd7963f8b5546f3aac48c4550c67fc75afca77efb6fa7d62
+Erdos137General.lean:HCSMath.Erdos137General.powerful_eight_mul_nine:927a477d10cae64ba8d5e99bead06403ca2a4ada1a0e6039a8ca1b267fc083ab
+Erdos137General.lean:HCSMath.Erdos137General.prime_gt_length_dvd_unique:f25a5f654f4ffa4852f3d4b47ea204518024848158ded6775dbcb59bb0482718
 Erdos373.lean:HCSMath.dvd_fact373_of_le:dfd95e729871d4537a21453d6c99d3083eca77145627a39c85da76aed967d00d
 Erdos373.lean:HCSMath.erdos373_example_10:089525b054e3748981731f39ac0cf66ddd25380570afaaf9d471398d9f98d2dd
 Erdos373.lean:HCSMath.erdos373_example_10_three_factor:cfd3f834d5b1d2f46dab73257fa4caa9920e13a2bac20dc4486a56a59001255a
