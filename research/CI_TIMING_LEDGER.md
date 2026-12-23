@@ -171,3 +171,25 @@ Operational rule (added to the release playbook):
 - Two consecutive identical failures block the release train.
 - A timing regression > 30% for a job triggers a capacity review.
 - Nothing is released on a cancelled or skipped run.
+| Run | Workflow | Commit | Status | Duration | Failing jobs |
+|---|---|---|---|---|---|
+| 51378458053 | Packaging artifacts only, no publish | `73938b1` | pending/- | 0m01s |  |
+| 51378457813 | CI | `73938b1` | pending/- | 0m01s |  |
+| 51378414364 | Packaging artifacts only, no publish | `c984a02` | in_progress/- | 0m16s |  |
+| 51378414352 | CI | `c984a02` | in_progress/- | 0m09s |  |
+| 51372726976 | Auto Release | `2243330` | completed/success | 2m09s |  |
+| 51369857581 | Packaging artifacts only, no publish | `838ae69` | completed/success | 12m41s |  |
+| 51369857528 | CI | `838ae69` | completed/success | 17m12s |  |
+| 51369850819 | CI | `3596878` | completed/success | 15m12s |  |
+| 51369850686 | Packaging artifacts only, no publish | `3596878` | completed/success | 15m58s |  |
+| 51369678969 | github_actions in / for actions/cache/restore - Update #1817744652 | `2243330` | completed/success | 0m40s |  |
+| 51369678923 | github_actions in / for actions/cache - Update #1817744657 | `2243330` | completed/success | 0m42s |  |
+| 51369370652 | CI | `2243330` | completed/success | 15m24s |  |
+| 51369370407 | Packaging artifacts only, no publish | `2243330` | completed/success | 15m12s |  |
+| 51359735897 | Packaging artifacts only, no publish | `6567f93` | completed/success | 2m12s |  |
+| 51359729910 | CI | `6567f93` | completed/success | 30m22s |  |
+| 51358995704 | Packaging artifacts only, no publish | `60e3c49` | completed/success | 2m41s |  |
+| 51358989921 | CI | `60e3c49` | completed/success | 17m22s |  |
+| 51345997026 | Packaging artifacts only, no publish | `38456f1` | completed/success | 6m42s |  |
+| 51345992344 | CI | `38456f1` | completed/success | 23m46s |  |
+| 51345522418 | Packaging artifacts only, no publish | `8a2ee26` | completed/cancelled | 2m26s |  |

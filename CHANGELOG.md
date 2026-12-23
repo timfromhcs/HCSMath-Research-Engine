@@ -8,6 +8,18 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v0.7.15 - 2026-12-23
+
+- **Q-V17-24**: Add `lean/HCSMath/Wave16.lean` with 5 new kernel-checked
+  lemmas (`add_swap_middle`, `mul_add_one`, `mod_add_div`, `gcd_mul_right`,
+  `pow_succ`). Corpus grows from 407 to **412 declarations**. Full corpus
+  build + axiom sweep verified via WSL Ubuntu (Windows Mathlib cache was
+  the blocker). See `research/Q-V17-24_wsl_receipt.md`.
+- **Q-V17-36**: Lean 4.37.1 evaluation complete — decision: **REJECT**.
+  4.37.1 is +32% slower at build time despite -30% RSS. Pin remains
+  `leanprover/lean4:v4.36.0`. See
+  `research/LEAN_4_37_1_EVALUATION_2026-12-23.md`.
+
 ## v0.7.14 - 2026-12-23
 
 - **Q-V17-15**: Modularize `api.py` — tool handlers/registry extracted to
