@@ -1,6 +1,6 @@
 # Frozen corpus inventory v9 2026-12-23 (416 declarations).
 # Regenerated 2026-12-23 by Lead V17 (explicit G9 re-hash, Q-V17-44):
-# Adds BenchmarkC1 Category C refutation (4 declarations).
+# Uses canonical PowerfulByPrimes predicate (4 declarations).
 # Erdos406 chain (Erdos406, Erdos406B..F) and erdos137_k47_le_180.
 # Format: file:namespace-qualified-name:sha256(statement, comments blanked only).
 # Terminator: first depth-0 := before next theorem (auditor A9).
@@ -51,8 +51,8 @@ BealBounds.lean:HCSMath.beal_example_2_2_2:cde955d46f63c4af9beb86a7d38d41e08eae5
 BealBounds.lean:HCSMath.beal_no_coprime_le_10:3d668d29c14e3419d4a23538938e9547745e5657c7a9371335f77d55d2ff26ea
 BenchmarkC1.lean:HCSMath.benchmarkC1_counterexample_val:ac716a1c2f437a350d9728086f0b09b39e3a4d6114778a361a2e9d16992a5b80
 BenchmarkC1.lean:HCSMath.benchmarkC1_343_eq_7_cubed:da96c8e2d4035f34386194446b7f1b76ebbf31d8bbfeb816b567b028fdb7e588
-BenchmarkC1.lean:HCSMath.benchmarkC1_343_powerful:00c1b513cb08090e584f42334f4a799976f4f3ad36f8f3c1eb759f7cef523872
-BenchmarkC1.lean:HCSMath.benchmarkC1_refutation:98bb2567584c4a6dc7c050289a6008c8ba8e8f299d9c90115d0c99b7e5ba7fe1
+BenchmarkC1.lean:HCSMath.benchmarkC1_343_powerful:712483c1220327f1e249c720bfe113c0796eeb050362d32e39a5d0841a5ac595
+BenchmarkC1.lean:HCSMath.benchmarkC1_refutation:95f800c4206a907a7d742b2530d40c223f4c004a0c1c9faf42ddb37d2d2e4909
 CollatzPrefix.lean:HCSMath.Collatz.halfStep_shift:001ae076d9157a213ccd39202b99478bc12675e097a2738047884e39163f561c
 CollatzPrefix.lean:HCSMath.Collatz.parityPrefix_shift:d6cddf05394c0c440899987b603e4d579169b23b9d8fe38955e3ffbc874822d7
 CollatzPrefix.lean:HCSMath.Collatz.parity_next_can_differ:601f7aacb8d8cc0fd375c19987d7a9318239db93289ac2417a0c72c200ff6d4f

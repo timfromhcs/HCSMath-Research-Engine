@@ -25,15 +25,15 @@ Die Konjektur wurde autonom formuliert, um die Refutations-Pipeline zu testen.
 ## Lean-Formalisierung
 
 Datei: `lean/HCSMath/BenchmarkC1.lean`
-SHA-256: `54f5e756ee84c8029effaa7a7cba9a60397fb4394fd0baa3ab43c9fec484ce1e`
+SHA-256: `c8f11fb457d8fee7ab01cfc6634d8a209a40b946e2b1007e924d6b1658de0e46`
 
 Deklarationen:
 | Declaration | Exakte Proposition | Axiome |
 |---|---|---|
 | `benchmarkC1_counterexample_val` | `18 * 18 + 18 + 1 = 343` | keine |
 | `benchmarkC1_343_eq_7_cubed` | `343 = 7 * 7 * 7` | keine |
-| `benchmarkC1_343_powerful` | `benchmarkC1IsPowerful 343 = true` | keine |
-| `benchmarkC1_refutation` | `¬ (∀ n, 1 ≤ n → benchmarkC1IsPowerful (n*n + n + 1) = false)` | `[propext, Quot.sound]` |
+| `benchmarkC1_343_powerful` | `PowerfulByPrimes 343` | `[propext, Classical.choice, Quot.sound]` |
+| `benchmarkC1_refutation` | `¬ (∀ n, 1 ≤ n → ¬ PowerfulByPrimes (n*n + n + 1))` | `[propext, Classical.choice, Quot.sound]` |
 
 ## Befehle und Exit-Codes (WSL Ubuntu)
 
@@ -48,8 +48,8 @@ Exit code: 0
 Axiom-Audit (aus Build-Output):
 - `benchmarkC1_counterexample_val`: keine Axiome
 - `benchmarkC1_343_eq_7_cubed`: keine Axiome
-- `benchmarkC1_343_powerful`: keine Axiome
-- `benchmarkC1_refutation`: `[propext, Quot.sound]` (allowlisted)
+- `benchmarkC1_343_powerful`: `[propext, Classical.choice, Quot.sound]` (allowlisted)
+- `benchmarkC1_refutation`: `[propext, Classical.choice, Quot.sound]` (allowlisted)
 
 **Kein `sorry`/`admit`** in der Datei. `native_decide` nicht verwendet (nur `decide`).
 
@@ -59,7 +59,7 @@ Axiom-Audit (aus Build-Output):
 $ /c/Users/hcsme/bin/python -c "..."
 n=18: n^2+n+1 = 343
   Factorization: 7^3
-  benchmarkC1IsPowerful(343) = True
+  PowerfulByPrimes(343) = True
 All counterexamples for n <= 1000:
   n=18: 343 = 7^3
 Total: 1
