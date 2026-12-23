@@ -17,7 +17,8 @@ and repl_adapter.py use 4 GiB RAM cap. 12 new tests (9 passed, 3 POSIX-skipped).
 Total: 599 passed + 4 skipped = 603 tests. ruff clean, self_audit 0/0.
 
 **Remaining for v1.0.0:**
-- G3: SHWTY audit report PGP signature (needs SHWTY private key in keyring)
+- G3: SHWTY re-audit als unabhängige Session — PGP-Signatur NICHT erforderlich
+  (decided by TimFromHCS 2026-12-23: Session-Unabhängigkeit + git-Report genügt)
 - G4: green CI on exact v1.0.0 release SHA
 - VERSION bump to 1.0.0, tag, auto-release
 
