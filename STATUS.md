@@ -1,5 +1,19 @@
 # STATUS.md
 
+## 2026-12-23 — Q-V17-51 Select published result for v4.0.0: DONE ✅
+
+**Published result selected for v4.0.0 formalization (Phase VII).**
+
+- **Selected:** Erdős–Szekeres theorem on monotone subsequences.
+- **Primary source:** P. Erdős, G. Szekeres, "A combinatorial problem in
+  geometry", Compositio Mathematica 2 (1935), 463–470.
+  https://www.numdam.org/item/CM_1935__2__463_0/ (checked 2026-12-23).
+- **License:** public domain. **Attribution:** Erdős & Szekeres, 1935.
+- **Record:** `research/Q-V17-51_statement_record.md` — G2, G24, G26
+  fields complete (selection phase).
+- **Status:** selection done. Formalization is Q-V17-52 (next).
+  No Lean code written yet. No novelty claimed. No push/tag/release.
+
 ## 2026-12-23 — Q-V17-44 Category C Benchmark Target: G3 AUDIT PASS ✅
 
 **Category C refutation fully verified with independent audit.**

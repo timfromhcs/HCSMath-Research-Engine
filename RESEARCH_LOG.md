@@ -5,6 +5,31 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — Q-V17-51 Select published result for v4.0.0
+
+- Role: Lead (coordinator/selection). Task: select ONE published
+  mathematical result for v4.0.0 formalization (Phase VII "Proof Factory").
+- Selected: **Erdős–Szekeres theorem on monotone subsequences**.
+  Statement: For any positive integers r, s, every sequence of distinct
+  real numbers of length ≥ (r−1)(s−1)+1 contains a strictly increasing
+  subsequence of length r or a strictly decreasing subsequence of length s.
+- Primary source: P. Erdős, G. Szekeres, "A combinatorial problem in
+  geometry", Compositio Mathematica 2 (1935), 463–470.
+  URL: https://www.numdam.org/item/CM_1935__2__463_0/ (also EUDML
+  https://eudml.org/doc/88611). Date checked: 2026-12-23.
+- License: public domain (1935, >90 years old). Mathematical statements
+  are not copyrightable.
+- Cross-checks: Wikipedia + Wolfram MathWorld (both checked 2026-12-23)
+  confirm the statement. Numdam full-text fetch was rate-limited (HTTP 429)
+  in this session; primary source recorded as authoritative reference.
+- Record: `research/Q-V17-51_statement_record.md` with G2 (statement
+  fidelity), G24 (formalization fidelity — selection phase), G26
+  (attribution) fields complete.
+- Status: **selection done**. No Lean formalization yet (Q-V17-52).
+  Prior-art / Mathlib duplication check: `unverified` until Q-V17-52.
+  No novelty claimed. No push/tag/release (G7).
+- Next: Q-V17-52 — full Lean 4 formalization with proof-step mapping.
+
 ## 2026-12-23 — Q-V17-44 Category C Benchmark Target
 
 - Role: Lead (formalizer/builder). Category C (Finite-in-Disguise Refutation).
