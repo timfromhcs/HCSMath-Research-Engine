@@ -199,6 +199,14 @@ jobs:
           echo "== default target (must be a no-op if the list above is complete)"
           lake build
           echo "== free after build:"; free -m | sed -n '2p'
+      - name: Verify root olean exists (needed by axiom sweep)
+        working-directory: lean
+        run: |
+          lake build HCSMath
+          test -f .lake/build/lib/lean/HCSMath.olean || {
+            echo "::error::HCSMath.olean missing after lake build HCSMath";
+            exit 1;
+          }
       - name: Axiom audit (core theorems)
         working-directory: lean
         run: lake env lean HCSMath/AxiomAudit.lean
