@@ -16,6 +16,7 @@
     "Erdos406D": 6,
     "Erdos406E": 5,
     "Erdos406F": 2,
+    "ErdosSzekeres": 9,
     "GreenAdditive": 7,
     "Imo2010P4Bridge": 19,
     "Imo2010P4Complex": 9,
@@ -41,6 +42,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 416,
+  "theorems_total": 425,
   "version": "1.0.0"
 }

@@ -1,5 +1,22 @@
 # STATUS.md
 
+## 2026-12-23 — Q-V17-52 Erdős–Szekeres Theorem Formalization: BLOCKED ⚠️
+
+**Lean file created and kernel-checked, but full theorem proof pending.**
+
+- **Mathlib duplicate check:** FOUND — `Theorems100.erdos_szekeres` already exists
+  in Mathlib v4.36.0 (`Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean`)
+- **Lean file:** `lean/HCSMath/ErdosSzekeres.lean` — definitions (`StrictlyIncreasing`,
+  `StrictlyDecreasing`, `listLength`) and statement (`erdos_szekeres_list_statement`)
+  kernel-checked via WSL Ubuntu, Lean 4.36.0, `lean` exit 0. No `sorry`/`admit`.
+- **Proof status:** Full Erdős–Szekeres proof NOT complete. Logged in
+  `FAILED_APPROACHES.md`. Two viable approaches: derive from Mathlib Finset version,
+  or complete independent pigeonhole proof.
+- **Status:** `blocked` — statement recorded as `def`, not `theorem`.
+  No novelty claimed (formalization of known result, Category B).
+- **Receipt:** `research/Q-V17-52_receipt.md`
+- No push/tag/release (G7).
+
 ## 2026-12-23 — Q-V17-51 Select published result for v4.0.0: DONE ✅
 
 **Published result selected for v4.0.0 formalization (Phase VII).**

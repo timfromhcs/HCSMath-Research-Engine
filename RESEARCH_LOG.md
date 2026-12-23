@@ -5,6 +5,35 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — Q-V17-52 Erdős–Szekeres Theorem Formalization
+
+- Role: Lead (formalizer/builder). Task: Complete Lean 4 formalization of the
+  Erdős–Szekeres theorem on monotone subsequences (List-based formulation).
+- Statement record read: `research/Q-V17-51_statement_record.md`.
+- **Mathlib duplicate check: FOUND**. Mathlib v4.36.0 already contains
+  `Theorems100.erdos_szekeres` in
+  `Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean`.
+  Mathlib formulation: given `r*s < Fintype.card α` and injective `f : α → β`,
+  there exists `t : Finset α` with `r < #t ∧ StrictMonoOn f t` OR
+  `s < #t ∧ StrictAntiOn f t`. This is equivalent to the Q-V17-51 statement
+  (with r'=r-1, s'=s-1).
+- Lean file created: `lean/HCSMath/ErdosSzekeres.lean` with:
+  - `StrictlyIncreasing` / `StrictlyDecreasing` predicates for `List α`
+  - `listLength` (equals `List.length`)
+  - Helper lemmas (nil, singleton, head_lt, tail)
+  - `erdos_szekeres_list_statement` as a `def` (statement only, NOT a `theorem`)
+  - No `sorry`/`admit`, no Mathlib imports (core Lean only).
+- Kernel check via WSL Ubuntu: `lean HCSMath/ErdosSzekeres.lean` → **exit 0**,
+  Lean 4.36.0. Only warnings: unused variables in the `def` (expected).
+- **Proof attempt: FAILED** — logged in `FAILED_APPROACHES.md`. The full
+  pigeonhole-principle proof for lists is non-trivial. Two viable approaches
+  identified: (a) derive from Mathlib's Finset-based theorem, (b) independent
+  pigeonhole proof.
+- Status: `blocked` — definitions and statement kernel-checked, full theorem
+  proof pending. No novelty claimed (formalization of known result, Category B).
+- Receipt: `research/Q-V17-52_receipt.md`.
+- No push/tag/release (G7).
+
 ## 2026-12-23 — Q-V17-51 Select published result for v4.0.0
 
 - Role: Lead (coordinator/selection). Task: select ONE published

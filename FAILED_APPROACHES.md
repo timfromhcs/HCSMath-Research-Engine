@@ -6,6 +6,36 @@ This file is for HCSMath approaches only.
 
 ## Entries
 
+### 2026-12-23 — Q-V17-52 Erdős–Szekeres full proof attempt
+
+- Target: Q-V17-52 — Complete Lean 4 formalization of the Erdős–Szekeres theorem
+  (List-based formulation matching Q-V17-51 statement record)
+- Approach: Attempted to state and prove the full Erdős–Szekeres theorem for
+  `List α` with `[LT α] [DecidableEq α]`, using the pigeonhole principle:
+  for each element, track (longest increasing subseq ending here, longest
+  decreasing subseq ending here). If neither reaches r or s, there are at most
+  (r-1)(s-1) distinct pairs but (r-1)(s-1)+1 elements, contradiction.
+- Evidence:
+  - Mathlib duplicate check FOUND: `Theorems100.erdos_szekeres` already exists in
+    `Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean` (Mathlib v4.36.0)
+  - The Mathlib proof uses `Finset`/`Fintype`/`StrictMonoOn`/`StrictAntiOn`,
+    which is a different style from the List-based approach
+  - Attempted to write definitions (`StrictlyIncreasing`, `StrictlyDecreasing`,
+    `listLength`) and the theorem statement as a `def` (not `theorem`) to avoid
+    `sorry` in the file
+  - File compiles successfully with `lean HCSMath/ErdosSzekeres.lean` (exit 0)
+- Failure mode: The full proof of the Erdős–Szekeres theorem is non-trivial and
+  requires either:
+  1. A complete pigeonhole-principle proof adapted for lists (significant effort)
+  2. Derivation from the existing Mathlib `Theorems100.erdos_szekeres` via
+     List ↔ Finset conversion (also non-trivial)
+  Neither was completed in this slice.
+- Cost: ~30 minutes (Mathlib duplicate check, Lean file authoring, WSL build attempts)
+- Retry condition: Either (a) derive the List version from Mathlib's Finset version,
+  or (b) complete an independent pigeonhole proof. Both require substantial Lean work.
+- Status: `blocked` — statement recorded as `def`, definitions and helper lemmas
+  kernel-checked, full theorem proof pending.
+
 ### 2026-12-23 — Q-V17-44 BenchmarkC1 initial proof attempt
 
 - Target: Q-V17-44 Category C benchmark — refutation of "∀ n ≥ 1, n²+n+1 is not powerful"

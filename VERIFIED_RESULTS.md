@@ -1,5 +1,35 @@
 # VERIFIED_RESULTS.md
 
+## Q-V17-52 Erdős–Szekeres definitions (kernel-checked, 2026-12-23)
+
+`HCSMath.ErdosSzekeres` in `lean/HCSMath/ErdosSzekeres.lean` kernel-checks
+foundational definitions for the Erdős–Szekeres theorem on monotone
+subsequences. The full theorem is NOT proved (see FAILED_APPROACHES.md).
+
+| Declaration | Exact proposition | Status |
+|---|---|---|
+| `StrictlyIncreasing` | `List α → Prop` (strictly increasing predicate) | defined, kernel-checked |
+| `StrictlyDecreasing` | `List α → Prop` (strictly decreasing predicate) | defined, kernel-checked |
+| `listLength` | `List α → Nat` (equals `List.length`) | defined, kernel-checked |
+| `listLength_eq_length` | `∀ l, listLength l = l.length` | proved, kernel-checked |
+| `strictlyIncreasing_nil` | `StrictlyIncreasing []` | proved, kernel-checked |
+| `strictlyDecreasing_nil` | `StrictlyDecreasing []` | proved, kernel-checked |
+| `strictlyIncreasing_singleton` | `∀ a, StrictlyIncreasing [a]` | proved, kernel-checked |
+| `strictlyDecreasing_singleton` | `∀ a, StrictlyDecreasing [a]` | proved, kernel-checked |
+| `strictlyIncreasing_head_lt` | `StrictlyIncreasing (a::b::l) → a < b` | proved, kernel-checked |
+| `strictlyDecreasing_head_lt` | `StrictlyDecreasing (a::b::l) → b < a` | proved, kernel-checked |
+| `strictlyIncreasing_tail` | `StrictlyIncreasing (a::l) → StrictlyIncreasing l` | proved, kernel-checked |
+| `strictlyDecreasing_tail` | `StrictlyDecreasing (a::l) → StrictlyDecreasing l` | proved, kernel-checked |
+| `erdos_szekeres_list_statement` | Statement of Erdős–Szekeres (as `def`, NOT a `theorem`) | statement only, NOT proved |
+
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lean HCSMath/ErdosSzekeres.lean` exit 0.
+- No `sorry`/`admit`, no Mathlib imports (core Lean only).
+- **Mathlib duplicate**: `Theorems100.erdos_szekeres` already exists in Mathlib
+  (`Archive/Wiedijk100Theorems/AscendingDescendingSequences.lean`).
+- Full Erdős–Szekeres theorem proof: **BLOCKED** (see FAILED_APPROACHES.md).
+- Receipt: `research/Q-V17-52_receipt.md`.
+- No novelty claimed — formalization of a known published result (Category B).
+
 ## Q-V17-44 Category C Benchmark — Refutation of "n²+n+1 never powerful" (2026-12-23)
 
 `HCSMath.BenchmarkC1` in `lean/HCSMath/BenchmarkC1.lean` kernel-checks the
