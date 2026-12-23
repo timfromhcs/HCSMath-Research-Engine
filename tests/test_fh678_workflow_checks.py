@@ -77,5 +77,24 @@ class UsesPinning(unittest.TestCase):
         self.assertEqual([], refs)
 
 
+class SourceDateEpoch(unittest.TestCase):
+    """Q-V17-28 / G17: build workflows must set SOURCE_DATE_EPOCH for
+    reproducible wheel/sdist builds (matching SHA-256 across clean builds)."""
+
+    def test_packaging_yml_sets_source_date_epoch(self) -> None:
+        text = (ROOT / ".github" / "workflows" / "packaging.yml").read_text(encoding="utf-8")
+        self.assertIn("SOURCE_DATE_EPOCH", text)
+        self.assertIn("git log -1 --format=%ct", text)
+
+    def test_auto_release_yml_sets_source_date_epoch(self) -> None:
+        text = (ROOT / ".github" / "workflows" / "auto-release.yml").read_text(encoding="utf-8")
+        self.assertIn("SOURCE_DATE_EPOCH", text)
+        self.assertIn("git log -1 --format=%ct", text)
+
+    def test_build_packaging_ps1_sets_source_date_epoch(self) -> None:
+        text = (ROOT / "scripts" / "build_packaging.ps1").read_text(encoding="utf-8")
+        self.assertIn("SOURCE_DATE_EPOCH", text)
+
+
 if __name__ == "__main__":
     unittest.main()

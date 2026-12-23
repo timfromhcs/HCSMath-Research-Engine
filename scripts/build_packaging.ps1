@@ -3,6 +3,9 @@
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 
+# Q-V17-28 / G17: deterministic epoch from HEAD commit for reproducible wheels.
+$env:SOURCE_DATE_EPOCH = & git log -1 --format=%ct
+
 Write-Host "== Wheel =="
 python -m build --wheel --outdir dist-test .
 if ($LASTEXITCODE -ne 0) { throw "wheel build failed" }

@@ -35,6 +35,11 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
+      - name: Set SOURCE_DATE_EPOCH for reproducible builds (Q-V17-28 / G17)
+        run: |
+          # Derive a deterministic epoch from the exact commit so that
+          # building the same commit twice yields byte-identical wheels/sdists.
+          echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
       - name: Build wheel and sdist
         run: |
           # F-H207: bounded build-tool version instead of a floating install.
