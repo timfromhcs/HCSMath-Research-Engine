@@ -3,9 +3,27 @@ import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 from hcsmath.ast_nodes import proposition_hash, to_dict
-from hcsmath.db import DatabaseClosedError, Status, TheoremDB
+from hcsmath.db import (
+    DatabaseClosedError, Status, TheoremDB, TransactionRecoveryError,
+)
 from hcsmath.translator import parse_natural_language
+
+
+class _FailingExecute:
+    def __init__(self, conn, needles):
+        self._conn = conn
+        self.needles = (needles,) if isinstance(needles, str) else tuple(needles)
+
+    def __getattr__(self, name):
+        return getattr(self._conn, name)
+
+    def execute(self, sql, *args):
+        if any(needle in sql for needle in self.needles):
+            raise RuntimeError(f"injected {sql}")
+        return self._conn.execute(sql, *args)
+
 
 class TestDB(unittest.TestCase):
     def setUp(self):
@@ -169,6 +187,61 @@ class TestDB(unittest.TestCase):
                     with TheoremDB(file_db_path) as reopened:
                         self.assertEqual([r.title for r in reopened.list()],
                                          ["imported"])
+
+
+    def test_import_jsonl_cleanup_preserves_original_error(self):
+        imported = self._record(title="imported")
+        bad = self._record(
+            title="bad", status=Status.FORMALLY_VERIFIED.value,
+            lean_kernel_checked=True, proposition_hash="0" * 64,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "cleanup.jsonl"
+            path.write_text(
+                json.dumps(imported) + "\n" + json.dumps(bad) + "\n",
+                encoding="utf-8",
+            )
+            for needle in ("ROLLBACK TO SAVEPOINT", "RELEASE SAVEPOINT"):
+                with self.subTest(cleanup=needle):
+                    self.db.conn.rollback()
+                    proxy = _FailingExecute(self.db.conn, needle)
+                    with patch.object(self.db, "conn", proxy):
+                        with self.assertRaises(ValueError) as caught:
+                            self.db.import_jsonl(path)
+                    self.assertIn("formally_verified", str(caught.exception))
+                    notes = "\n".join(getattr(caught.exception, "__notes__", []))
+                    self.assertIn("savepoint", notes)
+                    self.assertIn("injected", notes)
+                    # Cleanup failure blocks later public writes until explicit
+                    # recovery; recovery then removes any partial import.
+                    with self.assertRaises(TransactionRecoveryError):
+                        self.db.add("blocked", self.ast)
+                    self.db.recover_transaction()
+                    self.assertEqual(self.db.list(), [])
+
+
+    def test_import_jsonl_success_release_failure_requires_recovery(self):
+        imported = self._record(title="imported")
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "release.jsonl"
+            path.write_text(json.dumps(imported) + "\n", encoding="utf-8")
+            cases = (
+                ("release", ("RELEASE SAVEPOINT",)),
+                ("double fault", ("RELEASE SAVEPOINT", "ROLLBACK TO SAVEPOINT")),
+            )
+            for label, needles in cases:
+                with self.subTest(case=label):
+                    self.db.conn.rollback()
+                    proxy = _FailingExecute(self.db.conn, needles)
+                    with patch.object(self.db, "conn", proxy):
+                        with self.assertRaises(RuntimeError) as caught:
+                            self.db.import_jsonl(path)
+                    self.assertIn("injected", str(caught.exception))
+                    self.assertTrue(self.db._transaction_broken)
+                    with self.assertRaises(TransactionRecoveryError):
+                        self.db.add("blocked", self.ast)
+                    self.db.recover_transaction()
+                    self.assertEqual(self.db.list(), [])
 
 
 if __name__ == "__main__":

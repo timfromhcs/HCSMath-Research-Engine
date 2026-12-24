@@ -49,13 +49,17 @@
   failed imports roll back only their own rows, nested success preserves the
   caller's outer transaction, and normal imports still commit. Regression tests
   cover legacy/autocommit modes, outer rollback, and file reopen persistence.
+- Cleanup failures now engage `TransactionRecoveryError` and `_transaction_broken`;
+  public operations stay blocked until explicit `recover_transaction()`. Success-
+  path release failures trigger compensating rollback, including double-fault
+  regression coverage. Raw public `conn` callers must recover or close themselves.
 - Failure-path regression coverage includes constructor failure, OSError on
   port 0 and fallback-retry failure, thread-start failure, and repeated
   `server_close()`, with real SQLite connection assertions.
 - Keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/non-200
   and request-line deadline limitations, rejected-connection handling, V16-A12,
   SHWTY PGP signature and human review remain pending. Q-V17-8 is not complete.
-  Local verification: 729 passed, 4 skipped, 193 subtests (733 test methods);
+  Local verification: 731 passed, 4 skipped, 197 subtests (735 test methods);
   Ruff, self-audit, freshness/change checks, web DOM and Pyodide smoke green.
 
 ## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE

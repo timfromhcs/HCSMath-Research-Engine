@@ -59,6 +59,10 @@ class DatabaseClosedError(sqlite3.ProgrammingError):
     """Raised when a public DB operation is attempted after close()."""
 
 
+class TransactionRecoveryError(sqlite3.OperationalError):
+    """Raised when a failed savepoint cleanup requires explicit recovery."""
+
+
 def _synchronized(fn):
     @wraps(fn)
     def wrapped(self, *args, **kwargs):
@@ -68,6 +72,11 @@ def _synchronized(fn):
             # error. close() itself remains idempotent.
             if self._closed and fn.__name__ != "close":
                 raise DatabaseClosedError("database is closed")
+            if self._transaction_broken and fn.__name__ not in {
+                    "close", "recover_transaction"}:
+                raise TransactionRecoveryError(
+                    "transaction recovery required after savepoint cleanup failure"
+                )
             return fn(self, *args, **kwargs)
     return wrapped
 
@@ -83,6 +92,7 @@ class TheoremDB:
         self.conn = sqlite3.connect(str(path), check_same_thread=False, timeout=5.0)
         self.conn.row_factory = sqlite3.Row
         self._closed = False
+        self._transaction_broken = False
         try:
             self.conn.execute("PRAGMA busy_timeout = 5000")
             self.conn.execute(_SCHEMA); self.conn.commit()
@@ -99,10 +109,27 @@ class TheoremDB:
             # close is still in progress (notably on Windows/Python 3.14).
             self.conn.close()
             self._closed = True
+    @_synchronized
+    def recover_transaction(self):
+        """Explicitly roll back a transaction after cleanup failure.
+
+        This discards any caller-owned outer transaction as well as the import;
+        it is intentionally an explicit recovery operation, not an automatic
+        rollback that could destroy unrelated work. Raw callers of the public
+        ``conn`` attribute can bypass this guard and must recover or close it
+        themselves.
+        """
+        self.conn.rollback()
+        self._transaction_broken = False
+
     def __enter__(self):
         with self._lock:
             if self._closed:
                 raise DatabaseClosedError("database is closed")
+            if self._transaction_broken:
+                raise TransactionRecoveryError(
+                    "transaction recovery required after savepoint cleanup failure"
+                )
         return self
 
     def __exit__(self, *a): self.close()
@@ -225,15 +252,55 @@ class TheoremDB:
         try:
             for record in records:
                 self._insert(*record)
-        except BaseException:
+        except BaseException as exc:
             # Roll back only this import, preserving any caller-owned outer
-            # transaction and its earlier work. Release also works when this
-            # savepoint was the outermost transaction.
-            self.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-            self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-            raise
+            # transaction and its earlier work. If rollback itself fails, do
+            # not release: releasing an outermost savepoint could commit a
+            # partial import. Any cleanup failure blocks later public writes
+            # until the caller explicitly recovers the transaction.
+            try:
+                self.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            except Exception as cleanup_exc:
+                self._transaction_broken = True
+                exc.add_note(
+                    "savepoint rollback failed; transaction recovery required; "
+                    f"savepoint left open: {cleanup_exc}"
+                )
+                raise exc from None
+            try:
+                self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            except Exception as cleanup_exc:
+                self._transaction_broken = True
+                exc.add_note(
+                    "savepoint release failed after rollback; transaction recovery "
+                    f"required: {cleanup_exc}"
+                )
+            raise exc from None
         else:
-            self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            try:
+                self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            except Exception as release_exc:
+                # A failed release after successful inserts must not leave
+                # committable partial rows. Try to undo the import before
+                # reporting the release failure.
+                try:
+                    self.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+                except Exception as rollback_exc:
+                    self._transaction_broken = True
+                    release_exc.add_note(
+                        "savepoint release and rollback failed; transaction recovery "
+                        f"required: {rollback_exc}"
+                    )
+                    raise release_exc from None
+                try:
+                    self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+                except Exception as cleanup_exc:
+                    self._transaction_broken = True
+                    release_exc.add_note(
+                        "savepoint release failed again after rollback; transaction "
+                        f"recovery required: {cleanup_exc}"
+                    )
+                raise release_exc from None
             if not had_outer_transaction:
                 # Releasing an outermost savepoint commits it; retain the
                 # previous explicit commit boundary for the normal case.

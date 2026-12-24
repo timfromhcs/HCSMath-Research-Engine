@@ -19,8 +19,10 @@ green; no release spam per commit.
   for all public DB methods and context re-entry, preserving masked wire
   contracts with cross-transport regression tests. Replaced unconditional JSONL
   import `BEGIN` with savepoints for atomic nested/autocommit recovery and added
-  legacy/autocommit outer-transaction regression coverage. Regenerated web
-  mirrors/counts. Independent read-only reviews found no High/Medium defects
+  legacy/autocommit outer-transaction regression coverage. Cleanup failures now
+  fail closed with explicit recovery; success-path release and double-fault
+  regression tests are included. Regenerated web mirrors/counts. Independent
+  read-only reviews found no High/Medium defects
   (unsigned drafts).
   Keep-alive/process-exit cleanup deferral and other documented deadline
   limitations remain open; Q-V17-8 is not complete.

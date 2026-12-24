@@ -25,20 +25,29 @@
   and closed context re-entry. It subclasses `sqlite3.ProgrammingError`; no new
   wire code was introduced. JSON-RPC, HTTP, MCP and CLI retain masked internal-
   error behavior, with regression tests for each transport.
+- Added fail-closed cleanup recovery: `TransactionRecoveryError` and
+  `_transaction_broken` block public operations until explicit
+  `recover_transaction()`; success-path release failures trigger compensating
+  rollback, with double-fault regression coverage. Raw public `conn` callers
+  must recover or close themselves.
 - Added regression tests for late guard/parse failures, autocommit rollback,
   legacy/autocommit outer-transaction import failure and success, outer rollback,
-  file-reopen commit persistence, keep-alive reset plus actual 503 deadline
-  firing, semaphore independence, constructor/OSError/thread-start/double-close
-  paths, and a real HTTP shutdown race with the synchronized DB method blocked.
-  Regenerated `web/py`, README counts (733), `web/data.json`, and Observatory.
-- Independent read-only shutdown and F-2 reviews found no High/Medium defects;
-  they could not execute git/tests under their approval policy and remain
-  unsigned drafts. The F-2 review's post-close/`__enter__` gaps were fixed.
+  file-reopen commit persistence, cleanup/double-fault injection, keep-alive reset
+  plus actual 503 deadline firing, semaphore independence,
+  constructor/OSError/thread-start/double-close paths, and a real HTTP shutdown
+  race with the synchronized DB method blocked. Regenerated `web/py`, README
+  counts (735), `web/data.json`, and Observatory.
+- Independent read-only shutdown, F-2, and transaction reviews found no
+  remaining blocking defects; the transaction review confirmed both medium
+  cleanup findings fixed. Reviews could not execute git/tests under their
+  approval policy and remain unsigned drafts. The F-2 review's post-close/
+  `__enter__` gaps were fixed.
 - Keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/non-200/
   request-line deadline limitations, rejected-connection handling, V16-A12, PGP
-  signature, and human review remain open. Savepoint cleanup-error masking and
-  the separate unconditional-commit policy of other write methods remain low-
-  priority follow-ups. Local suite: 729 passed, 4 skipped, 193 subtests.
+  signature, and human review remain open. Raw-direct-`conn` recovery bypass and
+  BaseException-during-cleanup masking remain documented low-level limitations;
+  the separate unconditional-commit policy of other write methods is unchanged.
+  Local suite: 731 passed, 4 skipped, 197 subtests.
 
 ## 2026-12-24 — v2.1.0 release and PyPI preparation
 
