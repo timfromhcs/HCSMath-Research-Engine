@@ -192,6 +192,23 @@ class TestDB(unittest.TestCase):
                     self.db.conn.rollback()
                     self.assertEqual(self.db.list(), [])
 
+                    # Characterization: a later public add() retains the existing
+                    # unconditional commit policy and commits the outer work too.
+                    committed_path = Path(d) / f"committed-{mode}.sqlite"
+                    with TheoremDB(committed_path) as file_db:
+                        file_db.conn.isolation_level = isolation_level
+                        file_db.conn.execute("BEGIN")
+                        file_db._insert("outer", self.ast, Status.CONJECTURE, False, None)
+                        self.assertEqual(file_db.import_jsonl(good_path), 1)
+                        self.assertTrue(file_db.conn.in_transaction)
+                        file_db.add("later", self.ast)
+                        self.assertFalse(file_db.conn.in_transaction)
+                    with TheoremDB(committed_path) as reopened:
+                        self.assertEqual(
+                            {r.title for r in reopened.list()},
+                            {"outer", "imported", "later"},
+                        )
+
                     # Without an outer transaction, release/commit persists the
                     # import and is visible after reopening the file database.
                     file_db_path = Path(d) / f"file-{mode}.sqlite"
@@ -337,6 +354,11 @@ class TestDB(unittest.TestCase):
         self.assertFalse(getattr(TheoremDB.recover_transaction, "_hcsmath_close", False))
 
         self.db._transaction_broken = True
+        # Characterization only: the public guard blocks add(), while the raw
+        # compatibility escape hatch can still execute SQL. This is not a safety claim.
+        with self.assertRaises(TransactionRecoveryError):
+            self.db.add("blocked", self.ast)
+        self.assertEqual(self.db.conn.execute("SELECT 1").fetchone()[0], 1)
         self.db.close()  # close remains available in the broken state
         self.db.close()  # and idempotent
         with self.assertRaises(DatabaseClosedError):

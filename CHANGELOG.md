@@ -10,6 +10,14 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Q-V17-8 compatibility characterization: human direction recorded to retain
+  raw `conn` and current commit semantics with explicit tests. Added coverage
+  for the public recovery guard versus raw SQL execution and for later public
+  `add()` committing outer/imported rows in both isolation modes. These are
+  residual-risk characterizations, not safety claims. Full suite: 740 passed,
+  4 skipped, 207 subtests. Receipt:
+  `research/Q-V17-08_compatibility_characterization.md`; Q-V17-8 is not complete.
+
 - Q-V17-8 initialization cleanup micro-slice: `TheoremDB.__init__` and GUI
   `_start` now catch `BaseException`, close the owned connection/DB, and re-raise.
   Added KeyboardInterrupt regression coverage and regenerated web mirrors/counts
@@ -42,8 +50,9 @@ green; no release spam per commit.
   `a3e9865…` produced byte-identical wheels, normalized sdists, EXEs, and
   installers; independent review returned final PASS. Four regression tests added;
   generated counts refreshed to 743 test methods. Evidence is limited to the same
-  machine/toolchain; human disposition remains pending and exact-SHA CI is
-  required for the pushed commit. No release or external publication was performed.
+  machine/toolchain; the human accepted the clean-room PASS and closed Q-V17-59
+  on 2026-12-24. Exact-SHA CI for the documentation commit was green; publish
+  jobs were skipped. No release or external publication was performed.
 
 - Q-V17-59 independent clean-room audit: at `3d87f7d…`, wheels/sdists matched
   and the full pinned Lean gate passed (18,380 jobs, 523 declarations). Original

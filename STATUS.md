@@ -38,6 +38,21 @@
   and human review are pending; Q-V17-9 is not complete. The functional commit
   was pushed; no tag, release, or external publication was performed.
 
+## 2026-12-24 — Q-V17-8 compatibility characterization: IN PROGRESS
+
+- Human direction recorded: retain raw `conn` and current commit semantics with
+  explicit characterization tests, rather than silently changing the contract.
+- Added coverage proving the public recovery guard blocks `add()` while raw
+  `conn` can still execute SQL, and proving that a later public `add()` commits
+  outer and imported rows under the existing policy in both isolation modes.
+  These tests document residual risk; they are not safety claims.
+- Full suite: **740 passed, 4 skipped, 207 subtests** (744 test methods); all
+  repository gates green. Receipt:
+  `research/Q-V17-08_compatibility_characterization.md`.
+- Raw `conn` bypass and final commit/outer-transaction design risk remain
+  documented for Lead V11, V16-A12, SHWTY PGP, and human review; Q-V17-8 is not
+  complete.
+
 ## 2026-12-24 — Q-V17-8 BaseException initialization cleanup micro-slice: IN PROGRESS
 
 - `TheoremDB.__init__` and GUI `_start` now catch `BaseException` during
@@ -158,7 +173,7 @@
   explicitly non-byte-reproducible Windows provenance. No packaging change,
   release, or external publication was performed by the audit.
 
-## 2026-12-24 — Q-V17-59 deterministic packaging fix: clean-room PASS
+## 2026-12-24 — Q-V17-59 deterministic packaging fix: clean-room PASS; human disposition accepted
 
 - Human authorization was given for the separately reviewed deterministic fix after
   the independent clean-room audit. The slice pins `PYTHONHASHSEED=0` for local and
@@ -169,9 +184,11 @@
   smoke tests and both Inno builds succeeded; independent review returned final PASS.
   Exact hashes and scope are in `research/Q-V17-59_deterministic_fix_receipt.md`.
 - Evidence is limited to the same machine and identical toolchain. The Lean corpus
-  was unchanged; exact-SHA CI is the required Lean gate for the pushed commit. Q-V17-59
-  remains open pending human disposition; no release, tag, PyPI upload, Vercel
-  deployment, or other external publication was performed.
+  was unchanged. The human accepted the clean-room PASS on 2026-12-24 and closed
+  the Q-V17-59 queue item. Exact-SHA CI for documentation commit `019fa8d…` was
+  green: CI `51658686401`, Packaging `51658686413`, Auto Release `51659286702`;
+  publish jobs were skipped. No release, tag, PyPI upload, Vercel deployment, or
+  other external publication was performed.
 
 ## 2026-12-24 — Q-V17-53 P24/P25 publication drafts and generator fix
 

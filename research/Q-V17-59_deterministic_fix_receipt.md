@@ -1,6 +1,6 @@
 # Q-V17-59 deterministic packaging fix receipt — 2026-12-24
 
-**Status: CLEAN-ROOM PASS FOR COMMIT `a3e9865c99d89cd0d9eca6dad83ebd6f145b95dd` / HUMAN DISPOSITION PENDING.**
+**Status: CLEAN-ROOM PASS FOR COMMIT `a3e9865c99d89cd0d9eca6dad83ebd6f145b95dd` / HUMAN DISPOSITION ACCEPTED — QUEUE ITEM CLOSED (2026-12-24).**
 
 This is an engineering receipt, not a SHWTY attestation, release, or external
 publication. The human authorized the deterministic fix after the independent
@@ -81,10 +81,12 @@ The Lean corpus was unchanged by this packaging slice (`git diff ... -- lean/`
 exit 0). No new local WSL Lean build is claimed by this receipt; the final
 exact-SHA CI remains the Lean gate for the pushed commit.
 
-## Remaining decisions and boundaries
+## Human disposition and boundaries
 
-Q-V17-59 remains open pending the human's final disposition. The clean-room
-evidence applies to commit `a3e9865…`; a later documentation-only follow-up is
-not represented as a new clean-room build and requires its own exact-SHA CI.
+On 2026-12-24 the human accepted the independent clean-room PASS and closed the
+Q-V17-59 queue item. The evidence applies to commit `a3e9865…`; the later
+documentation-only follow-up `019fa8d…` had exact-SHA CI `51658686401`,
+Packaging `51658686413`, and Auto Release `51659286702` all successful, with
+publish jobs skipped. Later Q-V17-8 slices do not alter this packaging evidence.
 No release, tag, PyPI upload, Vercel deployment, prize submission, or other
 external publication is authorized by this receipt.
