@@ -1,5 +1,11 @@
 # STATUS.md
 
+## 2026-12-23 — P18 Goldbach 802..900 + Twin Primes 800..900: DONE (Lead) ✅
+
+- `lean/HCSMath/GoldbachExtended900.lean`: 3 theorems, all axiom-free.
+- 50 even numbers 802..900 verified. 5 twin prime pairs 800..900.
+- Corpus: 505 declarations (freeze v28). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P17 Goldbach 702..800: DONE (Lead) ✅
 
 - `lean/HCSMath/GoldbachExtended800.lean`: 2 theorems, all axiom-free.

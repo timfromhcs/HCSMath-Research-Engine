@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P18 Goldbach 802..900 + Twin Primes 800..900 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended900`: 50 even numbers 802..900 verified; 900=13+887;
+twin primes (809,811), (821,823), (827,829), (857,859), (881,883). All axiom-free.
+
 ## P17 Goldbach 702..800 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended800`: 50 even numbers 702..800 verified; 800=3+797.

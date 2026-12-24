@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 502 declarations (freeze v27), 636 Python tests.
+Corpus: 505 declarations (freeze v28), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 
@@ -28,8 +28,8 @@ Corpus: 502 declarations (freeze v27), 636 Python tests.
 | 11 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
 | 12 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
 | 13 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
-| 14 | Goldbach conjecture | even numbers 4..800 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293, 400=3+397, 500=13+487, 600=7+593, 700=17+683, 800=3+797 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `GoldbachExtended500.lean`, `GoldbachExtended600.lean`, `GoldbachExtended700.lean`, `GoldbachExtended800.lean`, `Wave14.lean` | OPEN (finite check 4..400 done, full conjecture open) |
-| 15 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 699 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `GoldbachExtended500.lean`, `GoldbachExtended600.lean`, `GoldbachExtended700.lean`, `GoldbachExtended800.lean`, `Wave14.lean` | OPEN (finite pairs to 399 done, full conjecture open) |
+| 14 | Goldbach conjecture | even numbers 4..900 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293, 400=3+397, 500=13+487, 600=7+593, 700=17+683, 800=3+797, 900=13+887 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `GoldbachExtended500.lean`, `GoldbachExtended600.lean`, `GoldbachExtended700.lean`, `GoldbachExtended800.lean`, `GoldbachExtended900.lean`, `Wave14.lean` | OPEN (finite check 4..400 done, full conjecture open) |
+| 15 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 899 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `GoldbachExtended500.lean`, `GoldbachExtended600.lean`, `GoldbachExtended700.lean`, `GoldbachExtended800.lean`, `GoldbachExtended900.lean`, `Wave14.lean` | OPEN (finite pairs to 399 done, full conjecture open) |
 
 ## In Progress
 
