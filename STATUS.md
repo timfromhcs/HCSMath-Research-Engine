@@ -1,5 +1,11 @@
 # STATUS.md
 
+## 2026-12-23 — P21 Goldbach 1002..1100 + Twin Primes 1000..1100: DONE (Lead) ✅
+
+- `lean/HCSMath/GoldbachExtended1100.lean`: 3 theorems, all axiom-free.
+- 50 even numbers 1002..1100 verified. 5 twin prime pairs 1000..1100.
+- Corpus: 511 declarations (freeze v31). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P20 Goldbach 902..1000: DONE (Lead) ✅
 
 - `lean/HCSMath/GoldbachExtended1000.lean`: 2 theorems, all axiom-free.

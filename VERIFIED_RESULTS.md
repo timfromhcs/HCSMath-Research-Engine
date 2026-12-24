@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P21 Goldbach 1002..1100 + Twin Primes 1000..1100 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended1100`: 50 even numbers 1002..1100 verified; 1100=3+1097;
+twin primes (1019,1021), (1031,1033), (1049,1051), (1061,1063), (1091,1093). All axiom-free.
+
 ## P20 Goldbach 902..1000 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended1000`: 50 even numbers 902..1000 verified; 1000=3+997.
