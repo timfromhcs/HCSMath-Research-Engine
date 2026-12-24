@@ -1,5 +1,11 @@
 # STATUS.md
 
+## 2026-12-24 — Q-V17-53 P24/P25 publication drafts and generator fix
+
+- Added `publication/papers/GoldbachExtended1400.{tex,json}` and `GoldbachExtended1500.{tex,json}` plus `publication/manifest-q-v17-53-p24-p25.json` (6 verified hashes).
+- Fixed generator namespace-qualified axiom checks, Git-normalized HEAD comparison, and LaTeX command formatting; regenerated papers report `kernel_check: passed`, `axiom_audit: clean`, and `matches_head: true`.
+- Receipt: `research/Q-V17-53_publication_receipt.md`. **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**; PGP signature of the independent audit remains pending. Full Goldbach and twin-prime conjectures remain OPEN.
+
 ## 2026-12-24 — Q-V17-58 independent external audit: PASS with minor discrepancies
 
 - `research/Q-V17-58_audit.md` reproduces Lean kernel checks, exact-SHA CI, Python gates, supply-chain pins, GUI/browser boundaries, dry-run manifest, and prize/G25 evidence.
@@ -26,10 +32,10 @@
 
 ## 2026-12-24 — Q-V17-53 integration: independent audit + proof-paper generator + browser read-only parity
 
-- Independent unsigned audit `research/Q-V17-53_formalization_audit.md`: PASS for the exact P24/P25 finite propositions; PGP signature and publication bundle remain pending.
-- Hardened `scripts/generate_proof_paper.py` with 51 regression tests; browser dispatcher now exposes 9 read-only tools while kernel/Z3/LLM/MCP boundaries remain closed.
+- Independent unsigned audit `research/Q-V17-53_formalization_audit.md`: PASS for the exact P24/P25 finite propositions; PGP signature and human review remain pending. The draft publication bundle is recorded in the entry above.
+- Hardened `scripts/generate_proof_paper.py` with regression tests; browser dispatcher now exposes 9 read-only tools while kernel/Z3/LLM/MCP boundaries remain closed.
 - Corrected audit findings in P13/P17/P20 Lean headers and documentation; no theorem statements changed.
-- Corpus: 523 declarations (freeze v35), 712 test methods. Local pytest: 708 passed, 4 skipped, 181 subtests passed. `self_audit`, `check_readme_freshness`, `check_change`, Ruff, DOM/Pyodide smoke, and targeted WSL Lean build are green.
+- Corpus: 523 declarations (freeze v35), 717 test methods. Local pytest: 713 passed, 4 skipped, 181 subtests passed. `self_audit`, `check_readme_freshness`, `check_change`, Ruff, DOM/Pyodide smoke, and targeted WSL Lean build are green.
 - No commit, push, tag, release, deployment, or external publication is claimed by this entry.
 
 ## 2026-12-24 — P25 Goldbach 1402..1500 + exhaustive Twin Primes 1400..1500: DONE (Lead)

@@ -1,0 +1,61 @@
+\documentclass{amsart}
+\usepackage{amsmath, amsthm, amssymb, cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Formalized Results: GoldbachExtended1400}
+\author{TimFromHCS / HCSMath Research Engine}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paper presents kernel-checked formalizations of mathematical results in Lean 4. The Lean kernel has verified that the proofs in the target source file compile, and a token scan of that file confirms no \texttt{sorry} or \texttt{admit}. This verification is SCOPED TO THE SINGLE SOURCE FILE and does not constitute whole-project verification.
+
+\section{Formalized Results}
+
+\begin{theorem}
+\label{thm:goldbach_even_1302_to_1400}
+goldbach\_even\_1302\_to\_1400: $([1302, 1304, 1306, 1308, 1310, 1312, 1314, 1316, 1318, 1320, 1322, 1324, 1326, 1328, 1330, 1332, 1334, 1336, 1338, 1340, 1342, 1344, 1346, 1348, 1350, 1352, 1354, 1356, 1358, 1360, 1362, 1364, 1366, 1368, 1370, 1372, 1374, 1376, 1378, 1380, 1382, 1384, 1386, 1388, 1390, 1392, 1394, 1396, 1398, 1400] : List Nat).all goldbachCheck = true$
+\end{theorem}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1400.lean} for the complete formal proof.
+\end{proof}
+
+\begin{lemma}
+\label{thm:goldbach_1400_explicit}
+goldbach\_1400\_explicit: $primeCheck 19 = true \land primeCheck 1381 = true \land 19 + 1381 = 1400$
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1400.lean} for the complete formal proof.
+\end{proof}
+
+\begin{lemma}
+\label{thm:twin_primes_1300_to_1400}
+twin\_primes\_1300\_to\_1400: $([1301, 1319] : List Nat).all twinPrimeCheck = true \land ([1300, 1302, 1303, 1304, 1305, 1306, 1307, 1308, 1309, 1310, 1311, 1312, 1313, 1314, 1315, 1316, 1317, 1318, 1320, 1321, 1322, 1323, 1324, 1325, 1326, 1327, 1328, 1329, 1330, 1331, 1332, 1333, 1334, 1335, 1336, 1337, 1338, 1339, 1340, 1341, 1342, 1343, 1344, 1345, 1346, 1347, 1348, 1349, 1350, 1351, 1352, 1353, 1354, 1355, 1356, 1357, 1358, 1359, 1360, 1361, 1362, 1363, 1364, 1365, 1366, 1367, 1368, 1369, 1370, 1371, 1372, 1373, 1374, 1375, 1376, 1377, 1378, 1379, 1380, 1381, 1382, 1383, 1384, 1385, 1386, 1387, 1388, 1389, 1390, 1391, 1392, 1393, 1394, 1395, 1396, 1397, 1398, 1399, 1400] : List Nat).all (fun p => !twinPrimeCheck p) = true$
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1400.lean} for the complete formal proof.
+\end{proof}
+\section{Reproducibility}
+\begin{itemize}
+  \item Source file: \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1400.lean}
+  \item Build: \texttt{lake build HCSMath.GoldbachExtended1400} (in WSL Ubuntu)
+  \item Toolchain: Lean 4.36.0 (pinned, WSL Ubuntu)
+  \item Kernel check: PASSED (\texttt{lake build HCSMath.GoldbachExtended1400} in WSL Ubuntu, file hash verified, Lean 4.36.0)
+  \item Token scan: CLEAN (target file only: no sorry/admit found)
+  \item Axiom audit: All theorems in the target file depend only on allowlisted axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) or no axioms.
+  \item Git commit: \texttt{82c048786a360610dfdf8d376a1f485e7661ae78}
+  \item Generated: 2026-12-24 by \texttt{scripts/generate_proof_paper.py} v4.0.0
+  \item Kernel command: \texttt{wsl.exe -d Ubuntu --exec bash -c cd /home/tim/p25-goldbach-1500/lean \&\& export PATH="\$HOME/.elan/bin:\$PATH" \&\& lake build HCSMath.GoldbachExtended1400 2>\&1}
+  \item \textbf{Scope:} Verification is limited to the single target source file. This paper does NOT claim whole-project verification.
+\end{itemize}
+
+\end{document}

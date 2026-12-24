@@ -188,6 +188,49 @@ class TestPinnedToolchain(unittest.TestCase):
         self.assertIn("file_match", src)
 
 
+class TestQualifiedTheoremNames(unittest.TestCase):
+    """#print axioms must use Lean namespaces, not module names."""
+
+    def test_hcsmath_namespace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "GoldbachExtended1400.lean"
+            path.write_text(
+                "namespace HCSMath\ntheorem goldbach_test : True := by trivial\nend HCSMath\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gpp.qualified_theorem_name(path, "goldbach_test"),
+                "HCSMath.goldbach_test",
+            )
+
+    def test_nested_namespace(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "Erdos406General.lean"
+            path.write_text(
+                "namespace HCSMath.Erdos406General\n"
+                "theorem cleanPow2_test : True := by trivial\n"
+                "end HCSMath.Erdos406General\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gpp.qualified_theorem_name(path, "cleanPow2_test"),
+                "HCSMath.Erdos406General.cleanPow2_test",
+            )
+
+    def test_unqualified_declaration(self) -> None:
+        with tempfile.TemporaryDirectory() as tmpdir:
+            path = Path(tmpdir) / "Plain.lean"
+            path.write_text("theorem plain_test : True := by trivial\n", encoding="utf-8")
+            self.assertEqual(gpp.qualified_theorem_name(path, "plain_test"), "plain_test")
+
+    def test_axiom_check_uses_qualified_name(self) -> None:
+        import inspect
+
+        source = inspect.getsource(gpp.check_axioms_wsl)
+        self.assertIn("qualified_theorem_name(lean_file, theorem_name)", source)
+        self.assertNotIn("{module}.{theorem_name}", source)
+
+
 class TestCheckAxiomsWslRobustness(unittest.TestCase):
     """check_axioms_wsl must check write return code and use unique names
     (coordinator issue #2)."""
@@ -348,6 +391,13 @@ class TestMetadataHonesty(unittest.TestCase):
             self.assertIn("matches_head", status)
             self.assertIn("sha256", status)
             self.assertIn("detail", status)
+
+    def test_crlf_worktree_file_matches_head(self) -> None:
+        status = gpp.get_file_head_status(
+            Path("lean/HCSMath/GoldbachExtended1400.lean")
+        )
+        self.assertTrue(status["matches_head"], status)
+        self.assertEqual(status["detail"], "matches HEAD")
 
     def test_sha256_file_function(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

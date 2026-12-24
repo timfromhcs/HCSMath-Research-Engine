@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-53 P24/P25 publication drafts
+
+- Generated P24/P25 proof-paper drafts and a 6-file SHA-256 manifest; both regenerated with `kernel_check: passed` and `axiom_audit: clean` after generator namespace/HEAD/LaTeX-command fixes.
+- Receipt: `research/Q-V17-53_publication_receipt.md`. Drafts remain pending human review and PGP signature; no external publication. Full conjectures remain OPEN.
+
 ## 2026-12-24 — Q-V17-58 independent external audit and disposition
 
 - Independent external audit `research/Q-V17-58_audit.md`: PASS with minor discrepancies; Lean kernel, exact-SHA CI, Python gates, supply chain, GUI/browser boundaries, manifest, and prize/G25 evidence reproduced.

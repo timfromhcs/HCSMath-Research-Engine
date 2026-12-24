@@ -1,0 +1,41 @@
+{
+  "lean_file": "lean\\HCSMath\\GoldbachExtended1500.lean",
+  "module": "HCSMath.GoldbachExtended1500",
+  "theorems": [
+    "goldbach_even_1402_to_1500",
+    "goldbach_1500_explicit",
+    "twin_primes_1400_to_1500"
+  ],
+  "kernel_check": "passed",
+  "axiom_audit": "clean",
+  "token_scan": {
+    "scope": "target_file_only",
+    "status": "clean"
+  },
+  "verification_scope": "single_target_file_only",
+  "git_commit": "82c048786a360610dfdf8d376a1f485e7661ae78",
+  "generated_date": "2026-12-24",
+  "worktree_status": {
+    "dirty": true,
+    "detail": "has uncommitted changes"
+  },
+  "file_head_status": {
+    "matches_head": true,
+    "sha256": "c04813d433a2575dc8a4cac41bf49e8668ef4af193d9eba75edf8c1b85ded316",
+    "detail": "matches HEAD"
+  },
+  "kernel_evidence": {
+    "wsl_dist": "Ubuntu",
+    "wsl_lean_path": "/home/tim/p25-goldbach-1500/lean",
+    "file_match": true,
+    "toolchain_version": "4.36.0",
+    "toolchain_pinned": true,
+    "windows_sha256": "c04813d433a2575dc8a4cac41bf49e8668ef4af193d9eba75edf8c1b85ded316",
+    "wsl_sha256": "c04813d433a2575dc8a4cac41bf49e8668ef4af193d9eba75edf8c1b85ded316"
+  },
+  "generated_by": "scripts/generate_proof_paper.py v4.0.0",
+  "generator_version": "4.0.0",
+  "pinned_lean_version": "4.36.0",
+  "wsl_dist": "Ubuntu",
+  "wsl_lean_path": "/home/tim/p25-goldbach-1500/lean"
+}

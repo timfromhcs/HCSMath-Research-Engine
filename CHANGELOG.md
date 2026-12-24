@@ -14,6 +14,10 @@ green; no release spam per commit.
   interval 1400..1500; corpus 523 declarations (freeze v35), 661 test methods.
 - Added mechanical README freshness gate (`scripts/check_readme_freshness.py`) and 17 regression tests.
 - Added local/web parity matrix; browser read-only dispatcher now exposes 9 tools (4 native, 3 compatibility aliases, 2 explicitly labelled static snapshots), with kernel/Z3/LLM/MCP capabilities still unavailable.
+- Q-V17-53: added P24/P25 proof-paper drafts and a verified 6-file SHA-256
+  manifest; fixed generator namespace-qualified axiom checks, Git-normalized
+  HEAD comparison, and LaTeX command formatting. Drafts remain pending human
+  review and PGP signature.
 - Q-V17-58: independent external audit PASS with minor discrepancies
   (`research/Q-V17-58_audit.md`); coordinator corrected the fidelity reference
   and manifest metadata/CRLF/timestamp disclosures. No blocking findings.
@@ -25,9 +29,9 @@ green; no release spam per commit.
   manifest. Status: **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**.
 - Q-V17-54: Erdős #406 prize trace re-checked against primary sources,
   including `data/problems.yaml` (`prize: "no"`); gate exit 0, no submission.
-- Q-V17-53: independent unsigned P24/P25 audit PASS; proof-paper generator hardened and audit documentation discrepancies dispositioned. PGP signature and publication bundle remain pending.
-- Current generated counts: 523 Lean declarations, 712 Python test methods.
-- Integrated local gates: 708 passed, 4 skipped, 181 subtests; targeted WSL Lean build OK.
+- Q-V17-53: independent unsigned P24/P25 audit PASS; proof-paper generator hardened and audit documentation discrepancies dispositioned. Draft publication bundle created; PGP signature and human review remain pending.
+- Current generated counts: 523 Lean declarations, 717 Python test methods.
+- Latest local gates: 713 passed, 4 skipped, 181 subtests; targeted WSL Lean build OK.
 
 - P24: Goldbach finite verification 1302..1400 and exhaustive twin-prime
   interval 1300..1400; corpus 520 declarations (freeze v34), 644 test methods.

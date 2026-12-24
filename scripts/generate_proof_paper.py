@@ -7,9 +7,9 @@ via WSL Ubuntu (pinned Lean 4.36.0), and generates an AMS-style LaTeX paper.
 Honesty guarantees (per AGENTS.md hard rules):
 - `sorryAx` is NEVER in ALLOWED_AXIOMS (it is in FORBIDDEN_AXIOMS).
 - Kernel checks run ONLY in WSL Ubuntu via an EXPLICIT, clean checkout
-  path. The default `/home/tim/hcsmath-current/lean` is FORBIDDEN —
-  it is a known dirty checkout. The user MUST provide `--wsl-lean-path`
-  pointing to an exact, clean export of the target commit.
+  path. The known-dirty `/home/tim/hcsmath-current/lean` is FORBIDDEN;
+  the user MUST provide `--wsl-lean-path` pointing to an exact, clean
+  export of the target commit. There is no default path.
 - The generator verifies the target file's SHA-256 matches between
   the Windows source and the WSL checkout before claiming verification.
 - The Lean toolchain version is checked (must be 4.36.0) before
@@ -294,31 +294,46 @@ def get_worktree_status() -> dict:
 
 
 def get_file_head_status(lean_file: Path) -> dict:
-    """Check if the target file matches HEAD exactly.
+    """Check whether the target file's Git content matches HEAD.
 
-    Returns dict with 'matches_head' (bool), 'sha256' (str), 'detail' (str).
+    Git's diff machinery applies the repository's text normalization, so a
+    CRLF working-tree file is not falsely reported as different from an LF
+    blob. The SHA-256 field remains a raw-byte hash of the working file.
     """
     abs_lean_file = lean_file.resolve()
     file_hash = sha256_file(abs_lean_file)
     try:
-        # Get the blob hash of the file at HEAD
         rel_path = abs_lean_file.relative_to(ROOT.resolve())
-        # Convert to forward slashes for git
         git_path = str(rel_path).replace("\\", "/")
-        result = subprocess.run(
-            ["git", "rev-parse", f"HEAD:{git_path}"],
+        head = subprocess.run(
+            ["git", "rev-parse", "--verify", f"HEAD:{git_path}"],
             capture_output=True, text=True, timeout=10, cwd=ROOT,
         )
-        if result.returncode == 0:
-            head_blob = result.stdout.strip()
-            # Compute the git blob hash of the current file
-            current_blob = _git_blob_hash(abs_lean_file)
-            matches = current_blob == head_blob
+        if head.returncode != 0:
             return {
-                "matches_head": matches,
+                "matches_head": False,
                 "sha256": file_hash,
-                "detail": "matches HEAD" if matches else "DIFFERS from HEAD",
+                "detail": "unknown (not tracked by git or git failed)",
             }
+        diff = subprocess.run(
+            ["git", "diff", "--quiet", "HEAD", "--", git_path],
+            capture_output=True, text=True, timeout=10, cwd=ROOT,
+        )
+        if diff.returncode == 0:
+            matches = True
+        elif diff.returncode == 1:
+            matches = False
+        else:
+            return {
+                "matches_head": False,
+                "sha256": file_hash,
+                "detail": "unknown (git diff failed)",
+            }
+        return {
+            "matches_head": matches,
+            "sha256": file_hash,
+            "detail": "matches HEAD" if matches else "DIFFERS from HEAD",
+        }
     except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
         pass
     return {
@@ -328,23 +343,12 @@ def get_file_head_status(lean_file: Path) -> dict:
     }
 
 
-def _git_blob_hash(path: Path) -> str:
-    """Compute the git blob SHA-1 hash of a file.
-
-    Git uses SHA-1 for blob hashes; this is required for matching
-    against `git rev-parse HEAD:<path>` output. Not a security use.
-    """
-    data = path.read_bytes()
-    header = f"blob {len(data)}\x00".encode()
-    return hashlib.sha1(header + data).hexdigest()  # noqa: S324
-
-
 def check_wsl_ubuntu_available(wsl_dist: str) -> tuple[bool, str]:
     """Check if WSL Ubuntu is available and accessible."""
     try:
         result = subprocess.run(
             ["wsl.exe", "-d", wsl_dist, "--exec", "echo", "ok"],
-            capture_output=True, text=True, timeout=10,
+            capture_output=True, text=True, timeout=30,
         )
         if result.returncode == 0 and "ok" in result.stdout:
             return True, f"WSL {wsl_dist} available"
@@ -526,6 +530,34 @@ def check_kernel_wsl(
         return False, f"Error: {e}", cmd_str, evidence
 
 
+def qualified_theorem_name(lean_file: Path, theorem_name: str) -> str:
+    """Return the Lean namespace-qualified name of a theorem declaration.
+
+    Module names and Lean namespaces are not interchangeable: for example,
+    ``HCSMath/GoldbachExtended1400.lean`` declares ``HCSMath.goldbach_*``,
+    while ``Erdos406General.lean`` declares ``HCSMath.Erdos406General.*``.
+    Track the simple namespace/end blocks used by the project sources.
+    """
+    namespaces: list[str] = []
+    declaration = re.compile(
+        rf"^(?:theorem|lemma|def)\s+{re.escape(theorem_name)}\b"
+    )
+    for line in lean_file.read_text(encoding="utf-8").splitlines():
+        namespace_match = re.match(r"^namespace\s+([A-Za-z0-9_.]+)", line)
+        if namespace_match:
+            namespaces.append(namespace_match.group(1))
+            continue
+        if re.match(r"^end(?:\s+[A-Za-z0-9_.]+)?\s*$", line):
+            if namespaces:
+                namespaces.pop()
+            continue
+        if declaration.match(line):
+            prefix = ".".join(namespaces)
+            return f"{prefix}.{theorem_name}" if prefix else theorem_name
+    # Preserve a useful, honest fallback for declarations outside a namespace.
+    return theorem_name
+
+
 def check_axioms_wsl(
     lean_file: Path,
     theorem_name: str,
@@ -558,7 +590,8 @@ def check_axioms_wsl(
     check_filename = f"Check_{theorem_name}_{unique_id}.lean"
     wsl_check_path = f"{wsl_lean_path}/{check_filename}"
 
-    check_content = f"import {module}\n#print axioms {module}.{theorem_name}\n"
+    qualified_name = qualified_theorem_name(lean_file, theorem_name)
+    check_content = f"import {module}\n#print axioms {qualified_name}\n"
 
     # Write the check file via WSL — CHECK THE RETURN CODE
     try:
@@ -825,7 +858,7 @@ def generate_latex(
         "\\section{Reproducibility}",
         "\\begin{itemize}",
         f"  \\item Source file: \\texttt{{{safe_file}}}",
-        f"  \\item Build: \\verb|lake build {safe_module}| (in WSL Ubuntu)",
+        f"  \\item Build: \\texttt{{lake build {safe_module}}} (in WSL Ubuntu)",
         f"  \\item Toolchain: Lean {PINNED_LEAN_VERSION} (pinned, WSL Ubuntu)",
         f"  \\item {kernel_item}",
         f"  \\item {scan_item}",
@@ -834,7 +867,12 @@ def generate_latex(
         f"  \\item Generated: {safe_date} by \\texttt{{scripts/generate_proof_paper.py}} v{GENERATOR_VERSION}",
     ]
     if kernel_command:
-        repro_lines.append(f"  \\item Kernel command: \\verb|{escape_text(kernel_command)}|")
+        # Use text mode rather than \\verb: escaping inside \\verb would
+        # print backslashes literally and corrupt shell commands such as
+        # `&&`, `$HOME`, and `2>&1`.
+        repro_lines.append(
+            f"  \\item Kernel command: \\texttt{{{escape_text(kernel_command)}}}"
+        )
     # Add verification scope limitation
     repro_lines.append(
         "  \\item \\textbf{Scope:} Verification is limited to the single "

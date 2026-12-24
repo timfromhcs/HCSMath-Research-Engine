@@ -1,0 +1,61 @@
+\documentclass{amsart}
+\usepackage{amsmath, amsthm, amssymb, cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Formalized Results: GoldbachExtended1500}
+\author{TimFromHCS / HCSMath Research Engine}
+\date{2026-12-24}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paper presents kernel-checked formalizations of mathematical results in Lean 4. The Lean kernel has verified that the proofs in the target source file compile, and a token scan of that file confirms no \texttt{sorry} or \texttt{admit}. This verification is SCOPED TO THE SINGLE SOURCE FILE and does not constitute whole-project verification.
+
+\section{Formalized Results}
+
+\begin{theorem}
+\label{thm:goldbach_even_1402_to_1500}
+goldbach\_even\_1402\_to\_1500: $([1402, 1404, 1406, 1408, 1410, 1412, 1414, 1416, 1418, 1420, 1422, 1424, 1426, 1428, 1430, 1432, 1434, 1436, 1438, 1440, 1442, 1444, 1446, 1448, 1450, 1452, 1454, 1456, 1458, 1460, 1462, 1464, 1466, 1468, 1470, 1472, 1474, 1476, 1478, 1480, 1482, 1484, 1486, 1488, 1490, 1492, 1494, 1496, 1498, 1500] : List Nat).all goldbachCheck = true$
+\end{theorem}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
+\end{proof}
+
+\begin{lemma}
+\label{thm:goldbach_1500_explicit}
+goldbach\_1500\_explicit: $primeCheck 7 = true \land primeCheck 1493 = true \land 7 + 1493 = 1500$
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
+\end{proof}
+
+\begin{lemma}
+\label{thm:twin_primes_1400_to_1500}
+twin\_primes\_1400\_to\_1500: $([1427, 1451, 1481, 1487] : List Nat).all twinPrimeCheck = true \land ([1400, 1401, 1402, 1403, 1404, 1405, 1406, 1407, 1408, 1409, 1410, 1411, 1412, 1413, 1414, 1415, 1416, 1417, 1418, 1419, 1420, 1421, 1422, 1423, 1424, 1425, 1426, 1428, 1429, 1430, 1431, 1432, 1433, 1434, 1435, 1436, 1437, 1438, 1439, 1440, 1441, 1442, 1443, 1444, 1445, 1446, 1447, 1448, 1449, 1450, 1452, 1453, 1454, 1455, 1456, 1457, 1458, 1459, 1460, 1461, 1462, 1463, 1464, 1465, 1466, 1467, 1468, 1469, 1470, 1471, 1472, 1473, 1474, 1475, 1476, 1477, 1478, 1479, 1480, 1482, 1483, 1484, 1485, 1486, 1488, 1489, 1490, 1491, 1492, 1493, 1494, 1495, 1496, 1497, 1498, 1499, 1500] : List Nat).all (fun p => !twinPrimeCheck p) = true$
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
+\end{proof}
+\section{Reproducibility}
+\begin{itemize}
+  \item Source file: \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean}
+  \item Build: \texttt{lake build HCSMath.GoldbachExtended1500} (in WSL Ubuntu)
+  \item Toolchain: Lean 4.36.0 (pinned, WSL Ubuntu)
+  \item Kernel check: PASSED (\texttt{lake build HCSMath.GoldbachExtended1500} in WSL Ubuntu, file hash verified, Lean 4.36.0)
+  \item Token scan: CLEAN (target file only: no sorry/admit found)
+  \item Axiom audit: All theorems in the target file depend only on allowlisted axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) or no axioms.
+  \item Git commit: \texttt{82c048786a360610dfdf8d376a1f485e7661ae78}
+  \item Generated: 2026-12-24 by \texttt{scripts/generate_proof_paper.py} v4.0.0
+  \item Kernel command: \texttt{wsl.exe -d Ubuntu --exec bash -c cd /home/tim/p25-goldbach-1500/lean \&\& export PATH="\$HOME/.elan/bin:\$PATH" \&\& lake build HCSMath.GoldbachExtended1500 2>\&1}
+  \item \textbf{Scope:} Verification is limited to the single target source file. This paper does NOT claim whole-project verification.
+\end{itemize}
+
+\end{document}
