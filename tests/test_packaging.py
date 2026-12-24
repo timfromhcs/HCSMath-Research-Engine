@@ -35,6 +35,11 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("AppMutex=HCSMathResearchEngineMutex", iss)
         self.assertIn("UninstallDisplayIcon=", iss)
         self.assertIn('Name: "de";', iss)
+        script = (ROOT / "scripts" / "build_packaging.ps1").read_text(
+            encoding="utf-8"
+        )
+        self.assertIn("if (-not $env:SOURCE_DATE_EPOCH)", script)
+        self.assertIn("Test-Path $iscc", script)
 
     def test_readme_graphics_match_recount(self):
         for rel in ["docs/graphics/readme-corpus.svg",

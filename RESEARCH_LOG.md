@@ -6,8 +6,11 @@
   The guide covers clean-checkout wheel/sdist, EXE/installer, SBOM, WSL Lean,
   and web-smoke procedures. Fixed the discovered sdist timestamp defect with
   `scripts/normalize_sdist.py`; local independent-export wheel/sdist repeat
-  builds match after the fix. Independent third-party clean-room verification
-  remains pending; no mathematical or release claim is made.
+  builds match after the fix. A Windows repeat experiment fixed epoch/Inno
+  Setup script defects but found different EXE/installer hashes; PyInstaller
+  `base_library.zip` ordering was identified. Windows binary reproducibility
+  is blocked pending human disposition. Independent third-party clean-room
+  verification remains pending; no mathematical or release claim is made.
 
 ## 2026-12-24 — Q-V17-53 P24/P25 publication drafts
 

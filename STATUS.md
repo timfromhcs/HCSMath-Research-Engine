@@ -1,6 +1,6 @@
 # STATUS.md
 
-## 2026-12-24 — Q-V17-59 reproducibility-guide preparation: IN PROGRESS
+## 2026-12-24 — Q-V17-59 reproducibility work: IN PROGRESS / WINDOWS BLOCKER
 
 - Added `docs/REPRODUCIBILITY.md` with clean-checkout instructions for wheel,
   sdist, checksums, SBOM, Windows EXE/installer, WSL Lean, and web smoke tests.
@@ -8,7 +8,11 @@
   timestamp defect with `scripts/normalize_sdist.py`, pinned build tools, and
   workflow integration; local independent-export wheel/sdist repeat builds
   match after the fix. Local verification: 717 passed, 4 skipped, 181 subtests.
-  This is not a third-party audit: Q-V17-59 remains open. No external
+  This is not a third-party audit: Q-V17-59 remains open. A second Windows
+  clean-room experiment fixed the epoch/Inno Setup script defects but found
+  different EXE and installer hashes; PyInstaller `base_library.zip` member
+  ordering was identified as the EXE layout difference. Windows binary
+  reproducibility is **blocked** pending human disposition; no external
   publication or release was performed.
 
 ## 2026-12-24 — Q-V17-53 P24/P25 publication drafts and generator fix

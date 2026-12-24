@@ -127,11 +127,20 @@ python -m pip install "pyinstaller>=6,<8" "build==1.6.1"
 powershell -NoProfile -File scripts/build_packaging.ps1
 ```
 
-The script sets `SOURCE_DATE_EPOCH` from `HEAD`, builds the wheel, builds the
-PyInstaller EXE, runs the EXE health check, and invokes Inno Setup. Inno Setup
-must be installed separately. The current binaries are unsigned unless a
-verified signing certificate is supplied; SmartScreen reputation is therefore
-not a reproducibility property.
+The script uses an existing `SOURCE_DATE_EPOCH` when supplied, or derives it
+from `HEAD`; an archive export without `.git` must therefore provide the epoch
+explicitly. It builds the wheel, builds the PyInstaller EXE, runs the EXE health
+check, and invokes Inno Setup. Inno Setup must be installed separately. The
+current binaries are unsigned unless a verified signing certificate is
+supplied; SmartScreen reputation is therefore not a reproducibility property.
+
+**Known limitation (2026-12-24):** two independent local Windows exports
+produced identical wheels but different EXE and installer hashes. PyInstaller
+6.22.3 emitted `base_library.zip` members in different orders despite identical
+member contents, changing the CArchive layout. See
+`research/Q-V17-59_preparation_receipt.md` for hashes and the required human
+disposition. Do not claim byte-reproducible Windows binaries until this is
+resolved and independently verified.
 
 Stage and verify the Windows artifacts using the same layout as the packaging
 workflow:

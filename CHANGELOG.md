@@ -14,7 +14,10 @@ green; no release spam per commit.
   receipt for independent clean-room wheel/sdist/EXE/installer/Lean rebuilds.
   Fixed sdist timestamp reproducibility with `scripts/normalize_sdist.py`,
   pinned build tools, and workflow integration; local repeat builds match.
-  Third-party verification remains pending; no release or external publication.
+  Windows epoch/Inno Setup script defects were fixed, but independent EXE and
+  installer hashes differ; Windows binary reproducibility is blocked pending
+  human disposition. Third-party verification remains pending; no release or
+  external publication.
 
 - P25: Goldbach finite verification 1402..1500 and exhaustive twin-prime
   interval 1400..1500; corpus 523 declarations (freeze v35), 661 test methods.

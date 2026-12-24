@@ -4,7 +4,14 @@ $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 
 # Q-V17-28 / G17: deterministic epoch from HEAD commit for reproducible wheels.
-$env:SOURCE_DATE_EPOCH = & git log -1 --format=%ct
+# A clean `git archive` export has no .git directory; allow an explicit epoch
+# there and fail closed instead of silently building with an empty value.
+if (-not $env:SOURCE_DATE_EPOCH) {
+  $env:SOURCE_DATE_EPOCH = & git log -1 --format=%ct
+  if ($LASTEXITCODE -ne 0 -or -not $env:SOURCE_DATE_EPOCH) {
+    throw "SOURCE_DATE_EPOCH is required when HEAD is unavailable"
+  }
+}
 
 Write-Host "== Wheel =="
 python -m build --wheel --outdir dist-test .
@@ -24,9 +31,11 @@ Write-Host "EXE smoke test OK"
 
 Write-Host "== Installer (Inno Setup) =="
 $iscc = (Get-Command ISCC.exe -ErrorAction SilentlyContinue).Source
-if (-not $iscc) { $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe" }
-if (-not $iscc) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
-if (-not $iscc) { $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
+if (-not $iscc -or -not (Test-Path $iscc)) {
+  $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
+}
+if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
+if (-not (Test-Path $iscc)) { $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
 if (-not (Test-Path $iscc)) { throw "ISCC.exe (Inno Setup 6) not found" }
 $version = (Get-Content VERSION -Raw).Trim()
 & $iscc "/DMyAppVersion=$version" packaging/hcsmath.iss
