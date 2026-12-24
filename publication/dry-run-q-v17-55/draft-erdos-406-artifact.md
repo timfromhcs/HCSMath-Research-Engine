@@ -13,9 +13,10 @@
   `publication/README.md` (IDs are never reused; none assigned here).
 - **Timestamp (UTC, ISO 8601)** *(required)*: `2026-12-24T12:21:15Z`
   (packet preparation time; not a publication timestamp)
-- **Git commit** *(required)*: `dc5a77338cc74747e1d36de04e5a6aece5d52442`
-  (branch `vibe/erdos-406-dry-run-package`; SHA-256 of each source file is
-  in `manifest.json` in this directory)
+- **Git commit** *(required)*: source baseline `dc5a77338cc74747e1d36de04e5a6aece5d52442`;
+  independent audit base `756e593db4938c101252827e51f8d1459cdd5e9f`.
+  This draft does not embed a single integration commit; see `manifest.json`
+  and `research/Q-V17-55_receipt.md` for the exact provenance.
 - **Source** *(required)*: Erdős Problem #406, "Are there only finitely
   many powers of 2 whose base 3 representation contains only the digits 0
   and 1?" — venue: Erdos Problems project (erdosproblems.com, Thomas
@@ -88,7 +89,8 @@
 - **SHA256 manifest** *(required)*: `manifest.json` in this directory
   (hashes of all files this artifact depends on; generated with
   `sha256sum`, independently re-verified with `scripts/manifest.py` — see
-  `research/Q-V17-55_receipt.md`).
+  `research/Q-V17-55_receipt.md`). Hashes are raw-byte and CRLF-sensitive;
+  normalize line endings before cross-platform comparison.
 
 ## Body
 

@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-58 independent external audit and disposition
+
+- Independent external audit `research/Q-V17-58_audit.md`: PASS with minor discrepancies; Lean kernel, exact-SHA CI, Python gates, supply chain, GUI/browser boundaries, manifest, and prize/G25 evidence reproduced.
+- Coordinator corrected the dangling fidelity reference and manifest metadata/CRLF/timestamp disclosures; the stale v1.0.0 G25 checkbox remains pending human disposition. Full conjectures remain OPEN.
+
 ## 2026-12-24 — Q-V17-56 G25 eligibility-label reconciliation
 
 - Reconciled `PRIZE_TRACKER.md` with the trace/release notes: Erdős #406 remains `ineligible` on direct primary evidence `prize: "no"`.

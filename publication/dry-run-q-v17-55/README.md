@@ -61,7 +61,10 @@ paths) of the three packet files above and of every repository file the
 packet depends on. `manifest.json` itself is not hashed (self-reference is
 impossible). Hashes were produced with `sha256sum` and independently
 re-verified with `scripts/manifest.py` (hashlib); exact commands and
-results are in `research/Q-V17-55_receipt.md`.
+results are in `research/Q-V17-55_receipt.md`. `source_baseline` and
+`audit_base` are historical references, not a claim that this manifest is
+embedded in either commit. Hashes are raw-byte SHA-256 and therefore
+CRLF-sensitive: normalize line endings before comparing across platforms.
 
 ## Status
 

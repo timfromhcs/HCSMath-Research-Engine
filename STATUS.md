@@ -1,5 +1,11 @@
 # STATUS.md
 
+## 2026-12-24 — Q-V17-58 independent external audit: PASS with minor discrepancies
+
+- `research/Q-V17-58_audit.md` reproduces Lean kernel checks, exact-SHA CI, Python gates, supply-chain pins, GUI/browser boundaries, dry-run manifest, and prize/G25 evidence.
+- Coordinator disposition corrects the dangling fidelity reference and manifest `git_commit`/CRLF/timestamp metadata; no blocking findings. The stale v1.0.0 G25 checkbox remains a separate human decision.
+- Full Goldbach, twin-prime, and Erdős #406 conjectures remain OPEN; no release or external publication is claimed.
+
 ## 2026-12-24 — Q-V17-56 G25 eligibility-label reconciliation: DONE
 
 - `PRIZE_TRACKER.md` now records Erdős #406 as `ineligible`, consistent with the trace and release notes; primary evidence: `data/problems.yaml` `prize: "no"`.

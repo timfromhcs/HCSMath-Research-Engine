@@ -21,7 +21,7 @@
 | What we have / plan to have | finite classification `erdos406_le_*` through n ≤ 1200 in seven Mathlib-free Lean modules (`Erdos406` … `Erdos406G`), plus general (all-n) necessary conditions in `Erdos406General` |
 | What it does **not** do | does not solve the conjecture, proves no infinite statement, and makes no novelty claim |
 | Kernel evidence | current exact-SHA CI run `51582591246` on commit `dc5a77338cc74747e1d36de04e5a6aece5d52442` (checked via `gh run view` 2026-12-24: conclusion `success`; jobs `Lean build (pinned toolchain + Mathlib)`, `Lean core (no Mathlib, fast gate)`, and `sorry/admit audit` all `success`); standalone `lean HCSMath/Erdos406*.lean` exit 0 (historical). Older CI runs `50367811038`/`50385845990` (2026-12-18, SHAs `65a6b8d…`/`8648324…`) are historical only and do **not** cover the n ≤ 1200 extension (`Erdos406G`, 2026-12-23) |
-| Fidelity record | `research/OPEN_PROBLEMS_DATA.md` (#406 entry) and the scope block in each Lean file header |
+| Fidelity record | `research/P03_erdos406_record.md` (with the 2026-12-24 current-scope note) and the scope block in each Lean file header |
 | Eligibility label (G25) | `ineligible` |
 | Human approval status | not requested (no submission planned) |
 

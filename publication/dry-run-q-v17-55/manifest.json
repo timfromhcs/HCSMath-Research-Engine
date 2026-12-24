@@ -1,5 +1,6 @@
 {
   "algorithm": "sha256",
+  "audit_base": "756e593db4938c101252827e51f8d1459cdd5e9f",
   "files": {
     "CITATION.cff": "a8363da74612b0c25c50f5bf385d777576ea04ba4ec4c8c869a55ec05a09fb96",
     "LICENSE": "024141bc70f1c704117dd90f92dbcb796a99920370cbc3b0bd7f007cd922bc74",
@@ -13,16 +14,16 @@
     "lean/HCSMath/Erdos406G.lean": "abd69974b69dc33f24360166843bc2c8eb9e3206ba696e32121166db6b9d0333",
     "lean/HCSMath/Erdos406General.lean": "ae8251e570aaba6edbf922d619c2b5fd1b91182fe0603ff79d644b45ae342a83",
     "lean/lean-toolchain": "098e66771dc0db1bb11f2ee26d94fdfd4385f6955e3e3f44431aa87a97c1cd96",
-    "publication/dry-run-q-v17-55/README.md": "140d2e836165f5ee5f336bc4e6921a82ac39f2fef58b0d4958623c496ad60122",
-    "publication/dry-run-q-v17-55/draft-erdos-406-artifact.md": "f06bfcfaabb1115719e0ffa95fec189992110a6880005645ad6b59e67c8a2c36",
+    "publication/dry-run-q-v17-55/README.md": "2da45b466991e710c026a71eaa739c96aa180583530e9d96b6b24bd0c412f7c4",
+    "publication/dry-run-q-v17-55/draft-erdos-406-artifact.md": "b29a192535c60e82f83fd5c8b7f10345cca09e7ca4b76c2cd861c690c40c5e31",
     "publication/dry-run-q-v17-55/legal-attribution-checklist.md": "c56e061786ed3e0b042086cb7e18e1a7d5820336351fad932030d0520ef542aa",
     "research/ERDOS406_MEMORY_2026-12-18.md": "5713cc076db81dcb1d9646c0a51adede23421c104b2b0c4b9a7042d2ae84aafb",
-    "research/P03_erdos406_record.md": "69d801329f265fdf26d8ce3a9de97bb3ef4a341b1d88b73a0509de992baa67f8",
+    "research/P03_erdos406_record.md": "bfc30fdafcbd9500d4e88d997a9b694e80635759bddaf982885178d95c3b22e3",
     "research/Q-V17-54_receipt.md": "a7de5fe15193dc1140ac31de891cf47be1be7e2d4afe11d1d8277dc26725957a",
-    "research/prize_trace/erdos-406.md": "e58d4721a40027156950cdaa075a93fa9853ed4beeb47471e7d558aa66ebb413"
+    "research/prize_trace/erdos-406.md": "4613b5e7eb7fcfcb70df7f948e8c17ea86d7b9fae5f662b0649f0b41cbd4fe87"
   },
-  "generated_utc": "2026-12-24T12:32:03.853528Z",
-  "git_commit": "dc5a77338cc74747e1d36de04e5a6aece5d52442",
-  "note": "Hashes produced by sha256sum (see research/Q-V17-55_receipt.md). manifest.json itself is not hashed (self-reference impossible). research/Q-V17-55_receipt.md is outside this packet and not listed here. Regenerated 2026-12-24 after coordinator review correction (CI evidence fix + comment-only Lean header edits); working tree has uncommitted comment-only edits on top of git_commit.",
-  "packet": "publication/dry-run-q-v17-55/ (DRAFT - HUMAN REVIEW REQUIRED - NOT SUBMITTED)"
+  "generated_utc": "2026-12-24T13:12:08.944975Z",
+  "note": "Hashes produced by sha256sum (see research/Q-V17-55_receipt.md). manifest.json itself is not hashed (self-reference impossible). research/Q-V17-55_receipt.md is outside this packet and not listed here. source_baseline and audit_base are historical references, not claims that this manifest is embedded in either commit. Hashes are raw-byte and CRLF-sensitive; normalize line endings before cross-platform comparison. Regenerated after the Q-V17-58 audit disposition.",
+  "packet": "publication/dry-run-q-v17-55/ (DRAFT - HUMAN REVIEW REQUIRED - NOT SUBMITTED)",
+  "source_baseline": "dc5a77338cc74747e1d36de04e5a6aece5d52442"
 }

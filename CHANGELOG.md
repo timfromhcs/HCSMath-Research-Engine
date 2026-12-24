@@ -14,6 +14,9 @@ green; no release spam per commit.
   interval 1400..1500; corpus 523 declarations (freeze v35), 661 test methods.
 - Added mechanical README freshness gate (`scripts/check_readme_freshness.py`) and 17 regression tests.
 - Added local/web parity matrix; browser read-only dispatcher now exposes 9 tools (4 native, 3 compatibility aliases, 2 explicitly labelled static snapshots), with kernel/Z3/LLM/MCP capabilities still unavailable.
+- Q-V17-58: independent external audit PASS with minor discrepancies
+  (`research/Q-V17-58_audit.md`); coordinator corrected the fidelity reference
+  and manifest metadata/CRLF/timestamp disclosures. No blocking findings.
 - Q-V17-56: reconciled G25 eligibility labels in `PRIZE_TRACKER.md` with the
   Erdős #406 trace and release notes; `self_audit` and `check_freshness` green.
   The stale v1.0.0 G25 checkbox remains a separate human disposition.

@@ -1,5 +1,10 @@
 # P03 — Erdős #406 (ternary digits of powers of two) — record
 
+> **Current scope note (2026-12-24):** `Erdos406G` subsequently extended the
+> finite classification to `n ≤ 1200` in seven modules (`Erdos406`–`Erdos406G`).
+> The `n ≤ 1152` / `Erdos406F` references below describe the historical P03
+> scope and are retained for provenance, not as the current coverage claim.
+
 Helper: SHWTY 2 (cloud, not Lead). Signed assignment: Issue #1 comment
 8007821879, VALIDSIG E2D2901827AC617871C4DAF1D1A8A6582458358D
 (re-verified 2026-12-23). Claim: comment 8011094961 (clearsigned),
