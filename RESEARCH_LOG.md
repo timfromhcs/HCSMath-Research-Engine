@@ -1,5 +1,17 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — v2.1.1 release preparation
+
+- Prepared version 2.1.1 metadata, generated data synchronization, the v2.1.1
+  slice contract, and the release receipt. Local gates are green: 740 passed,
+  4 skipped, 207 subtests; Ruff, self-audit, freshness/README/change checks,
+  web DOM checks, and local wheel/sdist/SBOM/checksum/twine verification passed.
+- No tag, GitHub release, PyPI upload, credential sharing, or other external
+  publication was performed by the preparation edits. Exact-SHA CI and Auto
+  Release remain pending; PyPI trusted-publisher setup and explicit human
+  dispatch remain required. See `research/contracts/v2.1.1.md`,
+  `research/V2_1_1_RELEASE_PREPARATION.md`, and `docs/PYPI_RELEASE.md`.
+
 ## 2026-12-24 — v2.1.0 GitHub release published
 
 - Release commit `094a6908e11f9b717756b98f2162cb9634ddc7f6` passed CI

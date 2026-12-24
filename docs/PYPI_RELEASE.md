@@ -1,18 +1,26 @@
-# PyPI release preparation — v2.1.0
+# PyPI release preparation — v2.1.1
 
 **Status: PREPARED, NOT PUBLISHED.** No PyPI upload has been performed. The
 PyPI project `hcsmath` returned HTTP 404 when checked on 2026-12-24 UTC. No
 PyPI token, `.pypirc`, or GitHub Actions PyPI secret is configured in the
 inspected environment.
 
+The v2.1.0 GitHub release is already published, but no PyPI release exists for
+either v2.1.0 or the v2.1.1 release-preparation line. This document now targets
+the v2.1.1 patch release so that a future manual dispatch builds the version
+named by `VERSION` on `main`.
+
 ## Safety model
 
 `.github/workflows/pypi-release.yml` is manually dispatched and requires an
 explicit `confirm_publish=true` input. It first requires an existing GitHub
 release and runs `scripts/release_gate.py` on the exact commit. The build job
-has no OIDC permission. A separate publish job downloads only the wheel and
-sdist artifact and uses PyPI Trusted Publishing (OIDC), with no password in
-the workflow. There is no push-triggered PyPI upload.
+has no OIDC permission; only the separate publish job can request an OIDC
+token. Trusted publishing must be configured on PyPI for this repository,
+workflow, and environment before a human dispatches the workflow.
+
+There is no push-triggered PyPI upload and no API-token flow in the prepared
+default. Do not paste a token into chat, issues, or repository files.
 
 ## Human configuration required before dispatch
 
@@ -21,12 +29,13 @@ the workflow. There is no push-triggered PyPI upload.
    workflow `pypi-release.yml`, ref `refs/heads/main`, and environment `pypi`.
    The environment name must match the publish job. Create/protect the GitHub
    `pypi` environment if required by the repository policy.
-2. Confirm that CI and Auto Release are green for the intended v2.1.0 commit
-   and that the GitHub release contains the expected assets.
+2. Confirm that CI and Auto Release are green for the intended v2.1.1 commit
+   and that the GitHub release `v2.1.1` contains the expected assets. The
+   workflow builds from `main`, so dispatch only when `main` is the intended
+   release commit or a documented follow-up commit with no source changes.
 3. Dispatch **PyPI release (manual, gated)** on `main` with
-   `confirm_publish=true`. Do not paste an API token into chat, issues, or
-   repository files. If an API-token flow is explicitly chosen instead, a
-   human must configure an environment secret and adjust the workflow; the
+   `confirm_publish=true`. If an API-token flow is explicitly chosen instead,
+   a human must configure an environment secret and adjust the workflow; the
    prepared default is secretless Trusted Publishing.
 
 ## Verification and sources
