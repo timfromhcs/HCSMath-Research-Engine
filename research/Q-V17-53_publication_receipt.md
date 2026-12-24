@@ -121,14 +121,14 @@ Generator results per paper (recorded in each `.json`):
 
 ## 4. Axiom evidence — generator bug found, independent check performed
 
-**Historical pre-fix record:** the regenerated papers supersede the
-`axiom_audit: "unknown"` values quoted below. The fixed generator now emits
-namespace-qualified identifiers, and the current JSONs record
-`axiom_audit: "clean"`.
-
-The generator's own per-theorem axiom check FAILED for both papers
-(`axiom_audit: "unknown"` in the JSONs; the `.tex` files truthfully state
-"Axiom audit: NOT PERFORMED"). Root cause (reproduced with the generator's own
+**Historical pre-fix record (superseded):** the regenerated papers supersede
+the `axiom_audit: "unknown"` values quoted below. Before the generator fix,
+the generator's own per-theorem axiom check FAILED for both papers
+(`axiom_audit: "unknown"` in the then-generated JSONs; the then-generated
+`.tex` files stated "Axiom audit: NOT PERFORMED"). The fixed generator now
+emits namespace-qualified identifiers, and the current JSONs record
+`axiom_audit: "clean"` and the post-fix allowlist statement. Root cause
+(reproduced with the generator's own
 `check_axioms_wsl()`): the generator constructs the checked identifier as
 module-qualified `<module>.<theorem>` (e.g.
 `HCSMath.GoldbachExtended1400.goldbach_even_1302_to_1400`), but the theorems are
@@ -207,7 +207,7 @@ lean/HCSMath/GoldbachExtended1500.lean: OK
 
 ## 6. Status labels
 
-- Both papers: **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**.
+- The enclosing manifest and this receipt are marked **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**. The standalone `.tex`/`.json` paper files do not carry independent labels; any future standalone labels require generator regeneration and human disposition.
 - Kernel-checked status applies ONLY to the exact finite propositions in the two
   named source files, as accepted by the Lean 4.36.0 kernel in the hash-verified
   WSL checkout described above. It is NOT whole-project verification and NOT a

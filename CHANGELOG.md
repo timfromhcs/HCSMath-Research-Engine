@@ -63,6 +63,15 @@ green; no release spam per commit.
   deterministic-build fix and explicitly non-reproducible provenance remains
   pending.
 
+- Q-V17-53 documentation-only pre-review follow-up: corrected F2/F5 wording
+  in the receipt without changing papers, JSON metadata, manifests, or Lean
+  sources. The enclosing receipt/manifest labels are distinguished from
+  standalone papers, and pre-fix axiom wording is marked historical. F4 remains
+  pending because editing the hashed publication README requires manifest
+  regeneration and separate disposition. F1/F3/F6/F7, PGP signature,
+  generator/human disposition, and human review remain pending.
+  Receipt: `research/Q-V17-53_documentation_followup.md`.
+
 - Q-V17-53 publication-bundle pre-review: independent review and coordinator
   hashlib verification passed all 6 manifest hashes and finite arithmetic/list
   fidelity. Git inspection confirmed integration commit `dff10b8d` directly

@@ -221,6 +221,17 @@
 - `scripts/prize_trace_gate.py research/prize_trace/erdos-406.md`: exit 0. Receipt: `research/Q-V17-54_receipt.md`.
 - No prize submission or external publishing.
 
+## 2026-12-24 — Q-V17-53 documentation-only pre-review follow-up: IN PROGRESS
+
+- Corrected F2/F5 wording without editing any paper, JSON metadata, manifest,
+  or Lean source: receipt labels are now scoped to the enclosing manifest/receipt,
+  and pre-fix axiom wording is explicitly historical. F4 remains pending because
+  editing `publication/README.md` would invalidate its existing manifest hash;
+  manifest regeneration requires separate generator/human disposition.
+- Receipt: `research/Q-V17-53_documentation_followup.md`. F1/F3/F4/F6/F7, PGP
+  signature, generator/human disposition, and human review remain pending;
+  Q-V17-53 is not complete and no external publication was performed.
+
 ## 2026-12-24 — Q-V17-53 bundle pre-review: HUMAN DISPOSITION PENDING
 
 - Independent read-only pre-review `qv17-53-bundle-prereview` and coordinator
