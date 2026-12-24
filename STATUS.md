@@ -38,6 +38,25 @@
   and human review are pending; Q-V17-9 is not complete. The functional commit
   was pushed; no tag, release, or external publication was performed.
 
+## 2026-12-24 — Q-V17-8 BaseException cleanup follow-up: IN PROGRESS
+
+- All five JSONL savepoint cleanup handlers now catch `BaseException`, latch
+  `_transaction_broken`, and attach cleanup notes. Ordinary operational errors
+  preserve the original exception; `KeyboardInterrupt`/`SystemExit` during
+  cleanup are re-raised with the primary exception as cause instead of being
+  silently absorbed. Nested-handler indentation preserves primary-error rethrows
+  after successful cleanup.
+- Added coverage for rollback, release-after-rollback, success double fault,
+  second RELEASE, secondary interrupt, and primary interrupt paths. Regenerated
+  `web/py` and counts (739 test methods).
+- Local verification: **735 passed, 4 skipped, 202 subtests**; Ruff, self-audit,
+  freshness/change checks, web DOM, Pyodide smoke, mirror equality, diff check,
+  and workflow YAML are green. Independent read-only review: **PASS, no
+  remaining findings** (unsigned; reviewer did not execute git/tests).
+- Raw `conn` bypass, final commit boundary, other Q-V17-8 limitations, SHWTY PGP
+  signature, V16-A12, Lead V11 disposition, and human review remain pending.
+  Receipt: `research/Q-V17-08_baseexception_followup.md`.
+
 ## 2026-12-24 — Q-V17-8 semaphore-exhaustion follow-up: IN PROGRESS
 
 - Over-capacity HTTP connections now receive a bounded `503` JSON response with

@@ -29,6 +29,14 @@ green; no release spam per commit.
   Keep-alive/process-exit cleanup deferral and other documented deadline
   limitations remain open; Q-V17-8 is not complete.
 
+- Q-V17-8 BaseException cleanup follow-up: all five JSONL savepoint cleanup
+  handlers now fail closed for `BaseException`, preserve ordinary primary-error
+  behavior, and propagate `KeyboardInterrupt`/`SystemExit` during cleanup with
+  the primary error as cause. Added rollback/release/double-fault/second-release
+  and primary/secondary interrupt regression coverage; regenerated web mirror
+  and counts (739 test methods). Raw `conn` and final commit boundaries remain
+  unchanged. See `research/Q-V17-08_baseexception_followup.md`.
+
 - Q-V17-8 semaphore-exhaustion follow-up: over-capacity HTTP connections now
   receive a bounded `503` with `Connection: close` after normal header parsing
   and the existing bounded declared-body drain, instead of being silently

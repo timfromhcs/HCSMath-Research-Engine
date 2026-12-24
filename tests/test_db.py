@@ -11,17 +11,22 @@ from hcsmath.db import (
 from hcsmath.translator import parse_natural_language
 
 
+class _InjectedBaseException(BaseException):
+    """Test-only BaseException for cleanup hardening."""
+
+
 class _FailingExecute:
-    def __init__(self, conn, needles):
+    def __init__(self, conn, needles, exception_type=RuntimeError):
         self._conn = conn
         self.needles = (needles,) if isinstance(needles, str) else tuple(needles)
+        self.exception_type = exception_type
 
     def __getattr__(self, name):
         return getattr(self._conn, name)
 
     def execute(self, sql, *args):
         if any(needle in sql for needle in self.needles):
-            raise RuntimeError(f"injected {sql}")
+            raise self.exception_type(f"injected {sql}")
         return self._conn.execute(sql, *args)
 
 
@@ -219,6 +224,77 @@ class TestDB(unittest.TestCase):
                     self.db.recover_transaction()
                     self.assertEqual(self.db.list(), [])
 
+
+    def test_import_jsonl_baseexception_cleanup_fails_closed(self):
+        """BaseException during cleanup must not bypass transaction recovery."""
+        imported = self._record(title="imported")
+        bad = self._record(
+            title="bad", status=Status.FORMALLY_VERIFIED.value,
+            lean_kernel_checked=True, proposition_hash="0" * 64,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            good_path = Path(d) / "good.jsonl"
+            bad_path = Path(d) / "bad.jsonl"
+            good_path.write_text(json.dumps(imported) + "\n", encoding="utf-8")
+            bad_path.write_text(
+                json.dumps(imported) + "\n" + json.dumps(bad) + "\n",
+                encoding="utf-8",
+            )
+            cases = (
+                ("rollback", bad_path, ("ROLLBACK TO SAVEPOINT",),
+                 _InjectedBaseException, ValueError),
+                ("release-after-rollback", bad_path, ("RELEASE SAVEPOINT",),
+                 _InjectedBaseException, ValueError),
+                ("success-double-fault", good_path,
+                 ("RELEASE SAVEPOINT", "ROLLBACK TO SAVEPOINT"),
+                 _InjectedBaseException, _InjectedBaseException),
+                ("success-release", good_path, ("RELEASE SAVEPOINT",),
+                 _InjectedBaseException, _InjectedBaseException),
+                ("secondary-interrupt", bad_path, ("ROLLBACK TO SAVEPOINT",),
+                 KeyboardInterrupt, KeyboardInterrupt),
+            )
+            for label, path, needles, cleanup_type, expected in cases:
+                with self.subTest(case=label):
+                    db = TheoremDB()
+                    try:
+                        proxy = _FailingExecute(db.conn, needles, cleanup_type)
+                        with patch.object(db, "conn", proxy):
+                            with self.assertRaises(expected) as caught:
+                                db.import_jsonl(path)
+                        self.assertTrue(db._transaction_broken)
+                        error_for_notes = caught.exception
+                        if isinstance(error_for_notes, KeyboardInterrupt):
+                            error_for_notes = error_for_notes.__cause__
+                        self.assertIsNotNone(error_for_notes)
+                        notes = "\n".join(
+                            getattr(error_for_notes, "__notes__", []))
+                        self.assertIn("injected", notes)
+                        with self.assertRaises(TransactionRecoveryError):
+                            db.add("blocked", self.ast)
+                        db.recover_transaction()
+                        self.assertEqual(db.list(), [])
+                    finally:
+                        db.close()
+
+            # A primary interrupt still propagates when ordinary cleanup fails.
+            db = TheoremDB()
+            try:
+                proxy = _FailingExecute(db.conn, "ROLLBACK TO SAVEPOINT")
+                with patch.object(
+                        db, "_insert",
+                        side_effect=KeyboardInterrupt("primary interrupt")), \
+                        patch.object(db, "conn", proxy):
+                    with self.assertRaises(KeyboardInterrupt) as caught:
+                        db.import_jsonl(good_path)
+                self.assertIn("primary interrupt", str(caught.exception))
+                self.assertIn("injected", "\n".join(caught.exception.__notes__))
+                self.assertTrue(db._transaction_broken)
+                with self.assertRaises(TransactionRecoveryError):
+                    db.add("blocked", self.ast)
+                db.recover_transaction()
+                self.assertEqual(db.list(), [])
+            finally:
+                db.close()
 
     def test_import_jsonl_success_release_failure_requires_recovery(self):
         imported = self._record(title="imported")

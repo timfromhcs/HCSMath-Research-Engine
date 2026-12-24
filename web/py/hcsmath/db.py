@@ -275,46 +275,56 @@ class TheoremDB:
             # until the caller explicitly recovers the transaction.
             try:
                 self.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-            except Exception as cleanup_exc:
+            except BaseException as cleanup_exc:
                 self._transaction_broken = True
                 exc.add_note(
                     "savepoint rollback failed; transaction recovery required; "
                     f"savepoint left open: {cleanup_exc}"
                 )
+                if isinstance(cleanup_exc, (KeyboardInterrupt, SystemExit)):
+                    # A second process interrupt must not be swallowed; retain
+                    # the primary error as context and keep recovery latched.
+                    raise cleanup_exc from exc
                 raise exc from None
             try:
                 self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-            except Exception as cleanup_exc:
+            except BaseException as cleanup_exc:
                 self._transaction_broken = True
                 exc.add_note(
                     "savepoint release failed after rollback; transaction recovery "
                     f"required: {cleanup_exc}"
                 )
+                if isinstance(cleanup_exc, (KeyboardInterrupt, SystemExit)):
+                    raise cleanup_exc from exc
             raise exc from None
         else:
             try:
                 self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-            except Exception as release_exc:
+            except BaseException as release_exc:
                 # A failed release after successful inserts must not leave
                 # committable partial rows. Try to undo the import before
                 # reporting the release failure.
                 try:
                     self.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
-                except Exception as rollback_exc:
+                except BaseException as rollback_exc:
                     self._transaction_broken = True
                     release_exc.add_note(
                         "savepoint release and rollback failed; transaction recovery "
                         f"required: {rollback_exc}"
                     )
+                    if isinstance(rollback_exc, (KeyboardInterrupt, SystemExit)):
+                        raise rollback_exc from release_exc
                     raise release_exc from None
                 try:
                     self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
-                except Exception as cleanup_exc:
+                except BaseException as cleanup_exc:
                     self._transaction_broken = True
                     release_exc.add_note(
                         "savepoint release failed again after rollback; transaction "
                         f"recovery required: {cleanup_exc}"
                     )
+                    if isinstance(cleanup_exc, (KeyboardInterrupt, SystemExit)):
+                        raise cleanup_exc from release_exc
                 raise release_exc from None
             if not had_outer_transaction:
                 # Releasing an outermost savepoint commits it; retain the

@@ -10,6 +10,26 @@
   workflow is prepared, but human publisher/environment setup and explicit
   dispatch are still required. See `research/V2_1_0_RELEASE_PREPARATION.md`.
 
+## 2026-12-24 — Q-V17-8 BaseException cleanup follow-up
+
+- Hardened all five JSONL savepoint cleanup handlers to catch `BaseException`,
+  latch `_transaction_broken`, and record cleanup notes. Ordinary operational
+  errors retain the original exception; `KeyboardInterrupt`/`SystemExit` during
+  cleanup now propagate with the primary error as cause. Successful cleanup
+  still re-raises the primary import error through the correct nested-handler
+  indentation. Receipt: `research/Q-V17-08_baseexception_followup.md`.
+- Added five cleanup cases plus a primary-interrupt case covering rollback,
+  release-after-rollback, success double fault, second RELEASE, secondary
+  interrupt, and primary interrupt. Regenerated `web/py`, README counts/graphics,
+  `web/data.json`, and Observatory (739 test methods).
+- Local gates: **735 passed, 4 skipped, 202 subtests**; Ruff, self-audit,
+  freshness/change checks, web DOM, Pyodide smoke, mirror equality, diff check,
+  and all 5 workflow YAML files green. Independent read-only review returned
+  **PASS, no remaining findings** (unsigned; no reviewer test execution).
+- Raw `conn` bypass, final commit boundary, and other Q-V17-8 limitations remain
+  open. SHWTY PGP signature, V16-A12, Lead V11 disposition, and human review
+  remain pending; Q-V17-8 is not complete.
+
 ## 2026-12-24 — Q-V17-8 semaphore-exhaustion follow-up
 
 - Replaced silent over-capacity connection drops with a bounded `503` JSON
