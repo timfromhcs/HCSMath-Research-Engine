@@ -8,6 +8,21 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v2.0.0 - 2026-12-24
+
+- **Major release**: 511 kernel-checked Lean declarations (freeze v31),
+  632 Python tests, all HARD GATES G1–G34 evaluated.
+- **P01–P21 math problems**: Erdős-Szekeres full proof, Schur S(2)=5,
+  Bernoulli's inequality, Chebyshev's inequality, Cauchy-Schwarz (4+5
+  terms), sum of squares inequality, Goldbach finite verification
+  4..1100, twin primes to 1099.
+- **Proof paper generator**: `scripts/generate_proof_paper.py` generates
+  AMS LaTeX papers from Lean theorem files. 9 papers in
+  `publication/papers/`.
+- **SOTA-aligned**: Hybrid informal/formal reasoning roadmap based on
+  AlphaProof, Aristotle, DeepSeek-Prover-V2 research (2024-2025).
+- **Dependabot cleanup**: SHA-pinned actions, obsolete PRs closed.
+
 ## v1.0.0 - 2026-12-23
 
 - **Stable release**: 412 kernel-checked Lean declarations (freeze v8),
