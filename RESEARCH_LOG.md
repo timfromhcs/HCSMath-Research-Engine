@@ -13,6 +13,9 @@
   `self_audit`, freshness/README/change checks, Ruff, and web DOM checks green.
   `publication/README.md` and general manifest now document the actual
   `files`-map schema and raw-byte/CRLF sensitivity.
+- Generator v4.1.2 hardens axiom-failure status mapping (`failed` and
+  `unknown_axioms` -> `claimed / unverified`); no regeneration was needed for
+  the current clean bundle.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication. See `research/Q-V17-53_publication_receipt.md` and

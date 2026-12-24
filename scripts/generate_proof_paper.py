@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATOR_VERSION = "4.1.1"
+GENERATOR_VERSION = "4.1.2"
 
 # The known-dirty WSL checkout path is FORBIDDEN as a default.
 FORBIDDEN_WSL_PATHS = {
@@ -303,11 +303,15 @@ def map_verification_status(
     token scan, and a clean axiom audit. All claims remain scoped to the exact
     propositions in the single target file.
     """
-    if kernel_status == "passed" and token_scan_clean and axiom_status == "clean":
-        return "formally_verified"
-    if axiom_status == "forbidden" or not token_scan_clean or kernel_status == "failed":
+    if kernel_status == "passed" and token_scan_clean:
+        if axiom_status == "clean":
+            return "formally_verified"
+        if axiom_status in {"forbidden", "failed", "unknown_axioms"}:
+            return "claimed / unverified"
+        return "pending_verification"
+    if not token_scan_clean or kernel_status == "failed":
         return "claimed / unverified"
-    if kernel_status in {"passed", "not_attempted"} and token_scan_clean:
+    if kernel_status == "not_attempted" and token_scan_clean:
         return "pending_verification"
     return "claimed / unverified"
 

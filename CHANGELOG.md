@@ -18,6 +18,9 @@ green; no release spam per commit.
   corrected. Stable IDs `HCSMATH-2026-0013`/`0014` remain proposed pending
   final human confirmation. PGP signature and human review remain pending;
   no external publication.
+- Generator v4.1.2 hardens axiom-failure status mapping (`failed` and
+  `unknown_axioms` now map to `claimed / unverified`); the current clean
+  P24/P25 bundle required no regeneration.
 
 ## v2.1.1 - 2026-12-24
 

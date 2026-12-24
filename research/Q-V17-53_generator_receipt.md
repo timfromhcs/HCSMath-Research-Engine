@@ -199,3 +199,13 @@ worktrees at generator commit `a6406a3e2bdce204a76c51cf7f11a0e8a5d22c39`
 with kernel and axiom checks passing. See
 `research/Q-V17-53_publication_receipt.md` for the F1 baseline note and exact
 CI run IDs.
+
+## v4.1.2 status-mapping hardening (2026-12-24)
+
+A further SHWTY review note led to `GENERATOR_VERSION = 4.1.2`: when the
+kernel build passed and the target-file token scan was clean, axiom statuses
+`forbidden`, `failed`, and `unknown_axioms` now map to `claimed / unverified`
+instead of `pending_verification`. `unknown`/not-performed remains pending.
+Regression assertions were added to the existing status-mapping test. The
+current P24/P25 bundle has `axiom_audit: clean`, so this mapping fix does not
+require paper or manifest regeneration.

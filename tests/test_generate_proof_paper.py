@@ -521,6 +521,14 @@ class TestBundleMetadataV41(unittest.TestCase):
             gpp.map_verification_status("passed", True, "forbidden"),
             "claimed / unverified",
         )
+        self.assertEqual(
+            gpp.map_verification_status("passed", True, "failed"),
+            "claimed / unverified",
+        )
+        self.assertEqual(
+            gpp.map_verification_status("passed", True, "unknown_axioms"),
+            "claimed / unverified",
+        )
 
     def test_get_mathlib_checkout_matches_manifest(self) -> None:
         data = json.loads(Path("lean/lake-manifest.json").read_text(encoding="utf-8"))

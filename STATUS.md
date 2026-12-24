@@ -15,6 +15,8 @@
 - `publication/README.md` and `publication/manifest.json` now use the actual
   `files`-map schema with POSIX paths and raw-byte/CRLF disclosure. Bundle
   manifest retains historical `source_baseline` and adds `generation_commit`.
+- Generator v4.1.2 additionally maps axiom `failed`/`unknown_axioms` to
+  `claimed / unverified`; the current clean bundle required no regeneration.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication.
