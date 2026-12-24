@@ -1,4 +1,14 @@
-"""Machine-readable local agent interface using the shared tool registry."""
+"""Machine-readable local agent interface using the shared tool registry.
+
+Usage:
+  hcsmath agent capabilities          # list all tool schemas (JSON)
+  hcsmath agent list                  # alias for capabilities
+  hcsmath agent doctor                # inspect local tool availability
+  hcsmath agent call NAME --input JSON # call a registered tool
+
+All output is a single JSON object on stdout. Errors are reported as
+{"ok": false, "error": "..."} with a non-zero exit code.
+"""
 from __future__ import annotations
 
 import argparse
@@ -71,18 +81,37 @@ def _arguments(value: str) -> dict:
     return data
 
 
+def _emit(result: dict, pretty: bool = False) -> None:
+    """Emit a JSON result object to stdout."""
+    indent = 2 if pretty else None
+    print(json.dumps(result, sort_keys=True, allow_nan=False, indent=indent))
+
+
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(prog="hcsmath agent")
+    parser = argparse.ArgumentParser(
+        prog="hcsmath agent",
+        description="Machine-readable local agent interface for HCSMath",
+        epilog="Examples:\n"
+               "  hcsmath agent capabilities\n"
+               "  hcsmath agent doctor\n"
+               "  hcsmath agent call verify_statement --input '{\"statement\": \"for all n, n+0=n\"}'\n"
+               "  echo '{\"statement\": \"...\"}' | hcsmath agent call verify_statement --input -"
+    )
+    parser.add_argument("--pretty", action="store_true",
+                        help="pretty-print JSON output with indentation")
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("capabilities", help="list tool schemas")
+    commands.add_parser("capabilities", help="list tool schemas (JSON)")
+    commands.add_parser("list", help="alias for capabilities")
     commands.add_parser("doctor", help="inspect local tool availability")
     call = commands.add_parser("call", help="call a registered tool")
-    call.add_argument("name")
-    call.add_argument("--input", default="-", help="JSON object or - for stdin")
-    call.add_argument("--db", default=":memory:", help="SQLite path, defaults to memory")
+    call.add_argument("name", help="tool name (from capabilities)")
+    call.add_argument("--input", default="-",
+                      help="JSON object or - for stdin (default: stdin)")
+    call.add_argument("--db", default=":memory:",
+                      help="SQLite path, defaults to memory")
     args = parser.parse_args(argv)
     try:
-        if args.command == "capabilities":
+        if args.command in ("capabilities", "list"):
             from .api import tool_definitions
             result = {"tools": tool_definitions(), "max_request_bytes": MAX_REQUEST_BYTES}
         elif args.command == "doctor":
@@ -106,14 +135,13 @@ def main(argv: list[str] | None = None) -> int:
             # Non-finite results are internal errors (exit 3 masked),
             # not input errors (V16-A11 recheck note 3).
             raise RuntimeError("non-finite result")
-        print(json.dumps({"ok": True, "result": result}, sort_keys=True,
-                         allow_nan=False))
+        _emit({"ok": True, "result": result}, pretty=args.pretty)
         return 0
     except (ValueError, KeyError, TypeError, OSError, RecursionError) as exc:
-        print(json.dumps({"ok": False, "error": str(exc)}, sort_keys=True))
+        _emit({"ok": False, "error": str(exc)}, pretty=args.pretty)
         return 2
     except Exception:
         # Catch-all (V16-A05): unexpected failures still emit one JSON
         # line, masked like HTTP/MCP internals, with a distinct exit 3.
-        print(json.dumps({"ok": False, "error": "internal error"}, sort_keys=True))
+        _emit({"ok": False, "error": "internal error"}, pretty=args.pretty)
         return 3

@@ -185,6 +185,8 @@ jobs:
         run: npm install pyodide@314.0.8
       - name: Run web demo smoke against committed bundle
         run: node web/smoke.mjs
+      - name: Run web DOM regression checks
+        run: node web/check_dom.mjs
 
   windows-exe:
     name: Build Windows EXE and installer

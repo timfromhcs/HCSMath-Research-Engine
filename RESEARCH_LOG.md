@@ -1,5 +1,13 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — P24 Goldbach 1302..1400 + exhaustive Twin Primes 1300..1400
+
+- File: `lean/HCSMath/GoldbachExtended1400.lean`, 3 theorems, all axiom-free.
+- WSL `lake build HCSMath.GoldbachExtended1400` and root `lake build HCSMath`: OK.
+- Corpus: 517 → 520. Freeze v34. 644 test methods; pytest: 640 passed, 4 skipped, 181 subtests passed.
+- Parallel work: local GUI/CLI UX and Vercel read-only web tools integrated;
+  browser verification boundary remains explicit (no Lean kernel).
+
 ## 2026-12-24 — P23 Goldbach 1202..1300 + Twin Primes 1200..1300
 
 - File: `lean/HCSMath/GoldbachExtended1300.lean`, 3 theorems, all axiom-free.

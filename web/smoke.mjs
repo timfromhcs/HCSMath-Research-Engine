@@ -1,6 +1,8 @@
 // CI smoke test for the Pyodide web demo bundle (web/py/hcsmath/).
 // Runs the same engine snippets as web/index.html against the
-// committed module copies. Requires: npm install pyodide@314.0.8
+// committed module copies, plus the shared read-only tool dispatcher
+// (web/readonly_tools.py — the same file the browser fetches).
+// Requires: npm install pyodide@314.0.8
 // Usage: node web/smoke.mjs   (from repo root)
 import { loadPyodide } from "pyodide";
 import fs from "node:fs";
@@ -25,6 +27,11 @@ await pyodide.runPythonAsync(
   "from hcsmath.counterexample import search_counterexample;" +
   "from hcsmath.audit import audit_lean_source;" +
   "from hcsmath.ast_nodes import proposition_hash");
+
+// Shared read-only tool dispatcher: identical file to the browser demo.
+const toolsSrc = fs.readFileSync(path.join(webDir, "readonly_tools.py"), "utf8");
+pyodide.FS.writeFile("/pkg/readonly_tools.py", toolsSrc);
+await pyodide.runPythonAsync("import readonly_tools");
 
 async function run(code) {
   const out = await pyodide.runPythonAsync(code);
@@ -57,8 +64,46 @@ const au = await run(
   " 'findings': [{'kind': f.kind, 'line': f.line, 'severity': f.severity} for f in rep.findings]}");
 console.log("AUDIT", JSON.stringify(au));
 
+// --- Read-only tool dispatcher (agent tool area of web/index.html) ---
+async function callTool(name, args) {
+  pyodide.globals.set("tool_name", name);
+  pyodide.globals.set("tool_args", JSON.stringify(args));
+  return run("readonly_tools.run_readonly_tool(tool_name, tool_args)");
+}
+
+const hashArgs = { statement: "for all natural n, n + 0 = n", format: "natural_language" };
+const h1 = await callTool("proposition_hash", hashArgs);
+const h2 = await callTool("proposition_hash", hashArgs);
+console.log("TOOL-HASH", JSON.stringify(h1));
+
+const toolFid = await callTool("check_fidelity", hashArgs);
+console.log("TOOL-FID", JSON.stringify(toolFid));
+
+const toolCe = await callTool("search_counterexample",
+  { statement: "for all natural n, n + 1 = n", bound: 20 });
+console.log("TOOL-CE", JSON.stringify(toolCe));
+
+const toolAudit = await callTool("audit_lean_source",
+  { source: "theorem t : True := by sorry" });
+console.log("TOOL-AUDIT", JSON.stringify(toolAudit));
+
+let unknownRejected = false;
+try {
+  await callTool("kernel_check", {}); // must NOT exist: no kernel in the browser
+} catch {
+  unknownRejected = true;
+}
+console.log("TOOL-UNKNOWN-REJECTED", unknownRejected);
+
 if (!fid.fidelity_ok || fid.formally_verified !== false ||
-    ce.status !== "counterexample_found" || au.ok) {
+    ce.status !== "counterexample_found" || au.ok ||
+    h1.proposition_hash !== h2.proposition_hash ||
+    !/^[0-9a-f]{64}$/.test(h1.proposition_hash) ||
+    h1.formally_verified !== false || h1.canonical === undefined ||
+    toolFid.fidelity_ok !== true || toolFid.formally_verified !== false ||
+    toolCe.status !== "counterexample_found" || toolCe.formally_verified !== false ||
+    toolAudit.ok !== false || toolAudit.formally_verified !== false ||
+    !unknownRejected) {
   console.error("WEB SMOKE FAILED");
   process.exit(1);
 }

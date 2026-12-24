@@ -1,0 +1,199 @@
+/* HCSMath web demo — shared styles for index.html (existingScreen=true).
+   Principles: better-design spacing scale, accessibility (focus visible,
+   target size, reduced motion), data-states (loading/empty/error/loaded). */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f5;
+  --fg: #1b1b18;
+  --card: #ffffff;
+  --line: #d8d8d0;
+  --info: #2456a6;
+  --warn: #8a5a00;
+  --ok: #146c2e;
+  --bad: #a11111;
+  /* spacing scale: fine steps small, bigger jumps large */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --radius: 0.6rem;
+  --measure: 64rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #121210;
+    --fg: #ecece6;
+    --card: #1c1c19;
+    --line: #3a3a34;
+    --info: #9db9ec;
+    --warn: #f0c36d;
+    --ok: #7ddb9a;
+    --bad: #ff9a8a;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font: 1rem/1.5 system-ui, sans-serif;
+  background: var(--bg);
+  color: var(--fg);
+}
+
+header, main, footer, nav {
+  max-width: var(--measure);
+  margin: 0 auto;
+  padding: var(--space-4);
+}
+
+/* Skip link: visible on keyboard focus only */
+.skip-link {
+  position: absolute;
+  left: var(--space-4);
+  top: -3rem;
+  z-index: 10;
+  padding: var(--space-2) var(--space-4);
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+}
+.skip-link:focus { top: var(--space-2); }
+
+nav ul {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-4);
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-4);
+}
+nav a { color: var(--info); }
+
+section, .card {
+  background: var(--card);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+/* Responsive card grid for the engine tool forms */
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr));
+  gap: var(--space-4);
+}
+.grid > section { margin-bottom: 0; }
+
+h1 { font-size: 1.6rem; margin: 0 0 var(--space-2); }
+h2 { font-size: 1.2rem; margin: 0 0 var(--space-3); }
+
+.badge {
+  display: inline-block;
+  padding: var(--space-1) var(--space-3);
+  border: 1px solid currentColor;
+  border-radius: 1rem;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.badge-row { display: flex; flex-wrap: wrap; gap: var(--space-2); }
+.b-warn { color: var(--warn); }
+.b-info { color: var(--info); }
+.b-ok { color: var(--ok); }
+.b-bad { color: var(--bad); }
+
+label { display: block; font-weight: 600; margin-top: var(--space-3); }
+
+textarea, input, select {
+  width: 100%;
+  padding: var(--space-2);
+  margin: var(--space-1) 0 var(--space-3);
+  background: var(--card);
+  color: var(--fg);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  font: inherit;
+}
+textarea { font-family: ui-monospace, monospace; }
+
+/* WCAG 2.2 target size: buttons stay comfortably above 24x24 CSS px */
+button {
+  min-height: 2.75rem;
+  padding: var(--space-2) var(--space-4);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  background: var(--card);
+  color: var(--fg);
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+button:disabled { opacity: 0.5; cursor: wait; }
+
+/* Keyboard focus must always be visible */
+:focus-visible {
+  outline: 3px solid var(--info);
+  outline-offset: 2px;
+}
+
+pre {
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 0.4rem;
+  padding: var(--space-3);
+  max-height: 24rem;
+  overflow: auto;
+}
+
+/* Data states: loading / empty / error / loaded */
+.state-error { color: var(--bad); font-weight: 600; }
+.state-empty { color: var(--warn); }
+[aria-busy="true"] { opacity: 0.7; }
+[aria-busy="true"]::after { content: " …"; }
+
+/* Corpus explorer: horizontal scroll on narrow screens, sticky header */
+.table-wrap { overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; }
+caption { text-align: left; font-weight: 600; padding-bottom: var(--space-2); }
+th, td {
+  border-bottom: 1px solid var(--line);
+  padding: var(--space-2);
+  text-align: left;
+}
+thead th { position: sticky; top: 0; background: var(--card); }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+.controls > div { flex: 1 1 12rem; }
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* Respect reduced motion: no transitions/animations at all */
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation: none !important;
+    transition: none !important;
+    scroll-behavior: auto !important;
+  }
+}

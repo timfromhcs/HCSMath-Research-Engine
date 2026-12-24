@@ -74,3 +74,4 @@ import HCSMath.GoldbachExtended1000
 import HCSMath.GoldbachExtended1100
 import HCSMath.GoldbachExtended1200
 import HCSMath.GoldbachExtended1300
+import HCSMath.GoldbachExtended1400

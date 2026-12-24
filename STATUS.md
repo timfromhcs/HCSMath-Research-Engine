@@ -1,5 +1,13 @@
 # STATUS.md
 
+## 2026-12-24 — P24 Goldbach 1302..1400 + exhaustive Twin Primes 1300..1400: DONE (Lead)
+
+- `lean/HCSMath/GoldbachExtended1400.lean`: 3 theorems, all axiom-free.
+- 50 even numbers 1302..1400 verified; 1400 = 19 + 1381.
+- Exhaustive interval check: exactly (1301,1303) and (1319,1321).
+- Corpus: 520 declarations (freeze v34). 644 test methods; pytest: 640 passed, 4 skipped, 181 subtests passed.
+- Parallel GUI/CLI and Vercel web UI/UX work integrated; browser remains no Lean kernel.
+
 ## 2026-12-24 — P23 Goldbach 1202..1300 + Twin Primes 1200..1300: DONE (Lead) ✅
 
 - `lean/HCSMath/GoldbachExtended1300.lean`: 3 theorems, all axiom-free.

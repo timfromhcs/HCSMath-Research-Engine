@@ -8,6 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## Unreleased - 2026-12-24
+
+- P24: Goldbach finite verification 1302..1400 and exhaustive twin-prime
+  interval 1300..1400; corpus 520 declarations (freeze v34), 644 test methods.
+- Parallel GUI/CLI and Vercel web UI/UX integration with read-only browser
+  tools; the browser still has no Lean kernel.
+- Local gates: 640 passed, 4 skipped, 181 subtests; WSL root build and
+  axiom sweep OK (520 declarations).
+
 ## v2.0.0 - 2026-12-24
 
 - **Major release**: 511 kernel-checked Lean declarations (freeze v31),

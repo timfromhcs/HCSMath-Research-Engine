@@ -1,5 +1,13 @@
 # VERIFIED_RESULTS.md
 
+## P24 Goldbach 1302..1400 + exhaustive Twin Primes 1300..1400 (kernel-checked, 2026-12-24)
+
+`HCSMath.GoldbachExtended1400`: 50 even numbers 1302..1400 verified;
+1400=19+1381. The interval 1300..1400 contains exactly the twin-prime
+pairs (1301,1303) and (1319,1321); every other start in the interval is excluded.
+All three declarations are axiom-free. Full Goldbach and Twin Prime
+conjectures remain OPEN.
+
 ## P23 Goldbach 1202..1300 + Twin Primes 1200..1300 (kernel-checked, 2026-12-24)
 
 `HCSMath.GoldbachExtended1300`: 50 even numbers 1202..1300 verified; 1300=3+1297;

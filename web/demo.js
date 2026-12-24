@@ -1,0 +1,206 @@
+/* HCSMath web demo (existingScreen=true).
+   Loads data.json for the corpus explorer and the real hcsmath engine via
+   Pyodide v314.0.8 from cdn.jsdelivr.net (no SRI pin on dynamic import —
+   the engine fails closed if the CDN is unreachable or tampered with).
+   There is no Lean kernel here: every tool result is NOT a proof and
+   carries formally_verified: false. */
+"use strict";
+
+/* Set immediately when this file executes, so the inline fallback in
+   index.html can detect a missing/broken demo.js and fail closed instead
+   of leaving every placeholder stuck at "Loading…" forever. */
+globalThis.__hcsmathDemoLoaded = true;
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
+const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
+let pyodide = null;
+
+/* ---------- Corpus explorer (data.json) ---------- */
+
+let corpusRows = null; // Array<[file, count]>
+
+function renderCorpus() {
+  const body = $("corpus-body");
+  if (!corpusRows) return;
+  const q = $("corpus-filter").value.trim().toLowerCase();
+  const byCount = $("corpus-sort").value === "count";
+  const rows = corpusRows
+    .filter(([name]) => name.toLowerCase().includes(q))
+    .sort(byCount
+      ? (a, b) => b[1] - a[1] || a[0].localeCompare(b[0])
+      : (a, b) => a[0].localeCompare(b[0]));
+  body.replaceChildren();
+  if (rows.length === 0) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 2;
+    td.className = "state-empty";
+    td.textContent = q ? `No files match “${$("corpus-filter").value}”.` : "No declarations recorded.";
+    tr.appendChild(td);
+    body.appendChild(tr);
+  } else {
+    for (const [name, count] of rows) {
+      const tr = document.createElement("tr");
+      const th = document.createElement("th");
+      th.scope = "row";
+      th.textContent = name;
+      const td = document.createElement("td");
+      td.className = "num";
+      td.textContent = String(count);
+      tr.append(th, td);
+      body.appendChild(tr);
+    }
+  }
+  $("corpus-count").textContent =
+    `${rows.length} of ${corpusRows.length} ${corpusRows.length === 1 ? "file" : "files"} shown` +
+    (q ? ` (filter: “${$("corpus-filter").value}”)` : "");
+}
+
+fetch("data.json").then(r => {
+  if (!r.ok) throw new Error("HTTP " + r.status);
+  return r.json();
+}).then(d => {
+  $("counts").innerHTML = "<p>Version <strong>" + esc(d.version) + "</strong> · theorems/lemmas: <strong>" +
+    d.theorems_total + "</strong> · test methods: <strong>" + d.test_methods + "</strong></p>" +
+    "<p><small>" + esc(d.note) + "</small></p>";
+  corpusRows = Object.entries(d.theorems_by_file);
+  $("trust").innerHTML =
+    '<span class="badge b-ok">' + d.theorems_total + ' Lean declarations (exact propositions)</span> ' +
+    '<span class="badge b-info">' + d.test_methods + ' tests</span> ' +
+    '<span class="badge b-warn">external ingestion = conjecture only</span> ' +
+    '<span class="badge b-ok">no sorryAx (axiom sweep)</span>';
+  renderCorpus();
+}).catch(() => {
+  $("counts").textContent = "data.json could not be loaded.";
+  $("counts").classList.add("state-error");
+  $("corpus-count").textContent = "Corpus unavailable — data.json could not be loaded.";
+  $("corpus-count").classList.add("state-error");
+  $("trust").textContent = "Trust badges unavailable — data.json could not be loaded.";
+  $("trust").classList.add("state-error");
+});
+
+$("corpus-filter").addEventListener("input", renderCorpus);
+$("corpus-sort").addEventListener("change", renderCorpus);
+
+/* ---------- Attempts tracker (local API only) ---------- */
+
+$("tracker-run").addEventListener("click", async () => {
+  const out = $("tracker-out");
+  out.setAttribute("aria-busy", "true");
+  try {
+    const r = await fetch("/attempts/tracker");
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    out.textContent = JSON.stringify(await r.json(), null, 2);
+    out.classList.remove("state-error");
+  } catch (e) {
+    out.textContent = "local API not reachable: start `python -m hcsmath serve` and reload (" + e.message + ")";
+    out.classList.add("state-error");
+  } finally {
+    out.removeAttribute("aria-busy");
+  }
+});
+
+/* ---------- Engine (Pyodide, real hcsmath modules, no kernel) ---------- */
+
+const TOOL_ARG_TEMPLATES = {
+  proposition_hash: { statement: "for all natural n, n + 0 = n", format: "natural_language" },
+  check_fidelity: { statement: "for all natural n, n + 0 = n", format: "natural_language" },
+  search_counterexample: { statement: "for all natural n, n + 1 = n", bound: 20 },
+  audit_lean_source: { source: "theorem t : True := by sorry" },
+};
+
+async function initEngine() {
+  try {
+    const { loadPyodide } = await import(PYODIDE_URL);
+    pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
+    const names = await (await fetch("py/modules.json")).json();
+    pyodide.FS.mkdir("/pkg");
+    pyodide.FS.mkdir("/pkg/hcsmath");
+    for (const name of names) {
+      const code = await (await fetch("py/hcsmath/" + name)).text();
+      pyodide.FS.writeFile("/pkg/hcsmath/" + name, code);
+    }
+    // Single source of truth for the read-only tools: same file as smoke.mjs.
+    const tools = await (await fetch("readonly_tools.py")).text();
+    pyodide.FS.writeFile("/pkg/readonly_tools.py", tools);
+    await pyodide.runPythonAsync(
+      "import sys; sys.path.insert(0, '/pkg'); import readonly_tools");
+    $("engine-status").className = "badge b-ok";
+    $("engine-status").textContent = "engine ready (Pyodide, real hcsmath modules, read-only tools) — kein Lean-Kernel";
+    for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) $(id).disabled = false;
+    for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
+      $(id).textContent = "";
+      $(id).classList.remove("state-error");
+    }
+  } catch (e) {
+    $("engine-status").className = "badge b-bad";
+    $("engine-status").textContent = "engine failed to load: " + e.message;
+    for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
+      $(id).textContent = "Pyodide unavailable (CDN unreachable, offline, or script tampered — no SRI pin on dynamic import). " +
+        "The engine fails closed: no result is produced. The local EXE/source install runs the same engine without any CDN dependency.";
+      $(id).classList.add("state-error");
+    }
+  }
+}
+
+/* Run one read-only tool through the shared dispatcher (readonly_tools.py). */
+async function runTool(name, args) {
+  pyodide.globals.set("tool_name", name);
+  pyodide.globals.set("tool_args", JSON.stringify(args));
+  const out = await pyodide.runPythonAsync(
+    "readonly_tools.run_readonly_tool(tool_name, tool_args)");
+  return out.toJs({ dict_converter: Object.fromEntries });
+}
+
+async function runAndShow(outId, name, args) {
+  const out = $(outId);
+  out.setAttribute("aria-busy", "true");
+  try {
+    const r = await runTool(name, args);
+    out.textContent = JSON.stringify(r, null, 2);
+    out.classList.remove("state-error");
+  } catch (e) {
+    out.textContent = "error: " + e.message + "\n(NOT a proof — no Lean kernel in this demo)";
+    out.classList.add("state-error");
+  } finally {
+    out.removeAttribute("aria-busy");
+  }
+}
+
+$("fid-run").addEventListener("click", () =>
+  runAndShow("fid-out", "check_fidelity", { statement: $("stmt").value, format: $("fmt").value }));
+
+$("counter-run").addEventListener("click", () => {
+  const bound = Math.max(0, Math.min(200, +$("bound").value || 0));
+  return runAndShow("counter-out", "search_counterexample", { statement: $("cstmt").value, bound });
+});
+
+$("audit-run").addEventListener("click", () =>
+  runAndShow("audit-out", "audit_lean_source", { source: $("src").value }));
+
+/* ---------- Agent-usable read-only tool area (JSON in / JSON out) ---------- */
+
+$("tool").addEventListener("change", () => {
+  const t = $("tool").value;
+  $("tool-args").value = JSON.stringify(TOOL_ARG_TEMPLATES[t], null, 2);
+});
+
+$("tool-run").addEventListener("click", () => {
+  let args;
+  try {
+    args = JSON.parse($("tool-args").value);
+    if (args === null || typeof args !== "object" || Array.isArray(args)) {
+      throw new Error("arguments must be a JSON object");
+    }
+  } catch (e) {
+    const out = $("tool-out");
+    out.textContent = "invalid JSON arguments: " + e.message;
+    out.classList.add("state-error");
+    return;
+  }
+  return runAndShow("tool-out", $("tool").value, args);
+});
+
+initEngine();
