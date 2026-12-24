@@ -62,7 +62,7 @@ def _start(port: int) -> tuple[ThreadingHTTPServer, threading.Thread]:
                   file=_sys.stderr)
         t = threading.Thread(target=server.serve_forever, daemon=True)
         t.start()
-    except Exception:
+    except BaseException:
         if server is not None:
             server.server_close()
         else:

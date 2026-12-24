@@ -43,6 +43,16 @@ class TestDB(unittest.TestCase):
         self.db.close()
         self.db.close()  # second close is a no-op, not an error
 
+    def test_init_baseexception_closes_connection(self):
+        real = sqlite3.connect(":memory:")
+        self.addCleanup(real.close)
+        proxy = _FailingExecute(real, "PRAGMA busy_timeout", KeyboardInterrupt)
+        with patch("hcsmath.db.sqlite3.connect", return_value=proxy):
+            with self.assertRaises(KeyboardInterrupt):
+                TheoremDB()
+        with self.assertRaises(sqlite3.ProgrammingError):
+            real.execute("SELECT 1")
+
     def test_public_methods_fail_closed_after_close(self):
         self.db.close()
         for operation in (

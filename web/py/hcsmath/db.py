@@ -100,7 +100,7 @@ class TheoremDB:
         try:
             self.conn.execute("PRAGMA busy_timeout = 5000")
             self.conn.execute(_SCHEMA); self.conn.commit()
-        except Exception:
+        except BaseException:
             self.conn.close()
             self._closed = True
             raise

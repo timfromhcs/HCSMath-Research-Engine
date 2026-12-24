@@ -38,6 +38,19 @@
   and human review are pending; Q-V17-9 is not complete. The functional commit
   was pushed; no tag, release, or external publication was performed.
 
+## 2026-12-24 — Q-V17-8 BaseException initialization cleanup micro-slice: IN PROGRESS
+
+- `TheoremDB.__init__` and GUI `_start` now catch `BaseException` during
+  initialization cleanup, close the connection/owned DB, and re-raise. This
+  covers `KeyboardInterrupt` without changing raw `conn` or commit policy.
+- Added DB interrupt injection coverage and extended GUI startup-failure coverage.
+  Regenerated `web/py`, counts (744 test methods), graphics, and Observatory.
+- Local verification: **740 passed, 4 skipped, 207 subtests**; all repository
+  gates green. Independent static review: **PASS** (unsigned; reviewer did not
+  execute git/tests). Receipt: `research/Q-V17-08_baseexception_init_followup.md`.
+- Raw `conn` bypass, final commit boundary, other lifecycle limitations, V16-A12,
+  SHWTY PGP signature, Lead V11 disposition, and human review remain pending.
+
 ## 2026-12-24 — Q-V17-8 BaseException cleanup follow-up: IN PROGRESS
 
 - All five JSONL savepoint cleanup handlers now catch `BaseException`, latch

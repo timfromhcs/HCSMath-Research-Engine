@@ -272,6 +272,14 @@ class TestHcsmathAppPortFallback(unittest.TestCase):
             self.assertEqual(len(databases), 1)
             assert_closed(databases[0])
 
+            # BaseException during construction must also close the owned DB.
+            with patch.object(hcsmath_app, "TheoremDB", side_effect=make_db), \
+                    patch.object(hcsmath_app, "_OwnedTheoremServer",
+                                 side_effect=KeyboardInterrupt("constructor interrupt")):
+                with self.assertRaises(KeyboardInterrupt):
+                    hcsmath_app._start(0)
+            assert_closed(databases[-1])
+
             # OSError on port 0 and failure of the fallback retry both must
             # close the owned DB instead of leaking it during fallback.
             for port in (0, 8765):

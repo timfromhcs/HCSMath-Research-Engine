@@ -10,6 +10,13 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Q-V17-8 initialization cleanup micro-slice: `TheoremDB.__init__` and GUI
+  `_start` now catch `BaseException`, close the owned connection/DB, and re-raise.
+  Added KeyboardInterrupt regression coverage and regenerated web mirrors/counts
+  (744 test methods). Full suite: 740 passed, 4 skipped, 207 subtests; independent
+  static review PASS. Raw `conn` and commit-policy design decisions remain pending;
+  Q-V17-8 is not complete. Receipt: `research/Q-V17-08_baseexception_init_followup.md`.
+
 - Q-V17-8 follow-up: made JSONL import atomic with explicit rollback and
   synchronized export; reset HTTP deadlines per keep-alive request with
   HTTP/1.1; isolated handler semaphores. Added bounded, DB-safe shutdown for
