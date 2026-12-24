@@ -1,0 +1,42 @@
+\documentclass{amsart}
+\usepackage{amsmath, amsthm, amssymb, cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Formalized Results: CauchySchwarz5}
+\author{TimFromHCS / HCSMath Research Engine}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paper presents kernel-checked formalizations of mathematical results
+in Lean 4. All proofs are verified by the Lean kernel with no `sorry` or
+`admit`. Axiom audits confirm only allowlisted axioms are used.
+
+\section{Formalized Results}
+
+\begin{theorem}{\label{thm:cauchy_schwarz_five}}
+  `cauchy_schwarz_five`: ℝ) : (a₁ * b₁ + a₂ * b₂ + a₃ * b₃ + a₄ * b₄ + a₅ * b₅) ^ 2 ≤ (a₁ ^ 2 + a₂ ^ 2 + a₃ ^ 2 + a₄ ^ 2 + a₅ ^ 2) * (b₁ ^ 2 + b₂ ^ 2 + b₃ ^ 2 + b₄ ^ 2 + b₅ ^ 2)
+\end{theorem}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\CauchySchwarz5.lean` for the complete formal proof.
+\end{proof}
+
+\section{Reproducibility}
+\begin{itemize}
+  \item Source file: `lean\HCSMath\CauchySchwarz5.lean`
+  \item Build: \verb|lake build HCSMath.CauchySchwarz5|
+  \item Toolchain: Lean 4.36.0 (pinned)
+  \item Axiom audit: All theorems use only allowlisted axioms
+    (propext, Classical.choice, Quot.sound) or no axioms.
+  \item CI: Green on exact commit SHA
+\end{itemize}
+
+\end{document}
