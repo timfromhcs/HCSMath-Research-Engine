@@ -1,0 +1,285 @@
+\documentclass{amsart}
+\usepackage{amsmath, amsthm, amssymb, cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Formalized Results: ErdosSzekeres}
+\author{TimFromHCS / HCSMath Research Engine}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paper presents kernel-checked formalizations of mathematical results
+in Lean 4. All proofs are verified by the Lean kernel with no `sorry` or
+`admit`. Axiom audits confirm only allowlisted axioms are used.
+
+\section{Formalized Results}
+
+\begin{theorem}{\label{thm:listLength_eq_length}}
+  `listLength_eq_length`: Type} (l : List α) : listLength l = l.length
+\end{theorem}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:strictlyIncreasing_nil}}
+  `strictlyIncreasing_nil`: Type} [LT α] : StrictlyIncreasing ([] : List α)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:strictlyDecreasing_nil}}
+  `strictlyDecreasing_nil`: Type} [LT α] : StrictlyDecreasing ([] : List α)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:strictlyIncreasing_singleton}}
+  `strictlyIncreasing_singleton`: Type} [LT α] (a : α) : StrictlyIncreasing [a]
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:strictlyDecreasing_singleton}}
+  `strictlyDecreasing_singleton`: Type} [LT α] (a : α) : StrictlyDecreasing [a]
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:strictlyIncreasing_head_lt}}
+  `strictlyIncreasing_head_lt`: Type} [LT α] {a b : α} {l : List α} (h : StrictlyIncreasing (a :: b :: l)) : a < b
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:strictlyDecreasing_head_lt}}
+  `strictlyDecreasing_head_lt`: Type} [LT α] {a b : α} {l : List α} (h : StrictlyDecreasing (a :: b :: l)) : b < a
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:strictlyIncreasing_tail}}
+  `strictlyIncreasing_tail`: Type} [LT α] {a : α} {l : List α} (h : StrictlyIncreasing (a :: l)) : StrictlyIncreasing l
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:strictlyDecreasing_tail}}
+  `strictlyDecreasing_tail`: Type} [LT α] {a : α} {l : List α} (h : StrictlyDecreasing (a :: l)) : StrictlyDecreasing l
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:labels_nil}}
+  `labels_nil`: labels ([] : List α) = []
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:labels_cons}}
+  `labels_cons`: α) (l : List α) : labels (a :: l) = (1 + maxIncLabel a (l.zip (labels l)), 1 + maxDecLabel a (l.zip (labels l))) :: labels l
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:labels_length}}
+  `labels_length`: List α) : (labels l).length = l.length
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:le_maxIncLabel_of_mem}}
+  `le_maxIncLabel_of_mem`: α} {m n : ℕ} {pairs : List (α × ℕ × ℕ)} (hmem : (x, m, n) ∈ pairs) (hax : a < x) : m ≤ maxIncLabel a pairs
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:le_maxDecLabel_of_mem}}
+  `le_maxDecLabel_of_mem`: α} {m n : ℕ} {pairs : List (α × ℕ × ℕ)} (hmem : (x, m, n) ∈ pairs) (hxa : x < a) : n ≤ maxDecLabel a pairs
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:maxIncLabel_eq_zero_or_exists}}
+  `maxIncLabel_eq_zero_or_exists`: α} {pairs : List (α × ℕ × ℕ)} : maxIncLabel a pairs = 0 ∨ ∃ x m n, (x, m, n) ∈ pairs ∧ a < x ∧ m = maxIncLabel a pairs
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:maxDecLabel_eq_zero_or_exists}}
+  `maxDecLabel_eq_zero_or_exists`: α} {pairs : List (α × ℕ × ℕ)} : maxDecLabel a pairs = 0 ∨ ∃ x m n, (x, m, n) ∈ pairs ∧ x < a ∧ n = maxDecLabel a pairs
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:labelAt_cons_zero}}
+  `labelAt_cons_zero`: α) (l : List α) (h : 0 < (a :: l).length) : labelAt (a :: l) ⟨0, h⟩ = (1 + maxIncLabel a (l.zip (labels l)), 1 + maxDecLabel a (l.zip (labels l)))
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:labelAt_cons_succ}}
+  `labelAt_cons_succ`: α) (l : List α) (j : ℕ) (h : j + 1 < (a :: l).length) : labelAt (a :: l) ⟨j + 1, h⟩ = labelAt l ⟨j, by simp at h ⊢; omega⟩
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:one_le_labelAt_fst}}
+  `one_le_labelAt_fst`: List α) (i : Fin l.length) : 1 ≤ (labelAt l i).1
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:one_le_labelAt_snd}}
+  `one_le_labelAt_snd`: List α) (i : Fin l.length) : 1 ≤ (labelAt l i).2
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:mem_zip_labelAt}}
+  `mem_zip_labelAt`: List α) (j : Fin l.length) : (l.get j, (labelAt l j).1, (labelAt l j).2) ∈ l.zip (labels l)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:exists_labelAt_of_mem_zip}}
+  `exists_labelAt_of_mem_zip`: List α} {x : α} {m n : ℕ} (hmem : (x, m, n) ∈ l.zip (labels l)) : ∃ j : Fin l.length, l.get j = x ∧ labelAt l j = (m, n)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:labelAt_fst_lt_of_lt}}
+  `labelAt_fst_lt_of_lt`: List α) (i j : Fin l.length) (hij : i < j) (h : l.get i < l.get j) : (labelAt l j).1 < (labelAt l i).1
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:labelAt_snd_lt_of_gt}}
+  `labelAt_snd_lt_of_gt`: List α) (i j : Fin l.length) (hij : i < j) (h : l.get j < l.get i) : (labelAt l j).2 < (labelAt l i).2
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:exists_inc_sublist_labelAt}}
+  `exists_inc_sublist_labelAt`: List α) (i : Fin l.length) : ∃ sub, sub <+ l ∧ sub.length = (labelAt l i).1 ∧ StrictlyIncreasing sub ∧ ∃ t, sub = l.get i :: t
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:exists_dec_sublist_labelAt}}
+  `exists_dec_sublist_labelAt`: List α) (i : Fin l.length) : ∃ sub, sub <+ l ∧ sub.length = (labelAt l i).2 ∧ StrictlyDecreasing sub ∧ ∃ t, sub = l.get i :: t
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:erdos_szekeres_list}}
+  `erdos_szekeres_list`: Type} [LinearOrder α] (r s : ℕ) (_hr : 1 ≤ r) (_hs : 1 ≤ s) (l : List α) (hnodup : l.Nodup) (hlen : (r - 1) * (s - 1) + 1 ≤ l.length) : (∃ sub, sub <+ l ∧ sub.length = r ∧ StrictlyIncreasing sub) ∨ (∃ sub, sub <+ l ∧ sub.length = s ∧ StrictlyDecreasing sub)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:erdos_szekeres_real}}
+  `erdos_szekeres_real`: ℕ) (hr : 1 ≤ r) (hs : 1 ≤ s) (l : List ℝ) (hnodup : l.Nodup) (hlen : (r - 1) * (s - 1) + 1 ≤ l.length) : (∃ sub, sub <+ l ∧ sub.length = r ∧ StrictlyIncreasing sub) ∨ (∃ sub, sub <+ l ∧ sub.length = s ∧ StrictlyDecreasing sub)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\ErdosSzekeres.lean` for the complete formal proof.
+\end{proof}
+
+\section{Reproducibility}
+\begin{itemize}
+  \item Source file: `lean\HCSMath\ErdosSzekeres.lean`
+  \item Build: \verb|lake build HCSMath.ErdosSzekeres|
+  \item Toolchain: Lean 4.36.0 (pinned)
+  \item Axiom audit: All theorems use only allowlisted axioms
+    (propext, Classical.choice, Quot.sound) or no axioms.
+  \item CI: Green on exact commit SHA
+\end{itemize}
+
+\end{document}

@@ -33,23 +33,41 @@ def extract_theorems(lean_file: Path) -> list[dict]:
     text = lean_file.read_text(encoding="utf-8")
     theorems = []
 
-    # Match theorem declarations
-    # Pattern: theorem name : type := by ... or theorem name (args) : type :=
-    pattern = re.compile(
-        r"theorem\s+(\w+)\s*(?:\([^)]*\)|\{[^}]*\})?\s*:\s*([^=]+?)\s*:=",
-        re.MULTILINE | re.DOTALL,
-    )
-
-    for match in pattern.finditer(text):
-        name = match.group(1)
-        statement = match.group(2).strip()
-        # Clean up statement: remove newlines, extra whitespace
-        statement = re.sub(r"\s+", " ", statement)
-        theorems.append({
-            "name": name,
-            "statement": statement,
-            "file": str(lean_file),
-        })
+    # Find all theorem/lemma declarations
+    # Pattern: (theorem|lemma) name ... : statement :=
+    # We use a simpler approach: find "theorem name" then look for ":" and ":="
+    lines = text.split("\n")
+    i = 0
+    while i < len(lines):
+        line = lines[i]
+        # Match: theorem name or lemma name
+        m = re.match(r"^(theorem|lemma)\s+(\w+)", line)
+        if m:
+            kind = m.group(1)
+            name = m.group(2)
+            # Collect the full declaration (may span multiple lines)
+            decl_lines = [line]
+            j = i + 1
+            # Keep collecting until we find ":=" or a new declaration
+            while j < len(lines) and not re.match(r"^(theorem|lemma|def|end|namespace)", lines[j]):
+                decl_lines.append(lines[j])
+                if ":=" in lines[j] or ":=" in decl_lines[-1]:
+                    break
+                j += 1
+            decl = " ".join(decl_lines)
+            # Extract statement after ":" and before ":="
+            sm = re.search(r":\s*(.+?)\s*:=", decl, re.DOTALL)
+            if sm:
+                statement = re.sub(r"\s+", " ", sm.group(1)).strip()
+                theorems.append({
+                    "name": name,
+                    "kind": kind,
+                    "statement": statement,
+                    "file": str(lean_file),
+                })
+            i = j
+        else:
+            i += 1
 
     return theorems
 

@@ -1,0 +1,11 @@
+{
+  "lean_file": "lean\\HCSMath\\Chebyshev.lean",
+  "module": "HCSMath.Chebyshev",
+  "theorems": [
+    "chebyshev_two",
+    "chebyshev_two_diff",
+    "chebyshev_three"
+  ],
+  "kernel_check": "passed",
+  "generated_by": "scripts/generate_proof_paper.py"
+}

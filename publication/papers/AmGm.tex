@@ -1,0 +1,123 @@
+\documentclass{amsart}
+\usepackage{amsmath, amsthm, amssymb, cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Formalized Results: AmGm}
+\author{TimFromHCS / HCSMath Research Engine}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paper presents kernel-checked formalizations of mathematical results
+in Lean 4. All proofs are verified by the Lean kernel with no `sorry` or
+`admit`. Axiom audits confirm only allowlisted axioms are used.
+
+\section{Formalized Results}
+
+\begin{theorem}{\label{thm:four_mul_le_add_sq}}
+  `four_mul_le_add_sq`: 4 * a * b ≤ (a + b) ^ 2
+\end{theorem}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:four_mul_le_one_add_sq_mul}}
+  `four_mul_le_one_add_sq_mul`: 4 * a * b ≤ (1 + a ^ 2) * (1 + b ^ 2)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:add_sq_le_one_add_sq_mul}}
+  `add_sq_le_one_add_sq_mul`: (a + b) ^ 2 ≤ (1 + a ^ 2) * (1 + b ^ 2)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:sq_sum_three_ge_three_mul_sum_prod}}
+  `sq_sum_three_ge_three_mul_sum_prod`: 3 * (a * b + b * c + c * a) ≤ (a + b + c) ^ 2
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:sq_sum_le_three_mul_sum_sq}}
+  `sq_sum_le_three_mul_sum_sq`: (a + b + c) ^ 2 ≤ 3 * (a ^ 2 + b ^ 2 + c ^ 2)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:cauchy_schwarz_two}}
+  `cauchy_schwarz_two`: (a * c + b * d) ^ 2 ≤ (a ^ 2 + b ^ 2) * (c ^ 2 + d ^ 2)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:cauchy_schwarz_three}}
+  `cauchy_schwarz_three`: (a * d + b * e + c * f) ^ 2 ≤ (a ^ 2 + b ^ 2 + c ^ 2) * (d ^ 2 + e ^ 2 + f ^ 2)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:arith_le_quadratic_mean_two}}
+  `arith_le_quadratic_mean_two`: (a + b) / 2 ≤ Real.sqrt ((a ^ 2 + b ^ 2) / 2)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:sqrt_add_sqrt_ge_sqrt_add_two}}
+  `sqrt_add_sqrt_ge_sqrt_add_two`: Real.sqrt ((a + c) ^ 2 + (b + d) ^ 2) ≤ Real.sqrt (a ^ 2 + b ^ 2) + Real.sqrt (c ^ 2 + d ^ 2)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:sq_arith_mean_le_mean_sq_two}}
+  `sq_arith_mean_le_mean_sq_two`: ((a + b) / 2) ^ 2 ≤ (a ^ 2 + b ^ 2) / 2
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\AmGm.lean` for the complete formal proof.
+\end{proof}
+
+\section{Reproducibility}
+\begin{itemize}
+  \item Source file: `lean\HCSMath\AmGm.lean`
+  \item Build: \verb|lake build HCSMath.AmGm|
+  \item Toolchain: Lean 4.36.0 (pinned)
+  \item Axiom audit: All theorems use only allowlisted axioms
+    (propext, Classical.choice, Quot.sound) or no axioms.
+  \item CI: Green on exact commit SHA
+\end{itemize}
+
+\end{document}

@@ -1,0 +1,51 @@
+\documentclass{amsart}
+\usepackage{amsmath, amsthm, amssymb, cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Formalized Results: BenchmarkC1}
+\author{TimFromHCS / HCSMath Research Engine}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paper presents kernel-checked formalizations of mathematical results
+in Lean 4. All proofs are verified by the Lean kernel with no `sorry` or
+`admit`. Axiom audits confirm only allowlisted axioms are used.
+
+\section{Formalized Results}
+
+\begin{theorem}{\label{thm:benchmarkC1_343_powerful}}
+  `benchmarkC1_343_powerful`: PowerfulByPrimes 343
+\end{theorem}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\BenchmarkC1.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:benchmarkC1_refutation}}
+  `benchmarkC1_refutation`: ¬ (∀ n : Nat, 1 ≤ n → ¬ PowerfulByPrimes (n * n + n + 1))
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\BenchmarkC1.lean` for the complete formal proof.
+\end{proof}
+
+\section{Reproducibility}
+\begin{itemize}
+  \item Source file: `lean\HCSMath\BenchmarkC1.lean`
+  \item Build: \verb|lake build HCSMath.BenchmarkC1|
+  \item Toolchain: Lean 4.36.0 (pinned)
+  \item Axiom audit: All theorems use only allowlisted axioms
+    (propext, Classical.choice, Quot.sound) or no axioms.
+  \item CI: Green on exact commit SHA
+\end{itemize}
+
+\end{document}

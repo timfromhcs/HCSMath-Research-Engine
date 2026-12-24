@@ -1,0 +1,12 @@
+{
+  "lean_file": "lean\\HCSMath\\Bernoulli.lean",
+  "module": "HCSMath.Bernoulli",
+  "theorems": [
+    "bernoulli_inequality",
+    "bernoulli_inequality_nonneg",
+    "bernoulli_square",
+    "bernoulli_cube"
+  ],
+  "kernel_check": "passed",
+  "generated_by": "scripts/generate_proof_paper.py"
+}

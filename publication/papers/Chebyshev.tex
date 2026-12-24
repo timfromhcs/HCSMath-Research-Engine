@@ -1,0 +1,60 @@
+\documentclass{amsart}
+\usepackage{amsmath, amsthm, amssymb, cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Formalized Results: Chebyshev}
+\author{TimFromHCS / HCSMath Research Engine}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paper presents kernel-checked formalizations of mathematical results
+in Lean 4. All proofs are verified by the Lean kernel with no `sorry` or
+`admit`. Axiom audits confirm only allowlisted axioms are used.
+
+\section{Formalized Results}
+
+\begin{theorem}{\label{thm:chebyshev_two}}
+  `chebyshev_two`: ℝ} (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) : a₁ * b₁ + a₂ * b₂ ≥ a₁ * b₂ + a₂ * b₁
+\end{theorem}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\Chebyshev.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:chebyshev_two_diff}}
+  `chebyshev_two_diff`: ℝ} (ha : a₁ ≤ a₂) (hb : b₁ ≤ b₂) : 0 ≤ (a₂ - a₁) * (b₂ - b₁)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\Chebyshev.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:chebyshev_three}}
+  `chebyshev_three`: ℝ} (ha12 : a₁ ≤ a₂) (ha23 : a₂ ≤ a₃) (hb12 : b₁ ≤ b₂) (hb23 : b₂ ≤ b₃) : 3 * (a₁ * b₁ + a₂ * b₂ + a₃ * b₃) ≥ (a₁ + a₂ + a₃) * (b₁ + b₂ + b₃)
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\Chebyshev.lean` for the complete formal proof.
+\end{proof}
+
+\section{Reproducibility}
+\begin{itemize}
+  \item Source file: `lean\HCSMath\Chebyshev.lean`
+  \item Build: \verb|lake build HCSMath.Chebyshev|
+  \item Toolchain: Lean 4.36.0 (pinned)
+  \item Axiom audit: All theorems use only allowlisted axioms
+    (propext, Classical.choice, Quot.sound) or no axioms.
+  \item CI: Green on exact commit SHA
+\end{itemize}
+
+\end{document}

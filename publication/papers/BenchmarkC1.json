@@ -1,0 +1,10 @@
+{
+  "lean_file": "lean\\HCSMath\\BenchmarkC1.lean",
+  "module": "HCSMath.BenchmarkC1",
+  "theorems": [
+    "benchmarkC1_343_powerful",
+    "benchmarkC1_refutation"
+  ],
+  "kernel_check": "passed",
+  "generated_by": "scripts/generate_proof_paper.py"
+}

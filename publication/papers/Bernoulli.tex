@@ -1,0 +1,69 @@
+\documentclass{amsart}
+\usepackage{amsmath, amsthm, amssymb, cleveref}
+
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{definition}[theorem]{Definition}
+
+\title{Formalized Results: Bernoulli}
+\author{TimFromHCS / HCSMath Research Engine}
+\date{\today}
+
+\begin{document}
+\maketitle
+
+\section{Introduction}
+This paper presents kernel-checked formalizations of mathematical results
+in Lean 4. All proofs are verified by the Lean kernel with no `sorry` or
+`admit`. Axiom audits confirm only allowlisted axioms are used.
+
+\section{Formalized Results}
+
+\begin{theorem}{\label{thm:bernoulli_inequality}}
+  `bernoulli_inequality`: ℝ} (hx : -1 ≤ x) (n : ℕ) : (1 + x) ^ n ≥ 1 + (n : ℝ) * x
+\end{theorem}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\Bernoulli.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:bernoulli_inequality_nonneg}}
+  `bernoulli_inequality_nonneg`: ℝ} (hx : 0 ≤ x) (n : ℕ) : (1 + x) ^ n ≥ 1 + (n : ℝ) * x
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\Bernoulli.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:bernoulli_square}}
+  `bernoulli_square`: ℝ} (hx : -1 ≤ x) : (1 + x) ^ 2 ≥ 1 + 2 * x
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\Bernoulli.lean` for the complete formal proof.
+\end{proof}
+
+\begin{lemma}{\label{thm:bernoulli_cube}}
+  `bernoulli_cube`: ℝ} (hx : -1 ≤ x) : (1 + x) ^ 3 ≥ 1 + 3 * x
+\end{lemma}
+
+\begin{proof}
+The proof is kernel-checked in Lean 4. See source file
+`lean\HCSMath\Bernoulli.lean` for the complete formal proof.
+\end{proof}
+
+\section{Reproducibility}
+\begin{itemize}
+  \item Source file: `lean\HCSMath\Bernoulli.lean`
+  \item Build: \verb|lake build HCSMath.Bernoulli|
+  \item Toolchain: Lean 4.36.0 (pinned)
+  \item Axiom audit: All theorems use only allowlisted axioms
+    (propext, Classical.choice, Quot.sound) or no axioms.
+  \item CI: Green on exact commit SHA
+\end{itemize}
+
+\end{document}

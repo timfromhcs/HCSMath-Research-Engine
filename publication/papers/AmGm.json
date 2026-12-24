@@ -1,0 +1,18 @@
+{
+  "lean_file": "lean\\HCSMath\\AmGm.lean",
+  "module": "HCSMath.AmGm",
+  "theorems": [
+    "four_mul_le_add_sq",
+    "four_mul_le_one_add_sq_mul",
+    "add_sq_le_one_add_sq_mul",
+    "sq_sum_three_ge_three_mul_sum_prod",
+    "sq_sum_le_three_mul_sum_sq",
+    "cauchy_schwarz_two",
+    "cauchy_schwarz_three",
+    "arith_le_quadratic_mean_two",
+    "sqrt_add_sqrt_ge_sqrt_add_two",
+    "sq_arith_mean_le_mean_sq_two"
+  ],
+  "kernel_check": "passed",
+  "generated_by": "scripts/generate_proof_paper.py"
+}
