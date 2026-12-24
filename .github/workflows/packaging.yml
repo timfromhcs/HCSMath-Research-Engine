@@ -211,6 +211,9 @@ jobs:
     name: Build Windows EXE and installer
     runs-on: windows-latest
     timeout-minutes: 25
+    env:
+      # Q-V17-59: PyInstaller's base_library.zip entry order is hash-seed dependent.
+      PYTHONHASHSEED: "0"
     # F-H208: attest the Windows artifacts too (previously only wheel/sdist had
     # provenance). Least privilege: read repo, write attestation.
     permissions:
@@ -221,6 +224,12 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+      - name: Set deterministic Windows build epoch
+        shell: bash
+        run: |
+          epoch="$(git log -1 --format=%ct)"
+          test -n "$epoch" || { echo "::error::cannot derive SOURCE_DATE_EPOCH"; exit 1; }
+          echo "SOURCE_DATE_EPOCH=$epoch" >> "$GITHUB_ENV"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -244,6 +253,9 @@ jobs:
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
           if (-not (Test-Path $iscc)) { throw "ISCC.exe not found on runner" }
+          # Q-V17-59: Inno embeds input mtimes; normalize before compiling.
+          python scripts/normalize_inno_inputs.py --root "$PWD" --epoch "$env:SOURCE_DATE_EPOCH"
+          if ($LASTEXITCODE -ne 0) { throw "Inno input normalization failed" }
           $version = (Get-Content VERSION -Raw).Trim()
           & $iscc "/DMyAppVersion=$version" packaging/hcsmath.iss
       - name: Generate SHA256SUMS for Windows artifacts

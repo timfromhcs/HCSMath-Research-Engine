@@ -86,16 +86,22 @@ class SourceDateEpoch(unittest.TestCase):
         self.assertIn("SOURCE_DATE_EPOCH", text)
         self.assertIn("git log -1 --format=%ct", text)
         self.assertIn("normalize_sdist.py", text)
+        self.assertIn('PYTHONHASHSEED: "0"', text)
+        self.assertIn("normalize_inno_inputs.py", text)
 
     def test_auto_release_yml_sets_source_date_epoch(self) -> None:
         text = (ROOT / ".github" / "workflows" / "auto-release.yml").read_text(encoding="utf-8")
         self.assertIn("SOURCE_DATE_EPOCH", text)
         self.assertIn("git log -1 --format=%ct", text)
         self.assertIn("normalize_sdist.py", text)
+        self.assertIn('PYTHONHASHSEED: "0"', text)
+        self.assertIn("normalize_inno_inputs.py", text)
 
     def test_build_packaging_ps1_sets_source_date_epoch(self) -> None:
         text = (ROOT / "scripts" / "build_packaging.ps1").read_text(encoding="utf-8")
         self.assertIn("SOURCE_DATE_EPOCH", text)
+        self.assertIn('$env:PYTHONHASHSEED = "0"', text)
+        self.assertIn("normalize_inno_inputs.py", text)
 
 
 if __name__ == "__main__":

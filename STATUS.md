@@ -145,6 +145,20 @@
   explicitly non-byte-reproducible Windows provenance. No packaging change,
   release, or external publication was performed by the audit.
 
+## 2026-12-24 — Q-V17-59 deterministic packaging fix implemented; verification pending
+
+- Human authorization was given for the separately reviewed deterministic fix after
+  the independent clean-room audit. The slice pins `PYTHONHASHSEED=0` for local and
+  both Windows CI PyInstaller paths and adds `scripts/normalize_inno_inputs.py` to
+  set every Inno input to `SOURCE_DATE_EPOCH` before compilation.
+- A focused Inno probe showed identical installers from different directories with
+  different original mtimes after normalization. Independent read-only review:
+  PASS, no defects. Four regression tests were added; generated counts are now 743
+  Python test methods and 523 Lean declarations.
+- Exact-commit two-export clean-room verification is still pending. Q-V17-59 is not
+  complete; no release, tag, PyPI upload, Vercel deployment, or other external
+  publication was performed.
+
 ## 2026-12-24 — Q-V17-53 P24/P25 publication drafts and generator fix
 
 - Added `publication/papers/GoldbachExtended1400.{tex,json}` and `GoldbachExtended1500.{tex,json}` plus `publication/manifest-q-v17-53-p24-p25.json` (6 verified hashes).

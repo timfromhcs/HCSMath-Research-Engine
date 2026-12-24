@@ -175,6 +175,9 @@ jobs:
        github.event.workflow_run.conclusion == 'success')
     runs-on: windows-latest
     timeout-minutes: 25
+    env:
+      # Q-V17-59: PyInstaller's base_library.zip entry order is hash-seed dependent.
+      PYTHONHASHSEED: "0"
     permissions:
       contents: write
       id-token: write
@@ -184,6 +187,12 @@ jobs:
         with:
           persist-credentials: false
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
+      - name: Set deterministic Windows build epoch
+        shell: bash
+        run: |
+          epoch="$(git log -1 --format=%ct)"
+          test -n "$epoch" || { echo "::error::cannot derive SOURCE_DATE_EPOCH"; exit 1; }
+          echo "SOURCE_DATE_EPOCH=$epoch" >> "$GITHUB_ENV"
       - name: Read VERSION and assert the release exists
         shell: pwsh
         env:
@@ -222,6 +231,9 @@ jobs:
           $iscc = "C:\Program Files (x86)\Inno Setup 6\ISCC.exe"
           if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
           if (-not (Test-Path $iscc)) { throw "ISCC.exe not found on runner" }
+          # Q-V17-59: Inno embeds input mtimes; normalize before compiling.
+          python scripts/normalize_inno_inputs.py --root "$PWD" --epoch "$env:SOURCE_DATE_EPOCH"
+          if ($LASTEXITCODE -ne 0) { throw "Inno input normalization failed" }
           $version = (Get-Content VERSION -Raw).Trim()
           & $iscc "/DMyAppVersion=$version" packaging/hcsmath.iss
       - name: Generate and verify SHA256SUMS for Windows artifacts

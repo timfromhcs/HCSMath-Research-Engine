@@ -129,21 +129,25 @@ powershell -NoProfile -File scripts/build_packaging.ps1
 
 The script uses an existing `SOURCE_DATE_EPOCH` when supplied, or derives it
 from `HEAD`; an archive export without `.git` must therefore provide the epoch
-explicitly. It builds the wheel, builds the PyInstaller EXE, runs the EXE health
-check, and invokes Inno Setup. Inno Setup must be installed separately. The
-current binaries are unsigned unless a verified signing certificate is
-supplied; SmartScreen reputation is therefore not a reproducibility property.
+explicitly. It builds the wheel, builds the PyInstaller EXE with
+`PYTHONHASHSEED=0`, runs the EXE health check, normalizes every Inno input to
+`SOURCE_DATE_EPOCH`, and invokes Inno Setup. Inno Setup must be installed
+separately. The current binaries are unsigned unless a verified signing
+certificate is supplied; SmartScreen reputation is therefore not a
+reproducibility property.
 
-**Known limitation (2026-12-24):** the independent clean-room audit at commit
+**Q-V17-59 status (2026-12-24):** the independent clean-room audit at commit
 `3d87f7d…` confirmed matching wheels/sdists and the pinned Lean gate, but the
 original Windows EXE and installer hashes differed. `PYTHONHASHSEED=0`
-confirmation builds produced byte-identical EXEs; installers built from the same
-EXE bytes in different directories remained path-sensitive. See
-`research/Q-V17-59_cleanroom_audit.md` for the original hashes, confirmation
-builds, and required human disposition, and
-`research/Q-V17-59_preparation_receipt.md` for the earlier preparation evidence.
-No packaging change is authorized by this guide. Do not claim byte-reproducible
-Windows binaries until a reviewed fix is independently verified.
+confirmation builds produced byte-identical EXEs. A small Inno probe then
+showed that the remaining installer variance was caused by input mtimes, not by
+the checkout path when those mtimes were equal. The authorized fix now pins the
+hash seed and normalizes all Inno inputs; its focused probe produced identical
+installers from different directories with different original mtimes, and an
+independent read-only review returned PASS. Exact-commit, two-export clean-room
+verification is still required before claiming byte-reproducible Windows
+binaries. See `research/Q-V17-59_cleanroom_audit.md` for the original evidence
+and `research/Q-V17-59_preparation_receipt.md` for the earlier preparation.
 
 Stage and verify the Windows artifacts using the same layout as the packaging
 workflow:

@@ -1,7 +1,11 @@
 ; HCSMath Research Engine — Windows installer (Inno Setup 6)
-; Build the EXE first (scripts/build_packaging.ps1), then:
+; Build the EXE first (scripts/build_packaging.ps1), then normalize input
+; timestamps and compile (the script does both automatically):
+;   python scripts/normalize_inno_inputs.py --root . --epoch <SOURCE_DATE_EPOCH>
 ;   ISCC.exe packaging\hcsmath.iss
 ; Output: dist-installer\HCSMath-Setup.exe
+; Q-V17-59: Inno includes input mtimes in compressed setup data. Do not invoke
+; bare ISCC on freshly built inputs when byte-reproducibility is required.
 
 #define MyAppName "HCSMath Research Engine"
 ; Version comes from the repo VERSION file: build_packaging.ps1 and CI pass

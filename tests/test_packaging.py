@@ -26,6 +26,7 @@ class TestPackaging(unittest.TestCase):
     def test_packaging_scripts_exist(self):
         for rel in ["packaging/hcsmath_app.py", "packaging/hcsmath.iss",
                     "packaging/hcsmath.ico", "scripts/build_packaging.ps1",
+                    "scripts/normalize_inno_inputs.py",
                     "docs/assets/hcsmath-logo.svg"]:
             self.assertTrue((ROOT / rel).is_file(), rel)
         iss = (ROOT / "packaging/hcsmath.iss").read_text(encoding="utf-8")
@@ -40,6 +41,8 @@ class TestPackaging(unittest.TestCase):
         )
         self.assertIn("if (-not $env:SOURCE_DATE_EPOCH)", script)
         self.assertIn("Test-Path $iscc", script)
+        self.assertIn('$env:PYTHONHASHSEED = "0"', script)
+        self.assertIn("normalize_inno_inputs.py", script)
 
     def test_readme_graphics_match_recount(self):
         for rel in ["docs/graphics/readme-corpus.svg",
@@ -60,6 +63,8 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("upload-artifact", wf)
         self.assertIn("PyInstaller", wf)
         self.assertIn("ISCC", wf)
+        self.assertIn('PYTHONHASHSEED: "0"', wf)
+        self.assertIn("normalize_inno_inputs.py", wf)
         self.assertIn("SHA256SUMS", wf)
         self.assertIn("scripts/checksums.py", wf)
         self.assertIn("actions/attest-build-provenance@", wf)

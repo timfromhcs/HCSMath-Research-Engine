@@ -17,6 +17,10 @@ Write-Host "== Wheel =="
 python -m build --wheel --outdir dist-test .
 if ($LASTEXITCODE -ne 0) { throw "wheel build failed" }
 
+# Q-V17-59: hash-randomized set iteration changes base_library.zip entry order.
+# Set this for the child PyInstaller process, not just for the current shell.
+$env:PYTHONHASHSEED = "0"
+
 Write-Host "== EXE (PyInstaller onefile) =="
 python -m PyInstaller --onefile --windowed --name HCSMath `
   --icon "$PWD\packaging\hcsmath.ico" --paths src `
@@ -37,6 +41,10 @@ if (-not $iscc -or -not (Test-Path $iscc)) {
 if (-not (Test-Path $iscc)) { $iscc = "C:\Program Files\Inno Setup 6\ISCC.exe" }
 if (-not (Test-Path $iscc)) { $iscc = "$env:LOCALAPPDATA\Programs\Inno Setup 6\ISCC.exe" }
 if (-not (Test-Path $iscc)) { throw "ISCC.exe (Inno Setup 6) not found" }
+# Q-V17-59: Inno includes input mtimes in its compressed setup data. Normalize
+# all inputs so identical bytes produce identical installers across directories.
+python scripts/normalize_inno_inputs.py --root "$PWD" --epoch "$env:SOURCE_DATE_EPOCH"
+if ($LASTEXITCODE -ne 0) { throw "Inno input normalization failed" }
 $version = (Get-Content VERSION -Raw).Trim()
 & $iscc "/DMyAppVersion=$version" packaging/hcsmath.iss
 if ($LASTEXITCODE -ne 0) { throw "installer build failed" }
