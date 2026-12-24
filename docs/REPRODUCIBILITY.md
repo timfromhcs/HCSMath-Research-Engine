@@ -136,18 +136,17 @@ separately. The current binaries are unsigned unless a verified signing
 certificate is supplied; SmartScreen reputation is therefore not a
 reproducibility property.
 
-**Q-V17-59 status (2026-12-24):** the independent clean-room audit at commit
-`3d87f7d…` confirmed matching wheels/sdists and the pinned Lean gate, but the
-original Windows EXE and installer hashes differed. `PYTHONHASHSEED=0`
-confirmation builds produced byte-identical EXEs. A small Inno probe then
-showed that the remaining installer variance was caused by input mtimes, not by
-the checkout path when those mtimes were equal. The authorized fix now pins the
-hash seed and normalizes all Inno inputs; its focused probe produced identical
-installers from different directories with different original mtimes, and an
-independent read-only review returned PASS. Exact-commit, two-export clean-room
-verification is still required before claiming byte-reproducible Windows
-binaries. See `research/Q-V17-59_cleanroom_audit.md` for the original evidence
-and `research/Q-V17-59_preparation_receipt.md` for the earlier preparation.
+**Q-V17-59 status (2026-12-24):** the original audit at commit `3d87f7d…`
+found different Windows binaries. The authorized fix pins `PYTHONHASHSEED=0`
+and normalizes every Inno input to `SOURCE_DATE_EPOCH`; the remaining installer
+variance was shown to be input-mtime embedding, not checkout-path embedding
+when mtimes were equal. Two independent clean-room exports of commit
+`a3e9865c99d89cd0d9eca6dad83ebd6f145b95dd` then produced byte-identical wheels,
+normalized sdists, EXEs, and installers. Independent review returned final PASS.
+The evidence is limited to this machine and the identical recorded toolchain;
+cross-machine reproducibility is not claimed. See
+`research/Q-V17-59_deterministic_fix_receipt.md` for the exact hashes and
+`research/Q-V17-59_cleanroom_audit.md` for the original mismatch evidence.
 
 Stage and verify the Windows artifacts using the same layout as the packaging
 workflow:

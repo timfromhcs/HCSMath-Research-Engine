@@ -29,13 +29,14 @@ green; no release spam per commit.
   Keep-alive/process-exit cleanup deferral and other documented deadline
   limitations remain open; Q-V17-8 is not complete.
 
-- Q-V17-59 deterministic packaging fix implemented: local and both Windows CI
-  PyInstaller paths now pin `PYTHONHASHSEED=0`; a stdlib helper normalizes all
-  Inno input timestamps to `SOURCE_DATE_EPOCH`. Focused cross-directory Inno
-  probe matched and independent read-only review returned PASS. Four regression
-  tests added; generated counts refreshed to 743 test methods. Exact-commit
-  two-export clean-room verification and human disposition remain pending; no
-  release or external publication was performed.
+- Q-V17-59 deterministic packaging fix verified: local and both Windows CI
+  PyInstaller paths pin `PYTHONHASHSEED=0`; a stdlib helper normalizes all Inno
+  input timestamps to `SOURCE_DATE_EPOCH`. Two independent clean-room exports of
+  `a3e9865…` produced byte-identical wheels, normalized sdists, EXEs, and
+  installers; independent review returned final PASS. Four regression tests added;
+  generated counts refreshed to 743 test methods. Evidence is limited to the same
+  machine/toolchain; human disposition remains pending and exact-SHA CI is
+  required for the pushed commit. No release or external publication was performed.
 
 - Q-V17-59 independent clean-room audit: at `3d87f7d…`, wheels/sdists matched
   and the full pinned Lean gate passed (18,380 jobs, 523 declarations). Original

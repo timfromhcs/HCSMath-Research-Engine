@@ -1,6 +1,6 @@
 # Q-V17-59 deterministic packaging fix receipt — 2026-12-24
 
-**Status: IMPLEMENTED AND INDEPENDENTLY REVIEWED / EXACT-COMMIT CLEAN-ROOM VERIFICATION PENDING.**
+**Status: CLEAN-ROOM PASS FOR COMMIT `a3e9865c99d89cd0d9eca6dad83ebd6f145b95dd` / HUMAN DISPOSITION PENDING.**
 
 This is an engineering receipt, not a SHWTY attestation, release, or external
 publication. The human authorized the deterministic fix after the independent
@@ -53,11 +53,38 @@ clean-room audit at `3d87f7d7ee03eea2d53095af0d2250ee385b93cb`.
   This tiny probe is evidence for the mechanism, not a substitute for the full
   exact-commit clean-room build.
 
-## Still required
+## Independent clean-room verification — completed
 
-Build two independent exports of the exact implementation commit with the same
-pinned tool environment, record EXE and installer SHA-256 values, and require
-both pairs to match. Record any skipped checks honestly. Q-V17-59 remains open
-pending that verification and the human's final disposition. No release, tag,
-PyPI upload, Vercel deployment, prize submission, or other external publication
-is authorized by this receipt.
+- Exact implementation commit: `a3e9865c99d89cd0d9eca6dad83ebd6f145b95dd`.
+  Two fresh `git archive` exports were byte-identical with SHA-256
+  `33c8ae409a700085cfdb2e8fa82b590a85e9483d526b09967d3418ace1b44fc8`.
+- `SOURCE_DATE_EPOCH=1798142567` was derived from that commit. The isolated
+  environment used Python 3.13.13, `build==1.6.1`, `setuptools==84.2.1`,
+  `PyInstaller==6.22.3`, and Inno Setup 6.7.3. The orchestrated build process
+  completed with exit code 0 after both exports.
+- Both EXE smoke tests passed and both Inno compilations succeeded (A: 1,891 s;
+  B: 1,781 s). All four Inno inputs in each export had mtime 1798142567.
+- Independent read-only reviewer `qv17-59-cleanroom-review` recomputed all
+  eight artifact hashes and issued **FINAL PASS**. Its scope is two builds on
+  this machine with the identical toolchain; cross-machine/cross-toolchain
+  reproducibility is not demonstrated. The reviewer did not re-execute the EXE
+  smoke binaries; that evidence is the asserted exit-0 build logs.
+
+| Artifact | export A and export B SHA-256 | Result |
+|---|---|---|
+| wheel | `269fbb81ddbdcee7afdc48de95f46a01c3d666592738d82402e87438948e2b02` | MATCH |
+| normalized sdist | `d3d4e31e9ea134ca22cbf049e8c9fbdcd12c45af844271f31c9db4fbb333ede3` | MATCH |
+| EXE | `f843040514ae501eec0b6849dc63cc1e4c1183aa1b538a36ad208cc40e66ed80` | MATCH |
+| installer | `0a2a0c35279d13e9192f73ca8e6912811eb56c33b7a98939e1ca5003405f0e2c` | MATCH |
+
+The Lean corpus was unchanged by this packaging slice (`git diff ... -- lean/`
+exit 0). No new local WSL Lean build is claimed by this receipt; the final
+exact-SHA CI remains the Lean gate for the pushed commit.
+
+## Remaining decisions and boundaries
+
+Q-V17-59 remains open pending the human's final disposition. The clean-room
+evidence applies to commit `a3e9865…`; a later documentation-only follow-up is
+not represented as a new clean-room build and requires its own exact-SHA CI.
+No release, tag, PyPI upload, Vercel deployment, prize submission, or other
+external publication is authorized by this receipt.

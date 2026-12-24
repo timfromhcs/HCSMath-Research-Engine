@@ -145,19 +145,20 @@
   explicitly non-byte-reproducible Windows provenance. No packaging change,
   release, or external publication was performed by the audit.
 
-## 2026-12-24 — Q-V17-59 deterministic packaging fix implemented; verification pending
+## 2026-12-24 — Q-V17-59 deterministic packaging fix: clean-room PASS
 
 - Human authorization was given for the separately reviewed deterministic fix after
   the independent clean-room audit. The slice pins `PYTHONHASHSEED=0` for local and
   both Windows CI PyInstaller paths and adds `scripts/normalize_inno_inputs.py` to
   set every Inno input to `SOURCE_DATE_EPOCH` before compilation.
-- A focused Inno probe showed identical installers from different directories with
-  different original mtimes after normalization. Independent read-only review:
-  PASS, no defects. Four regression tests were added; generated counts are now 743
-  Python test methods and 523 Lean declarations.
-- Exact-commit two-export clean-room verification is still pending. Q-V17-59 is not
-  complete; no release, tag, PyPI upload, Vercel deployment, or other external
-  publication was performed.
+- Two independent clean-room exports of `a3e9865c99d89cd0d9eca6dad83ebd6f145b95dd`
+  produced byte-identical wheels, normalized sdists, EXEs, and installers. Both EXE
+  smoke tests and both Inno builds succeeded; independent review returned final PASS.
+  Exact hashes and scope are in `research/Q-V17-59_deterministic_fix_receipt.md`.
+- Evidence is limited to the same machine and identical toolchain. The Lean corpus
+  was unchanged; exact-SHA CI is the required Lean gate for the pushed commit. Q-V17-59
+  remains open pending human disposition; no release, tag, PyPI upload, Vercel
+  deployment, or other external publication was performed.
 
 ## 2026-12-24 — Q-V17-53 P24/P25 publication drafts and generator fix
 
