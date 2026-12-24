@@ -34,8 +34,9 @@ green; no release spam per commit.
   checkout/cache-key pin through job-local `REPL_PIN`; retained the hard-coded
   Lean/Mathlib assertions as deliberate fail-closed guards. Added regression
   coverage and refreshed generated counts (737 test methods). The audit remains
-  an unsigned draft; SHWTY signature, Lead V11 review, human review, and
-  exact-SHA CI remain pending. See `research/Q-V17-09_disposition.md`.
+  an unsigned draft; SHWTY signature, Lead V11 review, and human review remain
+  pending. Exact-SHA CI/Packaging were green at `5afcb322`; Auto Release
+  publication jobs were skipped. See `research/Q-V17-09_disposition.md`.
 
 ## v2.1.0 - 2026-12-24
 

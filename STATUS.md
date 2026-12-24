@@ -26,13 +26,17 @@
 - Local verification: 733 passed, 4 skipped, 197 subtests (737 test methods);
   Ruff, self-audit, freshness/change checks, web DOM, Pyodide smoke, and workflow
   YAML validation are green. Official GitHub cache/context documentation was
-  checked on 2026-12-24; no live cache state or exact-SHA CI is claimed. An
-  independent read-only `explore` review returned PASS (unsigned; it did not
-  execute git/tests).
+  checked on 2026-12-24. An independent read-only `explore` review returned PASS
+  (unsigned; it did not execute git/tests).
+- Exact-SHA evidence for `5afcb322b5de0363987f64d279cb9962b6e38a31`: CI
+  `51626458538`, Packaging `51626458561`, and Auto Release `51627184517` all
+  succeeded. The REPL cache restore was a hit, so the save step was correctly
+  skipped; a cache-miss save was not live-tested. Auto Release publication jobs
+  were skipped and no new release was created.
 - This remains an unsigned coordinator-child audit plus a coordinator working
   disposition, not a SHWTY attestation. SHWTY PGP signature, Lead V11 review,
-  and human review are pending; Q-V17-9 is not complete. No commit, push, tag,
-  release, or external publication was performed by this slice.
+  and human review are pending; Q-V17-9 is not complete. The functional commit
+  was pushed; no tag, release, or external publication was performed.
 
 ## 2026-12-24 — Q-V17-8 lifecycle follow-up: IN PROGRESS
 

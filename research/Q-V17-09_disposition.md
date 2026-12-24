@@ -1,11 +1,13 @@
 # Q-V17-9 / V16-A07 — Lead working disposition
 
-**Status: IN PROGRESS — workflow fixes implemented locally; SHWTY PGP signature and human review pending.**
+**Status: IN PROGRESS — workflow fixes implemented and exact-SHA CI green at `5afcb322b5de0363987f64d279cb9962b6e38a31`; SHWTY PGP signature and human review pending.**
 
 This is a coordinator-authored disposition of the independent unsigned draft
 `research/Q-V17-09_audit.md`. It is not a SHWTY attestation and does not complete
-Q-V17-9. The audited revision was `97548f41bbc5d49e16b25bd40b5cd0ae48f5f320`;
-the edits below are currently uncommitted. No exact-SHA CI result is claimed yet.
+Q-V17-9. The audited revision was `97548f41bbc5d49e16b25bd40b5cd0ae48f5f320`.
+The functional edits were committed and pushed as
+`5afcb322b5de0363987f64d279cb9962b6e38a31`; this receipt is updated with the
+resulting CI evidence in a documentation-only follow-up.
 
 ## Sources checked (2026-12-24 UTC)
 
@@ -90,6 +92,22 @@ actions, primary-key reuse, and all save guards. README badges/prose and the
 generated graphics/data/Observatory files were refreshed with the repository
 counting/regeneration path; the current test-method count is **737**.
 
+## Exact-SHA CI evidence (2026-12-24 UTC)
+
+For commit `5afcb322b5de0363987f64d279cb9962b6e38a31`:
+
+- CI run **51626458538**: `success`; all 8 jobs succeeded, including the pinned
+  Lean build, both Python matrix legs, and the sorry/admit audit.
+- Packaging run **51626458561**: `success`; all 4 jobs succeeded, including
+  `Build pinned Lean REPL and smoke probe`.
+- Auto Release run **51627184517**: `success`; `Attach Windows EXE/installer to
+  the release` and `Publish release (asset set asserted)` were `skipped`.
+  No new release was created; the existing v2.1.0 release remains unchanged.
+- The REPL job log shows `Cache hit for: lean-repl-v2-...` and a successful
+  restore. The `Save Lake build dirs after successful smoke` step was therefore
+  `skipped` by the `cache-hit != 'true'` guard. This verifies the hit-path guard,
+  but **does not live-test a cache-miss save**.
+
 ## Independent review
 
 - Read-only `explore` child `qv17-09-disposition-review` returned **PASS** on
@@ -106,10 +124,13 @@ counting/regeneration path; the current test-method count is **737**.
 
 ## Boundaries
 
-- No Lean build was run for this workflow-only slice; the existing Lean corpus
-  and freeze v35 were not changed.
-- No commit, push, tag, GitHub release, PyPI upload, Vercel deployment, prize
+- No local Lean build was run for this workflow-only slice; the existing Lean
+  corpus and freeze v35 were not changed. The exact-SHA CI Lean build above did
+  succeed independently.
+- The functional commit `5afcb322b5de0363987f64d279cb9962b6e38a31` was pushed to
+  `main`. No tag, GitHub release, PyPI upload, Vercel deployment, prize
   submission, or external publication was performed.
 - Q-V17-9 remains open pending the required SHWTY PGP-signed report, Lead V11
-  disposition review, and human review. Exact-SHA CI and Packaging results must
-  be checked after the eventual commit/push; they are not claimed here.
+  disposition review, and human review. The CI evidence above applies to
+  `5afcb322...`; the documentation-only follow-up requires its own exact-SHA
+  checks.

@@ -87,8 +87,14 @@
   Pyodide smoke, and all 5 workflow YAML files green. Current counts: 523 Lean
   declarations, 737 test methods, version 2.1.0. An independent read-only
   `explore` review returned PASS (unsigned; no git/test execution by reviewer).
-- This is not a SHWTY attestation. SHWTY PGP signature, Lead V11 review, human
-  review, and exact-SHA CI remain pending; no commit/push/release was performed.
+- Exact-SHA commit `5afcb322b5de0363987f64d279cb9962b6e38a31`: CI
+  `51626458538`, Packaging `51626458561`, and Auto Release `51627184517` all
+  succeeded. REPL restore was a cache hit and the save step was skipped by its
+  guard; a cache-miss save remains untested live. Auto Release publication jobs
+  were skipped; no new release was created.
+- This is not a SHWTY attestation. SHWTY PGP signature, Lead V11 review, and
+  human review remain pending; the functional commit was pushed, but no tag,
+  release, or external publication was performed.
 
 ## 2026-12-24 — Q-V17-8 SQLite/GUI lifecycle audit
 
