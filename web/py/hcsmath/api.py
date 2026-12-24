@@ -33,8 +33,107 @@ from .registry import (  # noqa: F401
 # response; it does not interrupt handler execution.
 MAX_CONCURRENT_REQUESTS = 8
 REQUEST_DEADLINE_SECONDS = 30.0
+SHUTDOWN_TIMEOUT_SECONDS = 5.0
 # Each handler class owns its semaphore so separate server instances do not
 # share the same concurrency capacity.
+
+
+class HCSMathThreadingHTTPServer(ThreadingHTTPServer):
+    """Threading HTTP server with bounded, database-safe shutdown.
+
+    The server owns ``db``. Handler threads remain daemonic so a stuck client
+    cannot keep the process alive. ``server_close()`` waits at most
+    ``shutdown_timeout`` seconds for active handlers. If they are still active
+    after that bound, it returns without closing the DB; the last handler
+    closes it when its request finishes. Thus a timeout can delay cleanup but
+    can never close a DB underneath an in-flight request.
+    """
+
+    daemon_threads = True
+    # Handler threads are tracked by _active_handlers instead of the stdlib
+    # _threads list, which ignores daemon threads.
+    block_on_close = False
+    shutdown_timeout = SHUTDOWN_TIMEOUT_SECONDS
+
+    def __init__(self, server_address, RequestHandlerClass, db: TheoremDB):
+        self.theorem_db = db
+        self._db_close_enabled = False
+        self._db_close_started = False
+        self._close_requested = False
+        self._active_handlers = 0
+        self._lifecycle = threading.Condition()
+        # TCPServer.__init__ calls server_close() when binding fails. The
+        # caller retains ownership until construction succeeds and can retry
+        # with the same DB (the GUI port fallback relies on this).
+        super().__init__(server_address, RequestHandlerClass)
+        self._db_close_enabled = True
+
+    def process_request(self, request, client_address):
+        with self._lifecycle:
+            if self._close_requested:
+                rejected = True
+            else:
+                self._active_handlers += 1
+                rejected = False
+        if rejected:
+            self.shutdown_request(request)
+            return
+        thread = threading.Thread(
+            target=self.process_request_thread,
+            args=(request, client_address),
+        )
+        thread.daemon = self.daemon_threads
+        try:
+            thread.start()
+        except BaseException:
+            try:
+                self.shutdown_request(request)
+            finally:
+                self._handler_finished()
+            raise
+
+    def process_request_thread(self, request, client_address):
+        try:
+            super().process_request_thread(request, client_address)
+        finally:
+            self._handler_finished()
+
+    def _handler_finished(self):
+        with self._lifecycle:
+            self._active_handlers -= 1
+            if self._active_handlers == 0:
+                self._lifecycle.notify_all()
+        self._close_db_if_idle()
+
+    def _close_db_if_idle(self):
+        with self._lifecycle:
+            if (not self._close_requested or not self._db_close_enabled
+                    or self._active_handlers or self._db_close_started):
+                return
+            self._db_close_started = True
+        try:
+            self.theorem_db.close()
+        except BaseException:
+            with self._lifecycle:
+                self._db_close_started = False
+            raise
+
+    def server_close(self):
+        with self._lifecycle:
+            # Reject new requests before closing the listening socket. Existing
+            # requests are included in _active_handlers and finish safely.
+            self._close_requested = True
+        try:
+            super().server_close()
+        finally:
+            with self._lifecycle:
+                self._lifecycle.wait_for(
+                    lambda: self._active_handlers == 0,
+                    timeout=self.shutdown_timeout,
+                )
+            # If the wait timed out, this is a no-op. The final active handler
+            # will call it again after finishing and close the DB then.
+            self._close_db_if_idle()
 
 
 def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
@@ -328,27 +427,28 @@ def run_server(host: str = "127.0.0.1", port: int = 8765,
     db = TheoremDB()
     try:
         try:
-            server = ThreadingHTTPServer(
-                (host, port), make_handler(db, csrf_token=csrf_token))
+            server = HCSMathThreadingHTTPServer(
+                (host, port), make_handler(db, csrf_token=csrf_token), db)
         except OSError as exc:
             if port == 0:
                 raise  # port 0 should never fail; surface the real error
             import sys as _sys
             print(f"hcsmath: port {port} in use ({exc}); "
                   f"falling back to an OS-assigned port", file=_sys.stderr)
-            server = ThreadingHTTPServer(
-                (host, 0), make_handler(db, csrf_token=csrf_token))
+            server = HCSMathThreadingHTTPServer(
+                (host, 0), make_handler(db, csrf_token=csrf_token), db)
             actual_port = server.server_address[1]
             print(f"hcsmath: listening on http://{host}:{actual_port}",
                   file=_sys.stderr)
     except Exception:
         db.close()
         raise
-    server.daemon_threads = True
     try:
         server.serve_forever()
     except KeyboardInterrupt:
         pass
     finally:
+        # The server owns db and closes it only after active handlers finish.
+        # Do not close it here: a bounded server_close timeout may leave a
+        # daemon handler running temporarily.
         server.server_close()
-        db.close()

@@ -84,8 +84,11 @@ class TheoremDB:
     @_synchronized
     def close(self):
         if not self._closed:
-            self._closed = True
+            # Publish the closed flag only after SQLite has finished closing.
+            # Otherwise another thread can observe _closed and use conn while
+            # close is still in progress (notably on Windows/Python 3.14).
             self.conn.close()
+            self._closed = True
     def __enter__(self): return self
     def __exit__(self, *a): self.close()
 

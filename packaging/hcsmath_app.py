@@ -28,28 +28,15 @@ if not getattr(sys, "frozen", False):
     if _src.is_dir():
         sys.path.insert(0, str(_src))
 
-from hcsmath.api import make_handler  # noqa: E402
+from hcsmath.api import HCSMathThreadingHTTPServer, make_handler  # noqa: E402
 from hcsmath.db import TheoremDB  # noqa: E402
 
 
-class _OwnedTheoremServer(ThreadingHTTPServer):
-    """HTTP server that owns and closes its TheoremDB on every close path."""
+class _OwnedTheoremServer(HCSMathThreadingHTTPServer):
+    """GUI HTTP server with explicit TheoremDB ownership."""
 
     def __init__(self, port: int, db: TheoremDB):
-        self.theorem_db = db
-        # TCPServer.__init__ calls server_close() when binding fails. Do not
-        # close a DB that the fallback will reuse; construction errors are
-        # handled by _start instead.
-        self._close_db_on_server_close = False
-        super().__init__(("127.0.0.1", port), make_handler(db))
-        self._close_db_on_server_close = True
-
-    def server_close(self) -> None:
-        try:
-            super().server_close()
-        finally:
-            if self._close_db_on_server_close:
-                self.theorem_db.close()
+        super().__init__(("127.0.0.1", port), make_handler(db), db)
 
 
 def _start(port: int) -> tuple[ThreadingHTTPServer, threading.Thread]:

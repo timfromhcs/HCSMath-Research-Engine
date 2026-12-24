@@ -28,21 +28,27 @@
   Local verification: 717 passed, 4 skipped, 181 subtests; Ruff, self-audit,
   freshness/change checks, web DOM, and Pyodide smoke checks are green.
 
-## 2026-12-24 — Q-V17-8 F-3/F-4/F-5 follow-up: IN PROGRESS
+## 2026-12-24 — Q-V17-8 lifecycle follow-up: IN PROGRESS
 
 - Implemented atomic JSONL import with explicit rollback (including autocommit
   and interrupts), synchronized export, per-request keep-alive deadline reset
   with HTTP/1.1, and per-handler semaphore isolation. Independent static
   re-reviews: PASS WITH NOTES; see `research/Q-V17-08_audit.md`.
-- Failure-path regression coverage now includes constructor failure, OSError
-  on port 0 and fallback-retry failure, thread-start failure, and repeated
-  `server_close()`, with real SQLite connection assertions; final independent
-  review: PASS.
-- F-2, the residual shutdown race, send-time-only/`_send_html`/non-200 and
-  request-line deadline limitations, rejected-connection handling, V16-A12,
-  SHWTY PGP signature and human review remain pending. Q-V17-8 is not complete.
-- Local verification: 722 passed, 4 skipped, 183 subtests (726 test methods);
-  Ruff, self-audit, freshness/change checks, web DOM and Pyodide smoke green.
+- Added the bounded `HCSMathThreadingHTTPServer` shutdown path for GUI and
+  `run_server`: active daemon handlers are tracked, close waits at most five
+  seconds, and the last handler closes the owned DB after finishing. The DB
+  closed flag is published only after SQLite close completes. A real HTTP race
+  regression test covers deferred cleanup; independent read-only review found
+  no High/Medium defects (unsigned draft; reviewer could not execute tests).
+- Failure-path regression coverage includes constructor failure, OSError on
+  port 0 and fallback-retry failure, thread-start failure, and repeated
+  `server_close()`, with real SQLite connection assertions.
+- F-2, keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/
+  non-200 and request-line deadline limitations, rejected-connection handling,
+  V16-A12, SHWTY PGP signature and human review remain pending. Q-V17-8 is not
+  complete. Local verification: 723 passed, 4 skipped, 183 subtests (727 test
+  methods); Ruff, self-audit, freshness/change checks, web DOM and Pyodide
+  smoke green.
 
 ## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE
 

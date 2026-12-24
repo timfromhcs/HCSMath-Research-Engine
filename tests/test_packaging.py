@@ -288,5 +288,98 @@ class TestHcsmathAppPortFallback(unittest.TestCase):
             sys.path.remove(str(ROOT / "packaging"))
 
 
+    def test_server_close_defers_db_close_until_inflight_request_finishes(self):
+        """A bounded close must not close SQLite under a live handler."""
+        import http.client
+        import sqlite3
+        import sys
+        import threading
+        from unittest.mock import patch
+
+        sys.path.insert(0, str(ROOT / "packaging"))
+        try:
+            import hcsmath_app
+
+            db = hcsmath_app.TheoremDB()
+            self.addCleanup(db.close)
+            server = hcsmath_app._OwnedTheoremServer(0, db)
+            server.shutdown_timeout = 0.05
+            serve_thread = threading.Thread(target=server.serve_forever, daemon=True)
+            serve_thread.start()
+            entered = threading.Event()
+            release = threading.Event()
+            original_list = db.list
+            original_close = db.close
+            closed = threading.Event()
+            responses = []
+            errors = []
+
+            def close_and_signal():
+                original_close()
+                closed.set()
+
+            def blocked_list(*args, **kwargs):
+                # Keep the real synchronized DB method in the request path.
+                # RLock is reentrant, so original_list can acquire it again.
+                with db._lock:
+                    entered.set()
+                    if not release.wait(timeout=5):
+                        raise RuntimeError("test request was not released")
+                    return original_list(*args, **kwargs)
+
+            def fetch():
+                connection = http.client.HTTPConnection(
+                    "127.0.0.1", server.server_address[1], timeout=5)
+                try:
+                    connection.request("GET", "/theorems")
+                    response = connection.getresponse()
+                    responses.append((response.status, response.read()))
+                except Exception as exc:  # surface worker failures in main thread
+                    errors.append(exc)
+                finally:
+                    connection.close()
+
+            def cleanup():
+                release.set()
+                server.shutdown()
+                server.server_close()
+                serve_thread.join(timeout=5)
+                db.close()
+
+            self.addCleanup(cleanup)
+            # Establish a real SQLite query before the concurrent request.
+            self.assertEqual(db.conn.execute("SELECT 1").fetchone()[0], 1)
+            with patch.object(db, "list", side_effect=blocked_list), \
+                    patch.object(db, "close", side_effect=close_and_signal):
+                client_thread = threading.Thread(target=fetch, daemon=True)
+                client_thread.start()
+                self.assertTrue(entered.wait(timeout=5))
+                server.shutdown()
+                close_thread = threading.Thread(target=server.server_close, daemon=True)
+                close_thread.start()
+                close_thread.join(timeout=2)
+                self.assertFalse(close_thread.is_alive(),
+                                 "server_close did not honor its bound")
+                self.assertFalse(db._closed)
+                self.assertFalse(closed.is_set())
+                # Do not use conn directly while the synchronized request holds
+                # the DB lock; the open flag and close-completion event are the
+                # race oracle. The final query below proves the close completed.
+                release.set()
+                client_thread.join(timeout=5)
+                close_thread.join(timeout=5)
+                self.assertFalse(client_thread.is_alive())
+                self.assertEqual(errors, [])
+                self.assertEqual(len(responses), 1)
+                self.assertEqual(responses[0][0], 200)
+                self.assertTrue(closed.wait(timeout=5),
+                                "last handler did not close the owned DB")
+                self.assertTrue(db._closed)
+                with self.assertRaises(sqlite3.ProgrammingError):
+                    db.conn.execute("SELECT 1")
+        finally:
+            sys.path.remove(str(ROOT / "packaging"))
+
+
 if __name__ == "__main__":
     unittest.main()

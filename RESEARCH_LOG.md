@@ -10,21 +10,27 @@
   workflow is prepared, but human publisher/environment setup and explicit
   dispatch are still required. See `research/V2_1_0_RELEASE_PREPARATION.md`.
 
-## 2026-12-24 — Q-V17-8 F-3/F-4/F-5 follow-up
+## 2026-12-24 — Q-V17-8 lifecycle and bounded shutdown follow-up
 
 - Implemented atomic JSONL import with explicit BEGIN/rollback/commit (including
   autocommit and BaseException paths), synchronized export, per-request
   keep-alive deadline reset with HTTP/1.1, and per-handler semaphore isolation.
+- Added `HCSMathThreadingHTTPServer` for GUI and `run_server`: active daemon
+  handler connections are tracked, `server_close()` waits at most five seconds,
+  and the last handler closes the owned DB after finishing. `run_server` no
+  longer closes the DB immediately after a bounded timeout. `TheoremDB.close()`
+  publishes `_closed` only after SQLite close completes.
 - Added regression tests for late guard/parse failures, autocommit rollback,
-  keep-alive reset plus actual 503 deadline firing, and semaphore independence.
-  Regenerated `web/py`, README counts, `web/data.json`, and Observatory.
-- Added failure-path regression coverage for constructor failure, OSError on
-  port 0 and fallback-retry failure, thread-start failure, and repeated close;
-  tests assert both the DB flag and actual SQLite connection closure. Final
-  independent failure-path re-review: PASS.
-- F-2, residual shutdown race, send-time-only/`_send_html`/non-200/request-line
-  deadline limitations, rejected-connection handling, V16-A12, PGP signature,
-  and human review remain open. Local suite: 722 passed, 4 skipped, 183 subtests.
+  keep-alive reset plus actual 503 deadline firing, semaphore independence,
+  constructor/OSError/thread-start/double-close paths, and a real HTTP shutdown
+  race with the synchronized DB method blocked. Regenerated `web/py`, README
+  counts (727), `web/data.json`, and Observatory.
+- Independent read-only shutdown review found no High/Medium defects; it could
+  not execute git/tests under its approval policy and remains an unsigned draft.
+- F-2, keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/
+  non-200/request-line deadline limitations, rejected-connection handling,
+  V16-A12, PGP signature, and human review remain open. Local suite: 723 passed,
+  4 skipped, 183 subtests.
 
 ## 2026-12-24 — v2.1.0 release and PyPI preparation
 

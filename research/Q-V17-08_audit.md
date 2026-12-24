@@ -73,8 +73,9 @@ SHA; its report remains an **UNSIGNED DRAFT**.
 
 ## Remaining acceptance work
 
-- F-2 and the residual shutdown race remain open follow-up items. F-3/F-4/F-5
-  were addressed in the independently re-reviewed follow-up below.
+- F-2 remains an open follow-up item. F-3/F-4/F-5 were addressed in the
+  independently re-reviewed follow-up below; the owned-server shutdown race is
+  addressed in the final follow-up below.
 - Constructor-failure and thread-start-failure cleanup branches and double
   `server_close()` lack direct regression coverage; they were checked statically.
 - V16-A12 independent recheck, SHWTY PGP signature, and human review remain
@@ -98,23 +99,23 @@ SHA; its report remains an **UNSIGNED DRAFT**.
   failure, OSError on port 0 and fallback-retry failure, thread-start failure,
   and repeated `server_close()`. It tracks every DB and asserts both the closed
   flag and an actual `sqlite3.ProgrammingError` on the closed connection.
-- The `web/py` mirrors, README test count (726 methods), `web/data.json`, SVG
+- The `web/py` mirrors, README test count (727 methods), `web/data.json`, SVG
   graphics, and Observatory were regenerated with the repository scripts.
 
 ### Independent review and verification
 
 Independent read-only static reviews of F-3/F-4/F-5 returned **PASS WITH NOTES**;
 the final failure-path delta re-review returned **PASS**. All are **UNSIGNED
-DRAFTS**, not SHWTY attestations. Coordinator verification: **722 passed, 4
+DRAFTS**, not SHWTY attestations. Coordinator verification: **723 passed, 4
 skipped, 183 subtests passed**; Ruff, `self_audit`, README freshness, change
 checks, web DOM, and Pyodide smoke checks are green.
 
 ### Remaining limitations and acceptance work
 
-- F-2 use-after-close error mapping and the daemon-thread/DB shutdown race remain
-  open. The added constructor/OSError/thread-start/double-close coverage does
-  not resolve F-2 or the shutdown race; other failure-path scenarios remain
-  subject to separate review.
+- F-2 use-after-close error mapping remains open. The added
+  constructor/OSError/thread-start/double-close coverage does not resolve F-2;
+  the owned-server shutdown race is addressed in the final follow-up below.
+  Other failure-path scenarios remain subject to separate review.
 - The deadline remains a send-time check for successful (200) responses only;
   it does not interrupt handler execution. `_send_html`, non-200 responses, and
   request-line reading retain their documented bypass/timeout behavior.
@@ -123,5 +124,60 @@ checks, web DOM, and Pyodide smoke checks are green.
   requests. An already-open SQLite transaction can make a later `BEGIN` fail;
   this call does not insert partial rows, but transaction recovery remains a
   follow-up. `make_handler()` without an explicit DB still has an unowned DB.
+- V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
+  human review remain pending. **Q-V17-8 is not complete.**
+
+## Final follow-up 2026-12-24 — bounded shutdown race
+
+### Implemented and tested
+
+- Added `HCSMathThreadingHTTPServer` in `src/hcsmath/api.py`. It owns its
+  `TheoremDB`, tracks active handler connections independently of the stdlib
+  daemon-thread list, rejects new requests after close starts, and keeps handler
+  threads daemonic.
+- `server_close()` closes the listening socket and waits at most five seconds
+  for active handlers. On timeout it returns without closing the DB; the last
+  handler closes the DB after finishing. This bounds the caller wait without
+  permitting a use-after-close race. `run_server()` no longer closes the DB
+  immediately after that bounded wait.
+- The GUI `_OwnedTheoremServer` uses the same implementation. Construction-
+  failure gating still leaves the DB with the caller for the port fallback.
+- `TheoremDB.close()` now publishes `_closed=True` only after `conn.close()`
+  returns, while holding the existing RLock. This prevents observers from using
+  the connection during an in-progress SQLite close.
+- `tests/test_packaging.py` exercises a real HTTP `/theorems` request with the
+  synchronized DB method blocked, verifies bounded close and deferred cleanup,
+  waits for actual close completion, and checks the final closed-connection
+  error. The race test was repeated successfully before and after the final
+  synchronization adjustment.
+- Regenerated `web/py` mirrors, README count (727 methods), `web/data.json`,
+  SVG graphics, and Observatory with the repository scripts.
+
+### Verification and independent review
+
+Coordinator verification after the final test adjustment: **723 passed, 4
+skipped, 183 subtests passed**; Ruff, `self_audit`, README freshness, change
+checks, web DOM, and Pyodide smoke checks are green. An independent read-only
+review of the working tree found **no High/Medium defects** and confirmed the
+active-count/constructor-fallback reasoning. That reviewer could not run git or
+pytest under its approval policy; its review is an **UNSIGNED DRAFT**, not a
+SHWTY attestation or a substitute for V16-A12.
+
+### Remaining limitations and acceptance work
+
+- F-2 use-after-close error mapping remains open and is a separate cross-
+  transport error-semantics decision; it was not changed by this slice.
+- `_active_handlers` counts connections, not individual requests. HTTP/1.1
+  keep-alive can therefore defer DB cleanup beyond the five-second wait. If the
+  process exits before a daemon handler finishes, the DB may remain unclosed
+  until OS cleanup; the safety property (never close under an in-flight request)
+  is retained, but cleanup is not guaranteed in that process-exit case.
+- `make_handler()` without an explicit DB still creates an unowned DB, and raw
+  `ThreadingHTTPServer` callers do not inherit this server class's protection.
+  Current GUI and `run_server` callers pass the same owned DB to both objects.
+- A DB-close exception inside a handler can be reported on that handler thread;
+  the close-start flag is reset so a later close can retry.
+- The previously documented deadline, semaphore-exhaustion, transaction-recovery,
+  and request-line limitations remain unchanged.
 - V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
   human review remain pending. **Q-V17-8 is not complete.**
