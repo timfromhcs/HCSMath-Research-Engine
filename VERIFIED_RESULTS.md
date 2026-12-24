@@ -1,5 +1,17 @@
 # VERIFIED_RESULTS.md
 
+## P12 Goldbach finite verification 402..500 + twin primes 400..500 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended500` extends Goldbach finite verification from 4..400 to
+402..500, plus twin primes in 400..500. FINITE CHECKS — full conjectures OPEN.
+
+| Declaration | Proposition | Axioms |
+|---|---|---|
+| `goldbach_even_402_to_500` | 50 even numbers 402..500 = sum of two primes | none |
+| `goldbach_500_explicit` | 500 = 13 + 487, both prime | none |
+| `twin_primes_400_to_500` | 3 twin prime pairs: (419,421), (431,433), (461,463) | none |
+
+
 ## P11 Goldbach finite verification 302..400 + twin primes 300..400 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended400` in `lean/HCSMath/GoldbachExtended400.lean` extends

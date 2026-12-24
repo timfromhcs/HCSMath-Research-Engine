@@ -1,5 +1,12 @@
 # RESEARCH_LOG.md
 
+## 2026-12-23 — P12 Goldbach Extended 402..500 + Twin Primes 400..500
+
+- Role: Lead. Task: Extend Goldbach finite verification from 4..400 to 402..500.
+- File: `lean/HCSMath/GoldbachExtended500.lean` with 3 theorems (all axiom-free).
+- Corpus: 487 → 490 declarations. Freeze v22. self_audit 0/0, 632 tests pass.
+
+
 Chronological log of research activity. Every entry: date (UTC),
 actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
