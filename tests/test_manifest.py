@@ -23,6 +23,12 @@ class TestManifestTooling(unittest.TestCase):
             self.assertEqual(
                 result[path.as_posix()], hashlib.sha256(b"hello\r\n").hexdigest()
             )
+            normalized = manifest.build_manifest(
+                [str(path)], lf_normalize=True
+            )
+            self.assertEqual(
+                normalized[path.as_posix()], hashlib.sha256(b"hello\n").hexdigest()
+            )
 
     def test_build_manifest_walks_directory(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

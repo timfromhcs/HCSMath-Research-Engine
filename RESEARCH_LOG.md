@@ -19,6 +19,10 @@
 - Generator v4.1.3 requires `assigned` stable IDs to have a
   `PUBLICATION_INDEX.md` row; current `proposed` drafts required no
   regeneration.
+- Generator v4.1.4 pins known-bad axiom statuses to `claimed / unverified`
+  regardless of kernel state. `scripts/manifest.py --lf-normalize` and the
+  regenerated general manifest provide LF-normalized cross-platform hashes;
+  the P24/P25 bundle retains its raw-byte disclosure.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication. See `research/Q-V17-53_publication_receipt.md` and

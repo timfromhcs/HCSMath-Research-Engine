@@ -20,6 +20,10 @@
 - Generator v4.1.3 guards `assigned` stable IDs against missing
   `PUBLICATION_INDEX.md` rows; current `proposed` drafts required no
   regeneration.
+- Generator v4.1.4 closes the remaining axiom-status edge case. The general
+  publication manifest was regenerated with `scripts/manifest.py
+  --lf-normalize` for cross-platform verification; the P24/P25 bundle keeps
+  its disclosed raw-byte convention.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication.

@@ -218,3 +218,13 @@ Addressed the remaining SHWTY note about self-asserted stable-ID status:
 `proposed` or an index row first. `proposed` IDs may remain unindexed. Added
 `stable_id_is_indexed()` with regression coverage. Current P24/P25 drafts use
 `proposed`, so no paper or manifest regeneration is required.
+
+## v4.1.4 final hardening (2026-12-24)
+
+- Known-bad axiom statuses (`forbidden`, `failed`, `unknown_axioms`) now map
+  to `claimed / unverified` regardless of kernel state; a regression assertion
+  pins `not_attempted + forbidden` to the same result.
+- `scripts/manifest.py --lf-normalize` normalizes CRLF to LF before hashing.
+  The general `publication/manifest.json` was regenerated with LF-normalized
+  hashes for cross-platform verification; the P24/P25 bundle manifest retains
+  its separately disclosed raw-byte convention.

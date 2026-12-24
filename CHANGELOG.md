@@ -23,6 +23,10 @@ green; no release spam per commit.
   P24/P25 bundle required no regeneration.
 - Generator v4.1.3 accepts `assigned` stable IDs only when present in
   `PUBLICATION_INDEX.md`; current `proposed` drafts required no regeneration.
+- Generator v4.1.4 keeps known-bad axiom statuses at `claimed / unverified`
+  regardless of kernel state. `scripts/manifest.py --lf-normalize` and the
+  regenerated general manifest now provide LF-normalized, cross-platform
+  hashes; the P24/P25 bundle keeps its disclosed raw-byte convention.
 
 ## v2.1.1 - 2026-12-24
 

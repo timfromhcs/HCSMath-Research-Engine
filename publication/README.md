@@ -22,8 +22,8 @@ artifacts and their dependency files. It uses the compact `files`-map schema:
 
 The `files` map covers the dependency set selected at generation time; it is
 not necessarily a whole-repository inventory. Paths use POSIX `/` separators.
-Hashes are raw-byte and CRLF-sensitive; normalize line endings before
-cross-platform comparison. Bundle manifests such as
+Hashes are computed after normalizing CRLF to LF, so the manifest can be
+verified from a clean checkout on any platform. Bundle manifests such as
 `manifest-q-v17-53-p24-p25.json` use the same `files`-map shape plus explicit
 metadata fields. The older `artifacts[]` example is not the current general
 manifest schema.
@@ -34,7 +34,7 @@ Run from the repository root and record the exact command and UTC timestamp:
 
 ```bash
 # Compute hashes for the selected dependency paths with repository tooling:
-python scripts/manifest.py PATH [PATH ...] > files.json
+python scripts/manifest.py --lf-normalize PATH [PATH ...] > files.json
 ```
 
 Wrap the resulting map as `files` together with `algorithm: "sha256"` and the

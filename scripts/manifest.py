@@ -1,29 +1,53 @@
 #!/usr/bin/env python3
 """SHA-256 manifest generator.
-Usage: python3 scripts/manifest.py PATH [PATH ...]  (dirs are walked)
-Prints JSON {relative_or_given_path: sha256_hex}."""
+
+Usage: python3 scripts/manifest.py [--lf-normalize] PATH [PATH ...] (dirs walked)
+Prints JSON {relative_or_given_path: sha256_hex}. Paths are POSIX. With
+--lf-normalize, CRLF is converted to LF before hashing for cross-platform
+comparison; the default remains raw-byte hashing.
+"""
+import argparse
 import hashlib
 import json
-import sys
 from pathlib import Path
 
-def sha256_file(p: Path) -> str:
+
+def sha256_file(p: Path, *, lf_normalize: bool = False) -> str:
+    if lf_normalize:
+        data = p.read_bytes().replace(b"\r\n", b"\n")
+        return hashlib.sha256(data).hexdigest()
     h = hashlib.sha256()
     with p.open("rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)
     return h.hexdigest()
 
-def build_manifest(paths) -> dict:
+
+def build_manifest(paths, *, lf_normalize: bool = False) -> dict:
     out = {}
     for raw in paths:
         p = Path(raw)
         files = sorted(f for f in p.rglob("*") if f.is_file()) if p.is_dir() else [p]
         for f in files:
-            out[f.as_posix()] = sha256_file(f)
+            out[f.as_posix()] = sha256_file(f, lf_normalize=lf_normalize)
     return out
 
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--lf-normalize", action="store_true",
+        help="Normalize CRLF to LF before hashing for cross-platform comparison.",
+    )
+    parser.add_argument("paths", nargs="+", help="Files or directories to hash.")
+    args = parser.parse_args(argv)
+    print(json.dumps(
+        build_manifest(args.paths, lf_normalize=args.lf_normalize),
+        indent=2,
+        sort_keys=True,
+    ))
+    return 0
+
+
 if __name__ == "__main__":
-    if len(sys.argv) < 2:
-        print(__doc__); raise SystemExit(2)
-    print(json.dumps(build_manifest(sys.argv[1:]), indent=2, sort_keys=True))
+    raise SystemExit(main())
