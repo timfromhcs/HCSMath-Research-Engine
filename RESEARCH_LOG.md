@@ -18,10 +18,13 @@
 - Added regression tests for late guard/parse failures, autocommit rollback,
   keep-alive reset plus actual 503 deadline firing, and semaphore independence.
   Regenerated `web/py`, README counts, `web/data.json`, and Observatory.
-- Independent static re-reviews: PASS WITH NOTES. F-2, residual shutdown race,
-  send-time-only/`_send_html`/non-200/request-line deadline limitations,
-  rejected-connection handling, failure-path coverage, V16-A12, PGP signature,
-  and human review remain open. Local suite: 721 passed, 4 skipped, 181 subtests.
+- Added failure-path regression coverage for constructor failure, OSError on
+  port 0 and fallback-retry failure, thread-start failure, and repeated close;
+  tests assert both the DB flag and actual SQLite connection closure. Final
+  independent failure-path re-review: PASS.
+- F-2, residual shutdown race, send-time-only/`_send_html`/non-200/request-line
+  deadline limitations, rejected-connection handling, V16-A12, PGP signature,
+  and human review remain open. Local suite: 722 passed, 4 skipped, 183 subtests.
 
 ## 2026-12-24 — v2.1.0 release and PyPI preparation
 

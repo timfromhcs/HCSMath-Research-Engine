@@ -34,11 +34,14 @@
   and interrupts), synchronized export, per-request keep-alive deadline reset
   with HTTP/1.1, and per-handler semaphore isolation. Independent static
   re-reviews: PASS WITH NOTES; see `research/Q-V17-08_audit.md`.
+- Failure-path regression coverage now includes constructor failure, OSError
+  on port 0 and fallback-retry failure, thread-start failure, and repeated
+  `server_close()`, with real SQLite connection assertions; final independent
+  review: PASS.
 - F-2, the residual shutdown race, send-time-only/`_send_html`/non-200 and
-  request-line deadline limitations, rejected-connection handling, remaining
-  failure-path coverage, V16-A12, SHWTY PGP signature and human review remain
-  pending. Q-V17-8 is not complete.
-- Local verification: 721 passed, 4 skipped, 181 subtests (725 test methods);
+  request-line deadline limitations, rejected-connection handling, V16-A12,
+  SHWTY PGP signature and human review remain pending. Q-V17-8 is not complete.
+- Local verification: 722 passed, 4 skipped, 183 subtests (726 test methods);
   Ruff, self-audit, freshness/change checks, web DOM and Pyodide smoke green.
 
 ## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE

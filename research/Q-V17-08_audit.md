@@ -94,22 +94,27 @@ SHA; its report remains an **UNSIGNED DRAFT**.
   successful request and an actual slow-handler 503 response.
 - **F-5:** each `make_handler()` class owns its semaphore instead of sharing a
   module-global semaphore. A regression test checks handler independence.
-- The `web/py` mirrors, README test count (725 methods), `web/data.json`, SVG
+- **Failure-path coverage:** `tests/test_packaging.py` now exercises constructor
+  failure, OSError on port 0 and fallback-retry failure, thread-start failure,
+  and repeated `server_close()`. It tracks every DB and asserts both the closed
+  flag and an actual `sqlite3.ProgrammingError` on the closed connection.
+- The `web/py` mirrors, README test count (726 methods), `web/data.json`, SVG
   graphics, and Observatory were regenerated with the repository scripts.
 
 ### Independent review and verification
 
-Two independent read-only static reviews returned **PASS WITH NOTES**, including
-a final delta re-review after the transaction/test hygiene fixes. They are
-**UNSIGNED DRAFTS**, not SHWTY attestations. Coordinator verification:
-**721 passed, 4 skipped, 181 subtests passed**; Ruff, `self_audit`, README
-freshness, change checks, web DOM, and Pyodide smoke checks are green.
+Independent read-only static reviews of F-3/F-4/F-5 returned **PASS WITH NOTES**;
+the final failure-path delta re-review returned **PASS**. All are **UNSIGNED
+DRAFTS**, not SHWTY attestations. Coordinator verification: **722 passed, 4
+skipped, 183 subtests passed**; Ruff, `self_audit`, README freshness, change
+checks, web DOM, and Pyodide smoke checks are green.
 
 ### Remaining limitations and acceptance work
 
 - F-2 use-after-close error mapping and the daemon-thread/DB shutdown race remain
-  open. Constructor-failure, thread-start-failure, and double-`server_close()`
-  failure-path coverage is still incomplete.
+  open. The added constructor/OSError/thread-start/double-close coverage does
+  not resolve F-2 or the shutdown race; other failure-path scenarios remain
+  subject to separate review.
 - The deadline remains a send-time check for successful (200) responses only;
   it does not interrupt handler execution. `_send_html`, non-200 responses, and
   request-line reading retain their documented bypass/timeout behavior.

@@ -13,7 +13,9 @@ green; no release spam per commit.
 - Q-V17-8 follow-up: made JSONL import atomic with explicit rollback and
   synchronized export; reset HTTP deadlines per keep-alive request with
   HTTP/1.1; isolated handler semaphores. Added regression coverage and
-  regenerated web mirrors/counts. F-2 and residual shutdown/deadline limitations
+  regenerated web mirrors/counts. Added constructor/OSError/thread-start/
+  double-close regression coverage with real SQLite connection assertions;
+  final independent review PASS. F-2 and residual shutdown/deadline limitations
   remain open; Q-V17-8 is not complete.
 
 ## v2.1.0 - 2026-12-24

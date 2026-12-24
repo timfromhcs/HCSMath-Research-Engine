@@ -212,5 +212,81 @@ class TestHcsmathAppPortFallback(unittest.TestCase):
             sys.path.remove(str(ROOT / "packaging"))
 
 
+    def test_start_failure_paths_close_database(self):
+        """Constructor/thread failures and repeated close must not leak the DB."""
+        import sqlite3
+        import sys
+        from unittest.mock import patch
+
+        sys.path.insert(0, str(ROOT / "packaging"))
+        try:
+            import hcsmath_app
+
+            db_class = hcsmath_app.TheoremDB
+            server_class = hcsmath_app._OwnedTheoremServer
+            databases = []
+            servers = []
+            self.addCleanup(lambda: [db.close() for db in databases])
+            self.addCleanup(lambda: [server.server_close() for server in servers])
+
+            def make_db():
+                db = db_class()
+                databases.append(db)
+                return db
+
+            def assert_closed(db):
+                self.assertTrue(db._closed)
+                with self.assertRaises(sqlite3.ProgrammingError):
+                    db.conn.execute("SELECT 1")
+
+            with patch.object(hcsmath_app, "TheoremDB", side_effect=make_db), \
+                    patch.object(hcsmath_app, "_OwnedTheoremServer",
+                                 side_effect=RuntimeError("constructor failed")):
+                with self.assertRaisesRegex(RuntimeError, "constructor failed"):
+                    hcsmath_app._start(0)
+            self.assertEqual(len(databases), 1)
+            assert_closed(databases[0])
+
+            # OSError on port 0 and failure of the fallback retry both must
+            # close the owned DB instead of leaking it during fallback.
+            for port in (0, 8765):
+                with self.subTest(port=port):
+                    with patch.object(hcsmath_app, "TheoremDB",
+                                      side_effect=make_db), \
+                            patch.object(hcsmath_app, "_OwnedTheoremServer",
+                                         side_effect=OSError("bind failed")):
+                        with self.assertRaises(OSError):
+                            hcsmath_app._start(port)
+                    assert_closed(databases[-1])
+
+            def make_server(port, db):
+                server = server_class(port, db)
+                servers.append(server)
+                return server
+
+            class FailingThread:
+                def __init__(self, target, daemon):
+                    self.target = target
+                    self.daemon = daemon
+
+                def start(self):
+                    raise RuntimeError("thread start failed")
+
+            with patch.object(hcsmath_app, "TheoremDB", side_effect=make_db), \
+                    patch.object(hcsmath_app, "_OwnedTheoremServer",
+                                 side_effect=make_server), \
+                    patch.object(hcsmath_app, "threading") as threading_mock:
+                threading_mock.Thread = FailingThread
+                with self.assertRaisesRegex(RuntimeError, "thread start failed"):
+                    hcsmath_app._start(0)
+            self.assertEqual(len(servers), 1)
+            assert_closed(servers[0].theorem_db)
+            servers[0].server_close()  # repeated close is harmless
+            assert_closed(servers[0].theorem_db)
+            self.assertTrue(all(db._closed for db in databases))
+        finally:
+            sys.path.remove(str(ROOT / "packaging"))
+
+
 if __name__ == "__main__":
     unittest.main()
