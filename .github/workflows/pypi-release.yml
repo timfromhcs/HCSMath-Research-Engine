@@ -1,0 +1,95 @@
+name: PyPI release (manual, gated)
+
+# External publication is deliberately manual. The build job has no OIDC
+# permission; only the separate publish job can request an OIDC token.
+# Trusted publishing must be configured on PyPI for this repository/workflow
+# and environment before a human dispatches this workflow with confirmation.
+
+on:
+  workflow_dispatch:
+    inputs:
+      confirm_publish:
+        description: Confirm the external PyPI upload after release gates and publisher setup
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  actions: read
+
+jobs:
+  build:
+    name: Build and verify PyPI distributions
+    if: github.ref == 'refs/heads/main' && inputs.confirm_publish == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: read
+      actions: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Require the GitHub release and exact-commit release gate
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          VERSION="$(tr -d ' \n' < VERSION)"
+          gh release view "v$VERSION" --json tagName --jq .tagName
+          python3 scripts/release_gate.py --repo "$GH_REPO" \
+            --require-contract --allow-existing-tag
+      - name: Set deterministic build epoch
+        run: echo "SOURCE_DATE_EPOCH=$(git log -1 --format=%ct)" >> "$GITHUB_ENV"
+      - name: Install pinned build and metadata-check tools
+        run: python -m pip install "build==1.6.1" "twine==7.0.0"
+      - name: Build wheel and sdist
+        run: |
+          python -m build --outdir dist-release .
+          python scripts/normalize_sdist.py dist-release/*.tar.gz --epoch "$SOURCE_DATE_EPOCH"
+          VERSION="$(tr -d ' \n' < VERSION)"
+          python scripts/make_sbom.py dist-release/*.whl --version "$VERSION" \
+            --out "dist-release/hcsmath-$VERSION.sbom.cdx.json"
+          python scripts/checksums.py dist-release/*.whl dist-release/*.tar.gz \
+            "dist-release/hcsmath-$VERSION.sbom.cdx.json" --out dist-release/SHA256SUMS.txt
+          python scripts/checksums.py --verify dist-release/SHA256SUMS.txt --strict
+      - name: Check distribution metadata
+        run: python -m twine check dist-release/*.whl dist-release/*.tar.gz
+      - name: Upload only distributions for the isolated publish job
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: pypi-dist
+          path: |
+            dist-release/*.whl
+            dist-release/*.tar.gz
+          if-no-files-found: error
+          retention-days: 1
+
+  publish:
+    name: Publish to PyPI with trusted publishing
+    needs: build
+    if: github.ref == 'refs/heads/main' && inputs.confirm_publish == true
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment:
+      name: pypi
+      url: https://pypi.org/p/hcsmath
+    permissions:
+      contents: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: pypi-dist
+          path: dist-release
+      - name: Publish distributions without a password
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist-release
+          attestations: true

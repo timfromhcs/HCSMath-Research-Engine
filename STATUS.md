@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-24 — v2.1.0 release preparation: IN PROGRESS
+
+- `VERSION` and `pyproject.toml` are synchronized at 2.1.0; the release
+  contract is `research/contracts/v2.1.0.md`; local evidence is recorded in
+  `research/V2_1_0_RELEASE_PREPARATION.md`. Auto Release must build and
+  attach wheel, sdist, EXE, installer, checksums, SBOMs, and attestations only
+  after green CI on the exact release commit and a clean release gate.
+- A manual, isolated PyPI Trusted Publishing workflow is prepared at
+  `.github/workflows/pypi-release.yml` with instructions in
+  `docs/PYPI_RELEASE.md`. No PyPI upload has been performed; publisher/environment
+  configuration and explicit human dispatch remain pending.
+
 ## 2026-12-24 — Q-V17-9 CI cache audit draft: IN PROGRESS
 
 - Independent read-only static audit `research/Q-V17-09_audit.md`: PASS WITH NOTES.

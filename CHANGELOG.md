@@ -8,7 +8,15 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## Unreleased - 2026-12-24
+## Unreleased
+
+## v2.1.0 - 2026-12-24
+
+- Prepared the latest stable GitHub artifact release and a manual, gate-checked
+  PyPI Trusted Publishing workflow. PyPI upload remains pending human publisher
+  configuration and explicit dispatch; no PyPI release is claimed yet.
+- Modernized Python package license metadata to the SPDX `MIT` form supported
+  by the pinned setuptools backend; runtime behavior is unchanged.
 
 - Q-V17-9: added an unsigned independent static draft for CI cache keys,
   restore prefixes, and cache write permissions (`research/Q-V17-09_audit.md`).

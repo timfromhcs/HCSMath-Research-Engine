@@ -1,5 +1,15 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — v2.1.0 release and PyPI preparation
+
+- Prepared version 2.1.0 metadata, the v2.1.0 slice contract, and a manual
+  gate-checked PyPI Trusted Publishing workflow with isolated build/publish
+  jobs. GitHub Auto Release remains the only automatic artifact-release path.
+- No PyPI upload, credentials, tag, or external publication was performed by
+  the preparation edits. Human publisher setup and explicit dispatch remain
+  pending; see `docs/PYPI_RELEASE.md`, `research/contracts/v2.1.0.md`, and
+  `research/V2_1_0_RELEASE_PREPARATION.md`.
+
 ## 2026-12-24 — Q-V17-9 CI cache keys/trust audit
 
 - Independent read-only static audit of the current revision: PASS WITH NOTES.

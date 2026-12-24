@@ -147,7 +147,7 @@ and [AGENTS.md](AGENTS.md).
 Active plan: **[AGENT_PLAN_V17.md](AGENT_PLAN_V17.md)** — 10-domain roadmap
 (`v0.7.11 → v6.0.0`), HARD GATES G1–G34, queue Q-V17-0..60.
 
-Current release: **v2.0.0** (in preparation). See
+Current release: **v2.1.0** (release preparation). See
 [research/V2_ROADMAP.md](research/V2_ROADMAP.md) for SOTA-aligned goals.
 
 ---
@@ -159,7 +159,10 @@ A: No. A bounded search without counterexample is evidence, not proof.
 Only kernel-checked Lean proofs count as `formally_verified`.
 
 **Q: Is there a PyPI release?**
-A: no PyPI release yet. Releases are on [GitHub](https://github.com/timfromhcs/HCSMath-Research-Engine/releases/latest)
+A: no PyPI release yet. A manual, gate-checked Trusted Publishing workflow is
+prepared in `.github/workflows/pypi-release.yml`; see
+[docs/PYPI_RELEASE.md](docs/PYPI_RELEASE.md). Releases are on
+[GitHub](https://github.com/timfromhcs/HCSMath-Research-Engine/releases/latest)
 with wheel, sdist, EXE, installer, checksums, and attestations.
 
 **Q: Can I use this for prize problems?**
