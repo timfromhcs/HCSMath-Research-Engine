@@ -13,6 +13,7 @@ import { fileURLToPath } from "node:url";
 const webDir = path.dirname(fileURLToPath(import.meta.url));
 const html = fs.readFileSync(path.join(webDir, "index.html"), "utf8");
 const js = fs.readFileSync(path.join(webDir, "demo.js"), "utf8");
+const toolsPy = fs.readFileSync(path.join(webDir, "readonly_tools.py"), "utf8");
 const data = JSON.parse(fs.readFileSync(path.join(webDir, "data.json"), "utf8"));
 
 let failures = 0;
@@ -50,6 +51,45 @@ check("demo.js populates #trust from data.json (regression guard)",
   /\$\("trust"\)\.innerHTML\s*=/.test(js) && js.includes("no sorryAx"));
 check("index.html has fails-closed fallback for missing demo.js",
   html.includes("__hcsmathDemoLoaded"));
+
+/* ---------- 1b. Read-only tool parity guards (Q-V17-53) ---------- */
+
+// Tool options offered in the #tool select of index.html.
+const toolSelect = html.match(/<select id="tool">[\s\S]*?<\/select>/);
+check("index.html has the #tool select", toolSelect !== null);
+const toolOptions = toolSelect
+  ? [...toolSelect[0].matchAll(/<option value="([^"]+)"/g)].map(m => m[1])
+  : [];
+check("#tool select offers the 9 read-only tools (4 native + 3 aliases + 2 snapshot)",
+  toolOptions.length === 9, toolOptions.join(","));
+
+// Every offered tool has an argument template in demo.js ...
+const missingTemplates = toolOptions.filter(t => !js.includes(`  ${t}: {`));
+check("every #tool option has a TOOL_ARG_TEMPLATES entry in demo.js",
+  missingTemplates.length === 0, missingTemplates.join(","));
+
+// ... and is handled by the readonly_tools.py dispatcher.
+const missingHandlers = toolOptions.filter(t => !toolsPy.includes(`"${t}":`));
+check("every #tool option is handled in readonly_tools.py", missingHandlers.length === 0,
+  missingHandlers.join(","));
+
+// Tools that must stay unavailable in the browser dispatcher (no Lean kernel,
+// no Z3, no LLM, no DB write). The handlers dict keys are quoted "name":.
+const blockedTools = ["kernel_check", "axiom_audit", "repl_probe", "repl_search",
+  "llm_propose", "ingest_conjecture", "counterexample_search_z3"];
+const blockedPresent = blockedTools.filter(t => toolsPy.includes(`"${t}":`));
+check("kernel/Z3/LLM/DB-write tools are NOT handled by readonly_tools.py",
+  blockedPresent.length === 0, blockedPresent.join(","));
+
+// Honesty invariants of the dispatcher source.
+const fvCount = (toolsPy.match(/"formally_verified": False/g) || []).length;
+check("readonly_tools.py marks formally_verified: False in every handler",
+  fvCount >= 8, `found ${fvCount}`);
+check("readonly_tools.py snapshot tools are labelled as snapshot, not the theorem DB",
+  toolsPy.includes("theorem database") && toolsPy.includes('"snapshot": True'));
+check("readonly_tools.py alias responses carry the local note strings",
+  toolsPy.includes("Parse/fidelity check only; not a proof, not kernel-checked.") &&
+  toolsPy.includes("Bounded search only; none_within_bound is NOT a proof."));
 
 /* ---------- 2. DOM simulation of demo.js ---------- */
 
@@ -133,6 +173,16 @@ await $("tool-run").dispatch("click");
 check("invalid JSON arguments produce an error state",
   $("tool-out").textContent.startsWith("invalid JSON arguments") &&
   $("tool-out").classList.contains("state-error"));
+
+// Selecting a snapshot tool swaps in its argument template (DOM simulation).
+$("tool").value = "list_theorems";
+await $("tool").dispatch("change");
+check("selecting list_theorems loads its snapshot argument template",
+  $("tool-args").value.includes('"limit"') && $("tool-args").value.includes('"offset"'));
+$("tool").value = "search_problems";
+await $("tool").dispatch("change");
+check("selecting search_problems loads its snapshot argument template",
+  $("tool-args").value.includes('"query"'));
 
 // Node cannot import https URLs, so Pyodide loading fails here — exactly the
 // fails-closed path a browser shows when the CDN is unreachable.

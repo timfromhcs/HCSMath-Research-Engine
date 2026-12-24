@@ -27,7 +27,8 @@ theorem goldbach_600_explicit :
     primeCheck 7 = true ∧ primeCheck 593 = true ∧ 7 + 593 = 600 := by
   decide
 
-/-- Twin prime pairs 500..600: (521,523), (569,571). -/
+/-- Non-exhaustive positive twin-prime witnesses in 500..600: (521,523), (569,571).
+    This theorem does not classify the interval; (599,601) is also a twin-prime pair. -/
 theorem twin_primes_500_to_600 :
     ([521, 569] : List Nat).all twinPrimeCheck = true := by
   decide

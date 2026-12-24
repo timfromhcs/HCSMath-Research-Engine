@@ -1,31 +1,178 @@
 #!/usr/bin/env python3
 """Generate AMS LaTeX paper from Lean theorem file.
 
-Reads a Lean file, extracts theorem statements, verifies kernel check,
-and generates an AMS-style LaTeX paper with theorem/proof environments.
+Reads a Lean file, extracts theorem statements, attempts kernel verification
+via WSL Ubuntu (pinned Lean 4.36.0), and generates an AMS-style LaTeX paper.
+
+Honesty guarantees (per AGENTS.md hard rules):
+- `sorryAx` is NEVER in ALLOWED_AXIOMS (it is in FORBIDDEN_AXIOMS).
+- Kernel checks run ONLY in WSL Ubuntu via an EXPLICIT, clean checkout
+  path. The default `/home/tim/hcsmath-current/lean` is FORBIDDEN —
+  it is a known dirty checkout. The user MUST provide `--wsl-lean-path`
+  pointing to an exact, clean export of the target commit.
+- The generator verifies the target file's SHA-256 matches between
+  the Windows source and the WSL checkout before claiming verification.
+- The Lean toolchain version is checked (must be 4.36.0) before
+  claiming kernel verification.
+- No unconditional "CI green" or "kernel_check: passed" claims.
+- "without sorry or admit" claim is LIMITED TO THE SINGLE TARGET FILE.
+  A token scan of that file is required. The paper does NOT claim
+  whole-project verification.
+- Deterministic metadata: date from --date or git commit date; "unknown"
+  if neither exists. Never the current date.
+- Dirty-worktree/file-hash status recorded in metadata when source
+  is not exactly HEAD.
+- LaTeX special characters properly escaped. Proof text conditional
+  on actual evidence.
+- Axiom audit: only exact allowlist or no axioms qualifies as "clean".
 
 Usage:
-    python scripts/generate_proof_paper.py <lean_file> [--out DIR]
+    python scripts/generate_proof_paper.py <lean_file> --wsl-lean-path /exact/clean/path
+    python scripts/generate_proof_paper.py <lean_file> --no-kernel-check
+    python scripts/generate_proof_paper.py <lean_file> --date 2026-12-24
 
-Example:
-    python scripts/generate_proof_paper.py lean/HCSMath/Bernoulli.lean
+Example (kernel check requires explicit clean WSL path):
+    python scripts/generate_proof_paper.py lean/HCSMath/Bernoulli.lean \\
+        --wsl-lean-path /home/tim/hcsmath-verify-96b2048/lean
 """
 from __future__ import annotations
 
 import argparse
+import hashlib
 import json
 import re
 import subprocess
 import sys
+import uuid
+from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
+GENERATOR_VERSION = "4.0.0"
 
-# Allowlisted axioms per AGENTS.md
+# The known-dirty WSL checkout path is FORBIDDEN as a default.
+FORBIDDEN_WSL_PATHS = {
+    "/home/tim/hcsmath-current/lean",
+    "/home/tim/hcsmath-current",
+}
+
+# Pinned Lean toolchain version (per repository policy).
+PINNED_LEAN_VERSION = "4.36.0"
+
+# Allowlisted axioms per AGENTS.md hard rule 1.
 ALLOWED_AXIOMS = {
-    "propext", "Classical.choice", "Quot.sound", "sorryAx",  # sorryAx is NOT allowed
+    "propext", "Classical.choice", "Quot.sound",
 }
 FORBIDDEN_AXIOMS = {"sorryAx"}
+
+# Tokens that indicate an incomplete proof (AGENTS.md hard rule 3).
+FORBIDDEN_PROOF_TOKENS = ["sorry", "admit"]
+
+# LaTeX special characters that must be escaped in text mode.
+_TEXT_ESCAPES = {
+    "\\": r"\textbackslash{}",
+    "{": r"\{",
+    "}": r"\}",
+    "$": r"\$",
+    "&": r"\&",
+    "#": r"\#",
+    "_": r"\_",
+    "%": r"\%",
+    "~": r"\textasciitilde{}",
+    "^": r"\textasciicircum{}",
+}
+
+# In math mode ($...$), only these need escaping; ^, _, ~ are fine.
+_MATH_ESCAPES = {
+    "{": r"\{",
+    "}": r"\}",
+    "$": r"\$",
+    "&": r"\&",
+    "#": r"\#",
+    "%": r"\%",
+    "\\": r"\backslash",
+}
+
+# Unicode math symbols commonly found in Lean statements -> LaTeX math commands.
+_UNIVARIATE_MATH = {
+    "ℝ": r"\mathbb{R}",
+    "ℕ": r"\mathbb{N}",
+    "ℤ": r"\mathbb{Z}",
+    "ℚ": r"\mathbb{Q}",
+    "≤": r"\leq",
+    "≥": r"\geq",
+    "≠": r"\neq",
+    "→": r"\to",
+    "⇒": r"\Rightarrow",
+    "∀": r"\forall",
+    "∃": r"\exists",
+    "∧": r"\land",
+    "∨": r"\lor",
+    "¬": r"\neg",
+    "∈": r"\in",
+    "∉": r"\notin",
+    "⊆": r"\subseteq",
+    "⊂": r"\subset",
+    "∪": r"\cup",
+    "∩": r"\cap",
+    "∅": r"\emptyset",
+    "∞": r"\infty",
+    "±": r"\pm",
+    "×": r"\times",
+    "·": r"\cdot",
+    "√": r"\sqrt",
+    "∑": r"\sum",
+    "∏": r"\prod",
+    "∫": r"\int",
+    "α": r"\alpha",
+    "β": r"\beta",
+    "γ": r"\gamma",
+    "δ": r"\delta",
+    "ε": r"\epsilon",
+    "θ": r"\theta",
+    "λ": r"\lambda",
+    "μ": r"\mu",
+    "π": r"\pi",
+    "σ": r"\sigma",
+    "φ": r"\phi",
+    "ω": r"\omega",
+    "Γ": r"\Gamma",
+    "Δ": r"\Delta",
+    "Θ": r"\Theta",
+    "Λ": r"\Lambda",
+    "Ξ": r"\Xi",
+    "Π": r"\Pi",
+    "Σ": r"\Sigma",
+    "Φ": r"\Phi",
+    "Ψ": r"\Psi",
+    "Ω": r"\Omega",
+}
+
+
+def latex_escape(text: str) -> str:
+    """Escape a Lean statement for safe inclusion in LaTeX math mode."""
+    if not text:
+        return text
+    result: list[str] = []
+    for ch in text:
+        if ch in _UNIVARIATE_MATH:
+            result.append(_UNIVARIATE_MATH[ch])
+        elif ch in _MATH_ESCAPES:
+            result.append(_MATH_ESCAPES[ch])
+        else:
+            result.append(ch)
+    return "$" + "".join(result) + "$"
+
+
+def escape_text(text: str) -> str:
+    """Escape plain text (file paths, names) for LaTeX text mode."""
+    result: list[str] = []
+    for ch in text:
+        if ch in _TEXT_ESCAPES:
+            result.append(_TEXT_ESCAPES[ch])
+        else:
+            result.append(ch)
+    return "".join(result)
 
 
 def extract_theorems(lean_file: Path) -> list[dict]:
@@ -33,29 +180,24 @@ def extract_theorems(lean_file: Path) -> list[dict]:
     text = lean_file.read_text(encoding="utf-8")
     theorems = []
 
-    # Find all theorem/lemma declarations
-    # Pattern: (theorem|lemma) name ... : statement :=
-    # We use a simpler approach: find "theorem name" then look for ":" and ":="
     lines = text.split("\n")
     i = 0
     while i < len(lines):
         line = lines[i]
-        # Match: theorem name or lemma name
         m = re.match(r"^(theorem|lemma)\s+(\w+)", line)
         if m:
             kind = m.group(1)
             name = m.group(2)
-            # Collect the full declaration (may span multiple lines)
             decl_lines = [line]
             j = i + 1
-            # Keep collecting until we find ":=" or a new declaration
-            while j < len(lines) and not re.match(r"^(theorem|lemma|def|end|namespace)", lines[j]):
+            while j < len(lines) and not re.match(
+                r"^(theorem|lemma|def|end|namespace)", lines[j]
+            ):
                 decl_lines.append(lines[j])
-                if ":=" in lines[j] or ":=" in decl_lines[-1]:
+                if ":=" in lines[j]:
                     break
                 j += 1
             decl = " ".join(decl_lines)
-            # Extract statement after ":" and before ":="
             sm = re.search(r":\s*(.+?)\s*:=", decl, re.DOTALL)
             if sm:
                 statement = re.sub(r"\s+", " ", sm.group(1)).strip()
@@ -72,70 +214,572 @@ def extract_theorems(lean_file: Path) -> list[dict]:
     return theorems
 
 
-def check_kernel(lean_file: Path) -> tuple[bool, str]:
-    """Verify the Lean file builds successfully."""
+def sha256_file(path: Path) -> str:
+    """Compute SHA-256 of a file."""
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for chunk in iter(lambda: f.read(8192), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def scan_for_forbidden_tokens(lean_file: Path) -> tuple[bool, list[str]]:
+    """Scan a SINGLE Lean file for forbidden proof tokens (sorry/admit).
+
+    Returns (clean, found_tokens). This scan is LIMITED TO THE TARGET
+    FILE ONLY — it does not scan the whole project. The paper must
+    not claim whole-project verification based on this scan.
+    """
+    text = lean_file.read_text(encoding="utf-8")
+    found: list[str] = []
+    for token in FORBIDDEN_PROOF_TOKENS:
+        pattern = rf"\b{re.escape(token)}\b"
+        if re.search(pattern, text):
+            found.append(token)
+    return len(found) == 0, found
+
+
+def get_git_commit() -> str:
+    """Get the current git commit SHA, or 'uncommitted' if not available."""
+    try:
+        result = subprocess.run(
+            ["git", "rev-parse", "HEAD"],
+            capture_output=True, text=True, timeout=10, cwd=ROOT,
+        )
+        if result.returncode == 0:
+            return result.stdout.strip()
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        pass
+    return "uncommitted"
+
+
+def get_git_date() -> str:
+    """Get the commit date in ISO 8601 format (UTC).
+
+    Returns 'unknown' if git is unavailable or the repo has no commits.
+    NEVER falls back to the current date (non-deterministic).
+    """
+    try:
+        result = subprocess.run(
+            ["git", "log", "-1", "--format=%cI"],
+            capture_output=True, text=True, timeout=10, cwd=ROOT,
+        )
+        if result.returncode == 0 and result.stdout.strip():
+            dt = datetime.fromisoformat(result.stdout.strip())
+            return dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
+    except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
+        pass
+    return "unknown"
+
+
+def get_worktree_status() -> dict:
+    """Get dirty-worktree status for the target repo.
+
+    Returns dict with 'dirty' (bool) and 'detail' (str).
+    """
+    try:
+        result = subprocess.run(
+            ["git", "status", "--porcelain"],
+            capture_output=True, text=True, timeout=10, cwd=ROOT,
+        )
+        if result.returncode == 0:
+            dirty = bool(result.stdout.strip())
+            return {
+                "dirty": dirty,
+                "detail": "clean" if not dirty else "has uncommitted changes",
+            }
+    except (subprocess.TimeoutExpired, FileNotFoundError):
+        pass
+    return {"dirty": True, "detail": "unknown (git status failed)"}
+
+
+def get_file_head_status(lean_file: Path) -> dict:
+    """Check if the target file matches HEAD exactly.
+
+    Returns dict with 'matches_head' (bool), 'sha256' (str), 'detail' (str).
+    """
+    abs_lean_file = lean_file.resolve()
+    file_hash = sha256_file(abs_lean_file)
+    try:
+        # Get the blob hash of the file at HEAD
+        rel_path = abs_lean_file.relative_to(ROOT.resolve())
+        # Convert to forward slashes for git
+        git_path = str(rel_path).replace("\\", "/")
+        result = subprocess.run(
+            ["git", "rev-parse", f"HEAD:{git_path}"],
+            capture_output=True, text=True, timeout=10, cwd=ROOT,
+        )
+        if result.returncode == 0:
+            head_blob = result.stdout.strip()
+            # Compute the git blob hash of the current file
+            current_blob = _git_blob_hash(abs_lean_file)
+            matches = current_blob == head_blob
+            return {
+                "matches_head": matches,
+                "sha256": file_hash,
+                "detail": "matches HEAD" if matches else "DIFFERS from HEAD",
+            }
+    except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
+        pass
+    return {
+        "matches_head": False,
+        "sha256": file_hash,
+        "detail": "unknown (not tracked by git or git failed)",
+    }
+
+
+def _git_blob_hash(path: Path) -> str:
+    """Compute the git blob SHA-1 hash of a file.
+
+    Git uses SHA-1 for blob hashes; this is required for matching
+    against `git rev-parse HEAD:<path>` output. Not a security use.
+    """
+    data = path.read_bytes()
+    header = f"blob {len(data)}\x00".encode()
+    return hashlib.sha1(header + data).hexdigest()  # noqa: S324
+
+
+def check_wsl_ubuntu_available(wsl_dist: str) -> tuple[bool, str]:
+    """Check if WSL Ubuntu is available and accessible."""
+    try:
+        result = subprocess.run(
+            ["wsl.exe", "-d", wsl_dist, "--exec", "echo", "ok"],
+            capture_output=True, text=True, timeout=10,
+        )
+        if result.returncode == 0 and "ok" in result.stdout:
+            return True, f"WSL {wsl_dist} available"
+        return False, f"WSL {wsl_dist} not accessible: {result.stderr[:200]}"
+    except FileNotFoundError:
+        return False, "wsl.exe not found on PATH"
+    except subprocess.TimeoutExpired:
+        return False, f"WSL {wsl_dist} check timed out"
+
+
+def validate_wsl_lean_path(wsl_lean_path: str) -> tuple[bool, str]:
+    """Validate that the WSL lean path is explicit and not a known-dirty path.
+
+    Returns (valid, message).
+    """
+    if not wsl_lean_path:
+        return False, "WSL lean path is required (--wsl-lean-path). No default."
+    normalized = wsl_lean_path.rstrip("/")
+    if normalized in FORBIDDEN_WSL_PATHS:
+        return False, (
+            f"WSL path '{wsl_lean_path}' is a known-dirty checkout. "
+            "Provide an explicit, clean export path instead."
+        )
+    return True, "valid"
+
+
+def get_wsl_lean_version(wsl_dist: str, wsl_lean_path: str) -> tuple[bool, str]:
+    """Get the Lean version from the WSL checkout's lean-toolchain file.
+
+    Returns (ok, version_or_error).
+    """
+    toolchain_path = f"{wsl_lean_path}/lean-toolchain"
+    cmd = [
+        "wsl.exe", "-d", wsl_dist, "--exec", "cat", toolchain_path,
+    ]
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=10,
+        )
+        if result.returncode == 0:
+            version = result.stdout.strip()
+            # Accept both the repository's full elan toolchain specifier
+            # (leanprover/lean4:v4.36.0) and a bare version (4.36.0).
+            if version.startswith("leanprover/lean4:"):
+                version = version.split(":", 1)[1]
+            version = version.removeprefix("v")
+            return True, version
+        return False, f"Cannot read lean-toolchain: {result.stderr[:200]}"
+    except Exception as e:
+        return False, str(e)
+
+
+def verify_wsl_file_matches(
+    lean_file: Path,
+    wsl_dist: str,
+    wsl_lean_path: str,
+) -> tuple[bool, str, str]:
+    """Verify the target file in WSL matches the Windows source exactly.
+
+    Computes SHA-256 of both files and compares.
+    Returns (matches, windows_sha256, wsl_sha256_or_error).
+    """
+    # Resolve to absolute path for correct relative_to
+    abs_lean_file = lean_file.resolve()
+    abs_lean_dir = (ROOT / "lean").resolve()
+    windows_hash = sha256_file(abs_lean_file)
+
+    # Construct the WSL path to the same file
+    try:
+        rel_to_lean = abs_lean_file.relative_to(abs_lean_dir)
+    except ValueError:
+        return False, windows_hash, "Target file is not under <repo>/lean"
+
+    # Convert Windows path separators to forward slashes for WSL
+    wsl_rel_path = str(rel_to_lean).replace("\\", "/")
+    wsl_file_path = f"{wsl_lean_path}/{wsl_rel_path}"
+    cmd = ["wsl.exe", "-d", wsl_dist, "--exec", "sha256sum", wsl_file_path]
+    try:
+        result = subprocess.run(
+            cmd, capture_output=True, text=True, timeout=10,
+        )
+        if result.returncode != 0:
+            return False, windows_hash, f"WSL file not found: {result.stderr[:200]}"
+        # sha256sum output: "<hash>  <path>"
+        wsl_hash = result.stdout.split()[0]
+        if wsl_hash == windows_hash:
+            return True, windows_hash, wsl_hash
+        return False, windows_hash, wsl_hash
+    except Exception as e:
+        return False, windows_hash, str(e)
+
+
+def check_kernel_wsl(
+    lean_file: Path,
+    wsl_dist: str,
+    wsl_lean_path: str,
+) -> tuple[bool, str, str, dict]:
+    """Verify the Lean file builds successfully in WSL Ubuntu.
+
+    ONLY runs in WSL Ubuntu with an EXPLICIT clean checkout path.
+    Refuses to claim verification unless:
+    1. WSL is available
+    2. The WSL path is not a known-dirty path
+    3. The target file in WSL matches the Windows source (SHA-256)
+    4. The Lean toolchain is the pinned version (4.36.0)
+
+    Returns (ok, message, command_used, evidence_dict).
+    """
+    evidence: dict = {
+        "wsl_dist": wsl_dist,
+        "wsl_lean_path": wsl_lean_path,
+        "file_match": False,
+        "toolchain_version": None,
+        "toolchain_pinned": False,
+    }
+
+    # 1. Check WSL availability
+    available, msg = check_wsl_ubuntu_available(wsl_dist)
+    if not available:
+        return False, f"not_attempted: {msg}", "", evidence
+
+    # 2. Validate the WSL path is explicit and not known-dirty
+    valid, msg = validate_wsl_lean_path(wsl_lean_path)
+    if not valid:
+        return False, f"not_attempted: {msg}", "", evidence
+
+    # 3. Verify the target file matches between Windows and WSL
+    matches, win_hash, wsl_hash = verify_wsl_file_matches(
+        lean_file, wsl_dist, wsl_lean_path,
+    )
+    evidence["file_match"] = matches
+    evidence["windows_sha256"] = win_hash
+    evidence["wsl_sha256"] = wsl_hash
+    if not matches:
+        return False, (
+            f"not_attempted: WSL file does not match Windows source. "
+            f"Windows SHA-256: {win_hash[:16]}..., "
+            f"WSL SHA-256: {wsl_hash[:16] if not wsl_hash.startswith(('Cannot', 'WSL', 'Target')) else wsl_hash}..."
+        ), "", evidence
+
+    # 4. Verify the pinned Lean toolchain version
+    version_ok, version = get_wsl_lean_version(wsl_dist, wsl_lean_path)
+    evidence["toolchain_version"] = version if version_ok else None
+    if not version_ok:
+        return False, f"not_attempted: {version}", "", evidence
+    if version != PINNED_LEAN_VERSION:
+        evidence["toolchain_pinned"] = False
+        return False, (
+            f"not_attempted: Lean toolchain is {version}, "
+            f"expected pinned {PINNED_LEAN_VERSION}"
+        ), "", evidence
+    evidence["toolchain_pinned"] = True
+
+    # 5. All checks passed — run the build
     module_name = lean_file.stem
-    # Convert to HCSMath.ModuleName format
     if lean_file.parent.name == "HCSMath":
         module = f"HCSMath.{module_name}"
     else:
         module = module_name
 
+    wsl_cmd = (
+        f"cd {wsl_lean_path} && "
+        f"export PATH=\"$HOME/.elan/bin:$PATH\" && "
+        f"lake build {module} 2>&1"
+    )
+    full_cmd = ["wsl.exe", "-d", wsl_dist, "--exec", "bash", "-c", wsl_cmd]
+    cmd_str = " ".join(full_cmd)
+
     try:
         result = subprocess.run(
-            ["wsl.exe", "-d", "Ubuntu", "--exec", "bash", "-c",
-             f"cd /home/tim/hcsmath-current/lean && export PATH=\"$HOME/.elan/bin:$PATH\" && "
-             f"lake build {module} 2>&1"],
-            capture_output=True, text=True, timeout=300,
+            full_cmd, capture_output=True, text=True, timeout=300,
         )
         if result.returncode == 0:
-            return True, "Build successful"
-        return False, result.stderr[-500:]
+            return True, "Build successful (WSL Ubuntu, verified clean checkout)", cmd_str, evidence
+        return False, f"Build failed: {result.stderr[-500:]}", cmd_str, evidence
     except subprocess.TimeoutExpired:
-        return False, "Build timed out"
+        return False, "Build timed out", cmd_str, evidence
     except Exception as e:
-        return False, str(e)
+        return False, f"Error: {e}", cmd_str, evidence
 
 
-def check_axioms(lean_file: Path, theorem_name: str) -> tuple[bool, list[str]]:
-    """Check axioms of a theorem."""
-    # Create a temporary check file
-    check_content = f"""import HCSMath.{lean_file.stem}
-#print axioms HCSMath.{theorem_name}
-"""
-    check_path = Path("/tmp") / f"check_{theorem_name}.lean"
-    check_path.write_text(check_content, encoding="utf-8")
+def check_axioms_wsl(
+    lean_file: Path,
+    theorem_name: str,
+    wsl_dist: str,
+    wsl_lean_path: str,
+) -> tuple[bool, list[str], str]:
+    """Check axioms of a theorem via #print axioms in WSL Ubuntu.
+
+    Uses a UNIQUE temporary filename and checks the write return code.
+    Cleans up the temp file reliably.
+
+    Returns (ok, axioms_list, command_used).
+    """
+    available, msg = check_wsl_ubuntu_available(wsl_dist)
+    if not available:
+        return False, [], f"not_attempted: {msg}"
+
+    valid, msg = validate_wsl_lean_path(wsl_lean_path)
+    if not valid:
+        return False, [], f"not_attempted: {msg}"
+
+    module_name = lean_file.stem
+    if lean_file.parent.name == "HCSMath":
+        module = f"HCSMath.{module_name}"
+    else:
+        module = module_name
+
+    # Use a UNIQUE temporary filename to avoid stale file issues
+    unique_id = uuid.uuid4().hex[:12]
+    check_filename = f"Check_{theorem_name}_{unique_id}.lean"
+    wsl_check_path = f"{wsl_lean_path}/{check_filename}"
+
+    check_content = f"import {module}\n#print axioms {module}.{theorem_name}\n"
+
+    # Write the check file via WSL — CHECK THE RETURN CODE
+    try:
+        write_cmd = [
+            "wsl.exe", "-d", wsl_dist, "--exec", "bash", "-c",
+            f"cat > {wsl_check_path}",
+        ]
+        write_result = subprocess.run(
+            write_cmd, input=check_content.encode(),
+            capture_output=True, timeout=30,
+        )
+        if write_result.returncode != 0:
+            return False, [
+                f"Failed to write check file: {write_result.stderr.decode()[:200]}"
+            ], ""
+    except Exception as e:
+        return False, [f"Cannot write check file: {e}"], ""
+
+    # Run the axiom check
+    run_cmd = [
+        "wsl.exe", "-d", wsl_dist, "--exec", "bash", "-c",
+        f"cd {wsl_lean_path} && export PATH=\"$HOME/.elan/bin:$PATH\" && "
+        f"lake env lean {check_filename} 2>&1",
+    ]
+    cmd_str = " ".join(run_cmd)
 
     try:
-        # Copy to WSL and run
-        subprocess.run(
-            ["wsl.exe", "-d", "Ubuntu", "--exec", "sh", "-c",
-             f"cat > /home/tim/hcsmath-current/lean/Check_{theorem_name}.lean"],
-            input=check_content.encode(), capture_output=True, timeout=30,
-        )
         result = subprocess.run(
-            ["wsl.exe", "-d", "Ubuntu", "--exec", "bash", "-c",
-             f"cd /home/tim/hcsmath-current/lean && export PATH=\"$HOME/.elan/bin:$PATH\" && "
-             f"lake env lean Check_{theorem_name}.lean 2>&1"],
-            capture_output=True, text=True, timeout=60,
+            run_cmd, capture_output=True, text=True, timeout=60,
         )
         output = result.stdout + result.stderr
+
         # Parse axiom list
         match = re.search(r"depends on axioms:\s*\[([^\]]*)\]", output)
         if match:
-            axioms = [a.strip() for a in match.group(1).split(",")]
-            return True, axioms
+            axioms = [a.strip() for a in match.group(1).split(",") if a.strip()]
+            # Clean up the temp file
+            _cleanup_wsl_file(wsl_dist, wsl_check_path)
+            return True, axioms, cmd_str
         elif "does not depend on any axioms" in output:
-            return True, []
-        return False, [f"Parse error: {output[-200:]}"]
+            _cleanup_wsl_file(wsl_dist, wsl_check_path)
+            return True, [], cmd_str
+        _cleanup_wsl_file(wsl_dist, wsl_check_path)
+        return False, [f"Parse error: {output[-200:]}"], cmd_str
     except Exception as e:
-        return False, [str(e)]
+        _cleanup_wsl_file(wsl_dist, wsl_check_path)
+        return False, [str(e)], ""
 
 
-def generate_latex(theorems: list[dict], lean_file: Path, output_dir: Path) -> Path:
-    """Generate AMS LaTeX paper from extracted theorems."""
+def _cleanup_wsl_file(wsl_dist: str, wsl_path: str) -> None:
+    """Clean up a file in WSL. Best-effort, never raises."""
+    try:
+        subprocess.run(
+            ["wsl.exe", "-d", wsl_dist, "--exec", "rm", "-f", wsl_path],
+            capture_output=True, timeout=10,
+        )
+    except Exception:
+        pass
+
+
+def validate_axioms(axioms: list[str]) -> tuple[bool, list[str], str]:
+    """Validate that axioms are exactly the allowlist or empty.
+
+    Only these qualify as 'clean':
+    - Empty list (no axioms)
+    - Subset of {propext, Classical.choice, Quot.sound}
+
+    Unknown axioms or forbidden axioms (sorryAx) prevent a clean claim.
+
+    Returns (is_clean, problematic_axioms, status).
+    """
+    if not axioms:
+        return True, [], "clean"
+
+    forbidden = [a for a in axioms if a in FORBIDDEN_AXIOMS]
+    if forbidden:
+        return False, forbidden, "forbidden"
+
+    unknown = [a for a in axioms if a not in ALLOWED_AXIOMS]
+    if unknown:
+        return False, unknown, "unknown_axioms"
+
+    return True, [], "clean"
+
+
+def generate_latex(
+    theorems: list[dict],
+    lean_file: Path,
+    output_dir: Path,
+    *,
+    date: str,
+    commit: str,
+    kernel_status: str,
+    kernel_command: str,
+    axiom_status: str,
+    token_scan_clean: bool,
+    token_scan_found: list[str],
+    kernel_evidence: dict,
+) -> Path:
+    """Generate AMS LaTeX paper from extracted theorems.
+
+    All claims are truthful and scoped to the SINGLE TARGET FILE.
+    The paper does NOT claim whole-project verification.
+    """
     module_name = lean_file.stem
     title = f"Formalized Results: {module_name}"
+    safe_title = escape_text(title)
+    safe_file = escape_text(str(lean_file))
+    safe_module = escape_text(f"HCSMath.{module_name}")
+    safe_commit = escape_text(commit)
+    safe_date = escape_text(date)
+
+    # "without sorry or admit" is LIMITED TO THE SINGLE TARGET FILE.
+    # It requires BOTH kernel build success AND a clean token scan
+    # of that file. The paper explicitly does NOT claim whole-project
+    # verification.
+    no_sorry_admit_scoped = kernel_status == "passed" and token_scan_clean
+
+    if kernel_status == "passed" and no_sorry_admit_scoped:
+        intro_claim = (
+            "This paper presents kernel-checked formalizations of mathematical "
+            "results in Lean 4. The Lean kernel has verified that the proofs "
+            "in the target source file compile, and a token scan of that "
+            "file confirms no \\texttt{sorry} or \\texttt{admit}. "
+            "This verification is SCOPED TO THE SINGLE SOURCE FILE and "
+            "does not constitute whole-project verification."
+        )
+        kernel_item = (
+            f"Kernel check: PASSED (\\texttt{{lake build {safe_module}}} "
+            f"in WSL Ubuntu, file hash verified, Lean {PINNED_LEAN_VERSION})"
+        )
+        scan_item = (
+            f"Token scan: CLEAN (target file only: no sorry/admit found)"
+        )
+    elif kernel_status == "passed" and not token_scan_clean:
+        found_str = ", ".join(token_scan_found)
+        intro_claim = (
+            "This paper presents formalizations of mathematical results in "
+            "Lean 4. WARNING: the kernel build succeeded but the token scan "
+            f"of the target file found forbidden token(s): {escape_text(found_str)}. "
+            "These results are NOT verified. "
+            "Verification is SCOPED TO THE SINGLE SOURCE FILE."
+        )
+        kernel_item = "Kernel check: BUILD PASSED but token scan FAILED"
+        scan_item = f"Token scan: FAILED (target file, found: {escape_text(found_str)})"
+    elif kernel_status == "failed":
+        intro_claim = (
+            "This paper presents formalizations of mathematical results in "
+            "Lean 4. WARNING: the kernel check FAILED. "
+            "These results are NOT verified. "
+            "Verification is SCOPED TO THE SINGLE SOURCE FILE."
+        )
+        kernel_item = "Kernel check: FAILED"
+        scan_item = (
+            "Token scan: CLEAN (target file only)"
+            if token_scan_clean else
+            f"Token scan: FAILED (target file, found: {escape_text(', '.join(token_scan_found))})"
+        )
+    else:  # not_attempted
+        intro_claim = (
+            "This paper presents formalizations of mathematical results in "
+            "Lean 4. The kernel check was NOT performed. "
+            "These results are UNVERIFIED. "
+            "Verification requires an explicit clean WSL Ubuntu checkout "
+            "with matching file hashes and pinned Lean "
+            f"{PINNED_LEAN_VERSION}. "
+            "Verification is SCOPED TO THE SINGLE SOURCE FILE."
+        )
+        kernel_item = "Kernel check: NOT ATTEMPTED"
+        scan_item = (
+            "Token scan: CLEAN (target file only)"
+            if token_scan_clean else
+            f"Token scan: FAILED (target file, found: {escape_text(', '.join(token_scan_found))})"
+        )
+
+    # Axiom audit statement
+    if axiom_status == "clean":
+        axiom_item = (
+            "Axiom audit: All theorems in the target file depend only on "
+            "allowlisted axioms (\\texttt{propext}, "
+            "\\texttt{Classical.choice}, \\texttt{Quot.sound}) or no axioms."
+        )
+    elif axiom_status == "forbidden":
+        axiom_item = (
+            "Axiom audit: FAILED — forbidden axiom(s) detected including "
+            "\\texttt{sorryAx}. These results are NOT valid."
+        )
+    elif axiom_status == "unknown_axioms":
+        axiom_item = (
+            "Axiom audit: FAILED — unknown axiom(s) detected. "
+            "Only the exact allowlist or no axioms qualifies as clean."
+        )
+    else:  # unknown / not performed
+        axiom_item = (
+            "Axiom audit: NOT PERFORMED. Run \\texttt{lake env lean} with "
+            "\\texttt{\\#print axioms} in WSL Ubuntu to verify."
+        )
+
+    # Proof environment text: conditional on actual kernel evidence
+    if kernel_status == "passed" and no_sorry_admit_scoped:
+        proof_text = (
+            "The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified "
+            "clean checkout). See source file \\texttt{{{safe_thm_file}}} "
+            "for the complete formal proof."
+        )
+    elif kernel_status == "passed":
+        proof_text = (
+            "The kernel build succeeded but the target source file contains "
+            "forbidden token(s). This proof is NOT verified. "
+            "See source file \\texttt{{{safe_thm_file}}}."
+        )
+    elif kernel_status == "failed":
+        proof_text = (
+            "The kernel check FAILED. This proof is NOT verified. "
+            "See source file \\texttt{{{safe_thm_file}}}."
+        )
+    else:  # not_attempted
+        proof_text = (
+            "The proof is NOT kernel-checked. This result is UNVERIFIED. "
+            "See source file \\texttt{{{safe_thm_file}}}."
+        )
 
     latex = f"""\\documentclass{{amsart}}
 \\usepackage{{amsmath, amsthm, amssymb, cleveref}}
@@ -145,47 +789,64 @@ def generate_latex(theorems: list[dict], lean_file: Path, output_dir: Path) -> P
 \\newtheorem{{corollary}}[theorem]{{Corollary}}
 \\newtheorem{{definition}}[theorem]{{Definition}}
 
-\\title{{{title}}}
+\\title{{{safe_title}}}
 \\author{{TimFromHCS / HCSMath Research Engine}}
-\\date{{\\today}}
+\\date{{{safe_date}}}
 
 \\begin{{document}}
 \\maketitle
 
 \\section{{Introduction}}
-This paper presents kernel-checked formalizations of mathematical results
-in Lean 4. All proofs are verified by the Lean kernel with no `sorry` or
-`admit`. Axiom audits confirm only allowlisted axioms are used.
+{intro_claim}
 
 \\section{{Formalized Results}}
 """
 
     for i, thm in enumerate(theorems):
         env_type = "theorem" if i == 0 else "lemma"
+        label_name = thm["name"]
+        safe_name = escape_text(thm["name"])
+        safe_statement = latex_escape(thm["statement"])
+        safe_thm_file = escape_text(thm["file"])
+        proof_env_text = proof_text.format(safe_thm_file=safe_thm_file)
         latex += f"""
-\\begin{{{env_type}}}{{\\label{{thm:{thm['name']}}}}}
-  `{thm['name']}`: {thm['statement']}
+\\begin{{{env_type}}}
+\\label{{thm:{label_name}}}
+{safe_name}: {safe_statement}
 \\end{{{env_type}}}
 
 \\begin{{proof}}
-The proof is kernel-checked in Lean 4. See source file
-`{thm['file']}` for the complete formal proof.
+{proof_env_text}
 \\end{{proof}}
 """
 
-    latex += f"""
-\\section{{Reproducibility}}
-\\begin{{itemize}}
-  \\item Source file: `{lean_file}`
-  \\item Build: \\verb|lake build HCSMath.{module_name}|
-  \\item Toolchain: Lean 4.36.0 (pinned)
-  \\item Axiom audit: All theorems use only allowlisted axioms
-    (propext, Classical.choice, Quot.sound) or no axioms.
-  \\item CI: Green on exact commit SHA
-\\end{{itemize}}
-
-\\end{{document}}
-"""
+    # Reproducibility section with truthful, scoped commands
+    repro_lines = [
+        "\\section{Reproducibility}",
+        "\\begin{itemize}",
+        f"  \\item Source file: \\texttt{{{safe_file}}}",
+        f"  \\item Build: \\verb|lake build {safe_module}| (in WSL Ubuntu)",
+        f"  \\item Toolchain: Lean {PINNED_LEAN_VERSION} (pinned, WSL Ubuntu)",
+        f"  \\item {kernel_item}",
+        f"  \\item {scan_item}",
+        f"  \\item {axiom_item}",
+        f"  \\item Git commit: \\texttt{{{safe_commit}}}",
+        f"  \\item Generated: {safe_date} by \\texttt{{scripts/generate_proof_paper.py}} v{GENERATOR_VERSION}",
+    ]
+    if kernel_command:
+        repro_lines.append(f"  \\item Kernel command: \\verb|{escape_text(kernel_command)}|")
+    # Add verification scope limitation
+    repro_lines.append(
+        "  \\item \\textbf{Scope:} Verification is limited to the single "
+        "target source file. This paper does NOT claim whole-project "
+        "verification."
+    )
+    repro_lines.extend([
+        "\\end{itemize}",
+        "",
+        "\\end{document}",
+    ])
+    latex += "\n".join(repro_lines) + "\n"
 
     output_dir.mkdir(parents=True, exist_ok=True)
     tex_path = output_dir / f"{module_name}.tex"
@@ -196,8 +857,31 @@ The proof is kernel-checked in Lean 4. See source file
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("lean_file", type=Path, help="Path to Lean file")
-    parser.add_argument("--out", type=Path, default=ROOT / "publication" / "papers",
-                        help="Output directory for .tex files")
+    parser.add_argument(
+        "--out", type=Path, default=ROOT / "publication" / "papers",
+        help="Output directory for .tex files",
+    )
+    parser.add_argument(
+        "--no-kernel-check", action="store_true",
+        help="Skip kernel verification (mark as not_attempted)",
+    )
+    parser.add_argument(
+        "--date", type=str, default=None,
+        help="Override date (ISO 8601 YYYY-MM-DD). Default: git commit date. "
+             "If unavailable, records 'unknown'.",
+    )
+    parser.add_argument(
+        "--wsl-dist", type=str, default="Ubuntu",
+        help="WSL distribution name (default: Ubuntu)",
+    )
+    parser.add_argument(
+        "--wsl-lean-path", type=str, default=None,
+        help="EXACT path to a CLEAN Lean checkout INSIDE WSL. "
+             "REQUIRED for kernel verification. No default — the known-dirty "
+             "/home/tim/hcsmath-current/lean is FORBIDDEN. "
+             "The target file must match the Windows source (SHA-256) and "
+             f"the toolchain must be pinned Lean {PINNED_LEAN_VERSION}.",
+    )
     args = parser.parse_args()
 
     lean_file = args.lean_file
@@ -214,26 +898,113 @@ def main() -> int:
         return 1
     print(f"Found {len(theorems)} theorem(s)")
 
-    # Kernel check
-    print("Checking kernel build...")
-    ok, msg = check_kernel(lean_file)
-    if not ok:
-        print(f"Error: kernel check failed: {msg}", file=sys.stderr)
-        return 1
-    print(f"  {msg}")
+    # Token scan for sorry/admit (LIMITED TO TARGET FILE ONLY)
+    print("Scanning target file for forbidden tokens (sorry/admit)...")
+    token_clean, token_found = scan_for_forbidden_tokens(lean_file)
+    if token_clean:
+        print("  Token scan: CLEAN (target file only)")
+    else:
+        print(f"  Token scan: FAILED (target file, found: {token_found})",
+              file=sys.stderr)
+
+    # Resolve metadata
+    commit = get_git_commit()
+    date = args.date or get_git_date()
+    worktree_status = get_worktree_status()
+    file_head_status = get_file_head_status(lean_file)
+
+    # Kernel check (WSL Ubuntu only, explicit clean path required)
+    kernel_status = "not_attempted"
+    kernel_command = ""
+    kernel_evidence: dict = {}
+    if not args.no_kernel_check:
+        if args.wsl_lean_path is None:
+            print("  Kernel check: NOT ATTEMPTED "
+                  "(--wsl-lean-path is required for kernel verification)")
+            kernel_status = "not_attempted"
+        else:
+            print(f"Checking kernel build in WSL {args.wsl_dist}...")
+            ok, msg, cmd, kernel_evidence = check_kernel_wsl(
+                lean_file, args.wsl_dist, args.wsl_lean_path,
+            )
+            kernel_command = cmd
+            if ok:
+                kernel_status = "passed"
+                print(f"  {msg}")
+            elif msg.startswith("not_attempted"):
+                kernel_status = "not_attempted"
+                print(f"  {msg} (continuing with unverified status)")
+            else:
+                kernel_status = "failed"
+                print(f"  WARNING: {msg}", file=sys.stderr)
+    else:
+        print("Skipping kernel check (--no-kernel-check)")
+
+    # Axiom check (only if kernel passed, WSL only)
+    axiom_status = "unknown"
+    if kernel_status == "passed":
+        print("Checking axioms in WSL...")
+        all_clean = True
+        for thm in theorems:
+            ok, axioms, _ = check_axioms_wsl(
+                lean_file, thm["name"], args.wsl_dist, args.wsl_lean_path,
+            )
+            if not ok:
+                all_clean = False
+                axiom_status = "unknown"
+                print(f"  WARNING: axiom check failed for {thm['name']}",
+                      file=sys.stderr)
+                break
+            is_clean, problematic, status = validate_axioms(axioms)
+            if not is_clean:
+                all_clean = False
+                axiom_status = status
+                print(f"  ERROR: {status} axioms in {thm['name']}: {problematic}",
+                      file=sys.stderr)
+                break
+        if all_clean:
+            axiom_status = "clean"
+            print("  Axiom audit: clean")
+    else:
+        print("  Axiom audit: skipped (kernel check did not pass)")
 
     # Generate LaTeX
     print("Generating LaTeX...")
-    tex_path = generate_latex(theorems, lean_file, args.out)
+    tex_path = generate_latex(
+        theorems, lean_file, args.out,
+        date=date,
+        commit=commit,
+        kernel_status=kernel_status,
+        kernel_command=kernel_command,
+        axiom_status=axiom_status,
+        token_scan_clean=token_clean,
+        token_scan_found=token_found,
+        kernel_evidence=kernel_evidence,
+    )
     print(f"  Output: {tex_path}")
 
-    # Generate metadata JSON
+    # Generate metadata JSON with truthful status and scope
     metadata = {
         "lean_file": str(lean_file),
         "module": f"HCSMath.{lean_file.stem}",
         "theorems": [t["name"] for t in theorems],
-        "kernel_check": "passed",
-        "generated_by": "scripts/generate_proof_paper.py",
+        "kernel_check": kernel_status,
+        "axiom_audit": axiom_status,
+        "token_scan": {
+            "scope": "target_file_only",
+            "status": "clean" if token_clean else f"found: {token_found}",
+        },
+        "verification_scope": "single_target_file_only",
+        "git_commit": commit,
+        "generated_date": date,
+        "worktree_status": worktree_status,
+        "file_head_status": file_head_status,
+        "kernel_evidence": kernel_evidence,
+        "generated_by": f"scripts/generate_proof_paper.py v{GENERATOR_VERSION}",
+        "generator_version": GENERATOR_VERSION,
+        "pinned_lean_version": PINNED_LEAN_VERSION,
+        "wsl_dist": args.wsl_dist if (not args.no_kernel_check and args.wsl_lean_path) else None,
+        "wsl_lean_path": args.wsl_lean_path if (not args.no_kernel_check and args.wsl_lean_path) else None,
     }
     meta_path = tex_path.with_suffix(".json")
     meta_path.write_text(json.dumps(metadata, indent=2), encoding="utf-8")
@@ -241,6 +1012,10 @@ def main() -> int:
 
     print("\nPaper generation complete!")
     print(f"  LaTeX: {tex_path}")
+    print(f"  Kernel status: {kernel_status}")
+    print(f"  Token scan (target file only): {'clean' if token_clean else f'FAILED: {token_found}'}")
+    print(f"  Axiom status: {axiom_status}")
+    print(f"  Verification scope: single target file only")
     print(f"  Next: compile with pdflatex {tex_path}")
     return 0
 

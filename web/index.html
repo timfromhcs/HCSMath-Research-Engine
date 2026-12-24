@@ -118,15 +118,30 @@
     <p>Machine-usable read-only tools backed by the same Pyodide modules
     (dispatcher: <code>readonly_tools.py</code>, shared with <code>web/smoke.mjs</code>).
     Pick a tool, edit the JSON arguments, run it. All tools are read-only — they parse,
-    hash, audit or run a bounded search. There is no Lean kernel in this demo:
+    hash, audit, run a bounded search, or read the embedded static snapshot.
+    There is no Lean kernel in this demo:
     every result carries <code>formally_verified: false</code> and is <strong>NOT a proof</strong>.
     Kernel-checked results require the local EXE or <code>python -m hcsmath serve</code>.</p>
+    <p><small>The tools <code>verify_statement</code>, <code>audit_lean</code> and
+    <code>counterexample_search</code> are compatibility aliases of the local registry
+    tools: responses carry every local response field plus the browser honesty fields
+    <code>tool</code> and <code>formally_verified: false</code> (a documented superset,
+    not an identical API). <code>list_theorems</code> and <code>search_problems</code>
+    read only the embedded static snapshot of <code>data.json</code> (file → declaration
+    counts) — <strong>not</strong> the theorem database — so their response schemas
+    differ from the local DB-backed tools and say so in their <code>note</code>.
+    <code>kernel_check</code> and all non-read-only tools are rejected.</small></p>
     <label for="tool">Tool</label>
     <select id="tool">
       <option value="proposition_hash">proposition_hash — syntactic id of a statement</option>
       <option value="check_fidelity">check_fidelity — statement fidelity</option>
       <option value="search_counterexample">search_counterexample — bounded counterexample search</option>
       <option value="audit_lean_source">audit_lean_source — Lean source text audit</option>
+      <option value="verify_statement">verify_statement — alias of local tool (local fields + honesty fields)</option>
+      <option value="audit_lean">audit_lean — alias of local tool (text audit + trust boundary)</option>
+      <option value="counterexample_search">counterexample_search — alias of local tool (bounded search, bound 0..200)</option>
+      <option value="list_theorems">list_theorems — static snapshot of data.json (NOT the theorem DB)</option>
+      <option value="search_problems">search_problems — static snapshot file-name search (NOT DB title search)</option>
     </select>
     <label for="tool-args">Arguments (JSON object)</label>
     <textarea id="tool-args" rows="4" spellcheck="false">{

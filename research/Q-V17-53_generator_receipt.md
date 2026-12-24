@@ -1,0 +1,174 @@
+# Q-V17-53 Generator Receipt — Harden `scripts/generate_proof_paper.py` (2026-12-24)
+
+## Summary
+
+Final round of hardening `scripts/generate_proof_paper.py` (v4.0.0).
+Addressed 2 additional coordinator blockers plus verification scope
+honesty requirements. All changes confined to the 3 permitted files.
+
+## Coordinator Blockers — Addressed
+
+### Blocker 1: Default `--wsl-lean-path` points to dirty checkout
+
+**Problem**: Default `/home/tim/hcsmath-current/lean` is a known-dirty
+WSL checkout. Building there can verify different source than the
+Windows file.
+
+**Fix**:
+- Removed the default entirely. `--wsl-lean-path` now has `default=None`
+  and is REQUIRED for kernel verification.
+- Added `FORBIDDEN_WSL_PATHS` set containing the known-dirty paths.
+- Added `validate_wsl_lean_path()` which rejects forbidden paths.
+- Added `verify_wsl_file_matches()` which computes SHA-256 of both
+  Windows and WSL files and requires them to match.
+- Added `get_wsl_lean_version()` which reads `lean-toolchain` from WSL,
+  normalizes both `leanprover/lean4:v4.36.0` and bare `4.36.0`, and requires
+  pinned version `4.36.0`.
+- `check_kernel_wsl()` now refuses to claim verification unless ALL of:
+  1. WSL Ubuntu is available
+  2. WSL path is explicit and not known-dirty
+  3. Target file SHA-256 matches between Windows and WSL
+  4. Lean toolchain is pinned 4.36.0
+- Never touches or overwrites `/home/tim/hcsmath-current`.
+
+### Blocker 2: `check_axioms_wsl()` ignores write return code
+
+**Problem**: Write subprocess return code was ignored; stale
+`Check_*.lean` files could be run.
+
+**Fix**:
+- Uses `uuid.uuid4().hex[:12]` for unique temp filenames
+- Checks `write_result.returncode != 0` and returns error on failure
+- `_cleanup_wsl_file()` called on ALL exit paths (success, parse error,
+  exception)
+- Best-effort cleanup with `rm -f`
+
+### Verification Scope Honesty
+
+**Problem**: "without sorry or admit" could imply whole-project
+verification from a single-file scan.
+
+**Fix**:
+- Token scan is explicitly LIMITED TO THE TARGET FILE ONLY
+- LaTeX intro claims include "SCOPED TO THE SINGLE SOURCE FILE" in ALL
+  branches
+- Reproducibility section includes explicit scope limitation:
+  "Verification is limited to the single target source file. This paper
+  does NOT claim whole-project verification."
+- Metadata includes `"verification_scope": "single_target_file_only"`
+  and `"token_scan": {"scope": "target_file_only", ...}`
+
+### Dirty-Worktree/File-Hash Status in Metadata
+
+**Added**:
+- `get_worktree_status()` — returns `{"dirty": bool, "detail": str}`
+- `get_file_head_status()` — returns `{"matches_head": bool,
+  "sha256": str, "detail": str}` using git blob hash comparison
+- Both included in JSON metadata output
+
+## Files Changed
+
+| File | Status |
+|---|---|
+| `scripts/generate_proof_paper.py` | Modified (v4.0.0) |
+| `tests/test_generate_proof_paper.py` | Modified (51 tests) |
+| `research/Q-V17-53_generator_receipt.md` | Modified (this file) |
+
+No other files touched. No commit, push, tag, release, or external
+publication performed.
+
+## Commands and Results
+
+### Ruff
+
+```
+$ python -m ruff check scripts/generate_proof_paper.py tests/test_generate_proof_paper.py
+All checks passed!
+```
+
+### Pytest
+
+```
+$ python -m pytest tests/test_generate_proof_paper.py -q
+51 passed in 1.94s
+```
+
+### End-to-End Tests
+
+**Without `--wsl-lean-path`** (correctly refuses kernel check):
+```
+$ python scripts/generate_proof_paper.py lean/HCSMath/Bernoulli.lean --no-kernel-check
+  Kernel status: not_attempted
+  Token scan (target file only): clean
+  Verification scope: single target file only
+```
+
+**With forbidden path** (correctly rejects, using MSYS_NO_PATHCONV=1
+to avoid Git Bash path conversion):
+```
+$ MSYS_NO_PATHCONV=1 python scripts/generate_proof_paper.py \
+    lean/HCSMath/Bernoulli.lean \
+    --wsl-lean-path /home/tim/hcsmath-current/lean
+  not_attempted: WSL path '/home/tim/hcsmath-current/lean' is a
+  known-dirty checkout. Provide an explicit, clean export path instead.
+```
+
+**Note**: Git Bash converts `/home/...` paths to Windows paths
+(`C:/Program Files/Git/home/...`) before Python sees them. Use
+`MSYS_NO_PATHCONV=1` or run from PowerShell/CMD for correct path
+handling. This is a shell environment issue, not a code issue — the
+code correctly rejects the forbidden path when it receives the
+Unix-style path.
+
+## Test Coverage (51 tests, 12 classes)
+
+- `TestAxiomAllowlist` (3): sorryAx never in ALLOWED_AXIOMS
+- `TestValidateAxiomsStrict` (4): unknown axioms prevent clean
+- `TestTokenScanScoped` (4): sorry/admit detection, word-boundary
+- `TestWslPathValidation` (6): forbidden paths rejected, no default,
+  explicit clean path accepted
+- `TestPinnedToolchain` (5): pinned 4.36.0, real elan toolchain string normalization, file hash verification
+- `TestCheckAxiomsWslRobustness` (4): unique filenames, write return
+  code checked, cleanup on all paths
+- `TestDeterministicDate` (3): 'unknown' fallback, no datetime.now()
+- `TestTruthfulProofText` (4): proof text conditional on evidence
+- `TestVerificationScopeHonesty` (3): scope limitation in LaTeX,
+  token scan scoped to target file
+- `TestMetadataHonesty` (4): worktree status, file head status,
+  metadata structure
+- `TestNoNativeWindowsLake` (2): no native lake execution
+- `TestLatexEscaping` (6): Unicode math, special chars
+- `TestExtractTheorems` (3): theorem/lemma extraction
+
+## Self-Audit Impact
+
+Test count: **661 → 712** (+51 tests).
+
+```
+$ python scripts/self_audit.py
+{
+  "ok": false,
+  "failures": [
+    "README test badge != recount 712",
+    "web/data.json totals stale vs recount"
+  ],
+  ...
+}
+```
+
+**Self-audit FAILS** with 2 failures. Per task instructions, this is
+reported honestly. Frozen files (README.md, web/data.json) were NOT
+regenerated and tests were NOT weakened.
+
+## Status Boundary
+
+- Local code changes only. No commit, push, tag, release, or external
+  publication performed.
+- No proofs, citations, CI runs, or novelty claims are made.
+- Kernel checks run ONLY in WSL Ubuntu with explicit clean checkout
+  path, file hash verification, and pinned Lean 4.36.0 toolchain.
+- `/home/tim/hcsmath-current` is never touched or used as a default.
+- Verification scope is honestly limited to the single target file.
+- Self-audit failure is expected and reported honestly per task
+  instructions. Coordinator must update README.md badge (661 → 712)
+  and web/data.json test count separately.

@@ -13,10 +13,10 @@ green; no release spam per commit.
 - P25: Goldbach finite verification 1402..1500 and exhaustive twin-prime
   interval 1400..1500; corpus 523 declarations (freeze v35), 661 test methods.
 - Added mechanical README freshness gate (`scripts/check_readme_freshness.py`) and 17 regression tests.
-- Added local/web parity matrix; browser capability remains explicitly limited to 4 read-only tools.
-- Current generated counts: 523 Lean declarations, 661 Python test methods.
-- Integrated local gates: 657 passed, 4 skipped, 181 subtests; WSL P25 kernel
-  and axiom check OK (3 axiom-free declarations).
+- Added local/web parity matrix; browser read-only dispatcher now exposes 9 tools (4 native, 3 compatibility aliases, 2 explicitly labelled static snapshots), with kernel/Z3/LLM/MCP capabilities still unavailable.
+- Q-V17-53: independent unsigned P24/P25 audit PASS; proof-paper generator hardened and audit documentation discrepancies dispositioned. PGP signature and publication bundle remain pending.
+- Current generated counts: 523 Lean declarations, 712 Python test methods.
+- Integrated local gates: 708 passed, 4 skipped, 181 subtests; targeted WSL Lean build OK.
 
 - P24: Goldbach finite verification 1302..1400 and exhaustive twin-prime
   interval 1300..1400; corpus 520 declarations (freeze v34), 644 test methods.

@@ -6,7 +6,8 @@
   `primeCheck` = trial division (agrees with `Nat.Prime` for n ≤ 800).
   No novelty claimed.
 
-  Note: No twin prime pairs exist in range 700..800 (verified).
+  Note: Python recomputation found no twin prime pairs in range 700..800;
+  this file contains no Lean twin-prime interval theorem.
 -/
 
 import HCSMath.GoldbachExtended700

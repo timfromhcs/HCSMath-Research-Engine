@@ -1,5 +1,13 @@
 # STATUS.md
 
+## 2026-12-24 — Q-V17-53 integration: independent audit + proof-paper generator + browser read-only parity
+
+- Independent unsigned audit `research/Q-V17-53_formalization_audit.md`: PASS for the exact P24/P25 finite propositions; PGP signature and publication bundle remain pending.
+- Hardened `scripts/generate_proof_paper.py` with 51 regression tests; browser dispatcher now exposes 9 read-only tools while kernel/Z3/LLM/MCP boundaries remain closed.
+- Corrected audit findings in P13/P17/P20 Lean headers and documentation; no theorem statements changed.
+- Corpus: 523 declarations (freeze v35), 712 test methods. Local pytest: 708 passed, 4 skipped, 181 subtests passed. `self_audit`, `check_readme_freshness`, `check_change`, Ruff, DOM/Pyodide smoke, and targeted WSL Lean build are green.
+- No commit, push, tag, release, deployment, or external publication is claimed by this entry.
+
 ## 2026-12-24 — P25 Goldbach 1402..1500 + exhaustive Twin Primes 1400..1500: DONE (Lead)
 
 - `lean/HCSMath/GoldbachExtended1500.lean`: 3 theorems, all axiom-free.
@@ -44,7 +52,7 @@
 ## 2026-12-23 — P20 Goldbach 902..1000: DONE (Lead) ✅
 
 - `lean/HCSMath/GoldbachExtended1000.lean`: 2 theorems, all axiom-free.
-- 50 even numbers 902..1000 verified. No twin primes in 900..1000.
+- 50 even numbers 902..1000 verified. Python recomputation found no twin primes in 900..1000; no Lean twin-prime interval theorem is claimed (`claimed / unverified` formally).
 - Corpus: 508 declarations (freeze v30). self_audit 0/0. 632 tests pass.
 
 ## 2026-12-23 — P19 Cauchy-Schwarz 5 terms: DONE (Lead) ✅
@@ -61,7 +69,7 @@
 ## 2026-12-23 — P17 Goldbach 702..800: DONE (Lead) ✅
 
 - `lean/HCSMath/GoldbachExtended800.lean`: 2 theorems, all axiom-free.
-- 50 even numbers 702..800 verified. No twin primes in 700..800.
+- 50 even numbers 702..800 verified. Python recomputation found no twin primes in 700..800; no Lean twin-prime interval theorem is claimed (`claimed / unverified` formally).
 - Corpus: 502 declarations (freeze v27). self_audit 0/0. 632 tests pass.
 
 ## 2026-12-23 — P16 Sum of Squares inequality: DONE (Lead) ✅
@@ -80,10 +88,10 @@
 - 50 even numbers 602..700 verified. Twin primes: (617,619), (641,643), (659,661).
 - Corpus: 496 declarations (freeze v24). self_audit 0/0. 632 tests pass.
 
-## 2026-12-23 — P13 Goldbach 502..600 + Twin Primes 500..600: DONE (Lead) ✅
+## 2026-12-23 — P13 Goldbach 502..600 + non-exhaustive Twin Prime witnesses 500..600: DONE (Lead) ✅
 
 - `lean/HCSMath/GoldbachExtended600.lean`: 3 theorems, all axiom-free.
-- 50 even numbers 502..600 verified. Twin primes: (521,523), (569,571).
+- 50 even numbers 502..600 verified. Non-exhaustive Lean twin-prime witnesses: (521,523), (569,571); (599,601) is also a twin-prime pair but is not proved by this theorem.
 - Corpus: 493 declarations (freeze v23). self_audit 0/0. 632 tests pass.
 
 ## 2026-12-23 — P12 Goldbach 402..500 + Twin Primes 400..500: DONE (Lead) ✅

@@ -1,5 +1,12 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-53 independent audit and tooling integration
+
+- Independent mathematical/formalization audit of P24/P25: PASS for exact finite propositions; unsigned draft, PGP signature pending.
+- Proof-paper generator hardened for WSL-only pinned-toolchain checks, source/hash verification, strict axiom handling, deterministic metadata, and truthful unverified drafts.
+- Browser read-only dispatcher extended with compatibility aliases and explicitly labelled static snapshot tools; no kernel/Z3/LLM/MCP capabilities added.
+- Audit discrepancies in P13/P17/P20 documentation dispositioned without changing theorem statements.
+
 ## 2026-12-24 — P25 Goldbach 1402..1500 + exhaustive Twin Primes 1400..1500
 
 - File: `lean/HCSMath/GoldbachExtended1500.lean`, 3 theorems, all axiom-free.
@@ -40,6 +47,7 @@
 
 - File: `lean/HCSMath/GoldbachExtended1000.lean`, 2 theorems, all axiom-free.
 - Corpus: 506 → 508. Freeze v30. self_audit 0/0, 632 tests pass.
+- Q-V17-53 audit correction: Python-only recomputation found no twin primes in 900..1000; this file has no Lean twin-prime interval theorem (`claimed / unverified` formally).
 
 ## 2026-12-23 — P19 Cauchy-Schwarz 5 terms
 
@@ -55,6 +63,7 @@
 
 - File: `lean/HCSMath/GoldbachExtended800.lean`, 2 theorems, all axiom-free.
 - Corpus: 500 → 502. Freeze v27. self_audit 0/0, 632 tests pass.
+- Q-V17-53 audit correction: Python-only recomputation found no twin primes in 700..800; this file has no Lean twin-prime interval theorem (`claimed / unverified` formally).
 
 ## 2026-12-23 — P16 Sum of Squares inequality
 
@@ -71,10 +80,11 @@
 - File: `lean/HCSMath/GoldbachExtended700.lean`, 3 theorems, all axiom-free.
 - Corpus: 493 → 496. Freeze v24. self_audit 0/0, 632 tests pass.
 
-## 2026-12-23 — P13 Goldbach 502..600 + Twin Primes 500..600
+## 2026-12-23 — P13 Goldbach 502..600 + non-exhaustive Twin Prime witnesses 500..600
 
 - File: `lean/HCSMath/GoldbachExtended600.lean`, 3 theorems, all axiom-free.
 - Corpus: 490 → 493. Freeze v23. self_audit 0/0, 632 tests pass.
+- Q-V17-53 audit correction: Lean proves only the positive witnesses (521,523) and (569,571); (599,601) is also a twin-prime pair, so no exhaustive 500..600 classification is claimed.
 
 ## 2026-12-23 — P12 Goldbach Extended 402..500 + Twin Primes 400..500
 

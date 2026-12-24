@@ -12,6 +12,7 @@ import { fileURLToPath } from "node:url";
 const webDir = path.dirname(fileURLToPath(import.meta.url));
 const pyDir = path.join(webDir, "py");
 const names = JSON.parse(fs.readFileSync(path.join(pyDir, "modules.json"), "utf8"));
+const snapshot = JSON.parse(fs.readFileSync(path.join(webDir, "data.json"), "utf8"));
 
 const pyodide = await loadPyodide();
 pyodide.FS.mkdir("/pkg");
@@ -31,6 +32,8 @@ await pyodide.runPythonAsync(
 // Shared read-only tool dispatcher: identical file to the browser demo.
 const toolsSrc = fs.readFileSync(path.join(webDir, "readonly_tools.py"), "utf8");
 pyodide.FS.writeFile("/pkg/readonly_tools.py", toolsSrc);
+// Static snapshot embedded next to the dispatcher (same as web/demo.js).
+pyodide.FS.writeFile("/pkg/data.json", JSON.stringify(snapshot));
 await pyodide.runPythonAsync("import readonly_tools");
 
 async function run(code) {
@@ -71,6 +74,15 @@ async function callTool(name, args) {
   return run("readonly_tools.run_readonly_tool(tool_name, tool_args)");
 }
 
+async function callToolRejected(name, args) {
+  try {
+    await callTool(name, args);
+    return false;
+  } catch {
+    return true;
+  }
+}
+
 const hashArgs = { statement: "for all natural n, n + 0 = n", format: "natural_language" };
 const h1 = await callTool("proposition_hash", hashArgs);
 const h2 = await callTool("proposition_hash", hashArgs);
@@ -87,13 +99,82 @@ const toolAudit = await callTool("audit_lean_source",
   { source: "theorem t : True := by sorry" });
 console.log("TOOL-AUDIT", JSON.stringify(toolAudit));
 
-let unknownRejected = false;
-try {
-  await callTool("kernel_check", {}); // must NOT exist: no kernel in the browser
-} catch {
-  unknownRejected = true;
+// --- Compatibility aliases of the local registry tools (Q-V17-53) ---
+// Responses must carry every field of the local registry response
+// (src/hcsmath/registry.py) with identical semantics, plus the browser
+// honesty fields "tool" and "formally_verified": false.
+
+const aliasVerify = await callTool("verify_statement", hashArgs);
+console.log("ALIAS-VERIFY", JSON.stringify(aliasVerify));
+// Local _verify_statement keys: parsed, lean_statement, proposition_hash,
+// fidelity_ok, formally_verified, note.
+const verifyLocalKeys = ["parsed", "lean_statement", "proposition_hash",
+  "fidelity_ok", "formally_verified", "note"];
+
+const aliasAudit = await callTool("audit_lean",
+  { source: "theorem t : True := by sorry" });
+console.log("ALIAS-AUDIT", JSON.stringify(aliasAudit));
+// Local _audit_lean keys: ok, summary, trust_boundary.
+const auditLocalKeys = ["ok", "summary", "trust_boundary"];
+
+const aliasCeDefault = await callTool("counterexample_search",
+  { statement: "for all natural n, n + 1 = n" }); // local default bound = 10
+const aliasCe = await callTool("counterexample_search",
+  { statement: "for all natural n, n + 1 = n", bound: 20, format: "natural_language" });
+console.log("ALIAS-CE", JSON.stringify(aliasCe));
+// Local _counterexample_search keys: status, bound, counterexample, checked,
+// note, bound_coupling_warning (asdict of CounterexampleResult).
+const ceLocalKeys = ["status", "bound", "counterexample", "checked", "note",
+  "bound_coupling_warning"];
+
+// Alias argument validation matches the local registry schemas
+// (same validator + same schemas): out-of-range bound and unknown args
+// must be rejected with ValueError, not clamped.
+const aliasBoundRejected = await callToolRejected("counterexample_search",
+  { statement: "for all natural n, n + 1 = n", bound: 999 });
+const aliasUnknownArgRejected = await callToolRejected("verify_statement",
+  { statement: "for all natural n, n + 0 = n", bogus: 1 });
+const aliasMissingArgRejected = await callToolRejected("audit_lean", {});
+
+// --- Static-snapshot tools over the embedded web/data.json (Q-V17-53) ---
+// Honest schema difference: the snapshot has file -> declaration counts,
+// not theorem records, so these do NOT match the local DB-backed schemas.
+
+const snapList = await callTool("list_theorems", { limit: 50, offset: 0 });
+console.log("SNAP-LIST", JSON.stringify({
+  snapshot: snapList.snapshot, module_count: snapList.module_count,
+  theorems_total: snapList.theorems_total, limit: snapList.limit,
+  offset: snapList.offset, formally_verified: snapList.formally_verified,
+  first: snapList.modules[0], note: snapList.note }));
+
+const snapPage = await callTool("list_theorems", { limit: 2, offset: 1 });
+
+const snapSearch = await callTool("search_problems",
+  { query: "goldbach", limit: 50, offset: 0 });
+console.log("SNAP-SEARCH", JSON.stringify({
+  module_count: snapSearch.module_count,
+  modules: snapSearch.modules.map(m => m.module), query: snapSearch.query }));
+
+const snapSearchAll = await callTool("search_problems", { query: "" });
+
+const snapMissingArgRejected = await callToolRejected("list_theorems",
+  { limit: 0 }); // local schema minimum is 1
+
+// --- Tools that must stay unavailable in the browser (no kernel/Z3/LLM/DB) ---
+const blockedTools = ["kernel_check", "axiom_audit", "repl_probe", "repl_search",
+  "llm_propose", "ingest_conjecture", "counterexample_search_z3"];
+const blockedRejected = {};
+for (const t of blockedTools) {
+  blockedRejected[t] = await callToolRejected(t, {});
 }
-console.log("TOOL-UNKNOWN-REJECTED", unknownRejected);
+console.log("TOOL-BLOCKED-REJECTED", JSON.stringify(blockedRejected));
+
+const moduleNames = Object.keys(snapshot.theorems_by_file);
+const goldbachNames = moduleNames.filter(n => n.toLowerCase().includes("goldbach"));
+
+function hasAllKeys(obj, keys) {
+  return keys.every(k => Object.prototype.hasOwnProperty.call(obj, k));
+}
 
 if (!fid.fidelity_ok || fid.formally_verified !== false ||
     ce.status !== "counterexample_found" || au.ok ||
@@ -103,7 +184,33 @@ if (!fid.fidelity_ok || fid.formally_verified !== false ||
     toolFid.fidelity_ok !== true || toolFid.formally_verified !== false ||
     toolCe.status !== "counterexample_found" || toolCe.formally_verified !== false ||
     toolAudit.ok !== false || toolAudit.formally_verified !== false ||
-    !unknownRejected) {
+    // Aliases: local fields present with matching semantics + honesty fields.
+    !hasAllKeys(aliasVerify, verifyLocalKeys) ||
+    aliasVerify.parsed !== true || aliasVerify.fidelity_ok !== true ||
+    aliasVerify.formally_verified !== false || aliasVerify.tool !== "verify_statement" ||
+    !hasAllKeys(aliasAudit, auditLocalKeys) ||
+    aliasAudit.ok !== false || aliasAudit.formally_verified !== false ||
+    aliasAudit.trust_boundary === undefined ||
+    !Array.isArray(aliasAudit.trust_boundary.findings) ||
+    aliasAudit.tool !== "audit_lean" ||
+    !hasAllKeys(aliasCe, ceLocalKeys) ||
+    aliasCe.status !== "counterexample_found" || aliasCe.bound !== 20 ||
+    aliasCe.formally_verified !== false || aliasCe.tool !== "counterexample_search" ||
+    aliasCeDefault.bound !== 10 || // local default bound is 10
+    !aliasBoundRejected || !aliasUnknownArgRejected || !aliasMissingArgRejected ||
+    // Snapshot tools: labelled snapshot, counts match data.json, pagination works.
+    snapList.snapshot !== true || snapList.formally_verified !== false ||
+    snapList.theorems_total !== snapshot.theorems_total ||
+    snapList.module_count !== moduleNames.length ||
+    snapList.modules.length !== Math.min(50, moduleNames.length) ||
+    snapPage.modules.length !== 2 ||
+    snapPage.modules[0].module !== snapList.modules[1].module ||
+    snapSearch.module_count !== goldbachNames.length ||
+    !snapSearch.modules.every(m => m.module.toLowerCase().includes("goldbach")) ||
+    snapSearchAll.module_count !== moduleNames.length ||
+    !snapMissingArgRejected ||
+    // No kernel/Z3/LLM/DB-write tool may exist in the browser dispatcher.
+    !Object.values(blockedRejected).every(Boolean)) {
   console.error("WEB SMOKE FAILED");
   process.exit(1);
 }

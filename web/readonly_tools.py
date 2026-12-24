@@ -1,33 +1,327 @@
 """Read-only tool dispatcher for the browser demo (web/demo.js, web/smoke.mjs).
 
 Single source of truth for the agent-usable read-only tools of the static
-Vercel demo. Every tool is read-only: it parses, hashes, audits or runs a
-bounded counterexample search over a statement. There is no Lean kernel in
-the browser — every result carries ``formally_verified: False`` and is
-**NOT a proof**. Kernel-checked results require the local EXE
-(``HCSMath.exe``) or ``python -m hcsmath serve``.
+Vercel demo. Every tool is read-only: it parses, hashes, audits, runs a
+bounded counterexample search, or reads the embedded static snapshot. There
+is no Lean kernel in the browser — every result carries
+``formally_verified: False`` and is **NOT a proof**. Kernel-checked results
+require the local EXE (``HCSMath.exe``) or ``python -m hcsmath serve``.
 
 Loaded into Pyodide by web/demo.js (fetch) and by web/smoke.mjs (filesystem),
 so both always execute the same code.
+
+Tool families (Q-V17-53, see research/LOCAL_WEB_PARITY_MATRIX.md §6):
+
+* Browser-native tools: ``proposition_hash``, ``check_fidelity``,
+  ``search_counterexample``, ``audit_lean_source`` (existing schemas).
+* Compatibility aliases of local registry tools: ``verify_statement``,
+  ``audit_lean``, ``counterexample_search``. Request arguments are validated
+  with the *same* JSON-schema subset and the *same* schemas copied verbatim
+  from ``src/hcsmath/registry.py`` (via ``hcsmath.tool_schema.validate_arguments``,
+  the same validator the local ``call_tool`` uses). Responses contain every
+  field of the local tool's response with identical semantics, plus the
+  browser honesty fields ``tool`` and (where the local response lacks it)
+  ``formally_verified: False``. This is a documented superset match, **not**
+  a claim of identical API.
+* Static-snapshot tools: ``list_theorems``, ``search_problems`` read the
+  embedded copy of ``web/data.json`` (written next to this file by the
+  loaders). The snapshot contains only file -> declaration counts, **not**
+  theorem records, so these responses honestly differ from the local
+  DB-backed ``list_theorems``/``search_problems`` schemas and say so in
+  their ``note``. They are snapshot metadata, never a proof.
+
+Explicitly NOT available (no Lean kernel / Z3 / LLM / DB write in the
+browser): ``kernel_check``, ``axiom_audit``, ``repl_probe``, ``repl_search``,
+``llm_propose``, ``ingest_conjecture``, ``counterexample_search_z3``. Any
+other name raises ValueError — the caller fails closed.
 """
 from __future__ import annotations
 
 import json
+from dataclasses import asdict
+from pathlib import Path
 
 from hcsmath.translator import parse_natural_language, parse_lean, to_lean
 from hcsmath.fidelity import check_fidelity
 from hcsmath.counterexample import search_counterexample
-from hcsmath.audit import audit_lean_source
+from hcsmath.audit import audit_lean_source, trust_boundary_report
 from hcsmath.ast_nodes import canonical_string, proposition_hash
+from hcsmath.tool_schema import validate_arguments
 
 _MAX_BOUND = 200
 
+# ---------------------------------------------------------------------------
+# Input schemas copied verbatim from src/hcsmath/registry.py TOOL_REGISTRY
+# (Q-V17-53). Validated with the same validator the local registry uses
+# (hcsmath.tool_schema.validate_arguments), so alias argument handling
+# matches the local tools: missing required args, unknown args, wrong types,
+# enum violations and out-of-range bounds all raise ValueError.
+# ---------------------------------------------------------------------------
+
+_STR = {"type": "string", "maxLength": 65536}
+_SOURCE = {"type": "string", "maxLength": 262144}
+_QUERY = {"type": "string", "maxLength": 512, "default": ""}
+
+
+def _schema(properties: dict, required: tuple = ()) -> dict:
+    # Same shape as registry._schema: additionalProperties=False.
+    return {"type": "object", "properties": properties,
+            "required": list(required), "additionalProperties": False}
+
+
+_SCHEMA_VERIFY_STATEMENT = _schema(
+    {"statement": _STR,
+     "format": {"type": "string",
+                "enum": ["natural_language", "lean"],
+                "default": "natural_language"}},
+    ("statement",))
+
+_SCHEMA_AUDIT_LEAN = _schema({"source": _SOURCE}, ("source",))
+
+_SCHEMA_COUNTEREXAMPLE_SEARCH = _schema(
+    {"statement": _STR,
+     "format": {"type": "string",
+                "enum": ["natural_language", "lean"],
+                "default": "natural_language"},
+     "bound": {"type": "integer", "minimum": 0,
+               "maximum": _MAX_BOUND, "default": 10}},
+    ("statement",))
+
+_SCHEMA_LIST_THEOREMS = _schema(
+    {"limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+     "offset": {"type": "integer", "minimum": 0, "default": 0}})
+
+_SCHEMA_SEARCH_PROBLEMS = _schema(
+    {"query": _QUERY,
+     "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
+     "offset": {"type": "integer", "minimum": 0, "default": 0}})
+
+
+# ---------------------------------------------------------------------------
+# Embedded static snapshot (web/data.json), read-only.
+# ---------------------------------------------------------------------------
+
+_SNAPSHOT_CACHE: dict | None = None
+
+
+def _load_snapshot() -> dict:
+    """Read the embedded data.json snapshot written next to this file.
+
+    The loaders (web/demo.js, web/smoke.mjs) write the repo's static
+    web/data.json into the Pyodide filesystem next to readonly_tools.py.
+    The snapshot holds file -> declaration counts only — never theorem
+    records — and is metadata, not a kernel verdict.
+    """
+    global _SNAPSHOT_CACHE
+    if _SNAPSHOT_CACHE is not None:
+        return _SNAPSHOT_CACHE
+    path = Path(__file__).parent / "data.json"
+    try:
+        data = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError) as e:
+        raise ValueError(
+            "snapshot unavailable: could not read data.json next to "
+            f"readonly_tools.py ({e}); the demo loaders must embed it") from e
+    if not isinstance(data, dict) or not isinstance(
+            data.get("theorems_by_file"), dict):
+        raise ValueError(
+            "snapshot unavailable: data.json has no 'theorems_by_file' object")
+    _SNAPSHOT_CACHE = data
+    return data
+
+
+def _snapshot_modules(data: dict) -> list[dict]:
+    by_file = data["theorems_by_file"]
+    return [{"module": str(k), "declarations": int(v)}
+            for k, v in sorted(by_file.items())]
+
+
+def _page(items: list, args: dict) -> tuple[list, int, int]:
+    """Paginate like the local registry (_clamp_page: default 50, max 200)."""
+    limit = int(args.get("limit", 50))
+    offset = int(args.get("offset", 0))
+    return items[offset:offset + limit], limit, offset
+
+
+_SNAPSHOT_NOTE = (
+    "Static snapshot of web/data.json (file -> declaration counts), NOT the "
+    "theorem database: no theorem records (title/statement/hash/status) are "
+    "embedded in the browser, so this response schema differs from the local "
+    "DB-backed tool of the same name. Snapshot metadata only; never a proof.")
+
+
+# ---------------------------------------------------------------------------
+# Tool implementations
+# ---------------------------------------------------------------------------
 
 def _parse(args: dict):
     statement = args["statement"]
     if args.get("format") == "lean":
         return parse_lean(statement)
     return parse_natural_language(statement)
+
+
+def _tool_proposition_hash(name: str, args: dict) -> dict:
+    ast = _parse(args)
+    return {
+        "tool": name,
+        "canonical": canonical_string(ast),
+        "proposition_hash": proposition_hash(ast),
+        "formally_verified": False,
+        "note": "syntactic id only - NOT a proof, no Lean kernel",
+    }
+
+
+def _tool_check_fidelity(name: str, args: dict) -> dict:
+    ast = _parse(args)
+    lean_text = to_lean(ast)
+    rep = check_fidelity(ast, lean_text)
+    return {
+        "tool": name,
+        "lean_statement": lean_text,
+        "proposition_hash": proposition_hash(ast),
+        "fidelity_ok": rep.ok,
+        "differences": rep.differences,
+        "formally_verified": False,
+        "note": "fidelity = syntactic equality only - NOT a proof, no kernel",
+    }
+
+
+def _tool_search_counterexample(name: str, args: dict) -> dict:
+    ast = _parse(args)
+    bound = max(0, min(_MAX_BOUND, int(args.get("bound", 20))))
+    res = search_counterexample(ast, bound=bound)
+    return {
+        "tool": name,
+        "status": res.status,
+        "bound": res.bound,
+        "counterexample": res.counterexample,
+        "checked": res.checked,
+        "formally_verified": False,
+        "note": "bounded search only - none_within_bound is NOT a proof",
+    }
+
+
+def _tool_audit_lean_source(name: str, args: dict) -> dict:
+    rep = audit_lean_source(args["source"])
+    return {
+        "tool": name,
+        "ok": rep.ok,
+        "summary": rep.summary(),
+        "findings": [
+            {"kind": f.kind, "line": f.line, "severity": f.severity}
+            for f in rep.findings
+        ],
+        "formally_verified": False,
+        "note": "text audit only - kernel + axiom audit required for any verified claim",
+    }
+
+
+# --- Compatibility aliases of local registry tools (Q-V17-53) --------------
+# Responses carry every field of the local response with identical semantics
+# plus the browser honesty fields "tool" and "formally_verified": False.
+
+def _alias_verify_statement(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_VERIFY_STATEMENT)
+    ast = _parse(args)
+    lean_text = to_lean(ast)
+    fid = check_fidelity(ast, lean_text)
+    return {
+        "tool": name,
+        "parsed": True,
+        "lean_statement": lean_text,
+        "proposition_hash": proposition_hash(ast),
+        "fidelity_ok": fid.ok,
+        "formally_verified": False,
+        "note": "Parse/fidelity check only; not a proof, not kernel-checked.",
+    }
+
+
+def _alias_audit_lean(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_AUDIT_LEAN)
+    rep = audit_lean_source(args["source"])
+    return {
+        "tool": name,
+        "ok": rep.ok,
+        "summary": rep.summary(),
+        "trust_boundary": trust_boundary_report([rep]),
+        "formally_verified": False,
+        "note": "text audit only - kernel + axiom audit required for any verified claim",
+    }
+
+
+def _alias_counterexample_search(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_COUNTEREXAMPLE_SEARCH)
+    ast = _parse(args)
+    bound = int(args.get("bound", 10))  # local default 10, schema caps 0..200
+    res = search_counterexample(ast, bound=bound)
+    return {**asdict(res),
+            "tool": name,
+            "note": "Bounded search only; none_within_bound is NOT a proof.",
+            "formally_verified": False}
+
+
+# --- Static-snapshot tools (Q-V17-53) --------------------------------------
+# Honest schema difference: the snapshot has module counts, not theorem
+# records, so these do NOT match the local DB-backed response schemas.
+
+def _snapshot_list(name: str, args: dict, query: str | None) -> dict:
+    if query is not None:
+        validate_arguments(args, _SCHEMA_SEARCH_PROBLEMS)
+    else:
+        validate_arguments(args, _SCHEMA_LIST_THEOREMS)
+    data = _load_snapshot()
+    modules = _snapshot_modules(data)
+    if query:
+        q = query.lower()
+        modules = [m for m in modules if q in m["module"].lower()]
+    page, limit, offset = _page(modules, args)
+    out = {
+        "tool": name,
+        "snapshot": True,
+        "source": "web/data.json",
+        "theorems_total": int(data.get("theorems_total", 0)),
+        "module_count": len(modules),
+        "modules": page,
+        "limit": limit,
+        "offset": offset,
+        "formally_verified": False,
+        "note": _SNAPSHOT_NOTE,
+    }
+    if query is not None:
+        out["query"] = query
+        out["note"] = (
+            "Static snapshot of web/data.json; query matches file NAMES "
+            "(case-insensitive), NOT theorem titles in the database. " +
+            _SNAPSHOT_NOTE)
+    return out
+
+
+def _tool_list_theorems(name: str, args: dict) -> dict:
+    return _snapshot_list(name, args, query=None)
+
+
+def _tool_search_problems(name: str, args: dict) -> dict:
+    return _snapshot_list(name, args, query=args.get("query", ""))
+
+
+# --- Dispatcher -------------------------------------------------------------
+
+_HANDLERS = {
+    "proposition_hash": _tool_proposition_hash,
+    "check_fidelity": _tool_check_fidelity,
+    "search_counterexample": _tool_search_counterexample,
+    "audit_lean_source": _tool_audit_lean_source,
+    # Compatibility aliases of local registry tools (schema-superset match,
+    # see module docstring — not identical APIs).
+    "verify_statement": _alias_verify_statement,
+    "audit_lean": _alias_audit_lean,
+    "counterexample_search": _alias_counterexample_search,
+    # Static-snapshot tools over the embedded web/data.json (schema differs
+    # from the local DB-backed tools; labelled as snapshot in the response).
+    "list_theorems": _tool_list_theorems,
+    "search_problems": _tool_search_problems,
+}
 
 
 def run_readonly_tool(name: str, args_json: str) -> dict:
@@ -39,52 +333,7 @@ def run_readonly_tool(name: str, args_json: str) -> dict:
     args = json.loads(args_json)
     if not isinstance(args, dict):
         raise ValueError("arguments must be a JSON object")
-    if name == "proposition_hash":
-        ast = _parse(args)
-        return {
-            "tool": name,
-            "canonical": canonical_string(ast),
-            "proposition_hash": proposition_hash(ast),
-            "formally_verified": False,
-            "note": "syntactic id only - NOT a proof, no Lean kernel",
-        }
-    if name == "check_fidelity":
-        ast = _parse(args)
-        lean_text = to_lean(ast)
-        rep = check_fidelity(ast, lean_text)
-        return {
-            "tool": name,
-            "lean_statement": lean_text,
-            "proposition_hash": proposition_hash(ast),
-            "fidelity_ok": rep.ok,
-            "differences": rep.differences,
-            "formally_verified": False,
-            "note": "fidelity = syntactic equality only - NOT a proof, no kernel",
-        }
-    if name == "search_counterexample":
-        ast = _parse(args)
-        bound = max(0, min(_MAX_BOUND, int(args.get("bound", 20))))
-        res = search_counterexample(ast, bound=bound)
-        return {
-            "tool": name,
-            "status": res.status,
-            "bound": res.bound,
-            "counterexample": res.counterexample,
-            "checked": res.checked,
-            "formally_verified": False,
-            "note": "bounded search only - none_within_bound is NOT a proof",
-        }
-    if name == "audit_lean_source":
-        rep = audit_lean_source(args["source"])
-        return {
-            "tool": name,
-            "ok": rep.ok,
-            "summary": rep.summary(),
-            "findings": [
-                {"kind": f.kind, "line": f.line, "severity": f.severity}
-                for f in rep.findings
-            ],
-            "formally_verified": False,
-            "note": "text audit only - kernel + axiom audit required for any verified claim",
-        }
-    raise ValueError("unknown read-only tool: " + name)
+    handler = _HANDLERS.get(name)
+    if handler is None:
+        raise ValueError("unknown read-only tool: " + name)
+    return handler(name, args)

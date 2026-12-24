@@ -34,7 +34,7 @@ twin primes (1019,1021), (1031,1033), (1049,1051), (1061,1063), (1091,1093). All
 ## P20 Goldbach 902..1000 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended1000`: 50 even numbers 902..1000 verified; 1000=3+997.
-All axiom-free. Note: no twin primes in 900..1000. Full conjectures OPEN.
+All axiom-free. No Lean twin-prime interval theorem is claimed for 900..1000; Python-only recomputation found no pairs. Full conjectures OPEN.
 
 ## P19 Cauchy-Schwarz for 5 terms (kernel-checked, 2026-12-23)
 
@@ -49,7 +49,7 @@ twin primes (809,811), (821,823), (827,829), (857,859), (881,883). All axiom-fre
 ## P17 Goldbach 702..800 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended800`: 50 even numbers 702..800 verified; 800=3+797.
-All axiom-free. Note: no twin primes in 700..800. Full conjectures OPEN.
+All axiom-free. No Lean twin-prime interval theorem is claimed for 700..800; Python-only recomputation found no pairs. Full conjectures OPEN.
 
 ## P16 Sum of Squares inequality (kernel-checked, 2026-12-23)
 
@@ -66,10 +66,10 @@ Lagrange identity proof. Axioms: [propext, Classical.choice, Quot.sound].
 `HCSMath.GoldbachExtended700`: 50 even numbers 602..700 verified; 700=17+683;
 twin primes (617,619), (641,643), (659,661). All axiom-free. Full conjectures OPEN.
 
-## P13 Goldbach 502..600 + Twin Primes 500..600 (kernel-checked, 2026-12-23)
+## P13 Goldbach 502..600 + non-exhaustive Twin Prime witnesses 500..600 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended600`: 50 even numbers 502..600 verified; 600=7+593;
-twin primes (521,523), (569,571). All axiom-free. Full conjectures OPEN.
+non-exhaustive Lean twin-prime witnesses (521,523), (569,571). The interval is not classified by this theorem; (599,601) is also a twin-prime pair. All axiom-free. Full conjectures OPEN.
 
 ## P12 Goldbach finite verification 402..500 + twin primes 400..500 (kernel-checked, 2026-12-23)
 

@@ -109,6 +109,15 @@ const TOOL_ARG_TEMPLATES = {
   check_fidelity: { statement: "for all natural n, n + 0 = n", format: "natural_language" },
   search_counterexample: { statement: "for all natural n, n + 1 = n", bound: 20 },
   audit_lean_source: { source: "theorem t : True := by sorry" },
+  // Compatibility aliases of the local registry tools (response = local
+  // fields + browser honesty fields; see readonly_tools.py docstring).
+  verify_statement: { statement: "for all natural n, n + 0 = n", format: "natural_language" },
+  audit_lean: { source: "theorem t : True := by sorry" },
+  counterexample_search: { statement: "for all natural n, n + 1 = n", bound: 10 },
+  // Static-snapshot tools over the embedded web/data.json — NOT the theorem
+  // database; response schemas differ from the local DB-backed tools.
+  list_theorems: { limit: 50, offset: 0 },
+  search_problems: { query: "goldbach", limit: 50, offset: 0 },
 };
 
 async function initEngine() {
@@ -125,6 +134,14 @@ async function initEngine() {
     // Single source of truth for the read-only tools: same file as smoke.mjs.
     const tools = await (await fetch("readonly_tools.py")).text();
     pyodide.FS.writeFile("/pkg/readonly_tools.py", tools);
+    // Embed the static snapshot for the snapshot tools (list_theorems,
+    // search_problems). Fail-soft on purpose: if data.json cannot be fetched
+    // the corpus explorer already shows an error and the snapshot tools
+    // report "snapshot unavailable" honestly instead of killing the engine.
+    try {
+      const dataText = await (await fetch("data.json")).text();
+      pyodide.FS.writeFile("/pkg/data.json", dataText);
+    } catch { /* snapshot tools fail closed with an honest error */ }
     await pyodide.runPythonAsync(
       "import sys; sys.path.insert(0, '/pkg'); import readonly_tools");
     $("engine-status").className = "badge b-ok";
