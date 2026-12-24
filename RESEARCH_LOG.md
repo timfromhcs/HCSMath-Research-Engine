@@ -1,16 +1,19 @@
 # RESEARCH_LOG.md
 
-## 2026-12-24 — v2.1.1 release preparation
+## 2026-12-24 — v2.1.1 GitHub release published
 
-- Prepared version 2.1.1 metadata, generated data synchronization, the v2.1.1
-  slice contract, and the release receipt. Local gates are green: 740 passed,
-  4 skipped, 207 subtests; Ruff, self-audit, freshness/README/change checks,
-  web DOM checks, and local wheel/sdist/SBOM/checksum/twine verification passed.
-- No tag, GitHub release, PyPI upload, credential sharing, or other external
-  publication was performed by the preparation edits. Exact-SHA CI and Auto
-  Release remain pending; PyPI trusted-publisher setup and explicit human
-  dispatch remain required. See `research/contracts/v2.1.1.md`,
-  `research/V2_1_1_RELEASE_PREPARATION.md`, and `docs/PYPI_RELEASE.md`.
+- Release commit `8cb44e20abd55a2ca33f7419ee3142f2b5e95045` passed CI
+  `51676340495`, Packaging `51676340460`, and Auto Release `51676851688`.
+  The v2.1.1 GitHub release contains all 8 expected assets; `verify_release.py`
+  verified checksums and attestations with zero failures, and the online release
+  gate is OK.
+- Local preparation gates were green: 740 passed, 4 skipped, 207 subtests;
+  Ruff, self-audit, freshness/README/change checks, web DOM checks, and local
+  wheel/sdist/SBOM/checksum/twine verification passed.
+- PyPI remains unpublished (HTTP 404 on recheck). The manual Trusted Publishing
+  workflow is prepared, but human publisher/environment setup and explicit
+  dispatch are still required. See `research/V2_1_1_RELEASE_PREPARATION.md` and
+  `docs/PYPI_RELEASE.md`.
 
 ## 2026-12-24 — v2.1.0 GitHub release published
 

@@ -1,16 +1,18 @@
 # STATUS.md
 
-## 2026-12-24 — v2.1.1 release preparation: IN PROGRESS
+## 2026-12-24 — v2.1.1 GitHub release published; PyPI pending
 
-- `VERSION` and `pyproject.toml` are synchronized at `2.1.1`; generated
-  `web/data.json` reports 523 declarations and 744 test methods. Slice contract:
-  `research/contracts/v2.1.1.md`; receipt:
-  `research/V2_1_1_RELEASE_PREPARATION.md`.
-- Local verification: **740 passed, 4 skipped, 207 subtests**; Ruff, self-audit,
-  freshness/README/change checks, web DOM checks, local wheel/sdist build,
-  normalization, SBOM, strict checksums, and `twine check` are green.
-- Exact-SHA CI, Packaging, Auto Release, tag creation, asset verification, and
-  publication are still pending. No v2.1.1 tag or GitHub release is claimed yet.
+- Release commit `8cb44e20abd55a2ca33f7419ee3142f2b5e95045`: CI
+  `51676340495` and Packaging `51676340460` succeeded; Auto Release
+  `51676851688` succeeded. [v2.1.1](https://github.com/timfromhcs/HCSMath-Research-Engine/releases/tag/v2.1.1)
+  is published with all 8 expected assets at `2026-12-24T22:19:20Z`.
+  `verify_release.py` verified both checksum manifests and all binary/
+  distribution attestations with no failures; the online release gate is OK.
+- Preparation evidence: `research/V2_1_1_RELEASE_PREPARATION.md`; contract:
+  `research/contracts/v2.1.1.md`. Local verification before release:
+  **740 passed, 4 skipped, 207 subtests**; Ruff, self-audit, freshness/README/
+  change checks, web DOM checks, and local wheel/sdist/SBOM/checksum/twine
+  verification were green.
 - PyPI remains unpublished (HTTP 404 on 2026-12-24). Human trusted-publisher /
   `pypi` environment configuration and explicit manual dispatch remain required;
   see `docs/PYPI_RELEASE.md`.

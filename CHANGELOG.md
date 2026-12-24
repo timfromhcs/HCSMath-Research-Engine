@@ -12,11 +12,12 @@ green; no release spam per commit.
 
 ## v2.1.1 - 2026-12-24
 
-- Prepared the v2.1.1 patch release from the post-v2.1.0 fixes: deterministic
+- Published the v2.1.1 patch release from the post-v2.1.0 fixes: deterministic
   Windows packaging, Q-V17-8 lifecycle/recovery hardening, Q-V17-9 cache
-  disposition, and documentation-only audit follow-ups. GitHub release remains
-  gated on exact-SHA CI and complete asset verification; PyPI upload remains
-  pending human Trusted Publisher configuration and explicit dispatch.
+  disposition, and documentation-only audit follow-ups. The GitHub release
+  contains wheel, sdist, EXE, installer, checksums, SBOMs, and verified
+  attestations. PyPI upload remains pending human Trusted Publisher
+  configuration and explicit dispatch.
 
 - Q-V17-8 compatibility characterization: human direction recorded to retain
   raw `conn` and current commit semantics with explicit tests. Added coverage

@@ -5,10 +5,10 @@ PyPI project `hcsmath` returned HTTP 404 when checked on 2026-12-24 UTC. No
 PyPI token, `.pypirc`, or GitHub Actions PyPI secret is configured in the
 inspected environment.
 
-The v2.1.0 GitHub release is already published, but no PyPI release exists for
-either v2.1.0 or the v2.1.1 release-preparation line. This document now targets
-the v2.1.1 patch release so that a future manual dispatch builds the version
-named by `VERSION` on `main`.
+The v2.1.0 and v2.1.1 GitHub releases are already published, but no PyPI
+release exists for either version. This document targets the v2.1.1 patch
+release so that a future manual dispatch builds the version named by `VERSION`
+on `main`.
 
 ## Safety model
 
