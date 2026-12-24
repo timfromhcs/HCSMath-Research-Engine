@@ -167,7 +167,7 @@ class TestHcsmathAppPortFallback(unittest.TestCase):
         src = (ROOT / "packaging/hcsmath_app.py").read_text(encoding="utf-8")
         # The _start function must catch OSError and fall back to port 0
         self.assertIn("except OSError", src)
-        self.assertIn('("127.0.0.1", 0)', src)
+        self.assertIn("_OwnedTheoremServer(0, db)", src)
         self.assertIn("falling back to an OS-assigned port", src)
         self.assertIn("listening on http://127.0.0.1:", src)
 
@@ -202,9 +202,11 @@ class TestHcsmathAppPortFallback(unittest.TestCase):
             # The actual port should be different from the occupied one
             self.assertNotEqual(actual_port, occupied_port)
             self.assertGreater(actual_port, 0)
+            self.assertFalse(server.theorem_db._closed)
             server.shutdown()
             server.server_close()
             thread.join(timeout=5)
+            self.assertTrue(server.theorem_db._closed)
         finally:
             sock.close()
             sys.path.remove(str(ROOT / "packaging"))

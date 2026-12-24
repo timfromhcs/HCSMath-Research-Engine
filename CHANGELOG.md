@@ -10,6 +10,10 @@ green; no release spam per commit.
 
 ## Unreleased - 2026-12-24
 
+- Q-V17-8: independent SQLite/GUI shutdown audit completed with notes; fixed
+  the medium GUI DB lifecycle issue (F-1) and added fallback cleanup assertions.
+  Lower-severity findings, V16-A12, PGP signature and human review remain open.
+
 - Reconciled freeze generator/observatory freshness: `self_audit.ACTIVE_FREEZE`
   is now shared, Observatory displays the active v35 inventory (523 entries),
   and future freeze inventories derive version/date from their filenames.

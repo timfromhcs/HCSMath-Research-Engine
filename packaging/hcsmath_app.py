@@ -29,25 +29,58 @@ if not getattr(sys, "frozen", False):
         sys.path.insert(0, str(_src))
 
 from hcsmath.api import make_handler  # noqa: E402
+from hcsmath.db import TheoremDB  # noqa: E402
+
+
+class _OwnedTheoremServer(ThreadingHTTPServer):
+    """HTTP server that owns and closes its TheoremDB on every close path."""
+
+    def __init__(self, port: int, db: TheoremDB):
+        self.theorem_db = db
+        # TCPServer.__init__ calls server_close() when binding fails. Do not
+        # close a DB that the fallback will reuse; construction errors are
+        # handled by _start instead.
+        self._close_db_on_server_close = False
+        super().__init__(("127.0.0.1", port), make_handler(db))
+        self._close_db_on_server_close = True
+
+    def server_close(self) -> None:
+        try:
+            super().server_close()
+        finally:
+            if self._close_db_on_server_close:
+                self.theorem_db.close()
 
 
 def _start(port: int) -> tuple[ThreadingHTTPServer, threading.Thread]:
     # Q-V17-32: graceful port fallback — if the requested port is in use,
     # fall back to port 0 (OS-assigned) and report the actual port.
+    # V16-A06: keep one explicitly owned DB across fallback attempts. The
+    # server class closes it on server_close; construction failures close it
+    # here instead of relying on garbage collection.
+    db = TheoremDB()
+    server: _OwnedTheoremServer | None = None
     try:
-        server = ThreadingHTTPServer(("127.0.0.1", port), make_handler())
-    except OSError as exc:
-        if port == 0:
-            raise  # port 0 should never fail; surface the real error
-        import sys as _sys
-        print(f"hcsmath: port {port} in use ({exc}); "
-              f"falling back to an OS-assigned port", file=_sys.stderr)
-        server = ThreadingHTTPServer(("127.0.0.1", 0), make_handler())
-        actual_port = server.server_address[1]
-        print(f"hcsmath: listening on http://127.0.0.1:{actual_port}",
-              file=_sys.stderr)
-    t = threading.Thread(target=server.serve_forever, daemon=True)
-    t.start()
+        try:
+            server = _OwnedTheoremServer(port, db)
+        except OSError as exc:
+            if port == 0:
+                raise  # port 0 should never fail; surface the real error
+            import sys as _sys
+            print(f"hcsmath: port {port} in use ({exc}); "
+                  f"falling back to an OS-assigned port", file=_sys.stderr)
+            server = _OwnedTheoremServer(0, db)
+            actual_port = server.server_address[1]
+            print(f"hcsmath: listening on http://127.0.0.1:{actual_port}",
+                  file=_sys.stderr)
+        t = threading.Thread(target=server.serve_forever, daemon=True)
+        t.start()
+    except Exception:
+        if server is not None:
+            server.server_close()
+        else:
+            db.close()
+        raise
     return server, t
 
 

@@ -1,5 +1,14 @@
 # STATUS.md
 
+## 2026-12-24 — Q-V17-8 SQLite/GUI lifecycle audit and F-1 fix: IN PROGRESS
+
+- Independent static audit `research/Q-V17-08_audit.md`: PASS WITH NOTES.
+  Fixed F-1 by giving the GUI server explicit DB ownership, safe fallback
+  reuse, and cleanup on construction/thread failures; independent re-check PASS.
+- F-2..F-5, failure-path coverage, V16-A12, SHWTY PGP signature and human
+  review remain pending. Q-V17-8 is not complete. Local verification:
+  717 passed, 4 skipped, 181 subtests; repository gates green.
+
 ## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE
 
 - Centralized the active inventory as `self_audit.ACTIVE_FREEZE` (v35) and

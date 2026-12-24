@@ -1,5 +1,13 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-8 SQLite/GUI lifecycle audit
+
+- Independent static audit found one medium GUI DB-lifecycle gap (F-1), fixed
+  with explicit server-owned DB cleanup and safe port-fallback reuse. Independent
+  static re-check PASS. Lower-severity F-2..F-5 and coverage gaps remain open;
+  V16-A12, PGP signature and human review are pending. Receipt:
+  `research/Q-V17-08_audit.md`.
+
 ## 2026-12-24 — Freeze generator/observatory reconciliation
 
 - Centralized `self_audit.ACTIVE_FREEZE` and updated Observatory to use the
