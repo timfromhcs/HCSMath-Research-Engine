@@ -73,8 +73,50 @@ SHA; its report remains an **UNSIGNED DRAFT**.
 
 ## Remaining acceptance work
 
-- F-2 through F-5 and the residual shutdown race remain open follow-up items.
+- F-2 and the residual shutdown race remain open follow-up items. F-3/F-4/F-5
+  were addressed in the independently re-reviewed follow-up below.
 - Constructor-failure and thread-start-failure cleanup branches and double
   `server_close()` lack direct regression coverage; they were checked statically.
 - V16-A12 independent recheck, SHWTY PGP signature, and human review remain
   pending. **Q-V17-8 is not complete.**
+
+## Follow-up 2026-12-24 — F-3/F-4/F-5
+
+### Implemented and tested
+
+- **F-3:** `export_jsonl` is synchronized with database writers. `import_jsonl`
+  parses the complete input before SQL and uses explicit `BEGIN`, rollback on
+  `BaseException`, and commit on success. The regression tests cover a late
+  guard failure, malformed JSON, and autocommit mode; no partial import remains.
+- **F-4:** the handler defaults to HTTP/1.1 and `parse_request()` starts the
+  per-request timer after the request line has been read. Idle time between
+  keep-alive requests is excluded; a regression test verifies both a fresh
+  successful request and an actual slow-handler 503 response.
+- **F-5:** each `make_handler()` class owns its semaphore instead of sharing a
+  module-global semaphore. A regression test checks handler independence.
+- The `web/py` mirrors, README test count (725 methods), `web/data.json`, SVG
+  graphics, and Observatory were regenerated with the repository scripts.
+
+### Independent review and verification
+
+Two independent read-only static reviews returned **PASS WITH NOTES**, including
+a final delta re-review after the transaction/test hygiene fixes. They are
+**UNSIGNED DRAFTS**, not SHWTY attestations. Coordinator verification:
+**721 passed, 4 skipped, 181 subtests passed**; Ruff, `self_audit`, README
+freshness, change checks, web DOM, and Pyodide smoke checks are green.
+
+### Remaining limitations and acceptance work
+
+- F-2 use-after-close error mapping and the daemon-thread/DB shutdown race remain
+  open. Constructor-failure, thread-start-failure, and double-`server_close()`
+  failure-path coverage is still incomplete.
+- The deadline remains a send-time check for successful (200) responses only;
+  it does not interrupt handler execution. `_send_html`, non-200 responses, and
+  request-line reading retain their documented bypass/timeout behavior.
+- Semaphore exhaustion still drops rejected connections without an HTTP response;
+  the capabilities label bounds connections rather than individual keep-alive
+  requests. An already-open SQLite transaction can make a later `BEGIN` fail;
+  this call does not insert partial rows, but transaction recovery remains a
+  follow-up. `make_handler()` without an explicit DB still has an unowned DB.
+- V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
+  human review remain pending. **Q-V17-8 is not complete.**

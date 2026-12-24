@@ -1,7 +1,8 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
-from hcsmath.ast_nodes import proposition_hash
+from hcsmath.ast_nodes import proposition_hash, to_dict
 from hcsmath.db import Status, TheoremDB
 from hcsmath.translator import parse_natural_language
 
@@ -47,11 +48,51 @@ class TestDB(unittest.TestCase):
         with tempfile.TemporaryDirectory() as d:
             p = Path(d) / "x.jsonl"
             self.assertEqual(self.db.export_jsonl(p), 1)
-            other = TheoremDB()
-            self.assertEqual(other.import_jsonl(p), 1)
-            self.assertEqual(other.list()[0].proposition_hash,
-                             proposition_hash(self.ast))
-            other.close()
+            with TheoremDB() as other:
+                self.assertEqual(other.import_jsonl(p), 1)
+                self.assertEqual(other.list()[0].proposition_hash,
+                                 proposition_hash(self.ast))
+
+    def _record(self, **overrides):
+        record = {
+            "title": "t",
+            "statement": to_dict(self.ast),
+            "proposition_hash": proposition_hash(self.ast),
+            "status": Status.CONJECTURE.value,
+            "lean_kernel_checked": False,
+        }
+        record.update(overrides)
+        return record
+
+    def test_import_jsonl_rolls_back_all_rows_on_late_guard_error(self):
+        # Explicit BEGIN must also work when the connection uses autocommit.
+        self.db.conn.isolation_level = None
+        good = self._record()
+        bad = self._record(
+            title="bad",
+            status=Status.FORMALLY_VERIFIED.value,
+            lean_kernel_checked=True,
+            proposition_hash="0" * 64,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "atomic.jsonl"
+            path.write_text(
+                "\n".join(json.dumps(record) for record in (good, bad)) + "\n",
+                encoding="utf-8",
+            )
+            with self.assertRaises(ValueError):
+                self.db.import_jsonl(path)
+            self.assertEqual(self.db.list(), [])
+
+    def test_import_jsonl_does_not_partially_import_before_parse_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            path = Path(d) / "malformed.jsonl"
+            path.write_text(json.dumps(self._record()) + "\n{not-json\n",
+                            encoding="utf-8")
+            with self.assertRaises(json.JSONDecodeError):
+                self.db.import_jsonl(path)
+            self.assertEqual(self.db.list(), [])
+
 
 if __name__ == "__main__":
     unittest.main()

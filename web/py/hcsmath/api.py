@@ -28,11 +28,13 @@ from .registry import (  # noqa: F401
     _clamp_page, _reject_json_constant, _finite_json_float,
 )
 
-# Q-V17-30 / G20: bounded concurrency and total request deadline for the
-# local HTTP server. A slow client must not block all other clients forever.
+# Q-V17-30 / G20: bounded connection concurrency and per-request deadline
+# checks for the local HTTP server. A deadline is checked before a successful
+# response; it does not interrupt handler execution.
 MAX_CONCURRENT_REQUESTS = 8
 REQUEST_DEADLINE_SECONDS = 30.0
-_request_slots = threading.Semaphore(MAX_CONCURRENT_REQUESTS)
+# Each handler class owns its semaphore so separate server instances do not
+# share the same concurrency capacity.
 
 
 def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
@@ -42,13 +44,18 @@ def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
     unaffected (read-only, same-origin Host check still applies)."""
     db = db or TheoremDB()
     class Handler(BaseHTTPRequestHandler):
+        # Keep-alive makes the per-request deadline reset in parse_request()
+        # effective for the default server as well as for explicit test servers.
+        protocol_version = "HTTP/1.1"
+        _request_slots = threading.Semaphore(MAX_CONCURRENT_REQUESTS)
+
         def setup(self):
             super().setup()
             self.connection.settimeout(10)
-            # Q-V17-30: bound concurrent connections + total request deadline.
+            # Q-V17-30: bound concurrent connections + per-request deadline.
             # Non-blocking acquire: reject excess connections immediately
             # instead of deadlocking a single-threaded server.
-            self._slot_acquired = _request_slots.acquire(blocking=False)
+            self._slot_acquired = self._request_slots.acquire(blocking=False)
             self._request_start = time.monotonic()
             if not self._slot_acquired:
                 raise ConnectionError("too many concurrent connections")
@@ -58,7 +65,7 @@ def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
                 super().finish()
             finally:
                 if getattr(self, "_slot_acquired", False):
-                    _request_slots.release()
+                    self._request_slots.release()
 
         def _deadline_exceeded(self) -> bool:
             return (time.monotonic() - self._request_start
@@ -135,6 +142,11 @@ def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
                          or authority[1] == self.server.server_port))
 
         def parse_request(self):
+            # handle_one_request() has already read the request line.  Start
+            # timing here so idle time between keep-alive requests is excluded;
+            # header/body/handler timing is measured before the send-time check
+            # (Q-V17-8/F-4).
+            self._request_start = time.monotonic()
             if not super().parse_request():
                 return False
             hosts = self.headers.get_all("Host", [])
@@ -150,7 +162,7 @@ def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
             self.send_header("X-Frame-Options", "DENY")
 
         def _send(self, code: int, obj: dict):
-            # Q-V17-30: total request deadline — fail fast instead of hanging.
+            # Q-V17-30: check the per-request deadline before a successful response.
             if code == 200 and self._deadline_exceeded():
                 return self._send(503, {"error": "request deadline exceeded",
                                         "deadline_seconds": REQUEST_DEADLINE_SECONDS})

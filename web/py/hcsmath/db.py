@@ -99,10 +99,13 @@ class TheoremDB:
                 raise ValueError("formally_verified requires the exact proposition hash "
                                  f"{actual_hash}, got {supplied_hash!r}")
 
-    @_synchronized
-    def add(self, title: str, statement: Node, status: Status = Status.CONJECTURE,
-            lean_kernel_checked: bool = False,
-            proposition_hash_value: str | None = None) -> TheoremRecord:
+    def _insert(self, title: str, statement: Node, status: Status,
+                lean_kernel_checked: bool, proposition_hash_value: str | None) -> int:
+        """Validate and insert one row without committing the transaction.
+
+        The caller owns the transaction boundary.  Keeping this separate from
+        ``add`` lets JSONL import roll back all rows if any later row fails.
+        """
         status = Status(status)
         h = proposition_hash(statement)
         self._guard(status, lean_kernel_checked, proposition_hash_value, h)
@@ -112,8 +115,16 @@ class TheoremDB:
             " lean_kernel_checked, created_at, updated_at) VALUES (?,?,?,?,?,?,?)",
             (title, json.dumps(to_dict(statement), sort_keys=True), h, status.value,
              int(lean_kernel_checked), now, now))
+        return cur.lastrowid
+
+    @_synchronized
+    def add(self, title: str, statement: Node, status: Status = Status.CONJECTURE,
+            lean_kernel_checked: bool = False,
+            proposition_hash_value: str | None = None) -> TheoremRecord:
+        record_id = self._insert(title, statement, status, lean_kernel_checked,
+                                 proposition_hash_value)
         self.conn.commit()
-        return self.get(cur.lastrowid)
+        return self.get(record_id)
 
     def _row(self, row) -> TheoremRecord:
         return TheoremRecord(row["id"], row["title"],
@@ -166,21 +177,38 @@ class TheoremDB:
         if cur.rowcount == 0:
             raise KeyError(f"no theorem record {record_id}")
 
+    @_synchronized
     def export_jsonl(self, path: str | Path) -> int:
+        # Hold the same lock as writers so the exported snapshot cannot race
+        # a concurrent add/import/update/delete operation.
         records = self.list()
         Path(path).write_text(
             "".join(json.dumps(r.to_dict(), sort_keys=True) + "\n" for r in records),
             encoding="utf-8")
         return len(records)
 
+    @_synchronized
     def import_jsonl(self, path: str | Path) -> int:
-        count = 0
+        # Parse and validate the complete input before changing the database.
+        records = []
         for line in Path(path).read_text(encoding="utf-8").splitlines():
             if not line.strip():
                 continue
             d = json.loads(line)
-            self.add(d["title"], from_dict(d["statement"]), Status(d["status"]),
-                     bool(d.get("lean_kernel_checked", False)),
-                     d.get("proposition_hash"))
-            count += 1
-        return count
+            records.append((d["title"], from_dict(d["statement"]), Status(d["status"]),
+                            bool(d.get("lean_kernel_checked", False)),
+                            d.get("proposition_hash")))
+        # Use an explicit transaction so rollback does not depend on
+        # sqlite3's legacy isolation-level default (including autocommit mode).
+        self.conn.execute("BEGIN")
+        try:
+            for record in records:
+                self._insert(*record)
+        except BaseException:
+            # Roll back on interrupts as well as ordinary validation errors;
+            # never leave a partial import transaction open.
+            self.conn.rollback()
+            raise
+        else:
+            self.conn.commit()
+        return len(records)

@@ -28,14 +28,18 @@
   Local verification: 717 passed, 4 skipped, 181 subtests; Ruff, self-audit,
   freshness/change checks, web DOM, and Pyodide smoke checks are green.
 
-## 2026-12-24 — Q-V17-8 SQLite/GUI lifecycle audit and F-1 fix: IN PROGRESS
+## 2026-12-24 — Q-V17-8 F-3/F-4/F-5 follow-up: IN PROGRESS
 
-- Independent static audit `research/Q-V17-08_audit.md`: PASS WITH NOTES.
-  Fixed F-1 by giving the GUI server explicit DB ownership, safe fallback
-  reuse, and cleanup on construction/thread failures; independent re-check PASS.
-- F-2..F-5, failure-path coverage, V16-A12, SHWTY PGP signature and human
-  review remain pending. Q-V17-8 is not complete. Local verification:
-  717 passed, 4 skipped, 181 subtests; repository gates green.
+- Implemented atomic JSONL import with explicit rollback (including autocommit
+  and interrupts), synchronized export, per-request keep-alive deadline reset
+  with HTTP/1.1, and per-handler semaphore isolation. Independent static
+  re-reviews: PASS WITH NOTES; see `research/Q-V17-08_audit.md`.
+- F-2, the residual shutdown race, send-time-only/`_send_html`/non-200 and
+  request-line deadline limitations, rejected-connection handling, remaining
+  failure-path coverage, V16-A12, SHWTY PGP signature and human review remain
+  pending. Q-V17-8 is not complete.
+- Local verification: 721 passed, 4 skipped, 181 subtests (725 test methods);
+  Ruff, self-audit, freshness/change checks, web DOM and Pyodide smoke green.
 
 ## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE
 

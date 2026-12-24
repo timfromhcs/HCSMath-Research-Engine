@@ -10,7 +10,19 @@
   workflow is prepared, but human publisher/environment setup and explicit
   dispatch are still required. See `research/V2_1_0_RELEASE_PREPARATION.md`.
 
-## 2026-12-24 — v2.1.0 release and PyPI preparation
+## 2026-12-24 — Q-V17-8 F-3/F-4/F-5 follow-up
+
+- Implemented atomic JSONL import with explicit BEGIN/rollback/commit (including
+  autocommit and BaseException paths), synchronized export, per-request
+  keep-alive deadline reset with HTTP/1.1, and per-handler semaphore isolation.
+- Added regression tests for late guard/parse failures, autocommit rollback,
+  keep-alive reset plus actual 503 deadline firing, and semaphore independence.
+  Regenerated `web/py`, README counts, `web/data.json`, and Observatory.
+- Independent static re-reviews: PASS WITH NOTES. F-2, residual shutdown race,
+  send-time-only/`_send_html`/non-200/request-line deadline limitations,
+  rejected-connection handling, failure-path coverage, V16-A12, PGP signature,
+  and human review remain open. Local suite: 721 passed, 4 skipped, 181 subtests.
+
 ## 2026-12-24 — v2.1.0 release and PyPI preparation
 
 - Prepared version 2.1.0 metadata, the v2.1.0 slice contract, and a manual

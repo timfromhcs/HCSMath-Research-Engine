@@ -239,6 +239,54 @@ class TestHTTPTransport(unittest.TestCase):
         self.assertEqual(len(set(ids)), 40)
         self.assertEqual(len(self.db.list()), 40)
 
+    def test_handler_semaphores_are_independent(self):
+        # Q-V17-8/F-5: separate handler/server instances must not share a
+        # module-global concurrency budget.
+        first = make_handler(self.db)
+        second = make_handler(self.db)
+        self.assertIsNot(first._request_slots, second._request_slots)
+
+    def test_deadline_is_reset_for_each_keepalive_request(self):
+        # Q-V17-8/F-4: a second request on the same connection gets a fresh
+        # per-request deadline instead of inheriting connection setup time.
+        import time
+
+        handler = make_handler(self.db)
+        server = HTTPServer(("127.0.0.1", 0), handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        connection = None
+        try:
+            with patch("hcsmath.api.REQUEST_DEADLINE_SECONDS", 1.0):
+                connection = http.client.HTTPConnection(
+                    "127.0.0.1", server.server_address[1], timeout=5)
+                connection.request("GET", "/health")
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200)
+                response.read()
+                time.sleep(1.2)
+                connection.request("GET", "/health")
+                response = connection.getresponse()
+                self.assertEqual(response.status, 200)
+                response.read()
+
+                def slow_list():
+                    time.sleep(1.2)
+                    return []
+
+                # The deadline must also fire, not merely be reset.
+                with patch.object(self.db, "list", side_effect=slow_list):
+                    connection.request("GET", "/theorems")
+                    response = connection.getresponse()
+                    self.assertEqual(response.status, 503)
+                    response.read()
+        finally:
+            if connection is not None:
+                connection.close()
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+
     def test_capabilities_advertises_bounds(self):
         # Q-V17-29/Q-V17-30: capabilities must advertise all limit fields.
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
