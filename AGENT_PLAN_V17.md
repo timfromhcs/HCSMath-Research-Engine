@@ -512,7 +512,7 @@ proven three-category strategy from `AGENT_PLAN_V12.md` §5:
 |---|---|---|---|
 | **Q-V17-7** | Lead | Bump `VERSION` to `0.7.12`, sync `pyproject.toml`, `CHANGELOG.md`, `web/data.json`, README graphics; commit & gate for release once CI green. | Exact-SHA CI green, `verify_release.py v0.7.12` exit 0 | **done (`7338ba3`, CI `51338553044`, Auto Release `51339208848`)** |
 | **Q-V17-8** | SHWTY | Complete `V16-A06` (SQLite locking & GUI shutdown) static audit. | PGP-signed report in issue #1 | **in progress (2026-12-24):** independent static audit PASS WITH NOTES; F-1 GUI DB lifecycle fixed and independently re-checked PASS. F-2..F-5, failure-path coverage, V16-A12, PGP signature and human review remain pending; see `research/Q-V17-08_audit.md`. |
-| **Q-V17-9** | SHWTY | Complete `V16-A07` (CI cache keys/trust) static audit. | PGP-signed report in issue #1 |
+| **Q-V17-9** | SHWTY | Complete `V16-A07` (CI cache keys/trust) static audit. | PGP-signed report in issue #1 | **in progress (2026-12-24):** independent unsigned static draft PASS WITH NOTES; `ci.yml` invalidation traces sound, packaging cache-write restrictions/duplicated REPL pin/hard-coded pin assertions remain notes. Earlier issue #1 A07/A12 reports remain separate; SHWTY PGP signature, Lead V11 disposition, and human review pending; see `research/Q-V17-09_audit.md`. |
 | **Q-V17-10** | SHWTY | Complete `V16-A08` (release preflight & provenance) static audit. | PGP-signed report in issue #1 |
 | **Q-V17-11** | SHWTY | Complete `V16-A09` (tool explorer accessibility) static audit. | PGP-signed report in issue #1 |
 | **Q-V17-12** | SHWTY | Complete `V16-A10` (benchmark reproducibility) static audit. | PGP-signed report in issue #1 |

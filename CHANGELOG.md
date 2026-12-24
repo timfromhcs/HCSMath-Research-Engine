@@ -10,6 +10,12 @@ green; no release spam per commit.
 
 ## Unreleased - 2026-12-24
 
+- Q-V17-9: added an unsigned independent static draft for CI cache keys,
+  restore prefixes, and cache write permissions (`research/Q-V17-09_audit.md`).
+  Verdict: PASS WITH NOTES; packaging cache restrictions, duplicated REPL pin,
+  and hard-coded pin assertions remain open. SHWTY signature, Lead V11
+  disposition, and human review are pending; no workflow fix or release.
+
 - Q-V17-8: independent SQLite/GUI shutdown audit completed with notes; fixed
   the medium GUI DB lifecycle issue (F-1) and added fallback cleanup assertions.
   Lower-severity findings, V16-A12, PGP signature and human review remain open.

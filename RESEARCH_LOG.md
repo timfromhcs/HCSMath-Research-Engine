@@ -1,5 +1,15 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-9 CI cache keys/trust audit
+
+- Independent read-only static audit of the current revision: PASS WITH NOTES.
+  Toolchain and manifest changes miss the relevant `ci.yml` cache keys/prefixes;
+  source-only changes rely on mandatory post-restore Lake builds and audits.
+- Notes: `packaging.yml` composite cache write restrictions, duplicated REPL pin,
+  and hard-coded pin assertions. Draft: `research/Q-V17-09_audit.md`.
+  SHWTY PGP signature, Lead V11 disposition, and human review remain pending;
+  earlier issue #1 A07/A12 reports are not replaced and Q-V17-9 is not complete.
+
 ## 2026-12-24 — Q-V17-8 SQLite/GUI lifecycle audit
 
 - Independent static audit found one medium GUI DB-lifecycle gap (F-1), fixed

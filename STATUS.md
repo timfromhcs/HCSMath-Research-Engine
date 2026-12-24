@@ -1,5 +1,19 @@
 # STATUS.md
 
+## 2026-12-24 — Q-V17-9 CI cache audit draft: IN PROGRESS
+
+- Independent read-only static audit `research/Q-V17-09_audit.md`: PASS WITH NOTES.
+  The `ci.yml` toolchain/manifest/source cache-key and restore-prefix traces are
+  sound under the mandatory post-restore build and audit steps. Notes remain for
+  the unrestricted composite cache step in `packaging.yml`, the duplicated REPL
+  pin, and hard-coded toolchain/manifest assertions.
+- This is an unsigned coordinator-child draft, not a SHWTY attestation. Earlier
+  issue #1 V16-A07/A12 reports remain separate. SHWTY PGP signature, Lead V11
+  disposition, and human review are pending; Q-V17-9 is not complete. No workflow
+  fix, push, tag, release, or external publication was performed by the auditor.
+  Local verification: 717 passed, 4 skipped, 181 subtests; Ruff, self-audit,
+  freshness/change checks, web DOM, and Pyodide smoke checks are green.
+
 ## 2026-12-24 — Q-V17-8 SQLite/GUI lifecycle audit and F-1 fix: IN PROGRESS
 
 - Independent static audit `research/Q-V17-08_audit.md`: PASS WITH NOTES.
