@@ -52,14 +52,15 @@
 - Cleanup failures now engage `TransactionRecoveryError` and `_transaction_broken`;
   public operations stay blocked until explicit `recover_transaction()`. Success-
   path release failures trigger compensating rollback, including double-fault
-  regression coverage. Raw public `conn` callers must recover or close themselves.
+  regression coverage. Lifecycle exemptions use explicit markers instead of method
+  names. Raw public `conn` callers must recover or close themselves.
 - Failure-path regression coverage includes constructor failure, OSError on
   port 0 and fallback-retry failure, thread-start failure, and repeated
   `server_close()`, with real SQLite connection assertions.
 - Keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/non-200
   and request-line deadline limitations, rejected-connection handling, V16-A12,
   SHWTY PGP signature and human review remain pending. Q-V17-8 is not complete.
-  Local verification: 731 passed, 4 skipped, 197 subtests (735 test methods);
+  Local verification: 732 passed, 4 skipped, 197 subtests (736 test methods);
   Ruff, self-audit, freshness/change checks, web DOM and Pyodide smoke green.
 
 ## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE

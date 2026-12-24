@@ -100,14 +100,14 @@ SHA; its report remains an **UNSIGNED DRAFT**.
   failure, OSError on port 0 and fallback-retry failure, thread-start failure,
   and repeated `server_close()`. It tracks every DB and asserts both the closed
   flag and an actual `sqlite3.ProgrammingError` on the closed connection.
-- The `web/py` mirrors, README test count (735 methods), `web/data.json`, SVG
+- The `web/py` mirrors, README test count (736 methods), `web/data.json`, SVG
   graphics, and Observatory were regenerated with the repository scripts.
 
 ### Independent review and verification
 
 Independent read-only static reviews of F-3/F-4/F-5 returned **PASS WITH NOTES**;
 the final failure-path delta re-review returned **PASS**. All are **UNSIGNED
-DRAFTS**, not SHWTY attestations. Coordinator verification: **731 passed, 4
+DRAFTS**, not SHWTY attestations. Coordinator verification: **732 passed, 4
 skipped, 197 subtests passed**; Ruff, `self_audit`, README freshness, change
 checks, web DOM, and Pyodide smoke checks are green.
 
@@ -152,12 +152,12 @@ checks, web DOM, and Pyodide smoke checks are green.
   waits for actual close completion, and checks the final closed-connection
   error. The race test was repeated successfully before and after the final
   synchronization adjustment.
-- Regenerated `web/py` mirrors, README count (735 methods), `web/data.json`,
+- Regenerated `web/py` mirrors, README count (736 methods), `web/data.json`,
   SVG graphics, and Observatory with the repository scripts.
 
 ### Verification and independent review
 
-Coordinator verification after the final test adjustment: **731 passed, 4
+Coordinator verification after the final test adjustment: **732 passed, 4
 skipped, 197 subtests passed**; Ruff, `self_audit`, README freshness, change
 checks, web DOM, and Pyodide smoke checks are green. An independent read-only
 review of the working tree found **no High/Medium defects** and confirmed the
@@ -204,12 +204,12 @@ SHWTY attestation or a substitute for V16-A12.
   direct JSON-RPC dispatch, HTTP GET and POST, MCP stdio dispatch, and CLI error
   masking. The low-level public `conn` attribute remains an intentional escape
   hatch for compatibility and can still raise raw `sqlite3.ProgrammingError`.
-- Regenerated the `web/py` DB mirror, README count (735 methods), `web/data.json`,
+- Regenerated the `web/py` DB mirror, README count (736 methods), `web/data.json`,
   SVG graphics, and Observatory with the repository scripts.
 
 ### Verification and review
 
-Coordinator verification: **731 passed, 4 skipped, 197 subtests passed**; Ruff,
+Coordinator verification: **732 passed, 4 skipped, 197 subtests passed**; Ruff,
 `self_audit`, README freshness, change checks, web DOM, and Pyodide smoke checks
 are green. An independent read-only F-2 review confirmed the masked transport
 paths and found no lifecycle regression; it identified the post-close coverage
@@ -224,10 +224,10 @@ delta review returned **PASS with no blocking findings**. Both reviews are
 - Keep-alive/process-exit cleanup deferral and the other previously documented
   deadline, semaphore, and request-line limitations remain open; the
   open-transaction import recovery is addressed in the transaction follow-up.
-- Low refactoring note: the idempotent-close exemption currently keys on the
-  method name `close`; a future refactor should replace it with an explicit
-  marker. Savepoint cleanup failures now trigger explicit recovery; only a
-  BaseException raised during cleanup remains a low-probability masking note.
+- Maintainability note: `__enter__` duplicates the closed/broken guard instead
+  of sharing a helper with the decorator. The decorator now uses explicit
+  lifecycle markers rather than method names; only a BaseException raised during
+  cleanup remains a low-probability masking note.
 - V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
   human review remain pending. **Q-V17-8 is not complete.**
 
@@ -250,12 +250,12 @@ delta review returned **PASS with no blocking findings**. Both reviews are
 - Regression coverage exercises failure and success inside explicit outer
   transactions in both legacy and autocommit modes, verifies outer rollback
   behavior, and reopens a file database to prove normal commit persistence.
-- Regenerated the DB mirror, README count (735 methods), `web/data.json`, SVG
+- Regenerated the DB mirror, README count (736 methods), `web/data.json`, SVG
   graphics, and Observatory with the repository scripts.
 
 ### Verification and review
 
-Coordinator verification: **731 passed, 4 skipped, 197 subtests passed**; Ruff,
+Coordinator verification: **732 passed, 4 skipped, 197 subtests passed**; Ruff,
 `self_audit`, README freshness, change checks, web DOM, and Pyodide smoke checks
 are green. An independent read-only review found the savepoint design sound and
 no correctness defect. Its autocommit/outer-transaction test gaps were covered
@@ -282,6 +282,9 @@ by the expanded regression test. The review remains an **UNSIGNED DRAFT**.
   cleanup failure, public DB operations and context re-entry fail closed until
   `recover_transaction()` explicitly rolls back and clears the flag. This prevents
   a later public `add()`/`commit()` from persisting partial import rows.
+- Replaced method-name lifecycle exemptions with explicit `_hcsmath_close` and
+  `_hcsmath_lifecycle` markers. Tests cover marker propagation, close while broken,
+  idempotent close, and recovery rejection after close.
 - Success-path `RELEASE` failures now attempt a compensating `ROLLBACK TO`
   savepoint before reporting the error. If compensating rollback or a second
   release fails, the recovery gate is engaged instead of leaving a committable
@@ -292,8 +295,8 @@ by the expanded regression test. The review remains an **UNSIGNED DRAFT**.
   included.
 - Final independent read-only review confirmed both prior medium findings fixed
   and legacy/autocommit/nested behavior intact. It remains an **UNSIGNED DRAFT**.
-- Coordinator verification: **731 passed, 4 skipped, 197 subtests passed**;
-  **735 test methods**. Ruff, `self_audit`, README freshness, change checks, web
+- Coordinator verification: **732 passed, 4 skipped, 197 subtests passed**;
+  **736 test methods**. Ruff, `self_audit`, README freshness, change checks, web
   DOM, and Pyodide smoke checks are green.
 
 ### Residual boundary

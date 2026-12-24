@@ -28,15 +28,16 @@
 - Added fail-closed cleanup recovery: `TransactionRecoveryError` and
   `_transaction_broken` block public operations until explicit
   `recover_transaction()`; success-path release failures trigger compensating
-  rollback, with double-fault regression coverage. Raw public `conn` callers
-  must recover or close themselves.
+  rollback, with double-fault regression coverage. Lifecycle exemptions now use
+  explicit markers instead of method names. Raw public `conn` callers must
+  recover or close themselves.
 - Added regression tests for late guard/parse failures, autocommit rollback,
   legacy/autocommit outer-transaction import failure and success, outer rollback,
   file-reopen commit persistence, cleanup/double-fault injection, keep-alive reset
   plus actual 503 deadline firing, semaphore independence,
   constructor/OSError/thread-start/double-close paths, and a real HTTP shutdown
   race with the synchronized DB method blocked. Regenerated `web/py`, README
-  counts (735), `web/data.json`, and Observatory.
+  counts (736), `web/data.json`, and Observatory.
 - Independent read-only shutdown, F-2, and transaction reviews found no
   remaining blocking defects; the transaction review confirmed both medium
   cleanup findings fixed. Reviews could not execute git/tests under their
@@ -47,7 +48,7 @@
   signature, and human review remain open. Raw-direct-`conn` recovery bypass and
   BaseException-during-cleanup masking remain documented low-level limitations;
   the separate unconditional-commit policy of other write methods is unchanged.
-  Local suite: 731 passed, 4 skipped, 197 subtests.
+  Local suite: 732 passed, 4 skipped, 197 subtests.
 
 ## 2026-12-24 — v2.1.0 release and PyPI preparation
 

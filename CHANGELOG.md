@@ -21,7 +21,8 @@ green; no release spam per commit.
   import `BEGIN` with savepoints for atomic nested/autocommit recovery and added
   legacy/autocommit outer-transaction regression coverage. Cleanup failures now
   fail closed with explicit recovery; success-path release and double-fault
-  regression tests are included. Regenerated web mirrors/counts. Independent
+  regression tests are included. Lifecycle exemptions now use explicit markers
+  instead of method names. Regenerated web mirrors/counts. Independent
   read-only reviews found no High/Medium defects
   (unsigned drafts).
   Keep-alive/process-exit cleanup deferral and other documented deadline

@@ -63,17 +63,31 @@ class TransactionRecoveryError(sqlite3.OperationalError):
     """Raised when a failed savepoint cleanup requires explicit recovery."""
 
 
+def _close_operation(fn):
+    """Mark the idempotent close operation for lifecycle decorators."""
+    fn._hcsmath_close = True
+    fn._hcsmath_lifecycle = True
+    return fn
+
+
+def _recovery_operation(fn):
+    """Mark the explicit transaction-recovery operation."""
+    fn._hcsmath_lifecycle = True
+    return fn
+
+
 def _synchronized(fn):
     @wraps(fn)
     def wrapped(self, *args, **kwargs):
         with self._lock:
             # Keep the low-level sqlite3 exception compatible for callers while
             # giving all public methods an explicit, consistent closed-state
-            # error. close() itself remains idempotent.
-            if self._closed and fn.__name__ != "close":
+            # error. Lifecycle operations carry explicit markers rather than
+            # relying on their method names.
+            if self._closed and not getattr(fn, "_hcsmath_close", False):
                 raise DatabaseClosedError("database is closed")
-            if self._transaction_broken and fn.__name__ not in {
-                    "close", "recover_transaction"}:
+            if self._transaction_broken and not getattr(
+                    fn, "_hcsmath_lifecycle", False):
                 raise TransactionRecoveryError(
                     "transaction recovery required after savepoint cleanup failure"
                 )
@@ -102,6 +116,7 @@ class TheoremDB:
             raise
 
     @_synchronized
+    @_close_operation
     def close(self):
         if not self._closed:
             # Publish the closed flag only after SQLite has finished closing.
@@ -110,6 +125,7 @@ class TheoremDB:
             self.conn.close()
             self._closed = True
     @_synchronized
+    @_recovery_operation
     def recover_transaction(self):
         """Explicitly roll back a transaction after cleanup failure.
 

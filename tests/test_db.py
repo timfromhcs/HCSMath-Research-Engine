@@ -244,5 +244,18 @@ class TestDB(unittest.TestCase):
                     self.assertEqual(self.db.list(), [])
 
 
+    def test_lifecycle_markers_preserve_close_and_recovery_boundaries(self):
+        self.assertTrue(TheoremDB.close._hcsmath_close)
+        self.assertTrue(TheoremDB.close._hcsmath_lifecycle)
+        self.assertTrue(TheoremDB.recover_transaction._hcsmath_lifecycle)
+        self.assertFalse(getattr(TheoremDB.recover_transaction, "_hcsmath_close", False))
+
+        self.db._transaction_broken = True
+        self.db.close()  # close remains available in the broken state
+        self.db.close()  # and idempotent
+        with self.assertRaises(DatabaseClosedError):
+            self.db.recover_transaction()
+
+
 if __name__ == "__main__":
     unittest.main()
