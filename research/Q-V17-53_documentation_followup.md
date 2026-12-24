@@ -41,6 +41,8 @@ open-conjecture/no-novelty disclaimers) remain pending human/generator
 disposition. The separate audit §7 discrepancies 1–3 are dispositioned in
 `research/Q-V17-53_audit_discrepancy_disposition.md`: current `main` already
 contains the comment/doc-only corrections from integration commit `1903c9b`.
-PGP signature and human review also remain pending. No generated paper or
+A consolidated proposal for the remaining F1/F3/F4/F6/F7 decisions is in
+`research/Q-V17-53_bundle_disposition_proposal.md`. PGP signature and human
+review also remain pending. No generated paper or
 metadata file was edited, and no commit, tag, release, prize submission, or
 external publication is authorized by this receipt.
