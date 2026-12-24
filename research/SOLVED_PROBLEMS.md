@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 497 declarations (freeze v25), 636 Python tests.
+Corpus: 500 declarations (freeze v26), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 

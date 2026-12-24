@@ -1,5 +1,10 @@
 # STATUS.md
 
+## 2026-12-23 — P16 Sum of Squares inequality: DONE (Lead) ✅
+
+- `lean/HCSMath/SumSquares.lean`: 3 theorems via sum-of-squares identity.
+- Corpus: 500 declarations (freeze v26). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P15 Cauchy-Schwarz 4 terms: DONE (Lead) ✅
 
 - `lean/HCSMath/CauchySchwarz4.lean`: `cauchy_schwarz_four` via Lagrange identity.

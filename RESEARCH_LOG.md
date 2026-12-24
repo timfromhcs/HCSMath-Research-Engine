@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-23 — P16 Sum of Squares inequality
+
+- File: `lean/HCSMath/SumSquares.lean`, 3 theorems.
+- Corpus: 497 → 500. Freeze v26. self_audit 0/0, 632 tests pass.
+
 ## 2026-12-23 — P15 Cauchy-Schwarz 4 terms
 
 - File: `lean/HCSMath/CauchySchwarz4.lean`, 1 theorem.

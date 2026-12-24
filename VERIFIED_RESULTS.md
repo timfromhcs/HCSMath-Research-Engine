@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P16 Sum of Squares inequality (kernel-checked, 2026-12-23)
+
+`HCSMath.SumSquares`: a²+b²+c² ≥ ab+bc+ca and a²+b² ≥ 2ab.
+Proof via sum-of-squares identity. Axioms: [propext, Classical.choice, Quot.sound].
+
 ## P15 Cauchy-Schwarz for 4 terms (kernel-checked, 2026-12-23)
 
 `HCSMath.CauchySchwarz4`: (∑aᵢbᵢ)² ≤ (∑aᵢ²)(∑bᵢ²) for 4 terms.
