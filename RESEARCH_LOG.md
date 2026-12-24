@@ -1,5 +1,11 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — README freshness gate and local/web parity matrix
+
+- Added a stdlib-only README/generated-data/honesty-string gate and 17 regression tests.
+- Added `research/LOCAL_WEB_PARITY_MATRIX.md`; browser remains a 4-tool read-only snapshot with no Lean kernel.
+- Test methods: 644 → 661; generated graphics and `web/data.json` regenerated.
+
 ## 2026-12-24 — P24 Goldbach 1302..1400 + exhaustive Twin Primes 1300..1400
 
 - File: `lean/HCSMath/GoldbachExtended1400.lean`, 3 theorems, all axiom-free.

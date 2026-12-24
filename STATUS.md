@@ -1,5 +1,12 @@
 # STATUS.md
 
+## 2026-12-24 — README freshness gate + local/web parity matrix: DONE (Lead)
+
+- Added `scripts/check_readme_freshness.py` and 17 standard `test_*` regression tests.
+- The gate is wired into `scripts/check_change.py` for CI and optional pre-commit hooks.
+- Corpus: 520 declarations (freeze v34). 661 test methods; local pytest: 654 passed, 7 skipped, 181 subtests passed.
+- `research/LOCAL_WEB_PARITY_MATRIX.md` documents the honest browser boundary: 4 browser tools, no kernel/Z3/LLM/MCP parity.
+
 ## 2026-12-24 — P24 Goldbach 1302..1400 + exhaustive Twin Primes 1300..1400: DONE (Lead)
 
 - `lean/HCSMath/GoldbachExtended1400.lean`: 3 theorems, all axiom-free.

@@ -10,6 +10,10 @@ green; no release spam per commit.
 
 ## Unreleased - 2026-12-24
 
+- Added mechanical README freshness gate (`scripts/check_readme_freshness.py`) and 17 regression tests.
+- Added local/web parity matrix; browser capability remains explicitly limited to 4 read-only tools.
+- Current generated counts: 520 Lean declarations, 661 Python test methods.
+
 - P24: Goldbach finite verification 1302..1400 and exhaustive twin-prime
   interval 1300..1400; corpus 520 declarations (freeze v34), 644 test methods.
 - Parallel GUI/CLI and Vercel web UI/UX integration with read-only browser
