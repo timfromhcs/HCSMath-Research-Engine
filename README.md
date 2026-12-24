@@ -147,7 +147,7 @@ and [AGENTS.md](AGENTS.md).
 Active plan: **[AGENT_PLAN_V17.md](AGENT_PLAN_V17.md)** — 10-domain roadmap
 (`v0.7.11 → v6.0.0`), HARD GATES G1–G34, queue Q-V17-0..60.
 
-Current release: **v2.1.0** (release preparation). See
+Current release: **v2.1.0** (GitHub release published; PyPI upload pending). See
 [research/V2_ROADMAP.md](research/V2_ROADMAP.md) for SOTA-aligned goals.
 
 ---

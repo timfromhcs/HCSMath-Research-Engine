@@ -17,6 +17,9 @@ green; no release spam per commit.
   configuration and explicit dispatch; no PyPI release is claimed yet.
 - Modernized Python package license metadata to the SPDX `MIT` form supported
   by the pinned setuptools backend; runtime behavior is unchanged.
+- Published the v2.1.0 GitHub release with wheel, sdist, EXE, installer,
+  checksums, SBOMs, and verified attestations. PyPI upload remains pending
+  human trusted-publisher configuration and explicit dispatch.
 
 - Q-V17-9: added an unsigned independent static draft for CI cache keys,
   restore prefixes, and cache write permissions (`research/Q-V17-09_audit.md`).

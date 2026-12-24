@@ -3,7 +3,7 @@
 **Date:** 2026-12-24 UTC  
 **Base commit:** `9e744066af351d9c7e3d42a966550f1a30933f18`  
 **Target version:** `2.1.0`  
-**Status:** PREPARATION COMPLETE LOCALLY; EXACT-SHA CI, AUTO RELEASE, AND PYPI UPLOAD PENDING
+**Status:** GITHUB RELEASE PUBLISHED; PYPI UPLOAD PENDING HUMAN CONFIGURATION
 
 ## Prepared changes
 
@@ -53,8 +53,25 @@
   `pypa/gh-action-pypi-publish` `v1.14.3`, peeled commit
   `7245906fb61fa33a13554f9d5fb856fe61758086`; its documentation requires
   `id-token: write` and no explicit username/password for Trusted Publishing.
-- **Pending:** commit/push, green CI and Auto Release on the exact v2.1.0
-  commit, complete GitHub asset verification, human PyPI trusted-publisher and
-  `pypi` environment configuration, and explicit manual PyPI dispatch.
-- No tag, GitHub release, PyPI upload, credential sharing, paid service, or
-  other-repository edit is claimed by this receipt.
+- **Completed:** commit/push, green CI and Auto Release on the exact v2.1.0
+  commit, and complete GitHub asset verification are recorded below.
+- **Pending:** human PyPI trusted-publisher and `pypi` environment configuration,
+  followed by explicit manual PyPI dispatch.
+- No PyPI upload, credential sharing, paid service, or other-repository edit is
+  claimed by this receipt.
+
+## Post-release verification (2026-12-24 UTC)
+
+- Release commit: `094a6908e11f9b717756b98f2162cb9634ddc7f6`.
+- CI `51606393433`: success; Packaging `51606393582`: success;
+  Auto Release `51607112078`: success.
+- GitHub release: <https://github.com/timfromhcs/HCSMath-Research-Engine/releases/tag/v2.1.0>
+  published at `2026-12-24T14:44:36Z`, not draft, target commit matches the
+  release SHA.
+- Asset set verified: `HCSMath.exe`, `HCSMath-Setup.exe`, wheel, sdist, both
+  checksum manifests, and both SBOM files (8 assets total).
+- `verify_release.py v2.1.0 --repo timfromhcs/HCSMath-Research-Engine
+  --source-digest 094a6908e11f9b717756b98f2162cb9634ddc7f6` -> zero failures;
+  both checksum manifests and all six binary/distribution attestations OK.
+- PyPI recheck remains HTTP 404; no PyPI upload or manual PyPI workflow dispatch
+  was performed.

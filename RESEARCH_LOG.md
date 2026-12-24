@@ -1,5 +1,16 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — v2.1.0 GitHub release published
+
+- Release commit `094a6908e11f9b717756b98f2162cb9634ddc7f6` passed CI
+  `51606393433`, Packaging `51606393582`, and Auto Release `51607112078`.
+  The v2.1.0 GitHub release contains all 8 expected assets; `verify_release.py`
+  verified checksums and attestations with zero failures.
+- PyPI remains unpublished (HTTP 404 on recheck). The manual Trusted Publishing
+  workflow is prepared, but human publisher/environment setup and explicit
+  dispatch are still required. See `research/V2_1_0_RELEASE_PREPARATION.md`.
+
+## 2026-12-24 — v2.1.0 release and PyPI preparation
 ## 2026-12-24 — v2.1.0 release and PyPI preparation
 
 - Prepared version 2.1.0 metadata, the v2.1.0 slice contract, and a manual

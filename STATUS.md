@@ -1,13 +1,15 @@
 # STATUS.md
 
-## 2026-12-24 — v2.1.0 release preparation: IN PROGRESS
+## 2026-12-24 — v2.1.0 GitHub release published; PyPI pending
 
-- `VERSION` and `pyproject.toml` are synchronized at 2.1.0; the release
-  contract is `research/contracts/v2.1.0.md`; local evidence is recorded in
-  `research/V2_1_0_RELEASE_PREPARATION.md`. Auto Release must build and
-  attach wheel, sdist, EXE, installer, checksums, SBOMs, and attestations only
-  after green CI on the exact release commit and a clean release gate.
-- A manual, isolated PyPI Trusted Publishing workflow is prepared at
+- Release commit `094a6908e11f9b717756b98f2162cb9634ddc7f6`: CI
+  `51606393433` and Packaging `51606393582` succeeded; Auto Release
+  `51607112078` succeeded. [v2.1.0](https://github.com/timfromhcs/HCSMath-Research-Engine/releases/tag/v2.1.0)
+  is published with all 8 expected assets. `verify_release.py` verified both
+  checksum manifests and all binary/distribution attestations with no failures.
+- Preparation evidence: `research/V2_1_0_RELEASE_PREPARATION.md`; contract:
+  `research/contracts/v2.1.0.md`.
+- A manual, isolated PyPI Trusted Publishing workflow remains prepared at
   `.github/workflows/pypi-release.yml` with instructions in
   `docs/PYPI_RELEASE.md`. No PyPI upload has been performed; publisher/environment
   configuration and explicit human dispatch remain pending.
