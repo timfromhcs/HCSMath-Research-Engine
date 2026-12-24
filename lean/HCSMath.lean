@@ -72,3 +72,4 @@ import HCSMath.GoldbachExtended900
 import HCSMath.CauchySchwarz5
 import HCSMath.GoldbachExtended1000
 import HCSMath.GoldbachExtended1100
+import HCSMath.GoldbachExtended1200
