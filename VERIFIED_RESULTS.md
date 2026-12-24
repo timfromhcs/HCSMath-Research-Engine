@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P20 Goldbach 902..1000 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended1000`: 50 even numbers 902..1000 verified; 1000=3+997.
+All axiom-free. Note: no twin primes in 900..1000. Full conjectures OPEN.
+
 ## P19 Cauchy-Schwarz for 5 terms (kernel-checked, 2026-12-23)
 
 `HCSMath.CauchySchwarz5`: (∑aᵢbᵢ)² ≤ (∑aᵢ²)(∑bᵢ²) for 5 terms.

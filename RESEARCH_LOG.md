@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-23 — P20 Goldbach 902..1000
+
+- File: `lean/HCSMath/GoldbachExtended1000.lean`, 2 theorems, all axiom-free.
+- Corpus: 506 → 508. Freeze v30. self_audit 0/0, 632 tests pass.
+
 ## 2026-12-23 — P19 Cauchy-Schwarz 5 terms
 
 - File: `lean/HCSMath/CauchySchwarz5.lean`, 1 theorem.

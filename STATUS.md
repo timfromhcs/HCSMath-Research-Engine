@@ -1,5 +1,11 @@
 # STATUS.md
 
+## 2026-12-23 — P20 Goldbach 902..1000: DONE (Lead) ✅
+
+- `lean/HCSMath/GoldbachExtended1000.lean`: 2 theorems, all axiom-free.
+- 50 even numbers 902..1000 verified. No twin primes in 900..1000.
+- Corpus: 508 declarations (freeze v30). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P19 Cauchy-Schwarz 5 terms: DONE (Lead) ✅
 
 - `lean/HCSMath/CauchySchwarz5.lean`: `cauchy_schwarz_five` via Lagrange identity.
