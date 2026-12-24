@@ -87,7 +87,7 @@ class TestDB(unittest.TestCase):
         return record
 
     def test_import_jsonl_rolls_back_all_rows_on_late_guard_error(self):
-        # Explicit BEGIN must also work when the connection uses autocommit.
+        # Savepoint rollback must also work in autocommit mode.
         self.db.conn.isolation_level = None
         good = self._record()
         bad = self._record(
@@ -114,6 +114,61 @@ class TestDB(unittest.TestCase):
             with self.assertRaises(json.JSONDecodeError):
                 self.db.import_jsonl(path)
             self.assertEqual(self.db.list(), [])
+
+
+    def test_import_jsonl_uses_savepoint_inside_outer_transaction(self):
+        imported = self._record(title="imported")
+        bad = self._record(
+            title="bad", status=Status.FORMALLY_VERIFIED.value,
+            lean_kernel_checked=True, proposition_hash="0" * 64,
+        )
+        with tempfile.TemporaryDirectory() as d:
+            good_path = Path(d) / "good.jsonl"
+            bad_path = Path(d) / "bad.jsonl"
+            good_path.write_text(json.dumps(imported) + "\n", encoding="utf-8")
+            bad_path.write_text(
+                json.dumps(imported) + "\n" + json.dumps(bad) + "\n",
+                encoding="utf-8",
+            )
+
+            for isolation_level in ("", None):
+                mode = "legacy" if isolation_level == "" else "autocommit"
+                with self.subTest(mode=mode):
+                    self.db.conn.rollback()
+                    self.db.conn.isolation_level = isolation_level
+                    # Explicit BEGIN works in both modes and creates the
+                    # caller-owned outer transaction even in autocommit mode.
+                    self.db.conn.execute("BEGIN")
+                    self.db._insert("outer", self.ast, Status.CONJECTURE, False, None)
+                    self.assertTrue(self.db.conn.in_transaction)
+                    with self.assertRaises(ValueError):
+                        self.db.import_jsonl(bad_path)
+                    self.assertTrue(self.db.conn.in_transaction)
+                    self.assertEqual([r.title for r in self.db.list()], ["outer"])
+                    self.db.conn.rollback()
+                    self.assertEqual(self.db.list(), [])
+
+                    # A successful nested import remains part of the outer
+                    # transaction in both isolation modes.
+                    self.db.conn.execute("BEGIN")
+                    self.db._insert("outer", self.ast, Status.CONJECTURE, False, None)
+                    self.assertEqual(self.db.import_jsonl(good_path), 1)
+                    self.assertTrue(self.db.conn.in_transaction)
+                    self.assertEqual({r.title for r in self.db.list()},
+                                     {"outer", "imported"})
+                    self.db.conn.rollback()
+                    self.assertEqual(self.db.list(), [])
+
+                    # Without an outer transaction, release/commit persists the
+                    # import and is visible after reopening the file database.
+                    file_db_path = Path(d) / f"file-{mode}.sqlite"
+                    with TheoremDB(file_db_path) as file_db:
+                        file_db.conn.isolation_level = isolation_level
+                        self.assertEqual(file_db.import_jsonl(good_path), 1)
+                        self.assertFalse(file_db.conn.in_transaction)
+                    with TheoremDB(file_db_path) as reopened:
+                        self.assertEqual([r.title for r in reopened.list()],
+                                         ["imported"])
 
 
 if __name__ == "__main__":

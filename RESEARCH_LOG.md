@@ -12,9 +12,10 @@
 
 ## 2026-12-24 — Q-V17-8 lifecycle and bounded shutdown follow-up
 
-- Implemented atomic JSONL import with explicit BEGIN/rollback/commit (including
-  autocommit and BaseException paths), synchronized export, per-request
-  keep-alive deadline reset with HTTP/1.1, and per-handler semaphore isolation.
+- Implemented atomic JSONL import with unique savepoints, rollback on
+  BaseException, and commit/release boundaries for legacy, autocommit, and
+  caller-owned outer transactions; synchronized export, per-request keep-alive
+  deadline reset with HTTP/1.1, and per-handler semaphore isolation.
 - Added `HCSMathThreadingHTTPServer` for GUI and `run_server`: active daemon
   handler connections are tracked, `server_close()` waits at most five seconds,
   and the last handler closes the owned DB after finishing. `run_server` no
@@ -25,17 +26,19 @@
   wire code was introduced. JSON-RPC, HTTP, MCP and CLI retain masked internal-
   error behavior, with regression tests for each transport.
 - Added regression tests for late guard/parse failures, autocommit rollback,
-  keep-alive reset plus actual 503 deadline firing, semaphore independence,
-  constructor/OSError/thread-start/double-close paths, and a real HTTP shutdown
-  race with the synchronized DB method blocked. Regenerated `web/py`, README
-  counts (732), `web/data.json`, and Observatory.
+  legacy/autocommit outer-transaction import failure and success, outer rollback,
+  file-reopen commit persistence, keep-alive reset plus actual 503 deadline
+  firing, semaphore independence, constructor/OSError/thread-start/double-close
+  paths, and a real HTTP shutdown race with the synchronized DB method blocked.
+  Regenerated `web/py`, README counts (733), `web/data.json`, and Observatory.
 - Independent read-only shutdown and F-2 reviews found no High/Medium defects;
   they could not execute git/tests under their approval policy and remain
   unsigned drafts. The F-2 review's post-close/`__enter__` gaps were fixed.
 - Keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/non-200/
   request-line deadline limitations, rejected-connection handling, V16-A12, PGP
-  signature, and human review remain open. Local suite: 728 passed, 4 skipped,
-  191 subtests.
+  signature, and human review remain open. Savepoint cleanup-error masking and
+  the separate unconditional-commit policy of other write methods remain low-
+  priority follow-ups. Local suite: 729 passed, 4 skipped, 193 subtests.
 
 ## 2026-12-24 — v2.1.0 release and PyPI preparation
 

@@ -8,6 +8,7 @@ verification; bounded numerics or a clean textual audit never suffice.
 from __future__ import annotations
 import json
 import sqlite3
+import uuid
 from functools import wraps
 from threading import RLock
 from dataclasses import dataclass
@@ -215,17 +216,26 @@ class TheoremDB:
             records.append((d["title"], from_dict(d["statement"]), Status(d["status"]),
                             bool(d.get("lean_kernel_checked", False)),
                             d.get("proposition_hash")))
-        # Use an explicit transaction so rollback does not depend on
-        # sqlite3's legacy isolation-level default (including autocommit mode).
-        self.conn.execute("BEGIN")
+        # A savepoint works in legacy and autocommit modes and, unlike BEGIN,
+        # also works inside an already-open outer transaction. The RLock keeps
+        # this import atomic with respect to other public DB operations.
+        had_outer_transaction = self.conn.in_transaction
+        savepoint = f"hcsmath_import_{uuid.uuid4().hex}"
+        self.conn.execute(f"SAVEPOINT {savepoint}")
         try:
             for record in records:
                 self._insert(*record)
         except BaseException:
-            # Roll back on interrupts as well as ordinary validation errors;
-            # never leave a partial import transaction open.
-            self.conn.rollback()
+            # Roll back only this import, preserving any caller-owned outer
+            # transaction and its earlier work. Release also works when this
+            # savepoint was the outermost transaction.
+            self.conn.execute(f"ROLLBACK TO SAVEPOINT {savepoint}")
+            self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
             raise
         else:
-            self.conn.commit()
+            self.conn.execute(f"RELEASE SAVEPOINT {savepoint}")
+            if not had_outer_transaction:
+                # Releasing an outermost savepoint commits it; retain the
+                # previous explicit commit boundary for the normal case.
+                self.conn.commit()
         return len(records)

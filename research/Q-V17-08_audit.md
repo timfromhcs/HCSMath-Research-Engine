@@ -100,15 +100,15 @@ SHA; its report remains an **UNSIGNED DRAFT**.
   failure, OSError on port 0 and fallback-retry failure, thread-start failure,
   and repeated `server_close()`. It tracks every DB and asserts both the closed
   flag and an actual `sqlite3.ProgrammingError` on the closed connection.
-- The `web/py` mirrors, README test count (732 methods), `web/data.json`, SVG
+- The `web/py` mirrors, README test count (733 methods), `web/data.json`, SVG
   graphics, and Observatory were regenerated with the repository scripts.
 
 ### Independent review and verification
 
 Independent read-only static reviews of F-3/F-4/F-5 returned **PASS WITH NOTES**;
 the final failure-path delta re-review returned **PASS**. All are **UNSIGNED
-DRAFTS**, not SHWTY attestations. Coordinator verification: **728 passed, 4
-skipped, 191 subtests passed**; Ruff, `self_audit`, README freshness, change
+DRAFTS**, not SHWTY attestations. Coordinator verification: **729 passed, 4
+skipped, 193 subtests passed**; Ruff, `self_audit`, README freshness, change
 checks, web DOM, and Pyodide smoke checks are green.
 
 ### Remaining limitations and acceptance work
@@ -123,9 +123,9 @@ checks, web DOM, and Pyodide smoke checks are green.
   request-line reading retain their documented bypass/timeout behavior.
 - Semaphore exhaustion still drops rejected connections without an HTTP response;
   the capabilities label bounds connections rather than individual keep-alive
-  requests. An already-open SQLite transaction can make a later `BEGIN` fail;
-  this call does not insert partial rows, but transaction recovery remains a
-  follow-up. `make_handler()` without an explicit DB still has an unowned DB.
+  requests. An already-open SQLite transaction previously made a later `BEGIN`
+  fail; the savepoint-based recovery is implemented in the transaction follow-up
+  below. `make_handler()` without an explicit DB still has an unowned DB.
 - V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
   human review remain pending. **Q-V17-8 is not complete.**
 
@@ -152,13 +152,13 @@ checks, web DOM, and Pyodide smoke checks are green.
   waits for actual close completion, and checks the final closed-connection
   error. The race test was repeated successfully before and after the final
   synchronization adjustment.
-- Regenerated `web/py` mirrors, README count (732 methods), `web/data.json`,
+- Regenerated `web/py` mirrors, README count (733 methods), `web/data.json`,
   SVG graphics, and Observatory with the repository scripts.
 
 ### Verification and independent review
 
-Coordinator verification after the final test adjustment: **728 passed, 4
-skipped, 191 subtests passed**; Ruff, `self_audit`, README freshness, change
+Coordinator verification after the final test adjustment: **729 passed, 4
+skipped, 193 subtests passed**; Ruff, `self_audit`, README freshness, change
 checks, web DOM, and Pyodide smoke checks are green. An independent read-only
 review of the working tree found **no High/Medium defects** and confirmed the
 active-count/constructor-fallback reasoning. That reviewer could not run git or
@@ -180,8 +180,8 @@ SHWTY attestation or a substitute for V16-A12.
   Current GUI and `run_server` callers pass the same owned DB to both objects.
 - A DB-close exception inside a handler can be reported on that handler thread;
   the close-start flag is reset so a later close can retry.
-- The previously documented deadline, semaphore-exhaustion, transaction-recovery,
-  and request-line limitations remain unchanged.
+- The previously documented deadline, semaphore-exhaustion, and request-line
+  limitations remain unchanged; transaction recovery is addressed below.
 - V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
   human review remain pending. **Q-V17-8 is not complete.**
 
@@ -204,12 +204,12 @@ SHWTY attestation or a substitute for V16-A12.
   direct JSON-RPC dispatch, HTTP GET and POST, MCP stdio dispatch, and CLI error
   masking. The low-level public `conn` attribute remains an intentional escape
   hatch for compatibility and can still raise raw `sqlite3.ProgrammingError`.
-- Regenerated the `web/py` DB mirror, README count (732 methods), `web/data.json`,
+- Regenerated the `web/py` DB mirror, README count (733 methods), `web/data.json`,
   SVG graphics, and Observatory with the repository scripts.
 
 ### Verification and review
 
-Coordinator verification: **728 passed, 4 skipped, 191 subtests passed**; Ruff,
+Coordinator verification: **729 passed, 4 skipped, 193 subtests passed**; Ruff,
 `self_audit`, README freshness, change checks, web DOM, and Pyodide smoke checks
 are green. An independent read-only F-2 review confirmed the masked transport
 paths and found no lifecycle regression; it identified the post-close coverage
@@ -222,9 +222,48 @@ delta review returned **PASS with no blocking findings**. Both reviews are
 - A different client-error or new `database_unavailable` wire contract would be
   a separate explicit API decision; it is not silently introduced here.
 - Keep-alive/process-exit cleanup deferral and the other previously documented
-  deadline, semaphore, transaction, and request-line limitations remain open.
+  deadline, semaphore, and request-line limitations remain open; the
+  open-transaction import recovery is addressed in the transaction follow-up.
 - Low refactoring note: the idempotent-close exemption currently keys on the
   method name `close`; a future refactor should replace it with an explicit
-  marker. The separate open-transaction/`BEGIN` recovery note remains open.
+  marker. Savepoint cleanup failures can also mask the original import exception;
+  this low-probability robustness note remains open.
+- V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
+  human review remain pending. **Q-V17-8 is not complete.**
+
+## Transaction follow-up 2026-12-24 — savepoint-based JSONL import
+
+### Implemented and tested
+
+- Replaced the unconditional `BEGIN` in `import_jsonl()` with a unique SQLite
+  savepoint. This works in legacy isolation and autocommit modes and inside an
+  already-open caller-owned transaction.
+- On import failure, `ROLLBACK TO` plus `RELEASE` removes only the import's rows
+  and preserves earlier work in the outer transaction. On success, releasing a
+  nested savepoint leaves the outer transaction open; without an outer transaction,
+  the outermost release/commit persists the import. Parsing and validation still
+  happen before any SQL changes.
+- Regression coverage exercises failure and success inside explicit outer
+  transactions in both legacy and autocommit modes, verifies outer rollback
+  behavior, and reopens a file database to prove normal commit persistence.
+- Regenerated the DB mirror, README count (733 methods), `web/data.json`, SVG
+  graphics, and Observatory with the repository scripts.
+
+### Verification and review
+
+Coordinator verification: **729 passed, 4 skipped, 193 subtests passed**; Ruff,
+`self_audit`, README freshness, change checks, web DOM, and Pyodide smoke checks
+are green. An independent read-only review found the savepoint design sound and
+no correctness defect. Its autocommit/outer-transaction test gaps were covered
+by the expanded regression test. The review remains an **UNSIGNED DRAFT**.
+
+### Remaining limitations
+
+- If `ROLLBACK TO` or `RELEASE` itself fails during error cleanup, the original
+  import exception can be masked and the savepoint can remain open; this is a
+  low-probability robustness follow-up, not a claimed fixed path.
+- `add`, `update_status`, and `delete` retain their pre-existing unconditional
+  commit policy; changing that separate transaction-boundary policy would require
+  its own review.
 - V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
   human review remain pending. **Q-V17-8 is not complete.**

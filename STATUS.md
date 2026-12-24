@@ -45,13 +45,17 @@
   for all public DB methods and context re-entry. No new wire error code; JSON-
   RPC, HTTP, MCP and CLI retain their masked internal-error behavior, with
   cross-transport regression tests.
+- Replaced `import_jsonl()`'s unconditional `BEGIN` with unique SQLite savepoints:
+  failed imports roll back only their own rows, nested success preserves the
+  caller's outer transaction, and normal imports still commit. Regression tests
+  cover legacy/autocommit modes, outer rollback, and file reopen persistence.
 - Failure-path regression coverage includes constructor failure, OSError on
   port 0 and fallback-retry failure, thread-start failure, and repeated
   `server_close()`, with real SQLite connection assertions.
 - Keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/non-200
   and request-line deadline limitations, rejected-connection handling, V16-A12,
   SHWTY PGP signature and human review remain pending. Q-V17-8 is not complete.
-  Local verification: 728 passed, 4 skipped, 191 subtests (732 test methods);
+  Local verification: 729 passed, 4 skipped, 193 subtests (733 test methods);
   Ruff, self-audit, freshness/change checks, web DOM and Pyodide smoke green.
 
 ## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE
