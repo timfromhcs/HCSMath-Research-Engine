@@ -1,5 +1,5 @@
 # Build wheel + Windows EXE + Inno installer (Windows, PowerShell).
-# Prereqs: pip install pyinstaller build; Inno Setup 6 (ISCC.exe on PATH or default location).
+# Prereqs: pip install "pyinstaller>=6,<8" "build==1.6.1"; Inno Setup 6 (ISCC.exe on PATH or default location).
 $ErrorActionPreference = "Stop"
 Set-Location (Join-Path $PSScriptRoot "..")
 

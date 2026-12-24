@@ -10,6 +10,12 @@ green; no release spam per commit.
 
 ## Unreleased - 2026-12-24
 
+- Q-V17-59 preparation: added `docs/REPRODUCIBILITY.md` and a preparation
+  receipt for independent clean-room wheel/sdist/EXE/installer/Lean rebuilds.
+  Fixed sdist timestamp reproducibility with `scripts/normalize_sdist.py`,
+  pinned build tools, and workflow integration; local repeat builds match.
+  Third-party verification remains pending; no release or external publication.
+
 - P25: Goldbach finite verification 1402..1500 and exhaustive twin-prime
   interval 1400..1500; corpus 523 declarations (freeze v35), 661 test methods.
 - Added mechanical README freshness gate (`scripts/check_readme_freshness.py`) and 17 regression tests.
@@ -30,8 +36,8 @@ green; no release spam per commit.
 - Q-V17-54: Erdős #406 prize trace re-checked against primary sources,
   including `data/problems.yaml` (`prize: "no"`); gate exit 0, no submission.
 - Q-V17-53: independent unsigned P24/P25 audit PASS; proof-paper generator hardened and audit documentation discrepancies dispositioned. Draft publication bundle created; PGP signature and human review remain pending.
-- Current generated counts: 523 Lean declarations, 717 Python test methods.
-- Latest local gates: 713 passed, 4 skipped, 181 subtests; targeted WSL Lean build OK.
+- Current generated counts: 523 Lean declarations, 721 Python test methods.
+- Latest local gates: 717 passed, 4 skipped, 181 subtests; targeted WSL Lean build OK.
 
 - P24: Goldbach finite verification 1302..1400 and exhaustive twin-prime
   interval 1300..1400; corpus 520 declarations (freeze v34), 644 test methods.

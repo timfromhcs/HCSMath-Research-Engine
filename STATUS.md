@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-24 — Q-V17-59 reproducibility-guide preparation: IN PROGRESS
+
+- Added `docs/REPRODUCIBILITY.md` with clean-checkout instructions for wheel,
+  sdist, checksums, SBOM, Windows EXE/installer, WSL Lean, and web smoke tests.
+- Added `research/Q-V17-59_preparation_receipt.md`. Fixed a discovered sdist
+  timestamp defect with `scripts/normalize_sdist.py`, pinned build tools, and
+  workflow integration; local independent-export wheel/sdist repeat builds
+  match after the fix. Local verification: 717 passed, 4 skipped, 181 subtests.
+  This is not a third-party audit: Q-V17-59 remains open. No external
+  publication or release was performed.
+
 ## 2026-12-24 — Q-V17-53 P24/P25 publication drafts and generator fix
 
 - Added `publication/papers/GoldbachExtended1400.{tex,json}` and `GoldbachExtended1500.{tex,json}` plus `publication/manifest-q-v17-53-p24-p25.json` (6 verified hashes).
@@ -35,7 +46,7 @@
 - Independent unsigned audit `research/Q-V17-53_formalization_audit.md`: PASS for the exact P24/P25 finite propositions; PGP signature and human review remain pending. The draft publication bundle is recorded in the entry above.
 - Hardened `scripts/generate_proof_paper.py` with regression tests; browser dispatcher now exposes 9 read-only tools while kernel/Z3/LLM/MCP boundaries remain closed.
 - Corrected audit findings in P13/P17/P20 Lean headers and documentation; no theorem statements changed.
-- Corpus: 523 declarations (freeze v35), 717 test methods. Local pytest: 713 passed, 4 skipped, 181 subtests passed. `self_audit`, `check_readme_freshness`, `check_change`, Ruff, DOM/Pyodide smoke, and targeted WSL Lean build are green.
+- Corpus: 523 declarations (freeze v35), 721 test methods. Local pytest: 717 passed, 4 skipped, 181 subtests passed. `self_audit`, `check_readme_freshness`, `check_change`, Ruff, DOM/Pyodide smoke, and targeted WSL Lean build are green.
 - No commit, push, tag, release, deployment, or external publication is claimed by this entry.
 
 ## 2026-12-24 — P25 Goldbach 1402..1500 + exhaustive Twin Primes 1400..1500: DONE (Lead)

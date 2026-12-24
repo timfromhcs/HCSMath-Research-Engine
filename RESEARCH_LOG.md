@@ -1,5 +1,14 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-59 reproducibility-guide preparation
+
+- Added `docs/REPRODUCIBILITY.md` and `research/Q-V17-59_preparation_receipt.md`.
+  The guide covers clean-checkout wheel/sdist, EXE/installer, SBOM, WSL Lean,
+  and web-smoke procedures. Fixed the discovered sdist timestamp defect with
+  `scripts/normalize_sdist.py`; local independent-export wheel/sdist repeat
+  builds match after the fix. Independent third-party clean-room verification
+  remains pending; no mathematical or release claim is made.
+
 ## 2026-12-24 — Q-V17-53 P24/P25 publication drafts
 
 - Generated P24/P25 proof-paper drafts and a 6-file SHA-256 manifest; both regenerated with `kernel_check: passed` and `axiom_audit: clean` after generator namespace/HEAD/LaTeX-command fixes.

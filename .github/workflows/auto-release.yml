@@ -137,8 +137,9 @@ jobs:
       - name: Build wheel/sdist + checksums for the release
         if: steps.ver.outputs.exists == 'false'
         run: |
-          python3 -m pip install "build>=1.2,<3"
+          python3 -m pip install "build==1.6.1"
           python3 -m build --outdir dist-release .
+          python3 scripts/normalize_sdist.py dist-release/*.tar.gz --epoch "$SOURCE_DATE_EPOCH"
           # Q-V13-4: deterministic CycloneDX SBOM of the wheel contents.
           VERSION="$(tr -d ' \n' < VERSION)"
           python3 scripts/make_sbom.py dist-release/*.whl --version "$VERSION" \
