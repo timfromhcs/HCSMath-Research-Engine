@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 484 declarations (freeze v20), 636 Python tests.
+Corpus: 487 declarations (freeze v21), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 
@@ -28,8 +28,8 @@ Corpus: 484 declarations (freeze v20), 636 Python tests.
 | 11 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
 | 12 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
 | 13 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
-| 14 | Goldbach conjecture | even numbers 4..300 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `Wave14.lean` | OPEN (finite check 4..300 done, full conjecture open) |
-| 15 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 299 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `Wave14.lean` | OPEN (finite pairs to 299 done, full conjecture open) |
+| 14 | Goldbach conjecture | even numbers 4..400 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293, 400=3+397 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `Wave14.lean` | OPEN (finite check 4..400 done, full conjecture open) |
+| 15 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 399 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `Wave14.lean` | OPEN (finite pairs to 399 done, full conjecture open) |
 
 ## In Progress
 
@@ -55,7 +55,7 @@ Corpus: 484 declarations (freeze v20), 636 Python tests.
 - No novelty claimed — all targets are known published results or open problems
   being partially formalized.
 - Statement fidelity records in each Lean file header (per AGENTS.md rule 8).
-- P01-P10 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
-  Schur S(2)=5, Goldbach finite 4..300 + twin primes to 299, Bernoulli's inequality,
-  Chebyshev's sum inequality) completed 2026-12-23 via Lead + SHWTY 2 (cloud)
+- P01-P11 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
+  Schur S(2)=5, Goldbach finite 4..400 + twin primes to 399, Bernoulli's inequality,
+  Chebyshev's sum inequality) completed 2026-12-23/24 via Lead + SHWTY 2 (cloud)
   collaboration.

@@ -5,6 +5,22 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — P11 Goldbach Extended 302..400 + Twin Primes 300..400
+
+- Role: Lead (formalizer/builder). Task: Extend Goldbach finite verification
+  from 4..300 (P05+P07+P09) to 302..400, plus twin primes in 300..400.
+- Statement: Goldbach's strong conjecture — SOURCE: Christian Goldbach,
+  letter to Euler, 1742. FINITE CHECK only; full conjecture remains OPEN.
+- File: `lean/HCSMath/GoldbachExtended400.lean` with 3 theorems:
+  `goldbach_even_302_to_400`, `goldbach_400_explicit`,
+  `twin_primes_300_to_400`.
+- All theorems depend on NO axioms (pure `decide` computation).
+- Reuses `goldbachCheck` and `twinPrimeCheck` from `GoldbachFinite.lean`.
+- Kernel check: WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.GoldbachExtended400` exit 0.
+- Corpus: 484 → 487 declarations. Freeze v21 generated.
+- self_audit: 0 failures. pytest: 632 passed, 4 skipped. ruff: clean.
+- Commit: pending.
+
 ## 2026-12-23 — P10 Chebyshev's Sum Inequality
 
 - Role: Lead (formalizer/builder). Task: Formalize Chebyshev's sum inequality.

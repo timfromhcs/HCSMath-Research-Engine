@@ -1,5 +1,23 @@
 # VERIFIED_RESULTS.md
 
+## P11 Goldbach finite verification 302..400 + twin primes 300..400 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended400` in `lean/HCSMath/GoldbachExtended400.lean` extends
+the finite verification of the Goldbach conjecture from 4..300 (P05+P07+P09) to
+302..400, plus twin prime pairs in 300..400. These are FINITE CHECKS — both
+full conjectures remain **OPEN**.
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `goldbach_even_302_to_400` | All 50 even numbers 302..400 are sums of two primes | none (pure `decide`) |
+| `goldbach_400_explicit` | 400 = 3 + 397, both prime | none |
+| `twin_primes_300_to_400` | All 2 twin prime pairs (p, p+2) with 300 ≤ p ≤ 399 | none |
+
+- Uses `goldbachCheck` and `twinPrimeCheck` from `GoldbachFinite.lean`.
+- `primeCheck` = explicit trial division, agrees with `Nat.Prime` for n ≤ 400.
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.GoldbachExtended400` exit 0.
+- Full Goldbach conjecture: **OPEN**. Full Twin Prime conjecture: **OPEN**.
+
 ## P10 Chebyshev's Sum Inequality (kernel-checked, 2026-12-23)
 
 `HCSMath.Chebyshev` in `lean/HCSMath/Chebyshev.lean` kernel-checks

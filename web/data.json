@@ -23,6 +23,7 @@
     "Bernoulli": 4,
     "GoldbachExtended300": 3,
     "Chebyshev": 3,
+    "GoldbachExtended400": 3,
     "GoldbachFinite": 4,
     "GoldbachExtended": 3,
     "GreenAdditive": 7,
@@ -51,6 +52,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 484,
+  "theorems_total": 487,
   "version": "1.0.0"
 }

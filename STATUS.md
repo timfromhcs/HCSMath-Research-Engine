@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-23 — P11 Goldbach 302..400 + Twin Primes 300..400: DONE (Lead) ✅
+
+**Goldbach finite verification extended from 4..300 to 4..400.**
+
+- `lean/HCSMath/GoldbachExtended400.lean` (new): `goldbach_even_302_to_400`,
+  `goldbach_400_explicit`, `twin_primes_300_to_400`.
+- All 3 theorems depend on NO axioms (pure `decide` computation).
+- 50 even numbers 302..400 verified as sum of two primes.
+- 2 twin prime pairs (p, p+2) with 300 ≤ p ≤ 399 verified.
+- Full Goldbach conjecture: **OPEN**. Full Twin Prime conjecture: **OPEN**.
+- Corpus: 487 declarations (freeze v21). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P10 Chebyshev's Sum Inequality: DONE (Lead) ✅
 
 **Chebyshev's sum inequality formalized and kernel-checked.**
