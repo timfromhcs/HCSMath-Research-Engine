@@ -542,6 +542,18 @@ class TestBundleMetadataV41(unittest.TestCase):
         self.assertTrue(gpp.validate_stable_id("HCSMATH-2026-0013"))
         self.assertFalse(gpp.validate_stable_id("HCSMATH-26-0013"))
         self.assertFalse(gpp.validate_stable_id("unassigned"))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            index = Path(tmpdir) / "PUBLICATION_INDEX.md"
+            index.write_text(
+                "| HCSMATH-2026-0013 | 2026-12-24 | P24 | proposed |\n",
+                encoding="utf-8",
+            )
+            self.assertTrue(
+                gpp.stable_id_is_indexed("HCSMATH-2026-0013", index)
+            )
+            self.assertFalse(
+                gpp.stable_id_is_indexed("HCSMATH-2026-0014", index)
+            )
 
     def _generate(self, **overrides) -> str:
         theorems = [{
@@ -609,6 +621,8 @@ class TestBundleMetadataV41(unittest.TestCase):
             "publication_status", "license", "copyright",
         ):
             self.assertIn(key, src)
+        self.assertIn("PUBLICATION_INDEX.md", src)
+        self.assertIn("assigned", src)
 
 
 if __name__ == "__main__":

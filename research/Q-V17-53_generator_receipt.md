@@ -209,3 +209,12 @@ instead of `pending_verification`. `unknown`/not-performed remains pending.
 Regression assertions were added to the existing status-mapping test. The
 current P24/P25 bundle has `axiom_audit: clean`, so this mapping fix does not
 require paper or manifest regeneration.
+
+## v4.1.3 stable-ID index guard (2026-12-24)
+
+Addressed the remaining SHWTY note about self-asserted stable-ID status:
+`--stable-id-status assigned` now requires the ID to have a table row in
+`PUBLICATION_INDEX.md`; otherwise generation exits with code 2 and asks for
+`proposed` or an index row first. `proposed` IDs may remain unindexed. Added
+`stable_id_is_indexed()` with regression coverage. Current P24/P25 drafts use
+`proposed`, so no paper or manifest regeneration is required.

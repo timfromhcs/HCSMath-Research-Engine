@@ -17,6 +17,9 @@
   manifest retains historical `source_baseline` and adds `generation_commit`.
 - Generator v4.1.2 additionally maps axiom `failed`/`unknown_axioms` to
   `claimed / unverified`; the current clean bundle required no regeneration.
+- Generator v4.1.3 guards `assigned` stable IDs against missing
+  `PUBLICATION_INDEX.md` rows; current `proposed` drafts required no
+  regeneration.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication.

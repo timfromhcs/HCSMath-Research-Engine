@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATOR_VERSION = "4.1.2"
+GENERATOR_VERSION = "4.1.3"
 
 # The known-dirty WSL checkout path is FORBIDDEN as a default.
 FORBIDDEN_WSL_PATHS = {
@@ -319,6 +319,21 @@ def map_verification_status(
 def validate_stable_id(stable_id: str) -> bool:
     """Return whether stable_id matches the HCSMATH-YYYY-NNNN scheme."""
     return bool(re.fullmatch(r"HCSMATH-\d{4}-\d{4}", stable_id))
+
+
+def stable_id_is_indexed(stable_id: str, index_path: Path | None = None) -> bool:
+    """Return whether stable_id has a table row in PUBLICATION_INDEX.md.
+
+    ``assigned`` status is accepted only for IDs already present in the
+    publication index; ``proposed`` IDs may remain unindexed.
+    """
+    path = index_path or (ROOT / "PUBLICATION_INDEX.md")
+    try:
+        rows = path.read_text(encoding="utf-8").splitlines()
+    except OSError:
+        return False
+    row_pattern = re.compile(rf"^\|\s*{re.escape(stable_id)}\s*\|")
+    return any(row_pattern.match(row) for row in rows)
 
 
 def get_worktree_status() -> dict:
@@ -1051,6 +1066,18 @@ def main() -> int:
         print(
             f"Error: invalid stable ID {args.stable_id!r}; "
             "expected HCSMATH-YYYY-NNNN",
+            file=sys.stderr,
+        )
+        return 2
+    if (
+        args.stable_id
+        and args.stable_id_status == "assigned"
+        and not stable_id_is_indexed(args.stable_id)
+    ):
+        print(
+            f"Error: stable ID {args.stable_id!r} is marked 'assigned' but has "
+            "no row in PUBLICATION_INDEX.md; use 'proposed' or add the index "
+            "row first",
             file=sys.stderr,
         )
         return 2

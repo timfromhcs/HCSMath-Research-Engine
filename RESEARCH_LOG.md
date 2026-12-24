@@ -16,6 +16,9 @@
 - Generator v4.1.2 hardens axiom-failure status mapping (`failed` and
   `unknown_axioms` -> `claimed / unverified`); no regeneration was needed for
   the current clean bundle.
+- Generator v4.1.3 requires `assigned` stable IDs to have a
+  `PUBLICATION_INDEX.md` row; current `proposed` drafts required no
+  regeneration.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication. See `research/Q-V17-53_publication_receipt.md` and

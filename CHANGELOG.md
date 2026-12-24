@@ -21,6 +21,8 @@ green; no release spam per commit.
 - Generator v4.1.2 hardens axiom-failure status mapping (`failed` and
   `unknown_axioms` now map to `claimed / unverified`); the current clean
   P24/P25 bundle required no regeneration.
+- Generator v4.1.3 accepts `assigned` stable IDs only when present in
+  `PUBLICATION_INDEX.md`; current `proposed` drafts required no regeneration.
 
 ## v2.1.1 - 2026-12-24
 
