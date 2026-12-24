@@ -224,6 +224,9 @@ Addressed the remaining SHWTY note about self-asserted stable-ID status:
 - Known-bad axiom statuses (`forbidden`, `failed`, `unknown_axioms`) now map
   to `claimed / unverified` regardless of kernel state; a regression assertion
   pins `not_attempted + forbidden` to the same result.
+- Added an end-to-end CLI regression proving `assigned` without an index row
+  exits 2, and documented that index row presence is the assignment signal
+  (the index status column is not parsed).
 - `scripts/manifest.py --lf-normalize` normalizes CRLF to LF before hashing.
   The general `publication/manifest.json` was regenerated with LF-normalized
   hashes for cross-platform verification; the P24/P25 bundle manifest retains

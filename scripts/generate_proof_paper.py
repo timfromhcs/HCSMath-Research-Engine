@@ -327,7 +327,8 @@ def stable_id_is_indexed(stable_id: str, index_path: Path | None = None) -> bool
     """Return whether stable_id has a table row in PUBLICATION_INDEX.md.
 
     ``assigned`` status is accepted only for IDs already present in the
-    publication index; ``proposed`` IDs may remain unindexed.
+    publication index; ``proposed`` IDs may remain unindexed. Row presence is
+    the assignment signal; the index status column is not parsed.
     """
     path = index_path or (ROOT / "PUBLICATION_INDEX.md")
     try:

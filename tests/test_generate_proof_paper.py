@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import json
 import re
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -558,6 +559,23 @@ class TestBundleMetadataV41(unittest.TestCase):
             self.assertFalse(
                 gpp.stable_id_is_indexed("HCSMATH-2026-0014", index)
             )
+        with tempfile.TemporaryDirectory() as tmpdir:
+            lean_file = Path(tmpdir) / "Test.lean"
+            lean_file.write_text(
+                "theorem t : True := by trivial\n", encoding="utf-8"
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable, str(Path(gpp.__file__)), str(lean_file),
+                    "--no-kernel-check", "--stable-id", "HCSMATH-2026-9999",
+                    "--stable-id-status", "assigned", "--out", tmpdir,
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("PUBLICATION_INDEX.md", proc.stderr)
 
     def _generate(self, **overrides) -> str:
         theorems = [{
