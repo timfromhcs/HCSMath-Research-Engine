@@ -29,6 +29,7 @@
     "GoldbachExtended700": 3,
     "CauchySchwarz4": 1,
     "SumSquares": 3,
+    "GoldbachExtended800": 2,
     "GoldbachFinite": 4,
     "GoldbachExtended": 3,
     "GreenAdditive": 7,
@@ -57,6 +58,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 500,
+  "theorems_total": 502,
   "version": "1.0.0"
 }

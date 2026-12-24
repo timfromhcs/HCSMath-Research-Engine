@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P17 Goldbach 702..800 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended800`: 50 even numbers 702..800 verified; 800=3+797.
+All axiom-free. Note: no twin primes in 700..800. Full conjectures OPEN.
+
 ## P16 Sum of Squares inequality (kernel-checked, 2026-12-23)
 
 `HCSMath.SumSquares`: a²+b²+c² ≥ ab+bc+ca and a²+b² ≥ 2ab.

@@ -1,5 +1,11 @@
 # STATUS.md
 
+## 2026-12-23 — P17 Goldbach 702..800: DONE (Lead) ✅
+
+- `lean/HCSMath/GoldbachExtended800.lean`: 2 theorems, all axiom-free.
+- 50 even numbers 702..800 verified. No twin primes in 700..800.
+- Corpus: 502 declarations (freeze v27). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P16 Sum of Squares inequality: DONE (Lead) ✅
 
 - `lean/HCSMath/SumSquares.lean`: 3 theorems via sum-of-squares identity.

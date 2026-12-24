@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-23 — P17 Goldbach 702..800
+
+- File: `lean/HCSMath/GoldbachExtended800.lean`, 2 theorems, all axiom-free.
+- Corpus: 500 → 502. Freeze v27. self_audit 0/0, 632 tests pass.
+
 ## 2026-12-23 — P16 Sum of Squares inequality
 
 - File: `lean/HCSMath/SumSquares.lean`, 3 theorems.
