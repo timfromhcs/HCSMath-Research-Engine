@@ -16,6 +16,7 @@ Final round — covers all coordinator review issues:
 
 from __future__ import annotations
 
+import json
 import re
 import sys
 import tempfile
@@ -485,6 +486,113 @@ class TestExtractTheorems(unittest.TestCase):
             f = Path(tmpdir) / "Test.lean"
             f.write_text("def x := 1\n", encoding="utf-8")
             self.assertEqual(gpp.extract_theorems(f), [])
+
+
+class TestBundleMetadataV41(unittest.TestCase):
+    """Q-V17-53 bundle disposition: v4.1.0 metadata and standalone labels."""
+
+    def test_map_verification_status_formally_verified(self) -> None:
+        self.assertEqual(
+            gpp.map_verification_status("passed", True, "clean"),
+            "formally_verified",
+        )
+
+    def test_map_verification_status_pending(self) -> None:
+        self.assertEqual(
+            gpp.map_verification_status("passed", True, "unknown"),
+            "pending_verification",
+        )
+        self.assertEqual(
+            gpp.map_verification_status("not_attempted", True, "unknown"),
+            "pending_verification",
+        )
+
+    def test_map_verification_status_claimed_unverified(self) -> None:
+        self.assertEqual(
+            gpp.map_verification_status("failed", True, "clean"),
+            "claimed / unverified",
+        )
+        self.assertEqual(
+            gpp.map_verification_status("passed", False, "clean"),
+            "claimed / unverified",
+        )
+
+    def test_get_mathlib_checkout_matches_manifest(self) -> None:
+        data = json.loads(Path("lean/lake-manifest.json").read_text(encoding="utf-8"))
+        expected = next(p for p in data["packages"] if p["name"] == "mathlib")
+        self.assertEqual(
+            gpp.get_mathlib_checkout(),
+            {"rev": expected["rev"], "input_rev": expected["inputRev"]},
+        )
+
+    def test_validate_stable_id(self) -> None:
+        self.assertTrue(gpp.validate_stable_id("HCSMATH-2026-0013"))
+        self.assertFalse(gpp.validate_stable_id("HCSMATH-26-0013"))
+        self.assertFalse(gpp.validate_stable_id("unassigned"))
+
+    def _generate(self, **overrides) -> str:
+        theorems = [{
+            "name": "test_theorem",
+            "kind": "theorem",
+            "statement": "1 = 1",
+            "file": "lean/HCSMath/Test.lean",
+        }]
+        kwargs = {
+            "date": "2026-12-24",
+            "commit": "abc123",
+            "kernel_status": "not_attempted",
+            "kernel_command": "",
+            "axiom_status": "unknown",
+            "token_scan_clean": True,
+            "token_scan_found": [],
+            "kernel_evidence": {},
+        }
+        kwargs.update(overrides)
+        with tempfile.TemporaryDirectory() as tmpdir:
+            tex_path = gpp.generate_latex(
+                theorems, Path("lean/HCSMath/Test.lean"), Path(tmpdir), **kwargs
+            )
+            return tex_path.read_text(encoding="utf-8")
+
+    def test_generate_latex_bundle_fields(self) -> None:
+        content = self._generate(
+            kernel_status="passed",
+            axiom_status="clean",
+            stable_id="HCSMATH-2026-0013",
+            stable_id_status="proposed",
+            mathlib_checkout={"rev": "abc123", "input_rev": "v4.36.0"},
+            verification_status="formally_verified",
+            open_conjectures=["Goldbach", "twin prime"],
+            novelty_status="none",
+            license_name="MIT",
+            copyright_notice="Copyright (c) 2026 HCSMEDIA / TimFromHCS",
+        )
+        self.assertIn("DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED", content)
+        self.assertIn("HCSMATH-2026-0013", content)
+        self.assertIn("proposed", content)
+        self.assertIn(r"formally\_verified", content)
+        self.assertIn("Goldbach, twin prime", content)
+        self.assertIn("no novelty claimed", content)
+        self.assertIn("MIT", content)
+        self.assertIn("Copyright (c) 2026 HCSMEDIA / TimFromHCS", content)
+        self.assertIn("abc123", content)
+
+    def test_generate_latex_defaults_are_honest(self) -> None:
+        content = self._generate()
+        self.assertIn("unassigned", content)
+        self.assertIn(r"pending\_verification", content)
+        self.assertIn("unverified", content)
+        self.assertIn("no novelty claimed", content)
+
+    def test_metadata_structure_v41(self) -> None:
+        import inspect
+        src = inspect.getsource(gpp.main)
+        for key in (
+            "stable_id", "stable_id_status", "verification_status",
+            "mathlib_checkout", "open_conjectures", "novelty_claim",
+            "publication_status", "license", "copyright",
+        ):
+            self.assertIn(key, src)
 
 
 if __name__ == "__main__":

@@ -20,7 +20,7 @@ def build_manifest(paths) -> dict:
         p = Path(raw)
         files = sorted(f for f in p.rglob("*") if f.is_file()) if p.is_dir() else [p]
         for f in files:
-            out[str(f)] = sha256_file(f)
+            out[f.as_posix()] = sha256_file(f)
     return out
 
 if __name__ == "__main__":

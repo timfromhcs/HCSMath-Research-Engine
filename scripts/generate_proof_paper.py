@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATOR_VERSION = "4.0.0"
+GENERATOR_VERSION = "4.1.0"
 
 # The known-dirty WSL checkout path is FORBIDDEN as a default.
 FORBIDDEN_WSL_PATHS = {
@@ -270,6 +270,49 @@ def get_git_date() -> str:
     except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
         pass
     return "unknown"
+
+
+def get_mathlib_checkout() -> dict:
+    """Return the pinned Mathlib checkout rev from lean/lake-manifest.json.
+
+    This records environment provenance only; it does NOT claim that the
+    target Lean file imports Mathlib.
+    """
+    manifest_path = ROOT / "lean" / "lake-manifest.json"
+    try:
+        data = json.loads(manifest_path.read_text(encoding="utf-8"))
+        for package in data.get("packages", []):
+            if package.get("name") == "mathlib":
+                return {
+                    "rev": package.get("rev"),
+                    "input_rev": package.get("inputRev"),
+                }
+    except (OSError, ValueError):
+        pass
+    return {"rev": None, "input_rev": None}
+
+
+def map_verification_status(
+    kernel_status: str,
+    token_scan_clean: bool,
+    axiom_status: str,
+) -> str:
+    """Map generator evidence to the publication template status enum.
+
+    ``formally_verified`` requires a passed kernel build, a clean target-file
+    token scan, and a clean axiom audit. All claims remain scoped to the exact
+    propositions in the single target file.
+    """
+    if kernel_status == "passed" and token_scan_clean and axiom_status == "clean":
+        return "formally_verified"
+    if kernel_status in {"passed", "not_attempted"} and token_scan_clean:
+        return "pending_verification"
+    return "claimed / unverified"
+
+
+def validate_stable_id(stable_id: str) -> bool:
+    """Return whether stable_id matches the HCSMATH-YYYY-NNNN scheme."""
+    return bool(re.fullmatch(r"HCSMATH-\d{4}-\d{4}", stable_id))
 
 
 def get_worktree_status() -> dict:
@@ -690,6 +733,14 @@ def generate_latex(
     token_scan_clean: bool,
     token_scan_found: list[str],
     kernel_evidence: dict,
+    stable_id: str = "unassigned",
+    stable_id_status: str = "unassigned",
+    mathlib_checkout: dict | None = None,
+    verification_status: str = "pending_verification",
+    open_conjectures: list[str] | None = None,
+    novelty_status: str = "none",
+    license_name: str | None = None,
+    copyright_notice: str | None = None,
 ) -> Path:
     """Generate AMS LaTeX paper from extracted theorems.
 
@@ -703,6 +754,23 @@ def generate_latex(
     safe_module = escape_text(f"HCSMath.{module_name}")
     safe_commit = escape_text(commit)
     safe_date = escape_text(date)
+    safe_stable_id = escape_text(stable_id)
+    safe_stable_id_status = escape_text(stable_id_status)
+    safe_verification_status = escape_text(verification_status)
+    safe_open_conjectures = escape_text(
+        ", ".join(open_conjectures) if open_conjectures
+        else "unverified - see source file headers and enclosing receipt"
+    )
+    safe_novelty = escape_text(
+        "no novelty claimed" if novelty_status == "none" else "unverified"
+    )
+    mathlib_checkout = mathlib_checkout or {}
+    safe_mathlib_rev = escape_text(str(mathlib_checkout.get("rev") or "unknown"))
+    safe_mathlib_input_rev = escape_text(
+        str(mathlib_checkout.get("input_rev") or "unknown")
+    )
+    safe_license = escape_text(license_name) if license_name else None
+    safe_copyright = escape_text(copyright_notice) if copyright_notice else None
 
     # "without sorry or admit" is LIMITED TO THE SINGLE TARGET FILE.
     # It requires BOTH kernel build success AND a clean token scan
@@ -814,6 +882,12 @@ def generate_latex(
             "See source file \\texttt{{{safe_thm_file}}}."
         )
 
+    license_block = ""
+    if safe_license:
+        license_block += f"\\noindent\\textbf{{License:}} {safe_license}\\par\n"
+    if safe_copyright:
+        license_block += f"\\noindent\\textbf{{Copyright:}} {safe_copyright}\\par\n"
+
     latex = f"""\\documentclass{{amsart}}
 \\usepackage{{amsmath, amsthm, amssymb, cleveref}}
 
@@ -828,6 +902,14 @@ def generate_latex(
 
 \\begin{{document}}
 \\maketitle
+
+\\noindent\\textbf{{DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED}}\\par
+\\noindent\\textbf{{Stable ID:}} {safe_stable_id} ({safe_stable_id_status})\\par
+\\noindent\\textbf{{Verification status:}} {safe_verification_status} (exact target-file propositions only)\\par
+\\noindent\\textbf{{Mathlib checkout rev:}} \\texttt{{{safe_mathlib_rev}}} (input {safe_mathlib_input_rev})\\par
+\\noindent\\textbf{{Open conjectures:}} {safe_open_conjectures}\\par
+\\noindent\\textbf{{Novelty:}} {safe_novelty}\\par
+{license_block}
 
 \\section{{Introduction}}
 {intro_claim}
@@ -909,6 +991,30 @@ def main() -> int:
              "If unavailable, records 'unknown'.",
     )
     parser.add_argument(
+        "--stable-id", type=str, default=None,
+        help="Optional stable publication ID (HCSMATH-YYYY-NNNN).",
+    )
+    parser.add_argument(
+        "--stable-id-status", choices=("proposed", "assigned"), default="proposed",
+        help="Status of --stable-id (default: proposed; index assignment is separate).",
+    )
+    parser.add_argument(
+        "--open-conjecture", action="append", default=[],
+        help="Open conjecture to state in the standalone paper (repeatable).",
+    )
+    parser.add_argument(
+        "--novelty-status", choices=("none", "unverified"), default="none",
+        help="Novelty claim status (default: none — no novelty claimed).",
+    )
+    parser.add_argument(
+        "--license", dest="license_name", type=str, default=None,
+        help="Optional license name for the standalone paper.",
+    )
+    parser.add_argument(
+        "--copyright", dest="copyright_notice", type=str, default=None,
+        help="Optional copyright notice for the standalone paper.",
+    )
+    parser.add_argument(
         "--wsl-dist", type=str, default="Ubuntu",
         help="WSL distribution name (default: Ubuntu)",
     )
@@ -926,6 +1032,13 @@ def main() -> int:
     if not lean_file.is_file():
         print(f"Error: file not found: {lean_file}", file=sys.stderr)
         return 1
+    if args.stable_id and not validate_stable_id(args.stable_id):
+        print(
+            f"Error: invalid stable ID {args.stable_id!r}; "
+            "expected HCSMATH-YYYY-NNNN",
+            file=sys.stderr,
+        )
+        return 2
 
     print(f"Generating paper for: {lean_file}")
 
@@ -950,6 +1063,9 @@ def main() -> int:
     date = args.date or get_git_date()
     worktree_status = get_worktree_status()
     file_head_status = get_file_head_status(lean_file)
+    mathlib_checkout = get_mathlib_checkout()
+    stable_id = args.stable_id or "unassigned"
+    stable_id_status = args.stable_id_status if args.stable_id else "unassigned"
 
     # Kernel check (WSL Ubuntu only, explicit clean path required)
     kernel_status = "not_attempted"
@@ -1006,6 +1122,10 @@ def main() -> int:
     else:
         print("  Axiom audit: skipped (kernel check did not pass)")
 
+    verification_status = map_verification_status(
+        kernel_status, token_clean, axiom_status,
+    )
+
     # Generate LaTeX
     print("Generating LaTeX...")
     tex_path = generate_latex(
@@ -1018,6 +1138,14 @@ def main() -> int:
         token_scan_clean=token_clean,
         token_scan_found=token_found,
         kernel_evidence=kernel_evidence,
+        stable_id=stable_id,
+        stable_id_status=stable_id_status,
+        mathlib_checkout=mathlib_checkout,
+        verification_status=verification_status,
+        open_conjectures=args.open_conjecture,
+        novelty_status=args.novelty_status,
+        license_name=args.license_name,
+        copyright_notice=args.copyright_notice,
     )
     print(f"  Output: {tex_path}")
 
@@ -1025,6 +1153,15 @@ def main() -> int:
     metadata = {
         "lean_file": str(lean_file),
         "module": f"HCSMath.{lean_file.stem}",
+        "stable_id": stable_id,
+        "stable_id_status": stable_id_status,
+        "publication_status": "DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED",
+        "verification_status": verification_status,
+        "mathlib_checkout": mathlib_checkout,
+        "open_conjectures": args.open_conjecture,
+        "novelty_claim": args.novelty_status,
+        "license": args.license_name,
+        "copyright": args.copyright_notice,
         "theorems": [t["name"] for t in theorems],
         "kernel_check": kernel_status,
         "axiom_audit": axiom_status,
@@ -1053,6 +1190,7 @@ def main() -> int:
     print(f"  Kernel status: {kernel_status}")
     print(f"  Token scan (target file only): {'clean' if token_clean else f'FAILED: {token_found}'}")
     print(f"  Axiom status: {axiom_status}")
+    print(f"  Verification status: {verification_status}")
     print(f"  Verification scope: single target file only")
     print(f"  Next: compile with pdflatex {tex_path}")
     return 0
