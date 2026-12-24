@@ -3,14 +3,15 @@
   "files": {
     "lean/HCSMath/GoldbachExtended1400.lean": "51328cb6e96f66b352a81f2f575037432bdad569b43c6abcba85d12f789cf9df",
     "lean/HCSMath/GoldbachExtended1500.lean": "c04813d433a2575dc8a4cac41bf49e8668ef4af193d9eba75edf8c1b85ded316",
-    "publication/papers/GoldbachExtended1400.json": "95a899b3de8d7fea4a961c6031ec50bdb45c79aa90c4fd2562be6c2db7f38371",
-    "publication/papers/GoldbachExtended1400.tex": "8115aeee51dad71f15f3ec1cf0e770346ea7791aa86bfc4726a5636348a8c9b6",
-    "publication/papers/GoldbachExtended1500.json": "b47bee542f2140246a4b1199b50c1b677bde4370cc22b1fcf6e3accb6b2b69a2",
-    "publication/papers/GoldbachExtended1500.tex": "a87ae9ba890c48b6ea44b09540c4a7d40d52eba0f0bc7d8e912d5da985a14722"
+    "publication/papers/GoldbachExtended1400.json": "9cd7edb5a978e2df648cec6c25d03eb60ca2eaf0b75219d22f1c9e169b5e3aae",
+    "publication/papers/GoldbachExtended1400.tex": "b4609b0e25af34c22bd69ab5debceeab7260a3eca29e4a273cae4bba8a8ff221",
+    "publication/papers/GoldbachExtended1500.json": "9375b64bb82f906786ffb5354687890cebe30b55b3c08c259a6c50775c3ac44d",
+    "publication/papers/GoldbachExtended1500.tex": "41ec4a18fa130390473c90ba4279ec4d65643d58633f2366053248d81f36fe5d"
   },
-  "generated_utc": "2026-12-24T13:35:27.173271Z",
-  "generator": "scripts/generate_proof_paper.py v4.0.0 (hardened, per research/Q-V17-53_generator_receipt.md)",
-  "note": "Hashes are raw-byte and CRLF-sensitive (Windows worktree, core.autocrlf=true). source_baseline is the generation commit, not a claim that this manifest is embedded in that commit or a later integration commit. This manifest does not hash itself (self-reference impossible) and does not include research/Q-V17-53_publication_receipt.md, which records the verification commands and results. Source .lean hashes are of the Windows working-tree files; the git HEAD blobs differ only by line endings (LF vs CRLF). Kernel/axiom evidence: see research/Q-V17-53_publication_receipt.md.",
+  "generated_utc": "2026-12-24T23:25:49Z",
+  "generation_commit": "a6406a3e2bdce204a76c51cf7f11a0e8a5d22c39",
+  "generator": "scripts/generate_proof_paper.py v4.1.1 (hardened, per research/Q-V17-53_generator_receipt.md and research/Q-V17-53_publication_receipt.md)",
+  "note": "Hashes are raw-byte and CRLF-sensitive (Windows worktree, core.autocrlf=true); normalize line endings before cross-platform comparison. source_baseline is the original generation baseline, not a claim that this manifest is embedded in that commit or a later integration commit. generation_commit is the CI-green generator commit used for this v4.1.1 regeneration; the integration commit is the following commit containing the regenerated artifacts. This manifest does not hash itself and does not include research/Q-V17-53_publication_receipt.md. Kernel/axiom evidence: see research/Q-V17-53_publication_receipt.md.",
   "packet": "publication/papers/GoldbachExtended1400.{tex,json} + GoldbachExtended1500.{tex,json} (P24/P25 proof-paper drafts) \u2014 DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED",
   "source_baseline": "82c048786a360610dfdf8d376a1f485e7661ae78"
 }

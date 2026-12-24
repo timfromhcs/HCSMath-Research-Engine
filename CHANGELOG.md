@@ -10,6 +10,15 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Q-V17-53 bundle disposition: generator v4.1.1 adds proposed stable IDs,
+  Mathlib checkout rev, template verification status, standalone DRAFT and
+  open-conjecture/no-novelty labels, and license/copyright metadata. P24/P25
+  papers and the bundle manifest were regenerated with WSL kernel and axiom
+  checks passing; `publication/README.md` and the general manifest were
+  corrected. Stable IDs `HCSMATH-2026-0013`/`0014` remain proposed pending
+  final human confirmation. PGP signature and human review remain pending;
+  no external publication.
+
 ## v2.1.1 - 2026-12-24
 
 - Published the v2.1.1 patch release from the post-v2.1.0 fixes: deterministic

@@ -13,6 +13,16 @@
 \begin{document}
 \maketitle
 
+\noindent\textbf{DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED}\par
+\noindent\textbf{Stable ID:} HCSMATH-2026-0014 (proposed)\par
+\noindent\textbf{Verification status:} formally\_verified (exact target-file propositions only)\par
+\noindent\textbf{Mathlib checkout rev:} \texttt{fc4f59e577feb1a4956671bc04ac18aaaf8cd842} (input v4.36.0)\par
+\noindent\textbf{Open conjectures:} Goldbach, twin prime\par
+\noindent\textbf{Novelty:} no novelty claimed\par
+\noindent\textbf{License:} MIT\par
+\noindent\textbf{Copyright:} Copyright (c) 2026 HCSMEDIA / TimFromHCS\par
+
+
 \section{Introduction}
 This paper presents kernel-checked formalizations of mathematical results in Lean 4. The Lean kernel has verified that the proofs in the target source file compile, and a token scan of that file confirms no \texttt{sorry} or \texttt{admit}. This verification is SCOPED TO THE SINGLE SOURCE FILE and does not constitute whole-project verification.
 
@@ -24,7 +34,7 @@ goldbach\_even\_1402\_to\_1500: $([1402, 1404, 1406, 1408, 1410, 1412, 1414, 141
 \end{theorem}
 
 \begin{proof}
-The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, explicit checkout path; target file hash and pinned toolchain verified). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
 \end{proof}
 
 \begin{lemma}
@@ -33,7 +43,7 @@ goldbach\_1500\_explicit: $primeCheck 7 = true \land primeCheck 1493 = true \lan
 \end{lemma}
 
 \begin{proof}
-The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, explicit checkout path; target file hash and pinned toolchain verified). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
 \end{proof}
 
 \begin{lemma}
@@ -42,7 +52,7 @@ twin\_primes\_1400\_to\_1500: $([1427, 1451, 1481, 1487] : List Nat).all twinPri
 \end{lemma}
 
 \begin{proof}
-The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
+The proof is kernel-checked in Lean 4 (WSL Ubuntu, explicit checkout path; target file hash and pinned toolchain verified). See source file \texttt{lean\textbackslash{}HCSMath\textbackslash{}GoldbachExtended1500.lean} for the complete formal proof.
 \end{proof}
 \section{Reproducibility}
 \begin{itemize}
@@ -52,8 +62,8 @@ The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified clean checkout). See
   \item Kernel check: PASSED (\texttt{lake build HCSMath.GoldbachExtended1500} in WSL Ubuntu, file hash verified, Lean 4.36.0)
   \item Token scan: CLEAN (target file only: no sorry/admit found)
   \item Axiom audit: All theorems in the target file depend only on allowlisted axioms (\texttt{propext}, \texttt{Classical.choice}, \texttt{Quot.sound}) or no axioms.
-  \item Git commit: \texttt{82c048786a360610dfdf8d376a1f485e7661ae78}
-  \item Generated: 2026-12-24 by \texttt{scripts/generate_proof_paper.py} v4.0.0
+  \item Git commit: \texttt{a6406a3e2bdce204a76c51cf7f11a0e8a5d22c39}
+  \item Generated: 2026-12-24 by \texttt{scripts/generate_proof_paper.py} v4.1.1
   \item Kernel command: \texttt{wsl.exe -d Ubuntu --exec bash -c cd /home/tim/p25-goldbach-1500/lean \&\& export PATH="\$HOME/.elan/bin:\$PATH" \&\& lake build HCSMath.GoldbachExtended1500 2>\&1}
   \item \textbf{Scope:} Verification is limited to the single target source file. This paper does NOT claim whole-project verification.
 \end{itemize}

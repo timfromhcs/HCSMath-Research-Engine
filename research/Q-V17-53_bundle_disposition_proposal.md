@@ -1,10 +1,12 @@
 # Q-V17-53 — bundle disposition proposal (2026-12-24)
 
-**Status: PROPOSAL ONLY / HUMAN DECISION REQUIRED.** This document proposes
-how to disposition the remaining P24/P25 bundle pre-review findings. It does
-not edit, regenerate, approve, or publish any paper, JSON metadata, manifest,
-Lean source, or external artifact. The bundle remains **DRAFT / HUMAN REVIEW
-REQUIRED / NOT SUBMITTED**.
+**Status: HUMAN DISPOSITION SELECTED (2026-12-24); implementation recorded in
+`research/Q-V17-53_publication_receipt.md`.** The selected options were
+receipt-only F1 baseline note, generator + regeneration for F3/F6/F7,
+README + general-manifest correction for F4, and proposed stable IDs
+`HCSMATH-2026-0013` / `HCSMATH-2026-0014` (index rows pending final
+confirmation). The bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT
+SUBMITTED**.
 
 Current `main` at the time of this proposal: `bbb52b91de12316db0a66bc89afa053823cdf2ff`.
 

@@ -172,3 +172,30 @@ regenerated and tests were NOT weakened.
 - Self-audit failure is expected and reported honestly per task
   instructions. Coordinator must update README.md badge (661 → 712)
   and web/data.json test count separately.
+
+## v4.1.1 bundle-disposition addendum (2026-12-24)
+
+The historical v4.0.0 sections above are retained unchanged. The authorized
+Q-V17-53 bundle disposition added:
+
+- `GENERATOR_VERSION = 4.1.1` with optional stable ID/status, open-conjecture,
+  novelty, license, and copyright metadata;
+- `get_mathlib_checkout()` for the pinned `lean/lake-manifest.json` rev;
+- `map_verification_status()` for the publication template enum, with
+  `formally_verified` only after passed kernel build + clean target-file token
+  scan + clean axiom audit;
+- standalone DRAFT/HUMAN REVIEW/NOT SUBMITTED labels and open-conjecture /
+  no-novelty context in generated LaTeX;
+- stable-ID format validation and eight new v4.1.1 regression tests;
+- `scripts/manifest.py` POSIX-path output plus two manifest regression tests.
+- v4.1.1 independent-review fixes: forbidden axioms map to
+  `claimed / unverified`; the "verified clean checkout" overclaim was removed;
+  axiom-check failure is distinguished from `NOT PERFORMED`.
+
+Verification: `tests/test_generate_proof_paper.py` -> 64 passed;
+`tests/test_manifest.py` -> 2 passed; full suite -> **750 passed, 4 skipped,
+207 subtests passed** (754 test methods). P24/P25 were regenerated from clean
+worktrees at generator commit `a6406a3e2bdce204a76c51cf7f11a0e8a5d22c39`
+with kernel and axiom checks passing. See
+`research/Q-V17-53_publication_receipt.md` for the F1 baseline note and exact
+CI run IDs.

@@ -1,5 +1,24 @@
 # STATUS.md
 
+## 2026-12-24 — Q-V17-53 bundle disposition and regeneration: IN PROGRESS
+
+- Human selected receipt-only F1 baseline note, generator + regeneration for
+  F3/F6/F7, README + general-manifest correction for F4, and proposed stable
+  IDs `HCSMATH-2026-0013`/`0014` (index rows pending final confirmation).
+- Generator v4.1.1 commit `a6406a3e2bdce204a76c51cf7f11a0e8a5d22c39`: CI
+  `51685290297`, Packaging `51685290216`, Auto Release `51685807379` succeeded.
+- P24/P25 papers and bundle manifest regenerated from clean worktrees at that
+  commit with WSL kernel and axiom checks passing; metadata records
+  `verification_status: formally_verified` for the exact finite propositions
+  only. Full local suite: **750 passed, 4 skipped, 207 subtests** (754 test
+  methods); `self_audit` zero failures/warnings.
+- `publication/README.md` and `publication/manifest.json` now use the actual
+  `files`-map schema with POSIX paths and raw-byte/CRLF disclosure. Bundle
+  manifest retains historical `source_baseline` and adds `generation_commit`.
+- PGP signature, final stable-ID/index confirmation, and human review remain
+  pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
+  no external publication.
+
 ## 2026-12-24 — v2.1.1 GitHub release published; PyPI pending
 
 - Release commit `8cb44e20abd55a2ca33f7419ee3142f2b5e95045`: CI

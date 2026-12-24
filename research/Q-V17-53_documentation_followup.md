@@ -1,6 +1,6 @@
 # Q-V17-53 — documentation-only pre-review follow-up (2026-12-24)
 
-**Status: F2/F5 WORDING CORRECTED / F1, F3, F4, F6, F7 AND HUMAN REVIEW PENDING.**
+**Status: F2/F5 WORDING CORRECTED; later F1/F3/F4/F6/F7 disposition addendum below.**
 
 This slice changes documentation only. It does not edit, regenerate, or approve
 any paper, JSON metadata, manifest, Lean source, or external publication. The
@@ -46,3 +46,15 @@ A consolidated proposal for the remaining F1/F3/F4/F6/F7 decisions is in
 review also remain pending. No generated paper or
 metadata file was edited, and no commit, tag, release, prize submission, or
 external publication is authorized by this receipt.
+
+## Later disposition addendum (2026-12-24)
+
+The historical documentation-only slice above is unchanged. Human disposition
+subsequently selected receipt-only F1 baseline note, generator + regeneration
+for F3/F6/F7, README + general-manifest correction for F4, and proposed stable
+IDs `HCSMATH-2026-0013` / `HCSMATH-2026-0014`. Implementation and exact
+verification evidence are recorded in
+`research/Q-V17-53_publication_receipt.md`; the proposal is in
+`research/Q-V17-53_bundle_disposition_proposal.md`. PGP signature, final
+stable-ID/index confirmation, and human review remain pending. The bundle
+remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**.

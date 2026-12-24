@@ -1,6 +1,21 @@
 {
   "lean_file": "lean\\HCSMath\\GoldbachExtended1500.lean",
   "module": "HCSMath.GoldbachExtended1500",
+  "stable_id": "HCSMATH-2026-0014",
+  "stable_id_status": "proposed",
+  "publication_status": "DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED",
+  "verification_status": "formally_verified",
+  "mathlib_checkout": {
+    "rev": "fc4f59e577feb1a4956671bc04ac18aaaf8cd842",
+    "input_rev": "v4.36.0"
+  },
+  "open_conjectures": [
+    "Goldbach",
+    "twin prime"
+  ],
+  "novelty_claim": "none",
+  "license": "MIT",
+  "copyright": "Copyright (c) 2026 HCSMEDIA / TimFromHCS",
   "theorems": [
     "goldbach_even_1402_to_1500",
     "goldbach_1500_explicit",
@@ -13,11 +28,11 @@
     "status": "clean"
   },
   "verification_scope": "single_target_file_only",
-  "git_commit": "82c048786a360610dfdf8d376a1f485e7661ae78",
+  "git_commit": "a6406a3e2bdce204a76c51cf7f11a0e8a5d22c39",
   "generated_date": "2026-12-24",
   "worktree_status": {
-    "dirty": true,
-    "detail": "has uncommitted changes"
+    "dirty": false,
+    "detail": "clean"
   },
   "file_head_status": {
     "matches_head": true,
@@ -33,8 +48,8 @@
     "windows_sha256": "c04813d433a2575dc8a4cac41bf49e8668ef4af193d9eba75edf8c1b85ded316",
     "wsl_sha256": "c04813d433a2575dc8a4cac41bf49e8668ef4af193d9eba75edf8c1b85ded316"
   },
-  "generated_by": "scripts/generate_proof_paper.py v4.0.0",
-  "generator_version": "4.0.0",
+  "generated_by": "scripts/generate_proof_paper.py v4.1.1",
+  "generator_version": "4.1.1",
   "pinned_lean_version": "4.36.0",
   "wsl_dist": "Ubuntu",
   "wsl_lean_path": "/home/tim/p25-goldbach-1500/lean"

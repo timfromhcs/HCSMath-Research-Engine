@@ -27,11 +27,46 @@ availability timeout was also increased to 30 seconds. Both papers were
 regenerated with the fixed generator: `kernel_check: passed`,
 `axiom_audit: clean`, and `file_head_status.matches_head: true`. An initial
 P24 regeneration attempt timed out while WSL was cold; after WSL responded,
-both final kernel and axiom checks passed. The final manifest was regenerated
-at `2026-12-24T13:35:27.173271Z`; all 6 hashes verify. `source_baseline`
+both final kernel and axiom checks passed. The historical v4.0.0 manifest was
+regenerated at `2026-12-24T13:35:27.173271Z`; all 6 hashes verified at that
+time (superseded by the v4.1.1 regeneration below). `source_baseline`
 replaces the ambiguous `git_commit` field and documents the generation commit
 as a historical reference. Earlier sections describing the generator bug and
 `axiom_audit: unknown` are historical and superseded by this addendum.
+
+## Coordinator disposition addendum (2026-12-24, F1/F3/F4/F6/F7)
+
+Human disposition selected: receipt-only F1 baseline note, generator +
+regeneration for F3/F6/F7, README + general-manifest correction for F4, and
+proposed stable IDs `HCSMATH-2026-0013` (P24) / `HCSMATH-2026-0014` (P25).
+`PUBLICATION_INDEX.md` rows remain pending final human confirmation; the IDs
+are marked `proposed` in the regenerated drafts.
+
+- Generator v4.1.1 commit: `a6406a3e2bdce204a76c51cf7f11a0e8a5d22c39`.
+  Exact-SHA CI `51685290297`, Packaging `51685290216`, and Auto Release
+  `51685807379` succeeded; Auto Release publish jobs were skipped.
+- P24/P25 were regenerated from clean worktrees at that commit with WSL
+  kernel builds and axiom checks passing. Both JSONs record `git_commit =
+  a6406a3…`, `worktree_status.dirty: false`,
+  `file_head_status.matches_head: true`, `kernel_check: passed`,
+  `axiom_audit: clean`, and `verification_status: formally_verified` for the
+  exact finite propositions only.
+- `source_baseline = 82c0487…` remains the historical original baseline. The
+  bundle manifest adds `generation_commit = a6406a3…` and explains that the
+  integration commit is the following commit containing the regenerated
+  artifacts. This resolves F1 without rewriting historical metadata.
+- Independent review findings were addressed in v4.1.1: forbidden axioms map
+  to `claimed / unverified`, the "verified clean checkout" overclaim was
+  removed, and axiom-check failure is distinguished from `NOT PERFORMED`.
+  Current bundle manifest `generated_utc` is `2026-12-24T23:25:49Z`; all 6
+  hashes verify.
+- F4: `publication/README.md` now documents the actual `files`-map schema and
+  raw-byte/CRLF sensitivity. `publication/manifest.json` was regenerated with
+  `scripts/manifest.py` over the same 31 dependency paths (POSIX paths,
+  raw-byte hashes, new `generated_utc`).
+- Full local suite after the generator and manifest tests: **750 passed,
+  4 skipped, 207 subtests passed** (754 test methods). `self_audit` reports
+  zero failures/warnings with 523 declarations and 754 test methods.
 
 ## 1. Created files (all new, none existing files modified)
 
@@ -207,7 +242,7 @@ lean/HCSMath/GoldbachExtended1500.lean: OK
 
 ## 6. Status labels
 
-- The enclosing manifest and this receipt are marked **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**. The standalone `.tex`/`.json` paper files do not carry independent labels; any future standalone labels require generator regeneration and human disposition.
+- The enclosing manifest, this receipt, and the regenerated standalone `.tex`/`.json` paper files are marked **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**. Stable IDs `HCSMATH-2026-0013` and `HCSMATH-2026-0014` are **proposed**; `PUBLICATION_INDEX.md` rows remain pending final human confirmation.
 - Kernel-checked status applies ONLY to the exact finite propositions in the two
   named source files, as accepted by the Lean 4.36.0 kernel in the hash-verified
   WSL checkout described above. It is NOT whole-project verification and NOT a
@@ -226,6 +261,10 @@ lean/HCSMath/GoldbachExtended1500.lean: OK
 3. **Generator fix**: completed in the coordinator integration. The regenerated
    papers record `axiom_audit: clean`; future generations use namespace-qualified
    identifiers and Git-normalized HEAD comparisons.
-4. No commit/push was made. Any commit, tag, release, or external publication
-   requires the separate gates and authorizations in AGENTS.md rule 4; none were
-   exercised here.
+4. **Source-session scope:** no commit/push was made in the original paper
+   generation session. Later coordinator integration and regeneration commits
+   are tracked separately. Any tag, release, or external publication requires
+   the separate gates and authorizations in AGENTS.md rule 4.
+5. **Stable-ID confirmation:** `HCSMATH-2026-0013` and `HCSMATH-2026-0014`
+   remain proposed; final confirmation and `PUBLICATION_INDEX.md` rows are
+   pending human action.

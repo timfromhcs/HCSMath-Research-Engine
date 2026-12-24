@@ -1,5 +1,23 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-53 bundle disposition and regeneration
+
+- Human selected receipt-only F1 baseline note, generator + regeneration for
+  F3/F6/F7, README + general-manifest correction for F4, and proposed stable
+  IDs `HCSMATH-2026-0013`/`0014` (index rows pending final confirmation).
+- Generator v4.1.1 commit `a6406a3e2bdce204a76c51cf7f11a0e8a5d22c39` passed
+  exact-SHA CI `51685290297`, Packaging `51685290216`, and Auto Release
+  `51685807379`. P24/P25 papers and bundle manifest were regenerated from
+  clean worktrees with WSL kernel and axiom checks passing.
+- Full local suite: **750 passed, 4 skipped, 207 subtests** (754 test methods);
+  `self_audit`, freshness/README/change checks, Ruff, and web DOM checks green.
+  `publication/README.md` and general manifest now document the actual
+  `files`-map schema and raw-byte/CRLF sensitivity.
+- PGP signature, final stable-ID/index confirmation, and human review remain
+  pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
+  no external publication. See `research/Q-V17-53_publication_receipt.md` and
+  `research/Q-V17-53_bundle_disposition_proposal.md`.
+
 ## 2026-12-24 — v2.1.1 GitHub release published
 
 - Release commit `8cb44e20abd55a2ca33f7419ee3142f2b5e95045` passed CI
