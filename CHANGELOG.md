@@ -29,6 +29,15 @@ green; no release spam per commit.
   Keep-alive/process-exit cleanup deferral and other documented deadline
   limitations remain open; Q-V17-8 is not complete.
 
+- Q-V17-59 independent clean-room audit: at `3d87f7d…`, wheels/sdists matched
+  and the full pinned Lean gate passed (18,380 jobs, 523 declarations). Original
+  EXE/installer hashes mismatched; `PYTHONHASHSEED=0` confirmation builds produced
+  identical EXEs, while installers remained build-path sensitive. Recorded the
+  evidence in `research/Q-V17-59_cleanroom_audit.md` and updated the reproducibility
+  guide. No packaging change was made; the human choice between a reviewed
+  deterministic-build fix and explicitly non-reproducible provenance remains
+  pending.
+
 - Q-V17-53 publication-bundle pre-review: independent review and coordinator
   hashlib verification passed all 6 manifest hashes and finite arithmetic/list
   fidelity. Git inspection confirmed integration commit `dff10b8d` directly

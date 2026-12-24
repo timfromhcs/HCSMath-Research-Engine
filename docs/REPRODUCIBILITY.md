@@ -134,13 +134,16 @@ check, and invokes Inno Setup. Inno Setup must be installed separately. The
 current binaries are unsigned unless a verified signing certificate is
 supplied; SmartScreen reputation is therefore not a reproducibility property.
 
-**Known limitation (2026-12-24):** two independent local Windows exports
-produced identical wheels but different EXE and installer hashes. PyInstaller
-6.22.3 emitted `base_library.zip` members in different orders despite identical
-member contents, changing the CArchive layout. See
-`research/Q-V17-59_preparation_receipt.md` for hashes and the required human
-disposition. Do not claim byte-reproducible Windows binaries until this is
-resolved and independently verified.
+**Known limitation (2026-12-24):** the independent clean-room audit at commit
+`3d87f7d…` confirmed matching wheels/sdists and the pinned Lean gate, but the
+original Windows EXE and installer hashes differed. `PYTHONHASHSEED=0`
+confirmation builds produced byte-identical EXEs; installers built from the same
+EXE bytes in different directories remained path-sensitive. See
+`research/Q-V17-59_cleanroom_audit.md` for the original hashes, confirmation
+builds, and required human disposition, and
+`research/Q-V17-59_preparation_receipt.md` for the earlier preparation evidence.
+No packaging change is authorized by this guide. Do not claim byte-reproducible
+Windows binaries until a reviewed fix is independently verified.
 
 Stage and verify the Windows artifacts using the same layout as the packaging
 workflow:
@@ -164,7 +167,7 @@ Use a separate clean WSL checkout. Never use the known-dirty
 
 ```bash
 wsl -d Ubuntu
-cd /tmp
+cd "$HOME"  # use disk-backed storage, not a small /tmp tmpfs
 git clone --no-hardlinks https://github.com/timfromhcs/HCSMath-Research-Engine.git hcsmath-lean-clean
 cd hcsmath-lean-clean
 git checkout <FULL_COMMIT_SHA>

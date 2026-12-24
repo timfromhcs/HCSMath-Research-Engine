@@ -133,8 +133,17 @@
   clean-room experiment fixed the epoch/Inno Setup script defects but found
   different EXE and installer hashes; PyInstaller `base_library.zip` member
   ordering was identified as the EXE layout difference. Windows binary
-  reproducibility is **blocked** pending human disposition; no external
+  reproducibility was **blocked** pending human disposition; no external
   publication or release was performed.
+- Independent clean-room audit at `3d87f7d…` confirmed matching wheels/sdists
+  and the full pinned Lean gate (18,380 jobs, 523-declaration axiom sweep).
+  Original EXE/installer hashes mismatched; `PYTHONHASHSEED=0` confirmation
+  builds produced identical EXEs, while installers remained build-path
+  sensitive. Receipt: `research/Q-V17-59_cleanroom_audit.md`.
+- Human decision remains pending: authorize a separately reviewed
+  `PYTHONHASHSEED=0` plus path-independent Inno build change, or accept
+  explicitly non-byte-reproducible Windows provenance. No packaging change,
+  release, or external publication was performed by the audit.
 
 ## 2026-12-24 — Q-V17-53 P24/P25 publication drafts and generator fix
 

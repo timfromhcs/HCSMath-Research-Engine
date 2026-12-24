@@ -10,6 +10,25 @@
   workflow is prepared, but human publisher/environment setup and explicit
   dispatch are still required. See `research/V2_1_0_RELEASE_PREPARATION.md`.
 
+## 2026-12-24 — Q-V17-59 independent clean-room audit
+
+- Independent child audit at exact commit `3d87f7d7ee03eea2d53095af0d2250ee385b93cb`
+  used three identical `git archive` exports and recorded environment, commands,
+  exit codes, and hashes. Wheels and normalized sdists matched; the full pinned
+  WSL Lean build completed 18,380 jobs, with the 523-declaration axiom sweep and
+  recorded leanchecker checks passing. Receipt:
+  `research/Q-V17-59_cleanroom_audit.md`.
+- Original EXE/installer hashes mismatched. `PYTHONHASHSEED=0` confirmation
+  builds produced byte-identical EXEs (`585ff993…`); installers built from the
+  same EXE bytes in different directories remained path-sensitive. The original
+  mismatch values are preserved separately in the audit `.sha` files because
+  confirmation builds overwrote retained EXE artifacts.
+- Updated `docs/REPRODUCIBILITY.md` with the new evidence. No packaging redesign,
+  release, tag, publication, or external action was performed. Human disposition
+  remains pending: authorize a separately reviewed `PYTHONHASHSEED=0` plus
+  path-independent Inno build change, or accept explicitly non-reproducible
+  Windows provenance with the required independent sign-off.
+
 ## 2026-12-24 — Q-V17-53 publication-bundle pre-review
 
 - Independent read-only review `qv17-53-bundle-prereview` and coordinator
