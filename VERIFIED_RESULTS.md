@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P23 Goldbach 1202..1300 + Twin Primes 1200..1300 (kernel-checked, 2026-12-24)
+
+`HCSMath.GoldbachExtended1300`: 50 even numbers 1202..1300 verified; 1300=3+1297;
+twin primes (1229,1231), (1277,1279), (1289,1291). All axiom-free.
+
 ## P22 Goldbach 1102..1200 + Twin Primes 1100..1200 (kernel-checked, 2026-12-24)
 
 `HCSMath.GoldbachExtended1200`: 50 even numbers 1102..1200 verified; 1200=7+1193;

@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — P23 Goldbach 1202..1300 + Twin Primes 1200..1300
+
+- File: `lean/HCSMath/GoldbachExtended1300.lean`, 3 theorems, all axiom-free.
+- Corpus: 514 → 517. Freeze v33. self_audit 0/0, 632 tests pass.
+
 ## 2026-12-24 — P22 Goldbach 1102..1200 + Twin Primes 1100..1200
 
 - File: `lean/HCSMath/GoldbachExtended1200.lean`, 3 theorems, all axiom-free.

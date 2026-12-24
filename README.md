@@ -8,7 +8,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
   <img src="https://img.shields.io/badge/Tests-636%20passing-success" alt="636 test methods">
-  <img src="https://img.shields.io/badge/Lean%20declarations-514-blueviolet" alt="514 Lean declarations">
+  <img src="https://img.shields.io/badge/Lean%20declarations-517-blueviolet" alt="517 Lean declarations">
 </div>
 
 ---
