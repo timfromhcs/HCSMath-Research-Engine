@@ -5,6 +5,20 @@ actor/role, what was done, evidence (command/output/source), outcome,
 next step. External facts need source + date checked. Failed
 approaches also go to [FAILED_APPROACHES.md](FAILED_APPROACHES.md).
 
+## 2026-12-23 — P10 Chebyshev's Sum Inequality
+
+- Role: Lead (formalizer/builder). Task: Formalize Chebyshev's sum inequality.
+- Statement: For sorted sequences a₁≤a₂≤...≤aₙ and b₁≤b₂≤...≤bₙ,
+  n·∑aᵢbᵢ ≥ (∑aᵢ)(∑bᵢ). Source: P. L. Chebyshev (1821–1894).
+- File: `lean/HCSMath/Chebyshev.lean` with 3 theorems:
+  `chebyshev_two`, `chebyshev_two_diff`, `chebyshev_three`.
+- Proof: algebraic identity — difference equals sum of nonnegative products.
+- Axioms: [propext, Classical.choice, Quot.sound].
+- Kernel check: WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.Chebyshev` exit 0.
+- Corpus: 481 → 484 declarations. Freeze v20 generated.
+- self_audit: 0 failures. pytest: 632 passed, 4 skipped. ruff: clean.
+- Commit: pending.
+
 ## 2026-12-23 — P09 Goldbach Extended 202..300 + Twin Primes 200..300
 
 - Role: Lead (formalizer/builder). Task: Extend Goldbach finite verification

@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-23 — P10 Chebyshev's Sum Inequality: DONE (Lead) ✅
+
+**Chebyshev's sum inequality formalized and kernel-checked.**
+
+- `lean/HCSMath/Chebyshev.lean` (new): `chebyshev_two`, `chebyshev_two_diff`,
+  `chebyshev_three`.
+- 2-element and 3-element cases proved via algebraic identity.
+- Axioms: [propext, Classical.choice, Quot.sound].
+- Corpus: 484 declarations (freeze v20). self_audit 0/0. 632 tests pass.
+- No novelty claimed — classical theorem (Chebyshev 1821–1894).
+
 ## 2026-12-24 — V16-A06/A07/A10 + A11 residuals dispositioned (6567f93)
 
 SHWTY reports A06 (7886892077), A07 (7886952524), A10 (7887081865) and

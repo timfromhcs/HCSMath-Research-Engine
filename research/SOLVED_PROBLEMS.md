@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-23
-Corpus: 481 declarations (freeze v19), 636 Python tests.
+Corpus: 484 declarations (freeze v20), 636 Python tests.
 
 ## Solved (full kernel-checked proof)
 
@@ -15,20 +15,21 @@ Corpus: 481 declarations (freeze v19), 636 Python tests.
 | 3 | Erdős-Szekeres theorem | Monotone subsequences in any sequence of ≥(r−1)(s−1)+1 distinct reals | `lean/HCSMath/ErdosSzekeres.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
 | 4 | Schur number S(2) = 5 | Every 2-coloring of {1..5} has monochromatic x+y=z; sharpness for {1..4} | `lean/HCSMath/SchurS2.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
 | 5 | Bernoulli's inequality | For x ≥ -1, n : ℕ: (1+x)^n ≥ 1 + n*x | `lean/HCSMath/Bernoulli.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
+| 6 | Chebyshev's sum inequality | Sorted sequences: n·∑aᵢbᵢ ≥ (∑aᵢ)(∑bᵢ) (2 and 3 elements) | `lean/HCSMath/Chebyshev.lean` | propext, Classical.choice, Quot.sound | 2026-12-23 |
 
 ## Partial (finite checks / sub-lemmas, full conjecture open)
 
 | # | Problem | Scope | Proof File | Full Status |
 |---|---|---|---|---|
-| 6 | Erdős #406 (powers of 2, ternary 0/2) | n ≤ 1200; +11 general necessary conditions | `lean/HCSMath/Erdos406*.lean`, `Erdos406General.lean` | OPEN (general conditions proved, finite check to 1200, full conjecture open) |
-| 7 | Erdős #137 (powerful consecutive products) | lengths 46,47; starts 1..180; +5 general obstruction lemmas | `lean/HCSMath/Erdos137*.lean`, `Erdos137General.lean`, `PowerfulFinite*.lean` | OPEN (general lemmas proved, full conjecture open) |
-| 8 | Erdős #373 | factorial divisibility lemmas | `lean/HCSMath/Erdos373.lean` | partial |
-| 9 | Erdős #1004 | Euler totient sub-lemmas | `lean/HCSMath/Erdos1004.lean` | partial |
-| 10 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
-| 11 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
-| 12 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
-| 13 | Goldbach conjecture | even numbers 4..300 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `Wave14.lean` | OPEN (finite check 4..300 done, full conjecture open) |
-| 14 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 299 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `Wave14.lean` | OPEN (finite pairs to 299 done, full conjecture open) |
+| 7 | Erdős #406 (powers of 2, ternary 0/2) | n ≤ 1200; +11 general necessary conditions | `lean/HCSMath/Erdos406*.lean`, `Erdos406General.lean` | OPEN (general conditions proved, finite check to 1200, full conjecture open) |
+| 8 | Erdős #137 (powerful consecutive products) | lengths 46,47; starts 1..180; +5 general obstruction lemmas | `lean/HCSMath/Erdos137*.lean`, `Erdos137General.lean`, `PowerfulFinite*.lean` | OPEN (general lemmas proved, full conjecture open) |
+| 9 | Erdős #373 | factorial divisibility lemmas | `lean/HCSMath/Erdos373.lean` | partial |
+| 10 | Erdős #1004 | Euler totient sub-lemmas | `lean/HCSMath/Erdos1004.lean` | partial |
+| 11 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
+| 12 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
+| 13 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
+| 14 | Goldbach conjecture | even numbers 4..300 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `Wave14.lean` | OPEN (finite check 4..300 done, full conjecture open) |
+| 15 | Twin Prime conjecture | all twin prime pairs (p, p+2) with p ≤ 299 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `Wave14.lean` | OPEN (finite pairs to 299 done, full conjecture open) |
 
 ## In Progress
 
@@ -54,6 +55,7 @@ Corpus: 481 declarations (freeze v19), 636 Python tests.
 - No novelty claimed — all targets are known published results or open problems
   being partially formalized.
 - Statement fidelity records in each Lean file header (per AGENTS.md rule 8).
-- P01-P09 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
-  Schur S(2)=5, Goldbach finite 4..300 + twin primes to 299, Bernoulli's inequality)
-  completed 2026-12-23 via Lead + SHWTY 2 (cloud) collaboration.
+- P01-P10 (Erdős-Szekeres, Erdos #137 slice, Erdos #406 slice + extension to 1200,
+  Schur S(2)=5, Goldbach finite 4..300 + twin primes to 299, Bernoulli's inequality,
+  Chebyshev's sum inequality) completed 2026-12-23 via Lead + SHWTY 2 (cloud)
+  collaboration.

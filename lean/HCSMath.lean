@@ -60,3 +60,4 @@ import HCSMath.GoldbachFinite
 import HCSMath.GoldbachExtended
 import HCSMath.Bernoulli
 import HCSMath.GoldbachExtended300
+import HCSMath.Chebyshev

@@ -1,5 +1,21 @@
 # VERIFIED_RESULTS.md
 
+## P10 Chebyshev's Sum Inequality (kernel-checked, 2026-12-23)
+
+`HCSMath.Chebyshev` in `lean/HCSMath/Chebyshev.lean` kernel-checks
+Chebyshev's sum inequality for 2 and 3 elements.
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `chebyshev_two` | a₁≤a₂ ∧ b₁≤b₂ → a₁b₁+a₂b₂ ≥ a₁b₂+a₂b₁ | [propext, Classical.choice, Quot.sound] |
+| `chebyshev_two_diff` | a₁≤a₂ ∧ b₁≤b₂ → 0 ≤ (a₂-a₁)(b₂-b₁) | [propext, Classical.choice, Quot.sound] |
+| `chebyshev_three` | a₁≤a₂≤a₃ ∧ b₁≤b₂≤b₃ → 3∑aᵢbᵢ ≥ (∑aᵢ)(∑bᵢ) | [propext, Classical.choice, Quot.sound] |
+
+- Source: P. L. Chebyshev (1821–1894).
+- Proof: algebraic identity — 3∑aᵢbᵢ - (∑aᵢ)(∑bᵢ) = ∑_{i<j} (aⱼ-aᵢ)(bⱼ-bᵢ) ≥ 0.
+- Kernel-checked via WSL Ubuntu, Lean 4.36.0, `lake build HCSMath.Chebyshev` exit 0.
+- No novelty claimed — classical theorem.
+
 ## P09 Goldbach finite verification 202..300 + twin primes 200..300 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended300` in `lean/HCSMath/GoldbachExtended300.lean` extends
