@@ -29,6 +29,16 @@ green; no release spam per commit.
   Keep-alive/process-exit cleanup deferral and other documented deadline
   limitations remain open; Q-V17-8 is not complete.
 
+- Q-V17-53 publication-bundle pre-review: independent review and coordinator
+  hashlib verification passed all 6 manifest hashes and finite arithmetic/list
+  fidelity. Git inspection confirmed integration commit `dff10b8d` directly
+  follows the recorded `82c0487` baseline. Moderate findings require disposition:
+  generation/integration metadata mismatch and missing standalone DRAFT labels.
+  Minor findings also cover open-conjecture/no-novelty labels and
+  template/schema/receipt/attribution issues, recorded in
+  `research/Q-V17-53_bundle_prereview.md`. No generated
+  paper or Lean file was changed; PGP signature and human review remain pending.
+
 - Q-V17-55 dry-run pre-review: independent review confirmed the finite-scope
   honesty and 19/19 then-current hashes, and identified three minor documentation
   issues. Added six cited dependencies to the manifest (now 25 entries), corrected
