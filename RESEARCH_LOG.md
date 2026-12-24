@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-54 Erdős #406 prize-trace re-check
+
+- Primary sources re-checked, including `data/problems.yaml` in the erdosproblems project repository: #406 has `prize: "no"`.
+- `research/prize_trace/erdos-406.md` updated with dated evidence and scoped submission wording; `prize_trace_gate.py` exit 0. G25 remains `ineligible`; no submission.
+
 ## 2026-12-24 — Q-V17-53 independent audit and tooling integration
 
 - Independent mathematical/formalization audit of P24/P25: PASS for exact finite propositions; unsigned draft, PGP signature pending.

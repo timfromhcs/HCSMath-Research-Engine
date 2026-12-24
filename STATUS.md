@@ -1,5 +1,11 @@
 # STATUS.md
 
+## 2026-12-24 — Q-V17-54 Erdős #406 prize trace re-check: DONE (documentation only)
+
+- Re-checked primary sources, including the project data `data/problems.yaml` with `prize: "no"` for #406; the G25 label remains `ineligible`.
+- `scripts/prize_trace_gate.py research/prize_trace/erdos-406.md`: exit 0. Receipt: `research/Q-V17-54_receipt.md`.
+- No prize submission or external publishing.
+
 ## 2026-12-24 — Q-V17-53 integration: independent audit + proof-paper generator + browser read-only parity
 
 - Independent unsigned audit `research/Q-V17-53_formalization_audit.md`: PASS for the exact P24/P25 finite propositions; PGP signature and publication bundle remain pending.

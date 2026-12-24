@@ -4,17 +4,17 @@
 |---|---|
 | Sponsor / program | `Erdos Problems` (Thomas Bloom, erdosproblems.com) |
 | Problem id and title | `#406 — finitely many powers of 2 with only base-3 digits 0/1?` |
-| Primary URL (checked ISO date) | `https://erdosproblems.com/406` — checked 2026-12-18 |
+| Primary URL (checked ISO date) | `https://erdosproblems.com/406` — checked 2026-12-18, re-checked 2026-12-24 (statement unchanged, no prize amount displayed, "Proof claims (0)") |
 | Mirror / secondary sources | none used; the page cites Er79/ErGr80 and Narkiewicz/Saye |
-| Money at stake | none (the prize index lists 1,107 problems at USD 0) |
+| Money at stake | none — direct primary evidence: the project's source data `data/problems.yaml` (`https://github.com/teorth/erdosproblems`, the erdosproblems.com project repository) lists `- number: "406"` with `prize: "no"` (checked 2026-12-24); the #406 problem page also displays no prize amount; prize index lists a USD 0 tier of 1,107 problems, total USD 59,733 (`https://erdosproblems.com/prizes`, checked 2026-12-24) |
 
 | Field | Value |
 |---|---|
-| Eligibility rules (verbatim summary + URL) | no bounty on this problem per `https://erdosproblems.com/prizes`; proof claims are recorded on the problem page and are not referee verdicts |
-| Submission mechanics | community/referee; the page records "proof claims (0)" as of 2026-12-18 |
-| Deadlines / waiting periods | none |
-| Attribution requirements | cite the original Erdős sources per the site's citation note |
-| Who decides | community/referee science, not the site operator |
+| Eligibility rules (verbatim summary + URL) | no bounty: direct primary evidence `prize: "no"` for problem 406 in the project's source data `data/problems.yaml` (`https://github.com/teorth/erdosproblems`, checked 2026-12-24), and no prize amount displayed on the problem page; prize index `https://erdosproblems.com/prizes` (checked 2026-12-24) lists tiers incl. USD 0 × 1,107 problems; the page's proof-claims board records community claims, not referee verdicts (claimed/unverified as site policy) |
+| Submission mechanics | community proof-claims board on the problem page; "Proof claims (0)" re-checked 2026-12-24; no sponsor submission channel was identified on the checked problem page; no submission is made |
+| Deadlines / waiting periods | none found on the problem page or prize index (checked 2026-12-24) |
+| Attribution requirements | cite the original Erdős sources per the site's citation note (problem page bibliography, checked 2026-12-24) |
+| Who decides | no prize decision process applies (no bounty); per secondary sources (claimed/unverified) Erdős prizes are generally handled by the Combinatorics Foundation at its discretion, not the site operator |
 
 | Field | Value |
 |---|---|
@@ -29,3 +29,5 @@
 |---|---|---|
 | 2026-12-18 | trace opened; finite sub-lemmas only, no submission without human approval | Lead V11 |
 | 2026-12-18 | label set to `ineligible` because the problem carries no bounty and our artifacts are sub-lemmas | Lead V11 |
+| 2026-12-24 | Q-V17-54: primary sources re-checked (problem page + prize index); no bounty displayed, "Proof claims (0)"; checked dates refreshed; eligibility label unchanged; no submission | Research session Q-V17-54 |
+| 2026-12-24 | Q-V17-54 coordinator review: direct primary evidence of no bounty cited (`data/problems.yaml`: `prize: "no"` for #406), `ineligible` label retained on that evidence; submission-mechanics wording scoped to what was checked; no submission | Research session Q-V17-54 |
