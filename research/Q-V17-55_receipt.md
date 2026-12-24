@@ -5,6 +5,28 @@
 > credentials, no edits to other repositories. No commit was made in the source
 > session worktree; coordinator integration is tracked separately.
 
+## Independent pre-review and coordinator disposition (2026-12-24)
+
+- Independent read-only child `qv17-55-prereview` returned **PASS with three
+  minor findings**: six cited dependency files were absent from the manifest,
+  the stable-ID rule cited `publication/README.md` instead of
+  `publication/TEMPLATE.md`, and the compact dry-run manifest schema was not
+  explicitly distinguished from the `publication/README.md` integration schema.
+- Coordinator disposition: added `publication/TEMPLATE.md`,
+  `publication/README.md`, `AGENTS.md`, `PRIZE_TRACKER.md`,
+  `lean/lakefile.toml`, and `scripts/manifest.py` to the manifest; corrected the
+  ID-rule citation; documented the compact `files`-map schema in the packet
+  README and manifest note. No mathematical statement, proof, license, source
+  claim, or human-review status was changed.
+- Regenerated `manifest.json` from actual `sha256sum` output at
+  `2026-12-24T17:14:03.474Z`: **25 entries**. Independent Python `hashlib`
+  verification of every entry and the three-file packet set: **PASS**. The
+  earlier 19-file results below are historical revision evidence, not the
+  current inventory.
+- The packet remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**.
+  Human accept/reject is still pending; this disposition is not a submission or
+  an external publication.
+
 ## Coordinator integration note (2026-12-24)
 
 After integration into the main checkout, line-ending differences were

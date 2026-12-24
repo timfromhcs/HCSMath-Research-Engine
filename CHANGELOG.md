@@ -29,6 +29,14 @@ green; no release spam per commit.
   Keep-alive/process-exit cleanup deferral and other documented deadline
   limitations remain open; Q-V17-8 is not complete.
 
+- Q-V17-55 dry-run pre-review: independent review confirmed the finite-scope
+  honesty and 19/19 then-current hashes, and identified three minor documentation
+  issues. Added six cited dependencies to the manifest (now 25 entries), corrected
+  the stable-ID citation to `publication/TEMPLATE.md`, and documented the compact
+  dry-run schema. Regenerated and independently verified all 25 hashes. The packet
+  remains DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED; human accept/reject is
+  still pending. See `research/Q-V17-55_receipt.md`.
+
 - Q-V17-8 BaseException cleanup follow-up: all five JSONL savepoint cleanup
   handlers now fail closed for `BaseException`, preserve ordinary primary-error
   behavior, and propagate `KeyboardInterrupt`/`SystemExit` during cleanup with

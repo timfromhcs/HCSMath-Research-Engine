@@ -10,7 +10,7 @@
 
 - **Stable ID** *(required)*: `unassigned` — draft only; an ID
   `HCSMATH-YYYY-NNNN` is to be assigned by a human at integration time per
-  `publication/README.md` (IDs are never reused; none assigned here).
+  `publication/TEMPLATE.md` (IDs are never reused; none assigned here).
 - **Timestamp (UTC, ISO 8601)** *(required)*: `2026-12-24T12:21:15Z`
   (packet preparation time; not a publication timestamp)
 - **Git commit** *(required)*: source baseline `dc5a77338cc74747e1d36de04e5a6aece5d52442`;

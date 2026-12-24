@@ -156,7 +156,8 @@
 
 ## 2026-12-24 — Q-V17-55 Erdős #406 dry-run packet: PENDING HUMAN REVIEW
 
-- `publication/dry-run-q-v17-55/` contains the draft artifact, legal/attribution checklist, and 19-file SHA-256 manifest; independent verification passed.
+- `publication/dry-run-q-v17-55/` contains the draft artifact, legal/attribution checklist, and current 25-file SHA-256 manifest; independent hashlib verification passed for all 25 entries and the three-file packet set.
+- Independent pre-review `qv17-55-prereview` found three minor documentation issues; the dependency coverage, stable-ID citation, and compact-schema disclosure were corrected. Current receipt: `research/Q-V17-55_receipt.md`.
 - Corrected stale n≤1152/six-module references to n≤1200/seven modules and cited exact-SHA CI `51582591246`; comment-only Lean header edits, no theorem statement changes.
 - **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED.** Human accept/reject is required; no prize submission or external publishing.
 

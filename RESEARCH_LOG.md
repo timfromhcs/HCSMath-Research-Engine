@@ -10,6 +10,23 @@
   workflow is prepared, but human publisher/environment setup and explicit
   dispatch are still required. See `research/V2_1_0_RELEASE_PREPARATION.md`.
 
+## 2026-12-24 — Q-V17-55 independent dry-run pre-review
+
+- Independent read-only review `qv17-55-prereview` confirmed the exact finite
+  Erdős #406 scope, DRAFT/NOT SUBMITTED markers, license/attribution fields, and
+  the then-current 19/19 manifest hashes. It found three minor documentation
+  issues: six unlisted cited dependencies, a wrong stable-ID citation target,
+  and an undocumented compact-manifest schema deviation.
+- Coordinator disposition added `publication/TEMPLATE.md`, `publication/README.md`,
+  `AGENTS.md`, `PRIZE_TRACKER.md`, `lean/lakefile.toml`, and `scripts/manifest.py`
+  to the manifest; corrected the ID-rule citation; documented the compact
+  `files`-map schema. Regenerated from `sha256sum` at `2026-12-24T17:14:03.474Z`:
+  **25 entries**, independently verified with Python `hashlib` (25/25 plus the
+  three-file packet set). Receipt: `research/Q-V17-55_receipt.md`.
+- No mathematical statement, proof, license, source claim, or human-review status
+  changed. The packet remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
+  human accept/reject and any external use remain pending.
+
 ## 2026-12-24 — Q-V17-8 BaseException cleanup follow-up
 
 - Hardened all five JSONL savepoint cleanup handlers to catch `BaseException`,
