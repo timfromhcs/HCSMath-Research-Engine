@@ -30,6 +30,7 @@
     "GoldbachExtended1200": 3,
     "GoldbachExtended1300": 3,
     "GoldbachExtended1400": 3,
+    "GoldbachExtended1500": 3,
     "GoldbachExtended300": 3,
     "GoldbachExtended400": 3,
     "GoldbachExtended500": 3,
@@ -65,6 +66,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 520,
+  "theorems_total": 523,
   "version": "2.0.0"
 }

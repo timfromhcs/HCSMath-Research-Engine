@@ -1,5 +1,12 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — P25 Goldbach 1402..1500 + exhaustive Twin Primes 1400..1500
+
+- File: `lean/HCSMath/GoldbachExtended1500.lean`, 3 theorems, all axiom-free.
+- WSL kernel check and independent Python arithmetic verification: OK.
+- Corpus: 520 → 523. Freeze v35. 661 test methods; local pytest: 657 passed, 4 skipped, 181 subtests passed.
+- Full Goldbach and twin prime conjectures remain OPEN.
+
 ## 2026-12-24 — README freshness gate and local/web parity matrix
 
 - Added a stdlib-only README/generated-data/honesty-string gate and 17 regression tests.

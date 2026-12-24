@@ -16,7 +16,7 @@ import check_readme_freshness as crf  # noqa: E402
 # 2 test methods (tests/test_sample.py), VERSION 9.9.9.
 FIXTURE_README = """# Fixture README
 
-<img src="https://img.shields.io/badge/Tests-2%20passing-success" alt="2 test methods">
+<img src="https://img.shields.io/badge/Tests-2%20collected-success" alt="2 test methods">
 <img src="https://img.shields.io/badge/Lean%20declarations-3-blueviolet" alt="3 Lean declarations">
 
 **Corpus:** 3 Lean declarations (freeze v1), 2 Python test methods.
@@ -40,8 +40,8 @@ def build_fixture(root: Path, readme: str | None = None,
     (root / "tests").mkdir(parents=True, exist_ok=True)
     (root / "tests/test_sample.py").write_text(
         "import unittest\n\n\nclass TestSample(unittest.TestCase):\n"
-        "    def test__one(self):\n        self.assertTrue(True)\n\n"
-        "    def test__two(self):\n        self.assertTrue(True)\n",
+        "    def test_one(self):\n        self.assertTrue(True)\n\n"
+        "    def test_two(self):\n        self.assertTrue(True)\n",
         encoding="utf-8")
     (root / "VERSION").write_text("9.9.9\n", encoding="utf-8")
     (root / "web").mkdir(parents=True, exist_ok=True)
@@ -93,7 +93,7 @@ class CleanFixture(FixtureCase):
 
 class BadgeDrift(FixtureCase):
     def test_TestBadgeDriftFails(self) -> None:
-        self.rewrite_readme("Tests-2%20passing", "Tests-99%20passing")
+        self.rewrite_readme("Tests-2%20collected", "Tests-99%20collected")
         failures = crf.check(self.root)
         self.assertTrue(any("test badge" in f for f in failures), failures)
 
@@ -106,7 +106,7 @@ class BadgeDrift(FixtureCase):
 
     def test_MissingBadgesFail(self) -> None:
         self.rewrite_readme(
-            '<img src="https://img.shields.io/badge/Tests-2%20passing-success"'
+            '<img src="https://img.shields.io/badge/Tests-2%20collected-success"'
             ' alt="2 test methods">\n', "")
         failures = crf.check(self.root)
         self.assertTrue(any("no test badge" in f for f in failures), failures)
@@ -181,7 +181,7 @@ class RealRepo(FixtureCase):
 class Cli(FixtureCase):
     def test_CliExitCodes(self) -> None:
         self.assertEqual(0, crf.main(["--root", str(self.root)]))
-        self.rewrite_readme("Tests-2%20passing", "Tests-99%20passing")
+        self.rewrite_readme("Tests-2%20collected", "Tests-99%20collected")
         self.assertEqual(1, crf.main(["--root", str(self.root)]))
         with self.assertRaises(SystemExit) as ctx:
             crf.main(["--bogus-arg"])

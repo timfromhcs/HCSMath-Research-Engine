@@ -105,6 +105,23 @@ This file is for HCSMath approaches only.
 - Retry condition: use correct argument order (already fixed in Wave16.lean)
 - Status: superseded by corrected proof in `lean/HCSMath/Wave16.lean`
 
+### 2026-12-24 — P25 initial WSL lake build
+
+- Target: P25 finite Goldbach/twin-prime verification for 1402..1500 and
+  twin-prime starts 1400..1500.
+- Approach: Initial `lake build` in a separate WSL directory timed out while
+  resolving/building dependencies. The retry used the existing dependency
+  oleans with `LEAN_PATH=.olean` and direct `lean` checks.
+- Evidence: The sub-session reported the initial timeout; the final
+  `wsl_check_final.sh` returned RC 0 in 30s, and all three new theorems
+  reported no axioms.
+- Failure mode: WSL dependency/build setup timeout, not a counterexample or
+  a rejected theorem statement.
+- Cost: Local WSL only; no paid compute.
+- Retry condition: Reuse the pinned dependency oleans or the cached CI build.
+- Status: superseded by the successful direct kernel check in
+  `lean/HCSMath/GoldbachExtended1500.lean`.
+
 ## Template
 
 ```markdown

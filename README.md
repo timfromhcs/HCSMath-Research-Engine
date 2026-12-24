@@ -7,8 +7,8 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-661%20passing-success" alt="661 test methods">
-  <img src="https://img.shields.io/badge/Lean%20declarations-520-blueviolet" alt="520 Lean declarations">
+  <img src="https://img.shields.io/badge/Tests-661%20collected-success" alt="661 test methods">
+  <img src="https://img.shields.io/badge/Lean%20declarations-523-blueviolet" alt="523 Lean declarations">
 </div>
 
 ---
@@ -45,13 +45,13 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 520 Lean declarations (freeze v34), 661 Python test methods.
+**Corpus:** 523 Lean declarations (freeze v35), 661 Python test methods.
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
 Cauchy-Schwarz + Sum of Squares).
 **Partial:** 9 (Erdős #406/#137/#373/#1004, Collatz, IMO 2010 P4,
-Green-Tao, Goldbach 4..1400, Twin Prime finite checks; latest exhaustive
-interval 1300..1400).
+Green-Tao, Goldbach 4..1500, Twin Prime finite checks; latest exhaustive
+interval 1400..1500).
 
 See [verified results](VERIFIED_RESULTS.md) for exact statements and
 [status](STATUS.md) for evidence and blockers.

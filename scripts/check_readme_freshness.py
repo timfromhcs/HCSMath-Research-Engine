@@ -5,7 +5,7 @@
 ``web/data.json`` totals against a live recount. This focused companion
 closes the remaining README currency gaps with the standard library only:
 
-* badges — every ``Tests-N...passing`` and ``...declarations-N-blueviolet``
+* badges — every ``Tests-N...collected`` and ``...declarations-N-blueviolet``
   badge in README.md must exist and every match must equal the live recount;
 * corpus counts — every prose ``N Lean declarations`` / ``N (Python) test
   methods`` mention in README.md (badge alt texts included) must equal the
@@ -40,7 +40,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from self_audit import count_tests, count_theorems  # noqa: E402
 
 # shields.io badge URLs; a space may be encoded as %20 or kept as '-'.
-TEST_BADGE_RE = re.compile(r"Tests-(\d+)(?:%20|-)passing")
+TEST_BADGE_RE = re.compile(r"Tests-(\d+)(?:%20|-)collected")
 DECL_BADGE_RE = re.compile(r"declarations-(\d+)-blueviolet")
 # Prose corpus counts (\s+ between words tolerates Markdown line wraps).
 # Badge alt texts ("520 Lean declarations", "644 test methods") match these

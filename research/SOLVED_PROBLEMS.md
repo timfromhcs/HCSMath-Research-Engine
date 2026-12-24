@@ -4,7 +4,7 @@ Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
 Last updated: 2026-12-24
-Corpus: 520 declarations (freeze v34), 661 Python test methods.
+Corpus: 523 declarations (freeze v35), 661 Python test methods.
 
 ## Solved (full kernel-checked proof)
 
@@ -28,8 +28,8 @@ Corpus: 520 declarations (freeze v34), 661 Python test methods.
 | 11 | Collatz | parity-prefix, orbit of 27 | `lean/HCSMath/CollatzPrefix.lean` | OPEN |
 | 12 | IMO 2010 Problem 4 | statement + bridge + complex formula | `lean/HCSMath/Imo2010P4*.lean` | partial |
 | 13 | Green-Tao additive | sum-free, square-difference sub-lemmas | `lean/HCSMath/GreenAdditive.lean` | partial |
-| 14 | Goldbach conjecture | even numbers 4..1400 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293, 400=3+397, 500=13+487, 600=7+593, 700=17+683, 800=3+797, 900=13+887, 1000=3+997, 1100=3+1097, 1200=7+1193, 1300=3+1297, 1400=19+1381 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `GoldbachExtended500.lean`, `GoldbachExtended600.lean`, `GoldbachExtended700.lean`, `GoldbachExtended800.lean`, `GoldbachExtended900.lean`, `GoldbachExtended1000.lean`, `GoldbachExtended1100.lean`, `GoldbachExtended1200.lean`, `GoldbachExtended1300.lean`, `GoldbachExtended1400.lean`, `Wave14.lean` | OPEN (finite checks through 1400 done, full conjecture open) |
-| 15 | Twin Prime conjecture | finite twin-prime checks; exhaustive interval 1300..1400 proves exactly (1301,1303) and (1319,1321) | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `GoldbachExtended500.lean`, `GoldbachExtended600.lean`, `GoldbachExtended700.lean`, `GoldbachExtended800.lean`, `GoldbachExtended900.lean`, `GoldbachExtended1000.lean`, `GoldbachExtended1100.lean`, `GoldbachExtended1200.lean`, `GoldbachExtended1300.lean`, `GoldbachExtended1400.lean`, `Wave14.lean` | OPEN (full conjecture open; exhaustive interval 1300..1400 done) |
+| 14 | Goldbach conjecture | even numbers 4..1500 verified as sum of two primes; 100=47+53, 200=3+197, 300=7+293, 400=3+397, 500=13+487, 600=7+593, 700=17+683, 800=3+797, 900=13+887, 1000=3+997, 1100=3+1097, 1200=7+1193, 1300=3+1297, 1400=19+1381, 1500=7+1493 | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `GoldbachExtended500.lean`, `GoldbachExtended600.lean`, `GoldbachExtended700.lean`, `GoldbachExtended800.lean`, `GoldbachExtended900.lean`, `GoldbachExtended1000.lean`, `GoldbachExtended1100.lean`, `GoldbachExtended1200.lean`, `GoldbachExtended1300.lean`, `GoldbachExtended1400.lean`, `GoldbachExtended1500.lean`, `Wave14.lean` | OPEN (finite checks through 1500 done, full conjecture open) |
+| 15 | Twin Prime conjecture | finite twin-prime checks; latest exhaustive interval 1400..1500 proves exactly (1427,1429), (1451,1453), (1481,1483), and (1487,1489) | `lean/HCSMath/GoldbachFinite.lean`, `GoldbachExtended.lean`, `GoldbachExtended300.lean`, `GoldbachExtended400.lean`, `GoldbachExtended500.lean`, `GoldbachExtended600.lean`, `GoldbachExtended700.lean`, `GoldbachExtended800.lean`, `GoldbachExtended900.lean`, `GoldbachExtended1000.lean`, `GoldbachExtended1100.lean`, `GoldbachExtended1200.lean`, `GoldbachExtended1300.lean`, `GoldbachExtended1400.lean`, `GoldbachExtended1500.lean`, `Wave14.lean` | OPEN (full conjecture open; exhaustive interval 1400..1500 done) |
 
 ## In Progress
 

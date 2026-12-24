@@ -1,5 +1,13 @@
 # STATUS.md
 
+## 2026-12-24 — P25 Goldbach 1402..1500 + exhaustive Twin Primes 1400..1500: DONE (Lead)
+
+- `lean/HCSMath/GoldbachExtended1500.lean`: 3 theorems, all axiom-free.
+- 50 even numbers 1402..1500 verified; 1500 = 7 + 1493.
+- Exhaustive interval check: exactly (1427,1429), (1451,1453), (1481,1483), (1487,1489).
+- Corpus: 523 declarations (freeze v35). 661 test methods; local pytest: 657 passed, 4 skipped, 181 subtests passed.
+- Full Goldbach and twin prime conjectures remain OPEN.
+
 ## 2026-12-24 — README freshness gate + local/web parity matrix: DONE (Lead)
 
 - Added `scripts/check_readme_freshness.py` and 17 standard `test_*` regression tests.
