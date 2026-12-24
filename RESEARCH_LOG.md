@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-23 — P13 Goldbach 502..600 + Twin Primes 500..600
+
+- File: `lean/HCSMath/GoldbachExtended600.lean`, 3 theorems, all axiom-free.
+- Corpus: 490 → 493. Freeze v23. self_audit 0/0, 632 tests pass.
+
 ## 2026-12-23 — P12 Goldbach Extended 402..500 + Twin Primes 400..500
 
 - Role: Lead. Task: Extend Goldbach finite verification from 4..400 to 402..500.

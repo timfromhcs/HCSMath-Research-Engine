@@ -63,3 +63,4 @@ import HCSMath.GoldbachExtended300
 import HCSMath.Chebyshev
 import HCSMath.GoldbachExtended400
 import HCSMath.GoldbachExtended500
+import HCSMath.GoldbachExtended600

@@ -1,5 +1,11 @@
 # STATUS.md
 
+## 2026-12-23 — P13 Goldbach 502..600 + Twin Primes 500..600: DONE (Lead) ✅
+
+- `lean/HCSMath/GoldbachExtended600.lean`: 3 theorems, all axiom-free.
+- 50 even numbers 502..600 verified. Twin primes: (521,523), (569,571).
+- Corpus: 493 declarations (freeze v23). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P12 Goldbach 402..500 + Twin Primes 400..500: DONE (Lead) ✅
 
 - `lean/HCSMath/GoldbachExtended500.lean` (new): 3 theorems, all axiom-free.
