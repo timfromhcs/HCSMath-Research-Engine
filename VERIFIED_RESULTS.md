@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P14 Goldbach 602..700 + Twin Primes 600..700 (kernel-checked, 2026-12-23)
+
+`HCSMath.GoldbachExtended700`: 50 even numbers 602..700 verified; 700=17+683;
+twin primes (617,619), (641,643), (659,661). All axiom-free. Full conjectures OPEN.
+
 ## P13 Goldbach 502..600 + Twin Primes 500..600 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended600`: 50 even numbers 502..600 verified; 600=7+593;

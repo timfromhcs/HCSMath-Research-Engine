@@ -26,6 +26,7 @@
     "GoldbachExtended400": 3,
     "GoldbachExtended500": 3,
     "GoldbachExtended600": 3,
+    "GoldbachExtended700": 3,
     "GoldbachFinite": 4,
     "GoldbachExtended": 3,
     "GreenAdditive": 7,
@@ -54,6 +55,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 493,
+  "theorems_total": 496,
   "version": "1.0.0"
 }
