@@ -224,10 +224,11 @@ delta review returned **PASS with no blocking findings**. Both reviews are
 - Keep-alive/process-exit cleanup deferral and the other previously documented
   deadline, semaphore, and request-line limitations remain open; the
   open-transaction import recovery is addressed in the transaction follow-up.
-- Maintainability note: `__enter__` duplicates the closed/broken guard instead
-  of sharing a helper with the decorator. The decorator now uses explicit
-  lifecycle markers rather than method names; only a BaseException raised during
-  cleanup remains a low-probability masking note.
+- The closed/broken guard is centralized in `_check_lifecycle` for both the
+  decorator and `__enter__`; the private helper relies on callers holding the
+  RLock, as documented. Lifecycle operations use explicit markers rather than
+  method names. Only a BaseException raised during cleanup remains a
+  low-probability masking note.
 - V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
   human review remain pending. **Q-V17-8 is not complete.**
 
@@ -284,7 +285,9 @@ by the expanded regression test. The review remains an **UNSIGNED DRAFT**.
   a later public `add()`/`commit()` from persisting partial import rows.
 - Replaced method-name lifecycle exemptions with explicit `_hcsmath_close` and
   `_hcsmath_lifecycle` markers. Tests cover marker propagation, close while broken,
-  idempotent close, and recovery rejection after close.
+  idempotent close, and recovery rejection after close. Centralized the same guard
+  in `_check_lifecycle` for decorated methods and `__enter__`; the independent
+  delta review confirmed behavior preservation.
 - Success-path `RELEASE` failures now attempt a compensating `ROLLBACK TO`
   savepoint before reporting the error. If compensating rollback or a second
   release fails, the recovery gate is engaged instead of leaving a committable

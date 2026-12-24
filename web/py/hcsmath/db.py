@@ -80,17 +80,7 @@ def _synchronized(fn):
     @wraps(fn)
     def wrapped(self, *args, **kwargs):
         with self._lock:
-            # Keep the low-level sqlite3 exception compatible for callers while
-            # giving all public methods an explicit, consistent closed-state
-            # error. Lifecycle operations carry explicit markers rather than
-            # relying on their method names.
-            if self._closed and not getattr(fn, "_hcsmath_close", False):
-                raise DatabaseClosedError("database is closed")
-            if self._transaction_broken and not getattr(
-                    fn, "_hcsmath_lifecycle", False):
-                raise TransactionRecoveryError(
-                    "transaction recovery required after savepoint cleanup failure"
-                )
+            self._check_lifecycle(fn)
             return fn(self, *args, **kwargs)
     return wrapped
 
@@ -114,6 +104,20 @@ class TheoremDB:
             self.conn.close()
             self._closed = True
             raise
+
+    def _check_lifecycle(self, fn=None):
+        """Apply the shared closed/recovery guard under the DB lock.
+
+        ``fn=None`` is used by ``__enter__`` and therefore applies both checks;
+        decorated lifecycle operations supply their explicit markers.
+        """
+        if self._closed and not getattr(fn, "_hcsmath_close", False):
+            raise DatabaseClosedError("database is closed")
+        if self._transaction_broken and not getattr(
+                fn, "_hcsmath_lifecycle", False):
+            raise TransactionRecoveryError(
+                "transaction recovery required after savepoint cleanup failure"
+            )
 
     @_synchronized
     @_close_operation
@@ -140,12 +144,7 @@ class TheoremDB:
 
     def __enter__(self):
         with self._lock:
-            if self._closed:
-                raise DatabaseClosedError("database is closed")
-            if self._transaction_broken:
-                raise TransactionRecoveryError(
-                    "transaction recovery required after savepoint cleanup failure"
-                )
+            self._check_lifecycle()
         return self
 
     def __exit__(self, *a): self.close()

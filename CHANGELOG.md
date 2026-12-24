@@ -22,7 +22,8 @@ green; no release spam per commit.
   legacy/autocommit outer-transaction regression coverage. Cleanup failures now
   fail closed with explicit recovery; success-path release and double-fault
   regression tests are included. Lifecycle exemptions now use explicit markers
-  instead of method names. Regenerated web mirrors/counts. Independent
+  instead of method names, with the closed/broken guard shared by the decorator
+  and `__enter__`. Regenerated web mirrors/counts. Independent
   read-only reviews found no High/Medium defects
   (unsigned drafts).
   Keep-alive/process-exit cleanup deferral and other documented deadline

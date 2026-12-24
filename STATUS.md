@@ -53,7 +53,8 @@
   public operations stay blocked until explicit `recover_transaction()`. Success-
   path release failures trigger compensating rollback, including double-fault
   regression coverage. Lifecycle exemptions use explicit markers instead of method
-  names. Raw public `conn` callers must recover or close themselves.
+  names, and the closed/broken guard is shared by the decorator and `__enter__`.
+  Raw public `conn` callers must recover or close themselves.
 - Failure-path regression coverage includes constructor failure, OSError on
   port 0 and fallback-retry failure, thread-start failure, and repeated
   `server_close()`, with real SQLite connection assertions.

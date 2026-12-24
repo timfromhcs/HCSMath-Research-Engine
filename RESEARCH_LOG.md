@@ -29,8 +29,9 @@
   `_transaction_broken` block public operations until explicit
   `recover_transaction()`; success-path release failures trigger compensating
   rollback, with double-fault regression coverage. Lifecycle exemptions now use
-  explicit markers instead of method names. Raw public `conn` callers must
-  recover or close themselves.
+  explicit markers instead of method names, and `_check_lifecycle` is shared by
+  the decorator and `__enter__`. Raw public `conn` callers must recover or close
+  themselves.
 - Added regression tests for late guard/parse failures, autocommit rollback,
   legacy/autocommit outer-transaction import failure and success, outer rollback,
   file-reopen commit persistence, cleanup/double-fault injection, keep-alive reset
