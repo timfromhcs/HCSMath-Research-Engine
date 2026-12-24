@@ -10,6 +10,11 @@ green; no release spam per commit.
 
 ## Unreleased - 2026-12-24
 
+- Reconciled freeze generator/observatory freshness: `self_audit.ACTIVE_FREEZE`
+  is now shared, Observatory displays the active v35 inventory (523 entries),
+  and future freeze inventories derive version/date from their filenames.
+  Historical freeze content and its pinned hash remain unchanged.
+
 - Q-V17-59 preparation: added `docs/REPRODUCIBILITY.md` and a preparation
   receipt for independent clean-room wheel/sdist/EXE/installer/Lean rebuilds.
   Fixed sdist timestamp reproducibility with `scripts/normalize_sdist.py`,

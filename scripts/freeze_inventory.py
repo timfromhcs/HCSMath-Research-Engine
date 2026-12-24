@@ -7,12 +7,13 @@ deliberate, audited act (G9): a new inventory means a new `_FREEZE_SHA256` and a
 new entry count inside `scripts/self_audit.py`, plus a VERSION bump.
 
 Usage:
-    python scripts/freeze_inventory.py --out research/CORPUS_FREEZE_v7_2026-12-18.txt
-    python scripts/freeze_inventory.py --check research/CORPUS_FREEZE_v7_2026-12-18.txt
+    python scripts/freeze_inventory.py --out research/CORPUS_FREEZE_v36_2026-12-24.txt
+    python scripts/freeze_inventory.py --check research/CORPUS_FREEZE_v36_2026-12-24.txt
 """
 from __future__ import annotations
 
 import argparse
+import re
 import sys
 from pathlib import Path
 
@@ -21,10 +22,9 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import self_audit  # noqa: E402  (shares the exact statement extractor)
 
-HEADER = """# Frozen corpus inventory v7 {date} ({count} declarations).
-# Regenerated 2026-12-18 by Lead V11 (explicit G9 re-hash, VERSION bump):
-# full coverage of every theorem/lemma under lean/HCSMath, including the split
-# Erdos406 chain (Erdos406, Erdos406B..F) and erdos137_k47_le_180.
+HEADER = """# Frozen corpus inventory {version} {date} ({count} declarations).
+# Regenerated {date}; a new inventory requires an explicit Lead G9 re-hash
+# and VERSION bump. Full coverage of every theorem/lemma under lean/HCSMath.
 # Format: file:namespace-qualified-name:sha256(statement, comments blanked only).
 # Terminator: first depth-0 := before next theorem (auditor A9).
 # Rule: no removals/renames/namespace moves/statement changes for pinned
@@ -44,8 +44,20 @@ def generate(root: Path) -> list[str]:
     return entries
 
 
-def render(entries: list[str], date: str) -> str:
-    return HEADER.format(date=date, count=len(entries)) + "\n".join(entries) + "\n"
+def _metadata_from_path(path: Path) -> tuple[str, str]:
+    """Derive inventory version and date from its conventional filename."""
+    match = re.search(
+        r"CORPUS_FREEZE_v(\d+)_(\d{4}-\d{2}-\d{2})\.txt$", path.name
+    )
+    if match:
+        return f"v{match.group(1)}", match.group(2)
+    return "unversioned", "unknown"
+
+
+def render(entries: list[str], date: str, version: str = "unversioned") -> str:
+    return HEADER.format(
+        version=version, date=date, count=len(entries)
+    ) + "\n".join(entries) + "\n"
 
 
 def read_entries(path: Path) -> list[str]:
@@ -62,7 +74,11 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--root", type=Path, default=ROOT)
     ap.add_argument("--out", type=Path, default=None)
     ap.add_argument("--check", type=Path, default=None)
-    ap.add_argument("--date", default="2026-12-18")
+    ap.add_argument(
+        "--date",
+        default=None,
+        help="ISO date; default: date in the output filename, else 'unknown'",
+    )
     a = ap.parse_args(argv)
 
     entries = generate(a.root.resolve())
@@ -81,7 +97,10 @@ def main(argv: list[str] | None = None) -> int:
         return 1
     if a.out is None:
         ap.error("give --out FILE or --check FILE")
-    a.out.write_text(render(entries, a.date), encoding="utf-8", newline="\n")
+    version, date = _metadata_from_path(a.out)
+    if a.date is not None:
+        date = a.date
+    a.out.write_text(render(entries, date, version), encoding="utf-8", newline="\n")
     print(f"wrote {len(entries)} declarations to {a.out}")
     return 0
 

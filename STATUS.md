@@ -1,5 +1,15 @@
 # STATUS.md
 
+## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE
+
+- Centralized the active inventory as `self_audit.ACTIVE_FREEZE` (v35) and
+  updated Observatory to use it with filename-derived version labeling.
+- `freeze_inventory.py` now derives version/date for new inventories instead
+  of hardcoding v7; the historical v35 inventory and its pinned hash are
+  unchanged. Regenerated `web/observatory.html` shows v35, 523 declarations,
+  and the expected hash. Local verification: 717 passed, 4 skipped, 181
+  subtests; all repository gates green. Receipt: `research/FREEZE_GENERATOR_RECONCILIATION_2026-12-24.md`.
+
 ## 2026-12-24 — Q-V17-59 reproducibility work: IN PROGRESS / WINDOWS BLOCKER
 
 - Added `docs/REPRODUCIBILITY.md` with clean-checkout instructions for wheel,

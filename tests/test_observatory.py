@@ -23,7 +23,7 @@ def make_tree(tmp: Path, data: dict, freeze_lines: int = 2,
     res = tmp / "research"
     res.mkdir()
     lines = ["# header"] + [f"A.lean:HCSMath.t{i}:{'0' * 64}" for i in range(freeze_lines)]
-    (res / "CORPUS_FREEZE_v8_2026-12-23.txt").write_text(
+    observatory._freeze_path(tmp).write_text(
         "\n".join(lines) + "\n", encoding="utf-8")
     if ledger_rows is not None:
         d = res / "ledger"
@@ -64,6 +64,7 @@ class Content(unittest.TestCase):
             root = make_tree(Path(d), DATA, freeze_lines=4)
             text = observatory.build(root)
             self.assertIn("Pinned declarations: <strong>4</strong>", text)
+            self.assertIn("Freeze inventory (v35)", text)
             self.assertRegex(text, r"Inventory sha256: <span class=\"hash\">[0-9a-f]{64}")
 
     def test_ledger_analytics(self) -> None:

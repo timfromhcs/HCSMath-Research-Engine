@@ -51,6 +51,10 @@ _SENSITIVE_PERMISSION_SCOPES = {
 USES_RE = re.compile(r"^\s*(?:-\s+)?uses:\s*(\S+)", re.M)
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 
+# Single source of truth for the active corpus inventory. Historical freeze
+# files remain immutable; updating this constant is an explicit G9 decision.
+ACTIVE_FREEZE = "research/CORPUS_FREEZE_v35_2026-12-24.txt"
+
 
 def _read_text(path: Path, failures: list[str], label: str) -> str:
     """Read a required file; record a failure instead of crashing."""
@@ -500,7 +504,7 @@ def audit_repo(root: Path) -> dict:
 
     # Corpus freeze (PLAN V6/V12 gate): inventoried theorems must not be
     # removed or renamed; additions are allowed.
-    freeze = root / "research/CORPUS_FREEZE_v35_2026-12-24.txt"
+    freeze = root / ACTIVE_FREEZE
     # Auditor A5-2/A8-2: pin the freeze inventory by content hash so the
     # frozen set itself cannot be substituted silently. Frozen entries
     # also carry per-theorem statement hashes (v4, namespace-qualified

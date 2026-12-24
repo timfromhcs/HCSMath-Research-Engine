@@ -51,7 +51,10 @@ class Generate(unittest.TestCase):
 
 class RenderAndCheck(unittest.TestCase):
     def test_render_header_has_count_and_date(self) -> None:
-        text = freeze_inventory.render(["A.lean:X.a:" + "0" * 64], "2026-12-18")
+        text = freeze_inventory.render(
+            ["A.lean:X.a:" + "0" * 64], "2026-12-18", version="v35"
+        )
+        self.assertIn("inventory v35 2026-12-18", text)
         self.assertIn("2026-12-18", text)
         self.assertIn("(1 declarations)", text)
         self.assertIn("A.lean:X.a:", text)
@@ -74,11 +77,13 @@ class RenderAndCheck(unittest.TestCase):
     def test_out_writes_file(self) -> None:
         with tempfile.TemporaryDirectory() as d:
             root = make_tree(Path(d), {"A.lean": LEAN_A})
-            out = Path(d) / "out.txt"
+            out = Path(d) / "CORPUS_FREEZE_v36_2026-12-24.txt"
             self.assertEqual(0, freeze_inventory.main(
                 ["--root", str(root), "--out", str(out)]))
             self.assertTrue(out.is_file())
             self.assertEqual(1, len(freeze_inventory.read_entries(out)))
+            header = out.read_text(encoding="utf-8").splitlines()[0]
+            self.assertIn("inventory v36 2026-12-24", header)
 
 
 if __name__ == "__main__":

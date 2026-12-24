@@ -1,5 +1,13 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Freeze generator/observatory reconciliation
+
+- Centralized `self_audit.ACTIVE_FREEZE` and updated Observatory to use the
+  active v35 inventory with filename-derived version labels. Future freeze
+  generator output derives version/date from its filename instead of v7
+  defaults. The v35 inventory content/hash was not changed. Receipt:
+  `research/FREEZE_GENERATOR_RECONCILIATION_2026-12-24.md`.
+
 ## 2026-12-24 — Q-V17-59 reproducibility-guide preparation
 
 - Added `docs/REPRODUCIBILITY.md` and `research/Q-V17-59_preparation_receipt.md`.
