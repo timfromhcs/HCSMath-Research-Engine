@@ -315,6 +315,7 @@ class TestTruthfulProofText(unittest.TestCase):
     def test_passed_and_clean_says_kernel_checked(self) -> None:
         content = self._generate("passed", token_clean=True)
         self.assertIn("kernel-checked in Lean 4", content)
+        self.assertNotIn("verified clean checkout", content)
 
     def test_passed_but_token_failed_says_not_verified(self) -> None:
         content = self._generate("passed", token_clean=False)
@@ -516,6 +517,10 @@ class TestBundleMetadataV41(unittest.TestCase):
             gpp.map_verification_status("passed", False, "clean"),
             "claimed / unverified",
         )
+        self.assertEqual(
+            gpp.map_verification_status("passed", True, "forbidden"),
+            "claimed / unverified",
+        )
 
     def test_get_mathlib_checkout_matches_manifest(self) -> None:
         data = json.loads(Path("lean/lake-manifest.json").read_text(encoding="utf-8"))
@@ -583,6 +588,9 @@ class TestBundleMetadataV41(unittest.TestCase):
         self.assertIn(r"pending\_verification", content)
         self.assertIn("unverified", content)
         self.assertIn("no novelty claimed", content)
+        failed_axioms = self._generate(axiom_status="failed")
+        self.assertIn("Axiom audit: FAILED", failed_axioms)
+        self.assertNotIn("Axiom audit: NOT PERFORMED", failed_axioms)
 
     def test_metadata_structure_v41(self) -> None:
         import inspect

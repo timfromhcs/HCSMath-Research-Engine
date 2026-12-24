@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATOR_VERSION = "4.1.0"
+GENERATOR_VERSION = "4.1.1"
 
 # The known-dirty WSL checkout path is FORBIDDEN as a default.
 FORBIDDEN_WSL_PATHS = {
@@ -305,6 +305,8 @@ def map_verification_status(
     """
     if kernel_status == "passed" and token_scan_clean and axiom_status == "clean":
         return "formally_verified"
+    if axiom_status == "forbidden" or not token_scan_clean or kernel_status == "failed":
+        return "claimed / unverified"
     if kernel_status in {"passed", "not_attempted"} and token_scan_clean:
         return "pending_verification"
     return "claimed / unverified"
@@ -565,7 +567,10 @@ def check_kernel_wsl(
             full_cmd, capture_output=True, text=True, timeout=300,
         )
         if result.returncode == 0:
-            return True, "Build successful (WSL Ubuntu, verified clean checkout)", cmd_str, evidence
+            return True, (
+                "Build successful (WSL Ubuntu, explicit checkout path; "
+                "target file hash and pinned toolchain verified)"
+            ), cmd_str, evidence
         return False, f"Build failed: {result.stderr[-500:]}", cmd_str, evidence
     except subprocess.TimeoutExpired:
         return False, "Build timed out", cmd_str, evidence
@@ -852,6 +857,11 @@ def generate_latex(
             "Axiom audit: FAILED — unknown axiom(s) detected. "
             "Only the exact allowlist or no axioms qualifies as clean."
         )
+    elif axiom_status == "failed":
+        axiom_item = (
+            "Axiom audit: FAILED — the axiom check could not be completed "
+            "or parsed. These results are NOT verified."
+        )
     else:  # unknown / not performed
         axiom_item = (
             "Axiom audit: NOT PERFORMED. Run \\texttt{lake env lean} with "
@@ -861,8 +871,9 @@ def generate_latex(
     # Proof environment text: conditional on actual kernel evidence
     if kernel_status == "passed" and no_sorry_admit_scoped:
         proof_text = (
-            "The proof is kernel-checked in Lean 4 (WSL Ubuntu, verified "
-            "clean checkout). See source file \\texttt{{{safe_thm_file}}} "
+            "The proof is kernel-checked in Lean 4 (WSL Ubuntu, explicit "
+            "checkout path; target file hash and pinned toolchain verified). "
+            "See source file \\texttt{{{safe_thm_file}}} "
             "for the complete formal proof."
         )
     elif kernel_status == "passed":
@@ -1105,7 +1116,7 @@ def main() -> int:
             )
             if not ok:
                 all_clean = False
-                axiom_status = "unknown"
+                axiom_status = "failed"
                 print(f"  WARNING: axiom check failed for {thm['name']}",
                       file=sys.stderr)
                 break
