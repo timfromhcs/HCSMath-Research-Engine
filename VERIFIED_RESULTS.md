@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P15 Cauchy-Schwarz for 4 terms (kernel-checked, 2026-12-23)
+
+`HCSMath.CauchySchwarz4`: (∑aᵢbᵢ)² ≤ (∑aᵢ²)(∑bᵢ²) for 4 terms.
+Lagrange identity proof. Axioms: [propext, Classical.choice, Quot.sound].
+
 ## P14 Goldbach 602..700 + Twin Primes 600..700 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended700`: 50 even numbers 602..700 verified; 700=17+683;

@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-23 — P15 Cauchy-Schwarz 4 terms
+
+- File: `lean/HCSMath/CauchySchwarz4.lean`, 1 theorem.
+- Corpus: 496 → 497. Freeze v25. self_audit 0/0, 632 tests pass.
+
 ## 2026-12-23 — P14 Goldbach 602..700 + Twin Primes 600..700
 
 - File: `lean/HCSMath/GoldbachExtended700.lean`, 3 theorems, all axiom-free.

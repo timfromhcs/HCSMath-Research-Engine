@@ -65,3 +65,4 @@ import HCSMath.GoldbachExtended400
 import HCSMath.GoldbachExtended500
 import HCSMath.GoldbachExtended600
 import HCSMath.GoldbachExtended700
+import HCSMath.CauchySchwarz4

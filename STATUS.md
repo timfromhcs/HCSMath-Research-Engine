@@ -1,5 +1,10 @@
 # STATUS.md
 
+## 2026-12-23 — P15 Cauchy-Schwarz 4 terms: DONE (Lead) ✅
+
+- `lean/HCSMath/CauchySchwarz4.lean`: `cauchy_schwarz_four` via Lagrange identity.
+- Corpus: 497 declarations (freeze v25). self_audit 0/0. 632 tests pass.
+
 ## 2026-12-23 — P14 Goldbach 602..700 + Twin Primes 600..700: DONE (Lead) ✅
 
 - `lean/HCSMath/GoldbachExtended700.lean`: 3 theorems, all axiom-free.
