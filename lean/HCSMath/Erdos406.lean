@@ -10,7 +10,8 @@
   - Status of full conjecture: OPEN (2026-12-18).
   - Scope of this file: definitions, structural base-3 lemmas and exact
     finite classification for n ≤ 480. The remaining finite checks live
-    in HCSMath.Erdos406B..F (six-module capacity split, 2026-12-18).
+    in HCSMath.Erdos406B..G (seven-module capacity split, 2026-12-18;
+    `Erdos406G` added 2026-12-23 extends the classification to n ≤ 1200).
     Erdős #406 is NOT solved here.
   - Check standalone: lean lean/HCSMath/Erdos406.lean
 -/

@@ -1,5 +1,15 @@
 # RESEARCH_LOG.md
 
+## 2026-12-24 — Q-V17-56 G25 eligibility-label reconciliation
+
+- Reconciled `PRIZE_TRACKER.md` with the trace/release notes: Erdős #406 remains `ineligible` on direct primary evidence `prize: "no"`.
+- `self_audit` and `check_freshness` exit 0. The stale v1.0.0 G25 checkbox is reported for separate human disposition; no submission.
+
+## 2026-12-24 — Q-V17-55 Erdős #406 dry-run packet
+
+- Created `publication/dry-run-q-v17-55/` with a draft artifact, legal/attribution checklist, and 19-file SHA-256 manifest; independent verification passed.
+- Corrected stale scope/evidence references to n≤1200, seven modules, and exact-SHA CI `51582591246`; comment-only Lean header edits. Packet remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**.
+
 ## 2026-12-24 — Q-V17-54 Erdős #406 prize-trace re-check
 
 - Primary sources re-checked, including `data/problems.yaml` in the erdosproblems project repository: #406 has `prize: "no"`.

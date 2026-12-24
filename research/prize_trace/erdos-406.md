@@ -18,9 +18,9 @@
 
 | Field | Value |
 |---|---|
-| What we have / plan to have | finite classification `erdos406_le_*` for n ≤ 1152 in six Mathlib-free Lean modules (`Erdos406` … `Erdos406F`) |
+| What we have / plan to have | finite classification `erdos406_le_*` through n ≤ 1200 in seven Mathlib-free Lean modules (`Erdos406` … `Erdos406G`), plus general (all-n) necessary conditions in `Erdos406General` |
 | What it does **not** do | does not solve the conjecture, proves no infinite statement, and makes no novelty claim |
-| Kernel evidence | `lake build` exit 0 in CI `50367811038`/`50385845990`; standalone `lean HCSMath/Erdos406*.lean` exit 0 |
+| Kernel evidence | current exact-SHA CI run `51582591246` on commit `dc5a77338cc74747e1d36de04e5a6aece5d52442` (checked via `gh run view` 2026-12-24: conclusion `success`; jobs `Lean build (pinned toolchain + Mathlib)`, `Lean core (no Mathlib, fast gate)`, and `sorry/admit audit` all `success`); standalone `lean HCSMath/Erdos406*.lean` exit 0 (historical). Older CI runs `50367811038`/`50385845990` (2026-12-18, SHAs `65a6b8d…`/`8648324…`) are historical only and do **not** cover the n ≤ 1200 extension (`Erdos406G`, 2026-12-23) |
 | Fidelity record | `research/OPEN_PROBLEMS_DATA.md` (#406 entry) and the scope block in each Lean file header |
 | Eligibility label (G25) | `ineligible` |
 | Human approval status | not requested (no submission planned) |
@@ -31,3 +31,4 @@
 | 2026-12-18 | label set to `ineligible` because the problem carries no bounty and our artifacts are sub-lemmas | Lead V11 |
 | 2026-12-24 | Q-V17-54: primary sources re-checked (problem page + prize index); no bounty displayed, "Proof claims (0)"; checked dates refreshed; eligibility label unchanged; no submission | Research session Q-V17-54 |
 | 2026-12-24 | Q-V17-54 coordinator review: direct primary evidence of no bounty cited (`data/problems.yaml`: `prize: "no"` for #406), `ineligible` label retained on that evidence; submission-mechanics wording scoped to what was checked; no submission | Research session Q-V17-54 |
+| 2026-12-24 | Q-V17-55 coordinator review correction: the Kernel evidence row had cited CI runs 50367811038/50385845990 (2026-12-18), which predate the n ≤ 1200 extension; corrected to current exact-SHA CI run 51582591246 on `dc5a77338cc74747e1d36de04e5a6aece5d52442` (verified via `gh run view`: success, pinned build + axiom sweep + sorry/admit audit); scope rows updated to n ≤ 1200 / seven modules `Erdos406`…`Erdos406G` + `Erdos406General`; matching comment-only header fixes in `lean/HCSMath/Erdos406.lean` and `lean/HCSMath/Erdos406General.lean` (no theorem statements changed) | Research session Q-V17-55 |

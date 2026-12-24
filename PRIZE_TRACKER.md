@@ -55,3 +55,15 @@ No new sponsor award found. Full details in
   solutions; proof claims = 0. Our Lean files prove only the stated
   finite/structural lemmas.
 - SorryDB retry 2026-12-16: static leaderboard JSON HTTP 200 (13 approaches; combined 63.2); Cloud Run API reachable with 60 s timeout (`/leaderboard?limit=5`: simp_agent 2, rfl_agent 1); task endpoint `/sorries/` verified (3139 total; schema incl. goal/url/solved), `/sorries/{id}` routed; live task not ingested → task ingestion `unverified`, leaderboard/API accessible.
+
+## G25 eligibility labels (reconciled 2026-12-24, Q-V17-56)
+
+- Erdős #406: `ineligible` — direct primary evidence: the erdosproblems.com
+  project source data `data/problems.yaml` lists `prize: "no"` for problem
+  406 (checked 2026-12-24) and the problem page displays no prize amount.
+  Trace: [research/prize_trace/erdos-406.md](research/prize_trace/erdos-406.md).
+  No submission is made; the label stays `ineligible` unless new primary
+  evidence appears.
+- No `submitted_pending`, `rejected`, or `awarded` label is in use in this
+  tracker or the release notes; none may be applied without sponsor evidence
+  (G25).

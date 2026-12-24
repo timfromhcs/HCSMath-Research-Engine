@@ -18,8 +18,8 @@ formulation is claimed here.
 
 This file does **not** solve #406. It proves unconditional general
 necessary conditions that any further clean exponent must satisfy,
-complementing the finite classification for `n ≤ 1152` in
-`HCSMath.Erdos406`–`Erdos406F`:
+complementing the finite classification through `n ≤ 1200` in
+`HCSMath.Erdos406`–`Erdos406G`:
 
 * a clean exponent is even;
 * a clean exponent `n` satisfies `2 ^ n % 9 = 1` or `2 ^ n % 9 = 4`;
@@ -151,8 +151,8 @@ theorem pow2_mod9_of_mod6_eq_four {n : Nat} (hn : n % 6 = 4) :
     omega
 
 /-- Every clean exponent satisfies `n % 6 = 0` or `n % 6 = 2`.
-Combined with the finite classification up to `1152`, a fourth clean
-exponent would have to exceed `1152` and be `0` or `2` modulo `6`. -/
+Combined with the finite classification up to `1200`, a fourth clean
+exponent would have to exceed `1200` and be `0` or `2` modulo `6`. -/
 theorem cleanPow2_mod6 {n : Nat} (h : CleanPow2 n) :
     n % 6 = 0 ∨ n % 6 = 2 := by
   have hmod9 := cleanPow2_mod9 h
