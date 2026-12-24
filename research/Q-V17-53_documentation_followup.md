@@ -38,6 +38,9 @@ F1 (integration/metadata baseline), F3 (stable ID/index, Mathlib revision and
 verification-status mapping), F4 (publication README/schema and manifest
 regeneration), F6 (attribution/license wording), and F7 (standalone
 open-conjecture/no-novelty disclaimers) remain pending human/generator
-disposition. PGP signature and human review also remain pending. No generated
-paper or metadata file was edited, and no commit, tag, release, prize submission,
-or external publication is authorized by this receipt.
+disposition. The separate audit §7 discrepancies 1–3 are dispositioned in
+`research/Q-V17-53_audit_discrepancy_disposition.md`: current `main` already
+contains the comment/doc-only corrections from integration commit `1903c9b`.
+PGP signature and human review also remain pending. No generated paper or
+metadata file was edited, and no commit, tag, release, prize submission, or
+external publication is authorized by this receipt.
