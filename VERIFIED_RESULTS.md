@@ -1,5 +1,10 @@
 # VERIFIED_RESULTS.md
 
+## P19 Cauchy-Schwarz for 5 terms (kernel-checked, 2026-12-23)
+
+`HCSMath.CauchySchwarz5`: (∑aᵢbᵢ)² ≤ (∑aᵢ²)(∑bᵢ²) for 5 terms.
+Lagrange identity proof (10 squares). Axioms: [propext, Classical.choice, Quot.sound].
+
 ## P18 Goldbach 802..900 + Twin Primes 800..900 (kernel-checked, 2026-12-23)
 
 `HCSMath.GoldbachExtended900`: 50 even numbers 802..900 verified; 900=13+887;

@@ -1,5 +1,10 @@
 # RESEARCH_LOG.md
 
+## 2026-12-23 — P19 Cauchy-Schwarz 5 terms
+
+- File: `lean/HCSMath/CauchySchwarz5.lean`, 1 theorem.
+- Corpus: 505 → 506. Freeze v29. self_audit 0/0, 632 tests pass.
+
 ## 2026-12-23 — P18 Goldbach 802..900 + Twin Primes 800..900
 
 - File: `lean/HCSMath/GoldbachExtended900.lean`, 3 theorems, all axiom-free.

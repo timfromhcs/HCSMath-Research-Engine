@@ -69,3 +69,4 @@ import HCSMath.CauchySchwarz4
 import HCSMath.SumSquares
 import HCSMath.GoldbachExtended800
 import HCSMath.GoldbachExtended900
+import HCSMath.CauchySchwarz5
