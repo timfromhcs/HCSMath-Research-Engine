@@ -54,10 +54,19 @@ _SCHEMA = """CREATE TABLE IF NOT EXISTS theorems (
   created_at TEXT NOT NULL,
   updated_at TEXT NOT NULL)"""
 
+class DatabaseClosedError(sqlite3.ProgrammingError):
+    """Raised when a public DB operation is attempted after close()."""
+
+
 def _synchronized(fn):
     @wraps(fn)
     def wrapped(self, *args, **kwargs):
         with self._lock:
+            # Keep the low-level sqlite3 exception compatible for callers while
+            # giving all public methods an explicit, consistent closed-state
+            # error. close() itself remains idempotent.
+            if self._closed and fn.__name__ != "close":
+                raise DatabaseClosedError("database is closed")
             return fn(self, *args, **kwargs)
     return wrapped
 
@@ -89,7 +98,12 @@ class TheoremDB:
             # close is still in progress (notably on Windows/Python 3.14).
             self.conn.close()
             self._closed = True
-    def __enter__(self): return self
+    def __enter__(self):
+        with self._lock:
+            if self._closed:
+                raise DatabaseClosedError("database is closed")
+        return self
+
     def __exit__(self, *a): self.close()
 
     @staticmethod

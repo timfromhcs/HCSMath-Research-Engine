@@ -36,6 +36,18 @@ class TestMCPTransport(unittest.TestCase):
         self.assertNotIn("private", json.dumps(replies[0]))
         self.assertEqual(replies[1]["result"], {})
 
+    def test_closed_db_error_is_masked(self):
+        db = TheoremDB()
+        db.close()
+        reply = handle_message({
+            "jsonrpc": "2.0", "id": 9, "method": "tools/call",
+            "params": {"name": "list_theorems", "arguments": {}},
+        }, db)
+        self.assertTrue(reply["result"]["isError"])
+        self.assertEqual(reply["result"]["content"][0]["text"],
+                         "Tool execution failed")
+        self.assertNotIn("database is closed", json.dumps(reply))
+
     def test_invalid_requests_do_not_crash(self):
         for request in (None, [], 4, {}, {"jsonrpc": "2.0", "method": 1},
                         {"jsonrpc": "2.0", "method": "ping", "id": []}):
@@ -287,6 +299,24 @@ class TestHTTPTransport(unittest.TestCase):
             server.server_close()
             thread.join(timeout=5)
 
+    def test_closed_db_errors_remain_masked_internal_errors(self):
+        self.db.close()
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            connection.request("GET", "/theorems")
+            response = connection.getresponse()
+            self.assertEqual(response.status, 500)
+            self.assertEqual(json.loads(response.read()), {"error": "internal error"})
+        finally:
+            connection.close()
+        status, result = self.request(
+            json.dumps({"name": "list_theorems", "arguments": {}}),
+            {"Content-Type": "application/json"}, "/tools/call")
+        self.assertEqual(status, 500)
+        self.assertEqual(result["error"]["code"], -32603)
+        self.assertEqual(result["error"]["message"], "Tool execution failed")
+        self.assertNotIn("database is closed", json.dumps(result))
+
     def test_capabilities_advertises_bounds(self):
         # Q-V17-29/Q-V17-30: capabilities must advertise all limit fields.
         connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
@@ -443,6 +473,21 @@ class TestAgentCLI(unittest.TestCase):
         self.assertEqual(code, 3)
         self.assertEqual(result, {"error": "internal error", "ok": False})
         self.assertNotIn("secret", out.getvalue())
+
+    def test_closed_db_error_is_masked_exit3(self):
+        import contextlib
+        from hcsmath.agent_cli import main as agent_main
+        from hcsmath.db import DatabaseClosedError
+
+        out = io.StringIO()
+        with patch("hcsmath.api.call_tool",
+                   side_effect=DatabaseClosedError("database is closed")):
+            with contextlib.redirect_stdout(out):
+                code = agent_main(["call", "list_theorems", "--input", "{}"])
+        result = json.loads(out.getvalue())
+        self.assertEqual(code, 3)
+        self.assertEqual(result, {"error": "internal error", "ok": False})
+        self.assertNotIn("database is closed", out.getvalue())
 
     def test_nonfinite_result_is_masked_exit3(self):
         import contextlib

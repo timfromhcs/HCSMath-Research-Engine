@@ -40,15 +40,19 @@
   closed flag is published only after SQLite close completes. A real HTTP race
   regression test covers deferred cleanup; independent read-only review found
   no High/Medium defects (unsigned draft; reviewer could not execute tests).
+- Added the contract-preserving F-2 guard: `DatabaseClosedError` (a
+  `sqlite3.ProgrammingError` subclass) and RLock-protected closed-state checks
+  for all public DB methods and context re-entry. No new wire error code; JSON-
+  RPC, HTTP, MCP and CLI retain their masked internal-error behavior, with
+  cross-transport regression tests.
 - Failure-path regression coverage includes constructor failure, OSError on
   port 0 and fallback-retry failure, thread-start failure, and repeated
   `server_close()`, with real SQLite connection assertions.
-- F-2, keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/
-  non-200 and request-line deadline limitations, rejected-connection handling,
-  V16-A12, SHWTY PGP signature and human review remain pending. Q-V17-8 is not
-  complete. Local verification: 723 passed, 4 skipped, 183 subtests (727 test
-  methods); Ruff, self-audit, freshness/change checks, web DOM and Pyodide
-  smoke green.
+- Keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/non-200
+  and request-line deadline limitations, rejected-connection handling, V16-A12,
+  SHWTY PGP signature and human review remain pending. Q-V17-8 is not complete.
+  Local verification: 728 passed, 4 skipped, 191 subtests (732 test methods);
+  Ruff, self-audit, freshness/change checks, web DOM and Pyodide smoke green.
 
 ## 2026-12-24 — Freeze generator/observatory freshness reconciliation: DONE
 

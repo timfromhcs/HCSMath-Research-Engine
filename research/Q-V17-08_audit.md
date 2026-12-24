@@ -73,7 +73,8 @@ SHA; its report remains an **UNSIGNED DRAFT**.
 
 ## Remaining acceptance work
 
-- F-2 remains an open follow-up item. F-3/F-4/F-5 were addressed in the
+- F-2 was initially an open follow-up item; its contract-preserving follow-up is
+  documented below. F-3/F-4/F-5 were addressed in the
   independently re-reviewed follow-up below; the owned-server shutdown race is
   addressed in the final follow-up below.
 - Constructor-failure and thread-start-failure cleanup branches and double
@@ -99,23 +100,24 @@ SHA; its report remains an **UNSIGNED DRAFT**.
   failure, OSError on port 0 and fallback-retry failure, thread-start failure,
   and repeated `server_close()`. It tracks every DB and asserts both the closed
   flag and an actual `sqlite3.ProgrammingError` on the closed connection.
-- The `web/py` mirrors, README test count (727 methods), `web/data.json`, SVG
+- The `web/py` mirrors, README test count (732 methods), `web/data.json`, SVG
   graphics, and Observatory were regenerated with the repository scripts.
 
 ### Independent review and verification
 
 Independent read-only static reviews of F-3/F-4/F-5 returned **PASS WITH NOTES**;
 the final failure-path delta re-review returned **PASS**. All are **UNSIGNED
-DRAFTS**, not SHWTY attestations. Coordinator verification: **723 passed, 4
-skipped, 183 subtests passed**; Ruff, `self_audit`, README freshness, change
+DRAFTS**, not SHWTY attestations. Coordinator verification: **728 passed, 4
+skipped, 191 subtests passed**; Ruff, `self_audit`, README freshness, change
 checks, web DOM, and Pyodide smoke checks are green.
 
 ### Remaining limitations and acceptance work
 
-- F-2 use-after-close error mapping remains open. The added
+- F-2 use-after-close error mapping was initially open. The added
   constructor/OSError/thread-start/double-close coverage does not resolve F-2;
-  the owned-server shutdown race is addressed in the final follow-up below.
-  Other failure-path scenarios remain subject to separate review.
+  the owned-server shutdown race and the contract-preserving F-2 guard are
+  addressed in the follow-ups below. Other failure-path scenarios remain subject
+  to separate review.
 - The deadline remains a send-time check for successful (200) responses only;
   it does not interrupt handler execution. `_send_html`, non-200 responses, and
   request-line reading retain their documented bypass/timeout behavior.
@@ -150,13 +152,13 @@ checks, web DOM, and Pyodide smoke checks are green.
   waits for actual close completion, and checks the final closed-connection
   error. The race test was repeated successfully before and after the final
   synchronization adjustment.
-- Regenerated `web/py` mirrors, README count (727 methods), `web/data.json`,
+- Regenerated `web/py` mirrors, README count (732 methods), `web/data.json`,
   SVG graphics, and Observatory with the repository scripts.
 
 ### Verification and independent review
 
-Coordinator verification after the final test adjustment: **723 passed, 4
-skipped, 183 subtests passed**; Ruff, `self_audit`, README freshness, change
+Coordinator verification after the final test adjustment: **728 passed, 4
+skipped, 191 subtests passed**; Ruff, `self_audit`, README freshness, change
 checks, web DOM, and Pyodide smoke checks are green. An independent read-only
 review of the working tree found **no High/Medium defects** and confirmed the
 active-count/constructor-fallback reasoning. That reviewer could not run git or
@@ -165,8 +167,9 @@ SHWTY attestation or a substitute for V16-A12.
 
 ### Remaining limitations and acceptance work
 
-- F-2 use-after-close error mapping remains open and is a separate cross-
-  transport error-semantics decision; it was not changed by this slice.
+- F-2 use-after-close now has an explicit closed-state domain error and
+  contract-preserving masked transport behavior, documented in the F-2 follow-up
+  below. Any alternative client-error wire mapping remains a separate decision.
 - `_active_handlers` counts connections, not individual requests. HTTP/1.1
   keep-alive can therefore defer DB cleanup beyond the five-second wait. If the
   process exits before a daemon handler finishes, the DB may remain unclosed
@@ -179,5 +182,49 @@ SHWTY attestation or a substitute for V16-A12.
   the close-start flag is reset so a later close can retry.
 - The previously documented deadline, semaphore-exhaustion, transaction-recovery,
   and request-line limitations remain unchanged.
+- V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
+  human review remain pending. **Q-V17-8 is not complete.**
+
+## F-2 follow-up 2026-12-24 — explicit closed-state error, stable wire contracts
+
+### Implemented and tested
+
+- Added `DatabaseClosedError`, a subclass of `sqlite3.ProgrammingError`, and an
+  RLock-protected closed-state guard in `_synchronized`. All public DB methods
+  now fail with the same domain error after `close()`; `close()` remains
+  idempotent. Re-entering an already closed context with `__enter__` also fails
+  closed instead of succeeding until the first operation.
+- No new wire error code was introduced. A closed DB is a server lifecycle
+  state, not invalid client input. Existing masked behavior is retained and
+  covered: JSON-RPC `-32603` / `Tool execution failed`, HTTP 500 with masked
+  internal-error bodies, MCP `isError` / `Tool execution failed`, and CLI exit 3
+  with `internal error`. Raw SQLite closed-database details are not surfaced by
+  those transports.
+- Regression coverage includes every decorated public DB method, context re-entry,
+  direct JSON-RPC dispatch, HTTP GET and POST, MCP stdio dispatch, and CLI error
+  masking. The low-level public `conn` attribute remains an intentional escape
+  hatch for compatibility and can still raise raw `sqlite3.ProgrammingError`.
+- Regenerated the `web/py` DB mirror, README count (732 methods), `web/data.json`,
+  SVG graphics, and Observatory with the repository scripts.
+
+### Verification and review
+
+Coordinator verification: **728 passed, 4 skipped, 191 subtests passed**; Ruff,
+`self_audit`, README freshness, change checks, web DOM, and Pyodide smoke checks
+are green. An independent read-only F-2 review confirmed the masked transport
+paths and found no lifecycle regression; it identified the post-close coverage
+and `__enter__` gaps, which were then fixed and retested. A final independent
+delta review returned **PASS with no blocking findings**. Both reviews are
+**UNSIGNED DRAFTS**, not SHWTY attestations or V16-A12 replacements.
+
+### Remaining acceptance work
+
+- A different client-error or new `database_unavailable` wire contract would be
+  a separate explicit API decision; it is not silently introduced here.
+- Keep-alive/process-exit cleanup deferral and the other previously documented
+  deadline, semaphore, transaction, and request-line limitations remain open.
+- Low refactoring note: the idempotent-close exemption currently keys on the
+  method name `close`; a future refactor should replace it with an explicit
+  marker. The separate open-transaction/`BEGIN` recovery note remains open.
 - V16-A12 independent recheck, SHWTY PGP signature, Lead V11 disposition, and
   human review remain pending. **Q-V17-8 is not complete.**

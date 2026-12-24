@@ -1,9 +1,10 @@
 import json
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
 from hcsmath.ast_nodes import proposition_hash, to_dict
-from hcsmath.db import Status, TheoremDB
+from hcsmath.db import DatabaseClosedError, Status, TheoremDB
 from hcsmath.translator import parse_natural_language
 
 class TestDB(unittest.TestCase):
@@ -18,6 +19,27 @@ class TestDB(unittest.TestCase):
         self.assertEqual(row[0], 5000)
         self.db.close()
         self.db.close()  # second close is a no-op, not an error
+
+    def test_public_methods_fail_closed_after_close(self):
+        self.db.close()
+        for operation in (
+            lambda: self.db.list(),
+            lambda: self.db.search("add"),
+            lambda: self.db.get(1),
+            lambda: self.db.add("late", self.ast),
+            lambda: self.db.update_status(1, Status.CONJECTURE),
+            lambda: self.db.delete(1),
+            lambda: self.db.export_jsonl("unused.jsonl"),
+            lambda: self.db.import_jsonl("unused.jsonl"),
+        ):
+            with self.subTest(operation=operation):
+                with self.assertRaises(DatabaseClosedError) as caught:
+                    operation()
+                self.assertIsInstance(caught.exception, sqlite3.ProgrammingError)
+        with self.assertRaises(DatabaseClosedError):
+            with self.db:
+                pass
+        self.db.close()  # close remains idempotent
 
     def test_crud(self):
         rec = self.db.add("add_zero", self.ast)

@@ -20,17 +20,22 @@
   and the last handler closes the owned DB after finishing. `run_server` no
   longer closes the DB immediately after a bounded timeout. `TheoremDB.close()`
   publishes `_closed` only after SQLite close completes.
+- Added the F-2 `DatabaseClosedError` guard for every decorated public DB method
+  and closed context re-entry. It subclasses `sqlite3.ProgrammingError`; no new
+  wire code was introduced. JSON-RPC, HTTP, MCP and CLI retain masked internal-
+  error behavior, with regression tests for each transport.
 - Added regression tests for late guard/parse failures, autocommit rollback,
   keep-alive reset plus actual 503 deadline firing, semaphore independence,
   constructor/OSError/thread-start/double-close paths, and a real HTTP shutdown
   race with the synchronized DB method blocked. Regenerated `web/py`, README
-  counts (727), `web/data.json`, and Observatory.
-- Independent read-only shutdown review found no High/Medium defects; it could
-  not execute git/tests under its approval policy and remains an unsigned draft.
-- F-2, keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/
-  non-200/request-line deadline limitations, rejected-connection handling,
-  V16-A12, PGP signature, and human review remain open. Local suite: 723 passed,
-  4 skipped, 183 subtests.
+  counts (732), `web/data.json`, and Observatory.
+- Independent read-only shutdown and F-2 reviews found no High/Medium defects;
+  they could not execute git/tests under their approval policy and remain
+  unsigned drafts. The F-2 review's post-close/`__enter__` gaps were fixed.
+- Keep-alive/process-exit cleanup deferral, send-time-only/`_send_html`/non-200/
+  request-line deadline limitations, rejected-connection handling, V16-A12, PGP
+  signature, and human review remain open. Local suite: 728 passed, 4 skipped,
+  191 subtests.
 
 ## 2026-12-24 — v2.1.0 release and PyPI preparation
 
@@ -56,7 +61,8 @@
 
 - Independent static audit found one medium GUI DB-lifecycle gap (F-1), fixed
   with explicit server-owned DB cleanup and safe port-fallback reuse. Independent
-  static re-check PASS. Lower-severity F-2..F-5 and coverage gaps remain open;
+  static re-check PASS. At that initial audit, lower-severity F-2..F-5 and
+  coverage gaps remained open; subsequent follow-ups are recorded above.
   V16-A12, PGP signature and human review are pending. Receipt:
   `research/Q-V17-08_audit.md`.
 

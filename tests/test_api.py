@@ -1,3 +1,4 @@
+import json
 import unittest
 from hcsmath.api import handle_request
 from hcsmath.db import TheoremDB
@@ -77,6 +78,13 @@ class TestAPI(unittest.TestCase):
                             {"source": "theorem t : True := trivial"}}, self.db)
         self.assertFalse(r["result"]["formally_verified"])
         self.assertEqual(r["result"]["status"], "pending_verification")
+
+    def test_closed_db_is_masked_jsonrpc_internal_error(self):
+        self.db.close()
+        response = handle_request({"id": 1, "method": "list_theorems"}, self.db)
+        self.assertEqual(response["error"]["code"], -32603)
+        self.assertEqual(response["error"]["message"], "Tool execution failed")
+        self.assertNotIn("database is closed", json.dumps(response))
 
     def test_unknown_and_bad_input(self):
         self.assertIn("error", handle_request({"method": "nope"}, self.db))
