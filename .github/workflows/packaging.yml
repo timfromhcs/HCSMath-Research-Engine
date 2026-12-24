@@ -72,6 +72,9 @@ jobs:
   repl-smoke:
     name: Build pinned Lean REPL and smoke probe
     runs-on: ubuntu-latest
+    env:
+      # Single source for the checkout ref and the cache-key pin (Q-V17-9/F2).
+      REPL_PIN: 1b9fdf8ab81e52ba8651207c07e405129de2ffbe
     # F-H208/F-H215 (2026-12-18): the previous job built the REPL (which
     # depends on Mathlib) from source without `lake exe cache get` in
     # third_party/repl, so it spent ~54 min compiling Mathlib and failed
@@ -81,8 +84,8 @@ jobs:
     # F-H661/F-H662/F-H663 (2026-12-18): the REPL pin and both projects'
     # toolchain/manifest files are part of the cache key, ~/.elan is not
     # cached, cache fetching fails closed instead of falling back to a
-    # from-source Mathlib build, and the step budgets sum below the job cap
-    # (25 + 15 + 25 = 65 min < 70 min job timeout).
+    # from-source Mathlib build. Timed build steps sum to 65 min < 70 min job
+    # timeout; the job cap also bounds untimed elan setup/retry and smoke steps.
     timeout-minutes: 70
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -91,23 +94,26 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           repository: leanprover-community/repl
-          ref: 1b9fdf8ab81e52ba8651207c07e405129de2ffbe
+          ref: ${{ env.REPL_PIN }}
           path: third_party/repl
           persist-credentials: false
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Cache Lake build dirs (exact key incl. the REPL pin)
-        uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+      - name: Restore Lake build dirs (exact key incl. the REPL pin)
+        id: lake-repl-cache
+        uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
         with:
           # F-H662: the pin of the REPL checkout and its own toolchain/manifest
           # are part of the key, otherwise a REPL bump restores stale oleans.
           # ~/.elan is deliberately NOT cached (same rationale as ci.yml: a
           # restored toolchain must never shadow the SHA-verified installer).
+          # Q-V17-9/F1: restore is read-only on every event; the matching save
+          # step below is restricted to successful pushes to main.
           path: |
             lean/.lake
             third_party/repl/.lake
-          key: lean-repl-v2-${{ runner.os }}-${{ runner.arch }}-1b9fdf8ab81e52ba8651207c07e405129de2ffbe-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json', 'third_party/repl/lean-toolchain', 'third_party/repl/lakefile.toml', 'third_party/repl/lake-manifest.json') }}-${{ hashFiles('lean/HCSMath/**/*.lean', 'lean/HCSMath.lean', 'scripts/repl_smoke.py') }}
+          key: lean-repl-v2-${{ runner.os }}-${{ runner.arch }}-${{ env.REPL_PIN }}-${{ hashFiles('lean/lean-toolchain', 'lean/lakefile.toml', 'lean/lake-manifest.json', 'third_party/repl/lean-toolchain', 'third_party/repl/lakefile.toml', 'third_party/repl/lake-manifest.json') }}-${{ hashFiles('lean/HCSMath/**/*.lean', 'lean/HCSMath.lean', 'scripts/repl_smoke.py') }}
       - name: Install elan (SHA-pinned installer) with the pinned toolchain
         run: |
           TOOLCHAIN="$(cat lean/lean-toolchain)"
@@ -169,6 +175,18 @@ jobs:
           HCSMATH_REPL_CMD: lake env ${{ github.workspace }}/third_party/repl/.lake/build/bin/repl
           HCSMATH_REPL_FILE_SMOKE: "1"
         run: python3 scripts/repl_smoke.py
+      - name: Save Lake build dirs after successful smoke
+        if: >-
+          success() &&
+          github.event_name == 'push' &&
+          github.ref == 'refs/heads/main' &&
+          steps.lake-repl-cache.outputs.cache-hit != 'true'
+        uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830 # v4
+        with:
+          path: |
+            lean/.lake
+            third_party/repl/.lake
+          key: ${{ steps.lake-repl-cache.outputs.cache-primary-key }}
 
   web-smoke:
     name: Pyodide web demo smoke

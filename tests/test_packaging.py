@@ -116,6 +116,26 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("repl_probe", smoke)
         self.assertIn("formally verified", smoke)  # honesty note present
 
+    def test_repl_cache_is_split_and_pin_is_single_sourced(self):
+        """Q-V17-9/F1/F2: writes are gated and the REPL pin has one source."""
+        wf = (ROOT / ".github/workflows/packaging.yml").read_text(
+            encoding="utf-8")
+        pin = "1b9fdf8ab81e52ba8651207c07e405129de2ffbe"
+        self.assertEqual(wf.count(pin), 1)
+        self.assertIn("REPL_PIN: " + pin, wf)
+        self.assertIn("ref: ${{ env.REPL_PIN }}", wf)
+        self.assertIn("uses: actions/cache/restore@", wf)
+        self.assertIn("uses: actions/cache/save@", wf)
+        self.assertNotIn("uses: actions/cache@", wf)
+        self.assertIn("key: ${{ steps.lake-repl-cache.outputs.cache-primary-key }}",
+                      wf)
+        save = wf.split(
+            "name: Save Lake build dirs after successful smoke", 1)[1]
+        self.assertIn("success() &&", save)
+        self.assertIn("github.event_name == 'push'", save)
+        self.assertIn("github.ref == 'refs/heads/main'", save)
+        self.assertIn("steps.lake-repl-cache.outputs.cache-hit != 'true'", save)
+
     def test_web_smoke_job_runs_committed_bundle(self):
         wf = (ROOT / ".github/workflows/packaging.yml").read_text(
             encoding="utf-8")

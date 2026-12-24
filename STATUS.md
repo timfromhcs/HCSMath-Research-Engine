@@ -14,19 +14,25 @@
   `docs/PYPI_RELEASE.md`. No PyPI upload has been performed; publisher/environment
   configuration and explicit human dispatch remain pending.
 
-## 2026-12-24 — Q-V17-9 CI cache audit draft: IN PROGRESS
+## 2026-12-24 — Q-V17-9 CI cache disposition: IN PROGRESS
 
 - Independent read-only static audit `research/Q-V17-09_audit.md`: PASS WITH NOTES.
   The `ci.yml` toolchain/manifest/source cache-key and restore-prefix traces are
-  sound under the mandatory post-restore build and audit steps. Notes remain for
-  the unrestricted composite cache step in `packaging.yml`, the duplicated REPL
-  pin, and hard-coded toolchain/manifest assertions.
-- This is an unsigned coordinator-child draft, not a SHWTY attestation. Earlier
-  issue #1 V16-A07/A12 reports remain separate. SHWTY PGP signature, Lead V11
-  disposition, and human review are pending; Q-V17-9 is not complete. No workflow
-  fix, push, tag, release, or external publication was performed by the auditor.
-  Local verification: 717 passed, 4 skipped, 181 subtests; Ruff, self-audit,
-  freshness/change checks, web DOM, and Pyodide smoke checks are green.
+  sound under the mandatory post-restore build and audit steps.
+- Lead working disposition `research/Q-V17-09_disposition.md`: F1 fixed by
+  splitting the packaging cache into restore plus a success-gated, main-push-only
+  save; F2 fixed by the job-local `REPL_PIN` single source for checkout and cache
+  key; F3 accepted as deliberate fail-closed toolchain/manifest assertions.
+- Local verification: 733 passed, 4 skipped, 197 subtests (737 test methods);
+  Ruff, self-audit, freshness/change checks, web DOM, Pyodide smoke, and workflow
+  YAML validation are green. Official GitHub cache/context documentation was
+  checked on 2026-12-24; no live cache state or exact-SHA CI is claimed. An
+  independent read-only `explore` review returned PASS (unsigned; it did not
+  execute git/tests).
+- This remains an unsigned coordinator-child audit plus a coordinator working
+  disposition, not a SHWTY attestation. SHWTY PGP signature, Lead V11 review,
+  and human review are pending; Q-V17-9 is not complete. No commit, push, tag,
+  release, or external publication was performed by this slice.
 
 ## 2026-12-24 — Q-V17-8 lifecycle follow-up: IN PROGRESS
 

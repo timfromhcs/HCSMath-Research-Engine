@@ -71,6 +71,25 @@
   SHWTY PGP signature, Lead V11 disposition, and human review remain pending;
   earlier issue #1 A07/A12 reports are not replaced and Q-V17-9 is not complete.
 
+## 2026-12-24 — Q-V17-9 Lead working disposition
+
+- Disposed the independent audit notes without changing the audit itself:
+  F1 fixed by split `actions/cache/restore`/`save` in `packaging.yml`, with
+  `success()`, main-push, and cache-miss guards on the save; F2 fixed by one
+  job-local `REPL_PIN` used by checkout and the restore key; F3 retained as
+  deliberate fail-closed Lean/Mathlib pin assertions.
+- Official GitHub cache/context documentation and the official `actions/cache`
+  README were checked on 2026-12-24 UTC. No live cache state was inspected.
+  Receipt: `research/Q-V17-09_disposition.md`.
+- Added `test_repl_cache_is_split_and_pin_is_single_sourced`; regenerated README
+  counts/graphics, `web/data.json`, and Observatory. Local gates: 733 passed,
+  4 skipped, 197 subtests; Ruff, self-audit, freshness/change checks, web DOM,
+  Pyodide smoke, and all 5 workflow YAML files green. Current counts: 523 Lean
+  declarations, 737 test methods, version 2.1.0. An independent read-only
+  `explore` review returned PASS (unsigned; no git/test execution by reviewer).
+- This is not a SHWTY attestation. SHWTY PGP signature, Lead V11 review, human
+  review, and exact-SHA CI remain pending; no commit/push/release was performed.
+
 ## 2026-12-24 — Q-V17-8 SQLite/GUI lifecycle audit
 
 - Independent static audit found one medium GUI DB-lifecycle gap (F-1), fixed

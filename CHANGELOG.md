@@ -29,6 +29,14 @@ green; no release spam per commit.
   Keep-alive/process-exit cleanup deferral and other documented deadline
   limitations remain open; Q-V17-8 is not complete.
 
+- Q-V17-9 working disposition: split the packaging REPL Lake cache into
+  restore plus a success-gated, main-push-only save; single-sourced the REPL
+  checkout/cache-key pin through job-local `REPL_PIN`; retained the hard-coded
+  Lean/Mathlib assertions as deliberate fail-closed guards. Added regression
+  coverage and refreshed generated counts (737 test methods). The audit remains
+  an unsigned draft; SHWTY signature, Lead V11 review, human review, and
+  exact-SHA CI remain pending. See `research/Q-V17-09_disposition.md`.
+
 ## v2.1.0 - 2026-12-24
 
 - Prepared the latest stable GitHub artifact release and a manual, gate-checked
