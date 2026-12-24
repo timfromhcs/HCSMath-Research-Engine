@@ -10,6 +10,25 @@
   workflow is prepared, but human publisher/environment setup and explicit
   dispatch are still required. See `research/V2_1_0_RELEASE_PREPARATION.md`.
 
+## 2026-12-24 — Q-V17-8 semaphore-exhaustion follow-up
+
+- Replaced silent over-capacity connection drops with a bounded `503` JSON
+  response and `Connection: close`. The rejection path runs after normal header
+  parsing, calls the existing bounded declared-body drain, and uses the standard
+  `_send(..., close=True)` response path; no tool handler is dispatched.
+- Added `test_semaphore_exhaustion_returns_503_and_recovers` using
+  `ThreadingHTTPServer`, a real POST body with a drain spy, and
+  `MAX_CONCURRENT_REQUESTS + 1` sequential recovery connections. Regenerated
+  `web/py`, README counts/graphics, `web/data.json`, and Observatory (738 test
+  methods). Receipt: `research/Q-V17-08_semaphore_followup.md`.
+- Local gates: **734 passed, 4 skipped, 197 subtests**; Ruff, self-audit,
+  freshness/change checks, web DOM, Pyodide smoke, mirror equality, diff check,
+  and all 5 workflow YAML files green. Independent read-only review returned
+  **PASS, no blocking findings** (unsigned; no reviewer test execution).
+- Residual partial-drain and timeout behavior plus the other documented Q-V17-8
+  limitations remain open. SHWTY PGP signature, V16-A12, Lead V11 disposition,
+  and human review remain pending; Q-V17-8 is not complete.
+
 ## 2026-12-24 — Q-V17-8 lifecycle and bounded shutdown follow-up
 
 - Implemented atomic JSONL import with unique savepoints, rollback on

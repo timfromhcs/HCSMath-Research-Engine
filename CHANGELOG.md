@@ -29,6 +29,14 @@ green; no release spam per commit.
   Keep-alive/process-exit cleanup deferral and other documented deadline
   limitations remain open; Q-V17-8 is not complete.
 
+- Q-V17-8 semaphore-exhaustion follow-up: over-capacity HTTP connections now
+  receive a bounded `503` with `Connection: close` after normal header parsing
+  and the existing bounded declared-body drain, instead of being silently
+  dropped. Added a ThreadingHTTPServer POST/drain/slot-recovery regression test
+  and regenerated the web mirror/counts (738 test methods). Residual drain and
+  other Q-V17-8 limitations remain documented; SHWTY signature and human review
+  are still pending. See `research/Q-V17-08_semaphore_followup.md`.
+
 - Q-V17-9 working disposition: split the packaging REPL Lake cache into
   restore plus a success-gated, main-push-only save; single-sourced the REPL
   checkout/cache-key pin through job-local `REPL_PIN`; retained the hard-coded

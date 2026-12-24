@@ -156,8 +156,8 @@ def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
             # instead of deadlocking a single-threaded server.
             self._slot_acquired = self._request_slots.acquire(blocking=False)
             self._request_start = time.monotonic()
-            if not self._slot_acquired:
-                raise ConnectionError("too many concurrent connections")
+            # An over-capacity connection is answered after request parsing so
+            # its declared body can be drained before the connection closes.
 
         def finish(self):
             try:
@@ -248,6 +248,15 @@ def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
             self._request_start = time.monotonic()
             if not super().parse_request():
                 return False
+            if not self._slot_acquired:
+                # Use the normal parser and bounded drain before closing; this
+                # avoids unread declared-body bytes on the supported single-
+                # Content-Length path without attempting an unbounded drain.
+                self._drain_declared_body()
+                self.close_connection = True
+                self._send(503, {"error": "too many concurrent connections"},
+                           close=True)
+                return False
             hosts = self.headers.get_all("Host", [])
             if len(hosts) != 1 or not self._local_host(hosts[0]):
                 self._drain_declared_body()
@@ -260,11 +269,12 @@ def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
             self.send_header("X-Content-Type-Options", "nosniff")
             self.send_header("X-Frame-Options", "DENY")
 
-        def _send(self, code: int, obj: dict):
+        def _send(self, code: int, obj: dict, *, close: bool = False):
             # Q-V17-30: check the per-request deadline before a successful response.
             if code == 200 and self._deadline_exceeded():
                 return self._send(503, {"error": "request deadline exceeded",
-                                        "deadline_seconds": REQUEST_DEADLINE_SECONDS})
+                                        "deadline_seconds": REQUEST_DEADLINE_SECONDS},
+                                  close=close)
             try:
                 body = json.dumps(obj, allow_nan=False).encode()
             except ValueError:
@@ -272,14 +282,17 @@ def make_handler(db: TheoremDB | None = None, csrf_token: str | None = None):
                 # (V16-A11 recheck); degrade to one masked 500 body.
                 if code == 500:
                     raise
-                return self._send(500, {"error": "internal error"})
+                return self._send(500, {"error": "internal error"}, close=close)
             if len(body) > MAX_RESPONSE_BYTES and code == 200:
                 # Q-V17-29: cap response size; degrade to a bounded 413.
                 return self._send(413, {"error": "response too large",
-                                        "max_response_bytes": MAX_RESPONSE_BYTES})
+                                        "max_response_bytes": MAX_RESPONSE_BYTES},
+                                  close=close)
             self.send_response(code)
             self.send_header("Content-Type", "application/json")
             self.send_header("Content-Length", str(len(body)))
+            if close:
+                self.send_header("Connection", "close")
             self._send_headers()
             self.end_headers(); self.wfile.write(body)
         def _send_html(self, code: int, html: str):

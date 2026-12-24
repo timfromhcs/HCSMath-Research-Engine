@@ -38,6 +38,24 @@
   and human review are pending; Q-V17-9 is not complete. The functional commit
   was pushed; no tag, release, or external publication was performed.
 
+## 2026-12-24 — Q-V17-8 semaphore-exhaustion follow-up: IN PROGRESS
+
+- Over-capacity HTTP connections now receive a bounded `503` JSON response with
+  `Connection: close` instead of being silently dropped. Rejection occurs after
+  normal header parsing and uses the existing bounded declared-body drain before
+  closing; `_send(..., close=True)` preserves the standard response framing.
+- Added a real `ThreadingHTTPServer` regression test with a POST body/drain spy
+  and `MAX_CONCURRENT_REQUESTS + 1` recovery connections. Generated `web/py`
+  mirror and counts (738 test methods) were regenerated.
+- Local verification: **734 passed, 4 skipped, 197 subtests**; Ruff, self-audit,
+  freshness/change checks, web DOM, Pyodide smoke, mirror equality, diff check,
+  and workflow YAML are green. Independent read-only review: **PASS, no
+  blocking findings** (unsigned; reviewer did not execute git/tests).
+- Residual drain limits (duplicate/chunked/oversized/pipelined bodies), possible
+  10-second drain delay, and the other Q-V17-8 limitations remain documented in
+  `research/Q-V17-08_semaphore_followup.md`. SHWTY PGP signature, V16-A12,
+  Lead V11 disposition, and human review remain pending; Q-V17-8 is not complete.
+
 ## 2026-12-24 — Q-V17-8 lifecycle follow-up: IN PROGRESS
 
 - Implemented atomic JSONL import with explicit rollback (including autocommit

@@ -2,16 +2,17 @@ import http.client
 import io
 import json
 import os
+import socket
 import subprocess
 import sys
 import threading
 import unittest
 from concurrent.futures import ThreadPoolExecutor
-from http.server import HTTPServer
+from http.server import HTTPServer, ThreadingHTTPServer
 from pathlib import Path
 from unittest.mock import patch
 
-from hcsmath.api import make_handler
+from hcsmath.api import MAX_CONCURRENT_REQUESTS, make_handler
 from hcsmath.db import TheoremDB
 from hcsmath.mcp_server import handle_message, serve_stdio
 from hcsmath.transport import MAX_REQUEST_BYTES
@@ -257,6 +258,72 @@ class TestHTTPTransport(unittest.TestCase):
         first = make_handler(self.db)
         second = make_handler(self.db)
         self.assertIsNot(first._request_slots, second._request_slots)
+
+    def test_semaphore_exhaustion_returns_503_and_recovers(self):
+        """Q-V17-8: over-capacity connections get a bounded HTTP response."""
+        handler = make_handler(self.db)
+        server = ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        thread = threading.Thread(target=server.serve_forever, daemon=True)
+        thread.start()
+        port = server.server_address[1]
+        original_drain = handler._drain_declared_body
+        drain_calls = []
+
+        def drain_spy(instance):
+            drain_calls.append(instance)
+            return original_drain(instance)
+
+        request_body = b'{"source":"x"}'
+        try:
+            for _ in range(MAX_CONCURRENT_REQUESTS):
+                self.assertTrue(handler._request_slots.acquire(blocking=False))
+            try:
+                with patch.object(handler, "_drain_declared_body", drain_spy):
+                    with socket.create_connection(("127.0.0.1", port), timeout=5) as sock:
+                        sock.sendall(
+                            b"POST /audit_lean HTTP/1.1\r\n"
+                            b"Host: 127.0.0.1\r\n"
+                            b"Content-Type: application/json\r\n"
+                            b"Content-Length: "
+                            + str(len(request_body)).encode("ascii")
+                            + b"\r\nConnection: close\r\n\r\n"
+                            + request_body
+                        )
+                        chunks = []
+                        while True:
+                            chunk = sock.recv(4096)
+                            if not chunk:
+                                break
+                            chunks.append(chunk)
+            finally:
+                for _ in range(MAX_CONCURRENT_REQUESTS):
+                    handler._request_slots.release()
+            self.assertEqual(len(drain_calls), 1)
+            raw_response = b"".join(chunks)
+            self.assertTrue(raw_response.startswith(b"HTTP/1.1 503 "), raw_response)
+            self.assertIn(b"Connection: close", raw_response)
+            body = raw_response.split(b"\r\n\r\n", 1)[1]
+            self.assertEqual(json.loads(body),
+                             {"error": "too many concurrent connections"})
+
+            # Each new connection must release its slot in finish(); one more
+            # request than the capacity proves that recovery does not depend on
+            # manually releasing slots after the rejected connection.
+            for _ in range(MAX_CONCURRENT_REQUESTS + 1):
+                connection = http.client.HTTPConnection(
+                    "127.0.0.1", port, timeout=5)
+                try:
+                    connection.request("GET", "/health")
+                    http_response = connection.getresponse()
+                    self.assertEqual(http_response.status, 200)
+                    http_response.read()
+                finally:
+                    connection.close()
+        finally:
+            server.shutdown()
+            server.server_close()
+            thread.join(timeout=5)
+            self.assertFalse(thread.is_alive())
 
     def test_deadline_is_reset_for_each_keepalive_request(self):
         # Q-V17-8/F-4: a second request on the same connection gets a fresh
