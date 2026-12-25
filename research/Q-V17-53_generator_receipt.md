@@ -262,8 +262,11 @@ and metadata includes `index_is_canonical: false`. The positive CLI regression
 asserts both the warning and the flag. Default `PUBLICATION_INDEX.md` use
 remains canonical; current proposed drafts are unaffected.
 
-## v4.1.8 canonical-index and manifest consistency (2026-12-24)
+## v4.1.8 canonical-index and manifest consistency (2026-12-25)
 
+- Addressed SHWTY report 8050937979: added a hermetic CLI regression for an
+  explicit canonical `--index-path` with `assigned`, asserting no warning and
+  `index_is_canonical: true` in the generated metadata.
 - Added `is_canonical_index()`: an explicit path to the repository's default
   `PUBLICATION_INDEX.md` is canonical and no longer triggers the warning;
   alternate paths remain non-canonical. Regression assertions cover `None`,
@@ -271,3 +274,7 @@ remains canonical; current proposed drafts are unaffected.
 - Regenerated `publication/manifest.json` after the v4.1.7/v4.1.8 generator
   and test changes so all 35 LF-normalized entries again match the committed
   bytes, addressing the SHWTY manifest-consistency finding.
+- The added CLI regression brings the live count to 755 test methods; README
+  graphics, `web/data.json`, and `web/observatory.html` were regenerated with
+  repository tooling. Verification: targeted generator tests `65 passed`;
+  full suite `751 passed, 4 skipped, 207 subtests passed`; Ruff clean.

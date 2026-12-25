@@ -9,7 +9,7 @@
   exact-SHA CI `51685290297`, Packaging `51685290216`, and Auto Release
   `51685807379`. P24/P25 papers and bundle manifest were regenerated from
   clean worktrees with WSL kernel and axiom checks passing.
-- Full local suite: **750 passed, 4 skipped, 207 subtests** (754 test methods);
+- Full local suite: **751 passed, 4 skipped, 207 subtests** (755 test methods);
   `self_audit`, freshness/README/change checks, Ruff, and web DOM checks green.
   `publication/README.md` and general manifest now document the actual
   `files`-map schema and raw-byte/CRLF sensitivity.
@@ -35,6 +35,9 @@
 - Generator v4.1.8 treats an explicit default index path as canonical and
   regenerates the general manifest after generator/test changes, restoring
   all 35 LF-normalized hash entries.
+- SHWTY report `8050937979` returned PASS. A hermetic CLI regression now covers
+  an explicit canonical `--index-path` with `assigned`; the receipt date was
+  corrected. Full suite: 751 passed, 4 skipped, 207 subtests (755 methods).
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication. See `research/Q-V17-53_publication_receipt.md` and

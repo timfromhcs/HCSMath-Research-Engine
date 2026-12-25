@@ -10,8 +10,11 @@
 - P24/P25 papers and bundle manifest regenerated from clean worktrees at that
   commit with WSL kernel and axiom checks passing; metadata records
   `verification_status: formally_verified` for the exact finite propositions
-  only. Full local suite: **750 passed, 4 skipped, 207 subtests** (754 test
+  only. Full local suite: **751 passed, 4 skipped, 207 subtests** (755 test
   methods); `self_audit` zero failures/warnings.
+- SHWTY report `8050937979` returned PASS for v4.1.8. Its two non-blocking
+  notes were addressed: a hermetic CLI regression now covers an explicit
+  canonical `--index-path` with `assigned`, and the receipt date was corrected.
 - `publication/README.md` and `publication/manifest.json` now use the actual
   `files`-map schema with POSIX paths and raw-byte/CRLF disclosure. Bundle
   manifest retains historical `source_baseline` and adds `generation_commit`.

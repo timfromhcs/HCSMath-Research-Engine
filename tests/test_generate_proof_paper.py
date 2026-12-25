@@ -614,6 +614,44 @@ class TestBundleMetadataV41(unittest.TestCase):
             self.assertEqual(proc.returncode, 2)
             self.assertIn("duplicate", proc.stderr)
 
+    def test_cli_explicit_canonical_index_assigned(self) -> None:
+        """An explicit canonical index must not warn in a hermetic CLI run."""
+        with tempfile.TemporaryDirectory() as tmpdir:
+            root = Path(tmpdir)
+            script = root / "scripts" / "generate_proof_paper.py"
+            script.parent.mkdir()
+            script.write_text(
+                Path(gpp.__file__).read_text(encoding="utf-8"), encoding="utf-8"
+            )
+            lean_file = root / "Test.lean"
+            lean_file.write_text(
+                "theorem t : True := by trivial\n", encoding="utf-8"
+            )
+            index = root / "PUBLICATION_INDEX.md"
+            index.write_text(
+                "| HCSMATH-2026-9999 | 2026-12-25 | Test | assigned |\n",
+                encoding="utf-8",
+            )
+            out = root / "out"
+            cmd = [
+                sys.executable, str(script), str(lean_file),
+                "--no-kernel-check", "--date", "2026-12-25",
+                "--stable-id", "HCSMATH-2026-9999",
+                "--stable-id-status", "assigned", "--index-path", str(index),
+                "--out", str(out),
+            ]
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertNotIn("WARNING", proc.stderr)
+            self.assertNotIn("non-canonical", proc.stderr)
+            metadata = json.loads(
+                (out / "Test.json").read_text(encoding="utf-8")
+            )
+            self.assertTrue(metadata["index_is_canonical"])
+            self.assertEqual(metadata["publication_index"], str(index))
+
     def _generate(self, **overrides) -> str:
         theorems = [{
             "name": "test_theorem",

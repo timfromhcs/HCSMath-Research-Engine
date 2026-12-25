@@ -33,10 +33,10 @@
     "tests/test_db.py": "20b0d563e37910fe4251e92de002cd5408e437342d4f4f980ea499d2c8630569",
     "tests/test_experiments.py": "c8f8f9420ab75197fc1e35cf98d63a962917db89d9794cc362db2aa1a7c4f91a",
     "tests/test_fidelity.py": "bf170959b73dd081d47789728654c5c87ac99100caf69503be0767cb4a0f7ff4",
-    "tests/test_generate_proof_paper.py": "ccde969e36a097abc0fdecab971ff10cdf4389589bdb2deaab1996dc85bbb253",
+    "tests/test_generate_proof_paper.py": "fb359a49ff7543d72192f70732d240bdd6f83815b955a46fa329748c60302eb0",
     "tests/test_manifest.py": "7faa8264beeaa96d6fe836680d8551abaf211efad91350ebceb4e4466b30c89f",
     "tests/test_translator.py": "fc9a77e203e279f2d42d9bc8e2fc768bf1c8d30986ef1581559b96991a353efd"
   },
-  "generated_utc": "2026-12-25T00:26:15Z",
+  "generated_utc": "2026-12-25T00:37:20Z",
   "note": "LF-normalized (CRLF -> LF) before hashing for cross-platform comparison. Paths use POSIX separators. Dependency set includes proof-paper generator, manifest tooling, and regression tests."
 }
