@@ -1,13 +1,17 @@
 # STATUS.md
 
-## 2026-12-25 — v3.0.1 patch: CAS audit fixes: IN PROGRESS
+## 2026-12-25 — v3.0.1 patch: CAS audit fixes: RELEASED
 
 - SHWTY audit `8067000966` returned PASS WITH NOTES for v3.0.0. Fixed oversized
   sum-bound handling before integer conversion and negative-literal
   parse/format round-trips; full suite remains **781 passed, 4 skipped,
   212 subtests** (785 methods).
-- VERSION and `pyproject.toml` are now `3.0.1`. Patch contract, exact-SHA CI,
-  packaging and GitHub `v3.0.1` publication remain gated.
+- Release commit `9d7c72411410bafb0eef81fddcf18df0216815fe`: CI `51790590120`,
+  Packaging `51790590132`, Auto Release `51791123537` all succeeded. GitHub
+  `v3.0.1` was published at `2026-12-25T13:19:42Z` with all 8 expected assets;
+  `verify_release.py` returned zero failures and the online release gate was OK
+  in a clean clone. PyPI/Vercel and other external publishing remain separately
+  human-gated.
 
 ## 2026-12-25 — v3.0.0 major release: CAS workbench: RELEASED
 

@@ -59,4 +59,12 @@ SHWTY audit `8067000966` led to two bounded fixes: oversized sum bounds are
 rejected with `copy_abs()` comparisons before integer conversion, and negative
 integer literals now round-trip through `parse_expression` and
 `expression_to_string`. The patch contract is `research/contracts/v3.0.1.md`;
-VERSION is `3.0.1`, with release publication still gated.
+VERSION is `3.0.1`.
+
+Release evidence: commit `9d7c72411410bafb0eef81fddcf18df0216815fe`; CI
+`51790590120`, Packaging `51790590132` and Auto Release `51791123537` succeeded.
+GitHub `v3.0.1` was published at `2026-12-25T13:19:42Z` with all 8 expected
+assets. `verify_release.py v3.0.1 --source-digest 9d7c7241...` returned
+`failures: []`, and `release_gate.py --require-contract --allow-existing-tag`
+returned `release gate: OK` in a clean clone of the exact release commit. PyPI,
+Vercel and other external channels remain separately human-gated.

@@ -6,6 +6,10 @@
   integer conversion, preventing huge-exponent hangs; negative integer literals
   now parse and format round-trip, including derivative output. Full suite:
   **781 passed, 4 skipped, 212 subtests** (785 methods). VERSION is `3.0.1`.
+- Release commit `9d7c72411410bafb0eef81fddcf18df0216815fe`: CI `51790590120`,
+  Packaging `51790590132`, Auto Release `51791123537` all succeeded. GitHub
+  `v3.0.1` published at `2026-12-25T13:19:42Z` with 8 assets; `verify_release.py`
+  zero failures and clean-clone release gate OK.
 
 ## 2026-12-25 — v3.0.0 major release: CAS workbench
 

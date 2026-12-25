@@ -13,6 +13,11 @@ green; no release spam per commit.
 - Patch after SHWTY audit `8067000966`: reject oversized sum bounds before
   integer conversion and support negative-literal parse/format round-trips.
   Test count remains 785; no Lean or mathematical claim changes.
+- Release commit `9d7c72411410bafb0eef81fddcf18df0216815fe`: CI `51790590120`,
+  Packaging `51790590132`, Auto Release `51791123537` all succeeded. GitHub
+  `v3.0.1` published at `2026-12-25T13:19:42Z` with all 8 expected assets;
+  `verify_release.py` and the clean-clone release gate passed. PyPI upload
+  remains pending human Trusted Publisher configuration and explicit dispatch.
 
 ## v3.0.0 - 2026-12-25
 
