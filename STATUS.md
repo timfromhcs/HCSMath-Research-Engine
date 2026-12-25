@@ -32,6 +32,9 @@
 - Generator v4.1.7 warns on non-canonical `--index-path` use with `assigned`
   and records `index_is_canonical` in metadata; current proposed drafts are
   unaffected.
+- Generator v4.1.8 treats an explicit default index path as canonical and
+  regenerates the general manifest after generator/test changes, restoring
+  all 35 LF-normalized hash entries.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication.

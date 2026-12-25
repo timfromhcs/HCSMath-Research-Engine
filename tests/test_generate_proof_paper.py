@@ -547,6 +547,10 @@ class TestBundleMetadataV41(unittest.TestCase):
         self.assertTrue(gpp.validate_stable_id("HCSMATH-2026-0013"))
         self.assertFalse(gpp.validate_stable_id("HCSMATH-26-0013"))
         self.assertFalse(gpp.validate_stable_id("unassigned"))
+        self.assertTrue(gpp.is_canonical_index(None))
+        self.assertTrue(gpp.is_canonical_index(gpp.ROOT / "PUBLICATION_INDEX.md"))
+        with tempfile.TemporaryDirectory() as tmpdir:
+            self.assertFalse(gpp.is_canonical_index(Path(tmpdir) / "other.md"))
         with tempfile.TemporaryDirectory() as tmpdir:
             index = Path(tmpdir) / "PUBLICATION_INDEX.md"
             index.write_text(

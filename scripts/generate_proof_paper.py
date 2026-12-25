@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATOR_VERSION = "4.1.7"
+GENERATOR_VERSION = "4.1.8"
 
 # The known-dirty WSL checkout path is FORBIDDEN as a default.
 FORBIDDEN_WSL_PATHS = {
@@ -321,6 +321,20 @@ def map_verification_status(
 def validate_stable_id(stable_id: str) -> bool:
     """Return whether stable_id matches the HCSMATH-YYYY-NNNN scheme."""
     return bool(re.fullmatch(r"HCSMATH-\d{4}-\d{4}", stable_id))
+
+
+def is_canonical_index(index_path: Path | None) -> bool:
+    """Return whether index_path is the canonical PUBLICATION_INDEX.md.
+
+    ``None`` and an explicit path to the repository's default index are
+    canonical; any alternate path is non-canonical.
+    """
+    if index_path is None:
+        return True
+    try:
+        return index_path.resolve() == (ROOT / "PUBLICATION_INDEX.md").resolve()
+    except OSError:
+        return False
 
 
 def stable_id_index_row_count(
@@ -1087,7 +1101,7 @@ def main() -> int:
         )
         return 2
     index_display = str(args.index_path) if args.index_path else "PUBLICATION_INDEX.md"
-    if args.index_path is not None and args.stable_id_status == "assigned":
+    if not is_canonical_index(args.index_path) and args.stable_id_status == "assigned":
         print(
             "WARNING: --index-path is non-canonical; 'assigned' is only valid "
             "for test/custom index use",
@@ -1225,7 +1239,7 @@ def main() -> int:
         "publication_index": (
             str(args.index_path) if args.index_path else "PUBLICATION_INDEX.md"
         ),
-        "index_is_canonical": args.index_path is None,
+        "index_is_canonical": is_canonical_index(args.index_path),
         "publication_status": "DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED",
         "verification_status": verification_status,
         "mathlib_checkout": mathlib_checkout,

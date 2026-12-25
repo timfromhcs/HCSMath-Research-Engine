@@ -261,3 +261,13 @@ Addressed the remaining SHWTY note about operator-supplied `--index-path`:
 and metadata includes `index_is_canonical: false`. The positive CLI regression
 asserts both the warning and the flag. Default `PUBLICATION_INDEX.md` use
 remains canonical; current proposed drafts are unaffected.
+
+## v4.1.8 canonical-index and manifest consistency (2026-12-24)
+
+- Added `is_canonical_index()`: an explicit path to the repository's default
+  `PUBLICATION_INDEX.md` is canonical and no longer triggers the warning;
+  alternate paths remain non-canonical. Regression assertions cover `None`,
+  the default path, and an alternate path.
+- Regenerated `publication/manifest.json` after the v4.1.7/v4.1.8 generator
+  and test changes so all 35 LF-normalized entries again match the committed
+  bytes, addressing the SHWTY manifest-consistency finding.

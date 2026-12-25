@@ -13,7 +13,7 @@
     "research/DISCOVERY_AUDIT.md": "5c861f2f4a9b013fd83e9f1547c8927c81ad9573af369d4f0dda94519aa90f65",
     "research/OPEN_PROBLEMS_DATA.md": "449e4a1f0f2950b87eb713dd6725d1c99e9849cdf4f657ce440625f388d52f4b",
     "research/PRIZE_TRACKER_DATA.md": "98c78689eca05c0b1ffcf6387f72377eb7222ee86baa839768f34448f51a3c2b",
-    "scripts/generate_proof_paper.py": "e3b73ebafce6f0539386b10ee6724d9384316d4fdce92e9602ca2d5e0274c904",
+    "scripts/generate_proof_paper.py": "59aa297eae9c7c15affa2b76887bdc150165c1bdf46f624644f6f6230b1a2abd",
     "scripts/manifest.py": "6dadc703090d8eab2d874fa713b3567eccf0ca9cb620a5d466971ac23b364c87",
     "src/hcsmath/__init__.py": "eb09cee3b6833cd3540c980b2544d99e42679a9db00d6821cf85ee601a588b7e",
     "src/hcsmath/__main__.py": "1dcedd77f2e17d4c3c0811f6b2d9063d2323d44c9328cbeb6af8fd7cd6428cf3",
@@ -33,10 +33,10 @@
     "tests/test_db.py": "20b0d563e37910fe4251e92de002cd5408e437342d4f4f980ea499d2c8630569",
     "tests/test_experiments.py": "c8f8f9420ab75197fc1e35cf98d63a962917db89d9794cc362db2aa1a7c4f91a",
     "tests/test_fidelity.py": "bf170959b73dd081d47789728654c5c87ac99100caf69503be0767cb4a0f7ff4",
-    "tests/test_generate_proof_paper.py": "ec3aecef124367f9ada5b116a989fb9fff2712806698c2981bd78fa5e5f56614",
+    "tests/test_generate_proof_paper.py": "ccde969e36a097abc0fdecab971ff10cdf4389589bdb2deaab1996dc85bbb253",
     "tests/test_manifest.py": "7faa8264beeaa96d6fe836680d8551abaf211efad91350ebceb4e4466b30c89f",
     "tests/test_translator.py": "fc9a77e203e279f2d42d9bc8e2fc768bf1c8d30986ef1581559b96991a353efd"
   },
-  "generated_utc": "2026-12-25T00:10:41Z",
+  "generated_utc": "2026-12-25T00:26:15Z",
   "note": "LF-normalized (CRLF -> LF) before hashing for cross-platform comparison. Paths use POSIX separators. Dependency set includes proof-paper generator, manifest tooling, and regression tests."
 }

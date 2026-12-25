@@ -36,6 +36,9 @@ green; no release spam per commit.
 - Generator v4.1.7 warns on non-canonical `--index-path` use with `assigned`
   and records `index_is_canonical` in metadata; current proposed drafts are
   unaffected.
+- Generator v4.1.8 treats an explicit default `PUBLICATION_INDEX.md` path as
+  canonical and regenerates the general manifest so all 35 LF-normalized
+  entries match the committed bytes again.
 
 ## v2.1.1 - 2026-12-24
 
