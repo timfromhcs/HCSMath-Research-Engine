@@ -8,7 +8,7 @@
     "lean/lakefile.toml": "242ab3297593fe7aa6f98389df1497e3f4dd6257db966f2556ff54be46625461",
     "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "publication/2026-12-15-discovery-note.md": "3c1ae8921627997555231ea34c9350d91720dd1921aed0e8f577b1be5dd80d1d",
-    "publication/README.md": "2433d7b0fa16532c268b24957e59f659e9a5f1c52af327079abcb4f107663432",
+    "publication/README.md": "fec2d34cdf2d1965c20a136f8f10367bda040409f5bd79150453a540f19746c7",
     "publication/TEMPLATE.md": "0f9f5965ef348100eb00974907d026a03a080bf859231ec289f06d067b9bc40c",
     "research/DISCOVERY_AUDIT.md": "5c861f2f4a9b013fd83e9f1547c8927c81ad9573af369d4f0dda94519aa90f65",
     "research/OPEN_PROBLEMS_DATA.md": "449e4a1f0f2950b87eb713dd6725d1c99e9849cdf4f657ce440625f388d52f4b",
@@ -33,6 +33,6 @@
     "tests/test_fidelity.py": "bf170959b73dd081d47789728654c5c87ac99100caf69503be0767cb4a0f7ff4",
     "tests/test_translator.py": "fc9a77e203e279f2d42d9bc8e2fc768bf1c8d30986ef1581559b96991a353efd"
   },
-  "generated_utc": "2026-12-24T23:47:53Z",
+  "generated_utc": "2026-12-25T00:03:38Z",
   "note": "LF-normalized (CRLF -> LF) before hashing for cross-platform comparison. Paths use POSIX separators."
 }

@@ -23,6 +23,9 @@
   regardless of kernel state. `scripts/manifest.py --lf-normalize` and the
   regenerated general manifest provide LF-normalized cross-platform hashes;
   the P24/P25 bundle retains its raw-byte disclosure.
+- Generator v4.1.5 adds `--index-path` with hermetic positive/negative CLI
+  tests for stable-ID assignment and a CLI test for `--lf-normalize`; README
+  scoping distinguishes general LF and bundle raw-byte manifests.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication. See `research/Q-V17-53_publication_receipt.md` and

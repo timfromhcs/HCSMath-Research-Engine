@@ -27,6 +27,9 @@ green; no release spam per commit.
   regardless of kernel state. `scripts/manifest.py --lf-normalize` and the
   regenerated general manifest now provide LF-normalized, cross-platform
   hashes; the P24/P25 bundle keeps its disclosed raw-byte convention.
+- Generator v4.1.5 adds `--index-path` with hermetic positive/negative CLI
+  tests for stable-ID assignment and a CLI test for `--lf-normalize`; the
+  publication README now scopes LF normalization to the general manifest.
 
 ## v2.1.1 - 2026-12-24
 

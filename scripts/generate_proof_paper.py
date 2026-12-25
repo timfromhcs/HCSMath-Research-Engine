@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATOR_VERSION = "4.1.4"
+GENERATOR_VERSION = "4.1.5"
 
 # The known-dirty WSL checkout path is FORBIDDEN as a default.
 FORBIDDEN_WSL_PATHS = {
@@ -1032,6 +1032,10 @@ def main() -> int:
         help="Status of --stable-id (default: proposed; index assignment is separate).",
     )
     parser.add_argument(
+        "--index-path", type=Path, default=None,
+        help="Optional alternate publication index path for the stable-ID guard.",
+    )
+    parser.add_argument(
         "--open-conjecture", action="append", default=[],
         help="Open conjecture to state in the standalone paper (repeatable).",
     )
@@ -1072,15 +1076,15 @@ def main() -> int:
             file=sys.stderr,
         )
         return 2
+    index_display = str(args.index_path) if args.index_path else "PUBLICATION_INDEX.md"
     if (
         args.stable_id
         and args.stable_id_status == "assigned"
-        and not stable_id_is_indexed(args.stable_id)
+        and not stable_id_is_indexed(args.stable_id, args.index_path)
     ):
         print(
             f"Error: stable ID {args.stable_id!r} is marked 'assigned' but has "
-            "no row in PUBLICATION_INDEX.md; use 'proposed' or add the index "
-            "row first",
+            f"no row in {index_display}; use 'proposed' or add the index row first",
             file=sys.stderr,
         )
         return 2
@@ -1200,6 +1204,9 @@ def main() -> int:
         "module": f"HCSMath.{lean_file.stem}",
         "stable_id": stable_id,
         "stable_id_status": stable_id_status,
+        "publication_index": (
+            str(args.index_path) if args.index_path else "PUBLICATION_INDEX.md"
+        ),
         "publication_status": "DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED",
         "verification_status": verification_status,
         "mathlib_checkout": mathlib_checkout,

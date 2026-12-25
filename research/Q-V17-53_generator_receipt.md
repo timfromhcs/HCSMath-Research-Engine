@@ -231,3 +231,13 @@ Addressed the remaining SHWTY note about self-asserted stable-ID status:
   The general `publication/manifest.json` was regenerated with LF-normalized
   hashes for cross-platform verification; the P24/P25 bundle manifest retains
   its separately disclosed raw-byte convention.
+
+## v4.1.5 CLI/test hardening (2026-12-24)
+
+- Added `--index-path` and `publication_index` metadata so stable-ID guard
+  tests are fixture-isolated. The existing CLI regression now covers both a
+  negative unindexed-`assigned` case (exit 2 with stable ID, status, and index
+  path in stderr) and a positive indexed-`assigned` case.
+- Added a CLI-level test for `scripts/manifest.py --lf-normalize` and clarified
+  in `publication/README.md` that LF normalization applies to the general
+  manifest while bundle manifests may declare raw-byte conventions.

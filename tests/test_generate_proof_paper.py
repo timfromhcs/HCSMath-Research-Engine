@@ -560,22 +560,38 @@ class TestBundleMetadataV41(unittest.TestCase):
                 gpp.stable_id_is_indexed("HCSMATH-2026-0014", index)
             )
         with tempfile.TemporaryDirectory() as tmpdir:
-            lean_file = Path(tmpdir) / "Test.lean"
+            root = Path(tmpdir)
+            lean_file = root / "Test.lean"
             lean_file.write_text(
                 "theorem t : True := by trivial\n", encoding="utf-8"
             )
+            index = root / "PUBLICATION_INDEX.md"
+            index.write_text("", encoding="utf-8")
+            cmd = [
+                sys.executable, str(Path(gpp.__file__)), str(lean_file),
+                "--no-kernel-check", "--stable-id", "HCSMATH-2026-9999",
+                "--stable-id-status", "assigned", "--index-path", str(index),
+                "--out", str(root),
+            ]
             proc = subprocess.run(
-                [
-                    sys.executable, str(Path(gpp.__file__)), str(lean_file),
-                    "--no-kernel-check", "--stable-id", "HCSMATH-2026-9999",
-                    "--stable-id-status", "assigned", "--out", tmpdir,
-                ],
-                capture_output=True,
-                text=True,
-                timeout=30,
+                cmd, capture_output=True, text=True, timeout=30,
             )
             self.assertEqual(proc.returncode, 2)
-            self.assertIn("PUBLICATION_INDEX.md", proc.stderr)
+            self.assertIn("HCSMATH-2026-9999", proc.stderr)
+            self.assertIn("assigned", proc.stderr)
+            self.assertIn(str(index), proc.stderr)
+            index.write_text(
+                "| HCSMATH-2026-9999 | 2026-12-24 | Test | assigned |\n",
+                encoding="utf-8",
+            )
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            metadata = json.loads((root / "Test.json").read_text(encoding="utf-8"))
+            self.assertEqual(metadata["stable_id"], "HCSMATH-2026-9999")
+            self.assertEqual(metadata["stable_id_status"], "assigned")
+            self.assertEqual(metadata["publication_index"], str(index))
 
     def _generate(self, **overrides) -> str:
         theorems = [{

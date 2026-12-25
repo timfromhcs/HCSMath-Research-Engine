@@ -24,6 +24,8 @@
   publication manifest was regenerated with `scripts/manifest.py
   --lf-normalize` for cross-platform verification; the P24/P25 bundle keeps
   its disclosed raw-byte convention.
+- Generator v4.1.5 adds hermetic `--index-path` CLI coverage for stable-ID
+  assignment and a CLI test for `--lf-normalize`; README scoping is explicit.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication.

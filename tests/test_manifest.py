@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import hashlib
+import json
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -28,6 +30,20 @@ class TestManifestTooling(unittest.TestCase):
             )
             self.assertEqual(
                 normalized[path.as_posix()], hashlib.sha256(b"hello\n").hexdigest()
+            )
+            proc = subprocess.run(
+                [
+                    sys.executable, str(Path(manifest.__file__)),
+                    "--lf-normalize", str(path),
+                ],
+                capture_output=True,
+                text=True,
+                timeout=30,
+            )
+            self.assertEqual(proc.returncode, 0, proc.stderr)
+            cli_result = json.loads(proc.stdout)
+            self.assertEqual(
+                cli_result[path.as_posix()], hashlib.sha256(b"hello\n").hexdigest()
             )
 
     def test_build_manifest_walks_directory(self) -> None:
