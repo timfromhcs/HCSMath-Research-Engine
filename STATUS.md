@@ -11,8 +11,10 @@
   `formally_verified: False` and is not a proof.
 - Full local suite: **781 passed, 4 skipped, 212 subtests** (785 test methods).
   Browser `check_dom` and Pyodide `smoke` are green with the three new tools.
-- VERSION and `pyproject.toml` are now `3.0.0`. Exact-release CI, release gate,
-  packaging and GitHub `v3.0.0` publication remain pending until all gates pass.
+- VERSION and `pyproject.toml` are now `3.0.0`. Initial Auto Release
+  `51788377450` failed only because `research/contracts/v3.0.0.md` was missing;
+  the contract is now present and `slice_gate.py` exits 0. Follow-up exact-SHA
+  CI, release gate, packaging and GitHub `v3.0.0` publication remain pending.
   PyPI/Vercel and other external publishing remain separately human-gated.
 
 ## 2026-12-25 — Q-V17-57 operating telemetry slice: IN PROGRESS

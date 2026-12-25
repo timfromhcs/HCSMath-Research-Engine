@@ -41,7 +41,9 @@
 
 ## Remaining release steps
 
-Commit/push the slice, verify exact-SHA CI and Packaging, run the offline/online
-release gate and packaging verification, then publish GitHub `v3.0.0` with all
-required attested assets. PyPI, Vercel and other external channels remain
-separately human-gated.
+Commit/push the slice and the required `research/contracts/v3.0.0.md` contract,
+verify exact-SHA CI and Packaging, run the offline/online release gate and
+packaging verification, then publish GitHub `v3.0.0` with all required attested
+assets. Initial Auto Release `51788377450` failed only because the contract was
+missing; `slice_gate.py research/contracts/v3.0.0.md` now exits 0. PyPI, Vercel
+and other external channels remain separately human-gated.
