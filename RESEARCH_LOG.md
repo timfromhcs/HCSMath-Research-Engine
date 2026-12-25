@@ -1,5 +1,16 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — OQ-15 Ruff UP/I stage
+
+- Enabled `UP` and `I` in commit `670fcb450766279b018758a495572fd4877db1ec`.
+  Applied 122 mechanical fixes plus nine unused-import cleanups; converted the
+  three AST type aliases to PEP 604 unions and retained `str, Enum` behavior
+  with explicit `UP042` noqa comments. Browser mirror regenerated.
+- Exact-SHA CI `51795809559`, Packaging `51795809578`, Auto Release
+  `51796365207` all succeeded; publication was correctly skipped because
+  `v3.0.1` already exists. Full local pytest/unittest, Ruff, self-audit,
+  freshness/README/change, and web checks are green. Unreleased; no new tag.
+
 ## 2026-12-25 — OQ-14/Q-V17-21 doctor version guard
 
 - Closed the remaining OQ-14 follow-up in commit

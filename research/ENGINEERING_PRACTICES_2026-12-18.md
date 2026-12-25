@@ -60,3 +60,8 @@ invented.
 | G28 quality gate | `ruff` config in `pyproject.toml`, CI `lint` job, dev dependency pinned, repo clean (46 unused imports/newlines fixed) |
 | G29 test-oracle discipline | review rule recorded here + in the plan; enforced by human review, not by a script |
 | G30 dependency verification | runtime stdlib-only; dev deps pinned; workflow actions SHA-pinned (G18) |
+
+Update 2026-12-25 (OQ-15): the curated Ruff set now also includes `UP` and `I`.
+The slice applied mechanical pyupgrade/import-sorting fixes and kept the three
+`str, Enum` compatibility classes with explicit `UP042` noqa comments rather
+than changing their runtime behavior. See commit `670fcb450766279b018758a495572fd4877db1ec`.

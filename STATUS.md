@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-25 — OQ-15 Ruff UP/I stage: DONE (Unreleased)
+
+- Enabled Ruff `UP` and `I` in `pyproject.toml`; applied the mechanical
+  pyupgrade/import-sorting fixes across `src`, `scripts`, `tests`, and the
+  regenerated browser mirror. The three `str, Enum` compatibility classes keep
+  explicit `UP042` noqa comments rather than changing enum behavior.
+- Commit `670fcb450766279b018758a495572fd4877db1ec`: CI `51795809559`,
+  Packaging `51795809578`, Auto Release `51796365207` all succeeded. Auto
+  Release skipped publication because tag `v3.0.1` already exists.
+- Local verification: **781 passed, 4 skipped, 212 subtests**; unittest
+  **785 tests OK (skipped=4)**; Ruff, self-audit, freshness/README/change,
+  web DOM and Pyodide smoke all green. No version bump or new release.
+
 ## 2026-12-25 — OQ-14/Q-V17-21 doctor version guard: DONE
 
 - `agent doctor` now reads the repository `VERSION` and reports `version_file`
