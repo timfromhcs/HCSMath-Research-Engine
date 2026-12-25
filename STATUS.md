@@ -1,5 +1,25 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V19-2 done (G42 enforcement pre-existed) + Q-V19-11 spot-check: SO-RSI/daVinci verified, ProofGym venue corrected
+
+- Q-V19-2 closed with evidence: G42 single-source-count enforcement already
+  lives in `scripts/self_audit.py` (README badges + `web/data.json` totals
+  vs live recount, lines 617–631) with regression tests
+  (`tests/test_check_readme_freshness.py`, `test_fh676_self_audit_counts.py`,
+  `test_packaging.py` — 42 passed this session). The one drift instance
+  (CHANGELOG 825 vs recount 831) was fixed in the v3.1.0 commit. Historical
+  CHANGELOG sections intentionally keep their at-the-time counts.
+- Q-V19-11 done (spot-check scope): `research/Q-V19-11_PRIMARY_SOURCE_SPOTCHECK_2026-12-25.md`
+  — SO-RSI **verified-primary** (arXiv:2610.05701, 2026-10-05, anomalies match
+  V18 §4.1); daVinci-Prover **verified-primary** (arXiv:2611.16433,
+  2026-11-12); ProofGym exists but venue corrected to **NeurIPS 2025**
+  MATH-AI workshop (V18's "NeurIPS 2026" was wrong — do not cite); ProofCoder
+  and vendor-version claims remain `claimed / unverified`.
+- Packaging run `51847196668`: EXE/wheel/Pyodide jobs success; the
+  "pinned Lean REPL" job is still `in_progress` hours later. Recorded as
+  observed, not waited on, and not part of release evidence (Auto Release
+  built/attested the published assets itself; `verify_release.py` exit 0).
+
 ## 2026-12-25 — Q-V19-4/9/10: SHWTY receipt confirmed; branch + Dependabot dispositions executed
 
 - Q-V19-4: SHWTY2 decryption **receipt confirmed** (issue #1 claim
