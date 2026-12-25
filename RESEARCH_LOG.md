@@ -10,6 +10,8 @@
   methods). The 30-day run and final operating report remain pending.
 - SHWTY report `8055200929` (PASS WITH NOTES) led to exact outcome categories
   and a guard against writing telemetry into attempt-ledger paths; count unchanged.
+- SHWTY report `8055387918` led to symlink-safe path resolution and consistent
+  outcome normalization for all rates; raw outcome labels remain visible.
 
 ## 2026-12-24 — Q-V17-53 bundle disposition and regeneration
 

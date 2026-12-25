@@ -63,7 +63,11 @@ def corpus_snapshot(root: Path) -> dict:
 
 
 def _path_key(path: Path) -> str:
-    return os.path.normcase(os.path.abspath(os.fspath(path)))
+    try:
+        resolved = path.resolve()
+    except OSError:
+        resolved = Path(os.path.abspath(os.fspath(path)))
+    return os.path.normcase(os.fspath(resolved))
 
 
 def is_attempt_output_path(path: Path, root: Path) -> bool:
@@ -108,19 +112,23 @@ def attempt_summary(root: Path, exclude_path: Path | None = None) -> dict:
                     outcomes[outcome] = outcomes.get(outcome, 0) + 1
         except (OSError, UnicodeDecodeError):
             corrupt += 1
+    normalized_outcomes: dict[str, int] = {}
+    for outcome, count in outcomes.items():
+        normalized = outcome.strip().lower()
+        normalized_outcomes[normalized] = normalized_outcomes.get(normalized, 0) + count
     failed_names = {"fail", "failed", "failure"}
     blocked_names = {"block", "blocked"}
     failed = sum(
         count
-        for outcome, count in outcomes.items()
-        if outcome.lower() in failed_names
+        for outcome, count in normalized_outcomes.items()
+        if outcome in failed_names
     )
     blocked = sum(
         count
-        for outcome, count in outcomes.items()
-        if outcome.lower() in blocked_names
+        for outcome, count in normalized_outcomes.items()
+        if outcome in blocked_names
     )
-    closed = outcomes.get("closed", 0)
+    closed = normalized_outcomes.get("closed", 0)
     denominator = records or 1
     return {
         "status": "ok",

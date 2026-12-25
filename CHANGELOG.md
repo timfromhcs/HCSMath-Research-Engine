@@ -48,6 +48,8 @@ green; no release spam per commit.
   energy use is marked unavailable without direct measurement.
 - SHWTY Q-V17-57 follow-up `8055200929`: exact failed/blocked outcome categories
   and rejection of telemetry output paths that overlap attempt ledgers.
+- SHWTY Q-V17-57 follow-up `8055387918`: symlink-safe path resolution and
+  consistent outcome normalization; test count unchanged.
 
 ## v2.1.1 - 2026-12-24
 

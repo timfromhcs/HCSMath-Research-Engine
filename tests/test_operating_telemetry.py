@@ -34,26 +34,29 @@ class TestAttemptSummary(unittest.TestCase):
             stability.mkdir(parents=True)
             (stability / "attempts.jsonl").write_text(
                 '{"outcome":"failed"}\n{"outcome":"blocked"}\n'
-                '{"outcome":"closed"}\n{"outcome":"blocked_failed"}\n[]\n',
+                '{"outcome":"closed"}\n{"outcome":"blocked_failed"}\n'
+                '{"outcome":" Closed "}\n{"outcome":" failed "}\n[]\n',
                 encoding="utf-8",
             )
             summary = ot.attempt_summary(root)
             self.assertEqual(summary["files"], 2)
-            self.assertEqual(summary["records"], 6)
+            self.assertEqual(summary["records"], 8)
             self.assertEqual(summary["corrupt_lines"], 2)
             self.assertEqual(
                 summary["by_outcome"],
                 {
+                    " Closed ": 1,
                     "blocked": 1,
                     "blocked_failed": 1,
                     "closed": 2,
                     "failed": 1,
+                    " failed ": 1,
                     "goals": 1,
                 },
             )
-            self.assertAlmostEqual(summary["closed_rate"], 2 / 6)
-            self.assertAlmostEqual(summary["failed_rate"], 1 / 6)
-            self.assertAlmostEqual(summary["blocked_rate"], 1 / 6)
+            self.assertAlmostEqual(summary["closed_rate"], 3 / 8)
+            self.assertAlmostEqual(summary["failed_rate"], 2 / 8)
+            self.assertAlmostEqual(summary["blocked_rate"], 1 / 8)
 
     def test_ignores_telemetry_snapshots(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -166,6 +169,20 @@ class TestSnapshotAndCli(unittest.TestCase):
                 ot.main(["--root", tmpdir, "--output", str(ledger_output), "--no-ci"])
             self.assertEqual(raised.exception.code, 2)
             self.assertFalse(ledger_output.exists())
+            ledger_output.parent.mkdir(parents=True, exist_ok=True)
+            link = Path(tmpdir) / "linked-ledger"
+            try:
+                os.symlink(ledger_output.parent, link, target_is_directory=True)
+            except OSError:
+                pass  # Symlink creation may require additional Windows privileges.
+            else:
+                with self.assertRaises(SystemExit) as raised:
+                    ot.main([
+                        "--root", tmpdir,
+                        "--output", str(link / "telemetry.jsonl"),
+                        "--no-ci",
+                    ])
+                self.assertEqual(raised.exception.code, 2)
 
     def test_environment_snapshots_are_serializable(self) -> None:
         snapshot = {

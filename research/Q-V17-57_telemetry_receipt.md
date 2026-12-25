@@ -53,6 +53,10 @@ fixed and covered by tests. Final smoke snapshot reported memory `ok`, power
   `build_snapshot` also excludes its explicit output path from attempt input.
 - Regression coverage was extended without changing the test count (10 tests;
   live total remains 765).
+- Follow-up report `8055387918` (PASS WITH NOTES): `_path_key` now uses
+  `Path.resolve()` with an abspath fallback for symlink-safe guard comparisons;
+  all rate outcomes are normalized with `strip().lower()`, while raw
+  `by_outcome` keys remain unchanged. A conditional symlink regression was added.
 
 ## Remaining work
 

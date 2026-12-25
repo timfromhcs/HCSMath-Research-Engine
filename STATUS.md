@@ -11,6 +11,8 @@
   **761 passed, 4 skipped, 207 subtests** (765 test methods).
 - SHWTY report `8055200929` returned PASS WITH NOTES; exact outcome categories
   and an attempt-ledger output-path guard were added without count changes.
+- SHWTY report `8055387918` led to symlink-safe `resolve()` path keys and
+  consistent `strip().lower()` outcome normalization; count remains unchanged.
 - The 30-day collection run and final `research/OPERATING_REPORT_V6.md` remain
   pending; no operating-report completion is claimed.
 
