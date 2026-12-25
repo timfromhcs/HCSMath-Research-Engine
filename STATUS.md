@@ -1,5 +1,25 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V19-4/9/10: SHWTY receipt confirmed; branch + Dependabot dispositions executed
+
+- Q-V19-4: SHWTY2 decryption **receipt confirmed** (issue #1 claim
+  8076339359): A12/A13/A14 reports were completed 2026-12-24
+  (8013675296/8013848270/8014042349); Q-V17-53 independence checklist also
+  filed (prep only, no sign-off). Lead-signed acceptance/disposition still
+  owed → remains under Q-V19-8. SHWTY gaps noted honestly: Q-V17-52 still
+  `blocked` (Erdős–Szekeres as `def`, not theorem), no frozen v4.0.0 rev.
+- Q-V19-9 done: `research/BRANCH_DISPOSITION_V19.md` — 208 refs, 24→23
+  unmerged remote branches after deleting the superseded Dependabot
+  checkout branch (tip `191436e…` recorded in the disposition file).
+  Cherry-pick candidates named (`lead-v10-20day-draft`,
+  `codex/v17-q32-port-fallback`, `shwty2/p06-*`); spike worktree untouched.
+- Q-V19-10 done: checkout v7.0.1 / setup-node v7.2.0 / upload-artifact
+  v7.0.2 already adopted in workflows (SHA-pinned, grep-verified);
+  actions/cache v4→6.1.0 explicitly deferred until after Q-V17-9/A07
+  cache-trust audit (major bump, G18) — not adopted blindly.
+- Packaging run `51847196668` (v3.1.0) still `in_progress` at last check;
+  it is independent of the verified release. No wait: work proceeds.
+
 ## 2026-12-25 — v3.1.0 RELEASED + verified (Q-V19-5/Q-V19-7 closed)
 
 - Commit `2148837` "v3.1.0: land clean-room workbench slice + adopt V19

@@ -250,13 +250,13 @@ horizon claim may cite them until artifacts exist and are hashed (G35).
 | Q-V19-1 | `git fetch --tags`; record local-vs-remote tag/Lean/Python doctor state in STATUS | fetch receipt; doctor `version_match` | Lead |
 | Q-V19-2 | Fix count drift (W2): regenerate counts from self_audit; correct CHANGELOG 825→actual, Q-V17-60 "7 assets"→8; add G42 CI check | CI diff-check green | Lead |
 | Q-V19-3 | STATUS archive prune (W6): move pre-2026-12-24 entries to `research/status_archive_2026.md`, keep head ≤ ~400 lines | self_audit + links intact | Lead |
-| Q-V19-4 | Confirm SHWTY decryption receipt for A12/A13/A14 queue (issue #1); file receipt or re-issue unencrypted task text | signed receipt in issue #1 | SHWTY/Lead |
+| Q-V19-4 | Confirm SHWTY decryption receipt for A12/A13/A14 queue (issue #1); file receipt or re-issue unencrypted task text | signed receipt in issue #1 | SHWTY/Lead | **done 2026-12-25:** receipt claim 8076339359; A12/A13/A14 reports exist (2026-12-24); Lead-signed acceptance still owed under Q-V19-8 |
 | Q-V19-5 | **Land the dirty workbench slice** (G41): slice contract → commit(s) → exact-SHA CI (Python 3.12+3.14, Lean 4.36.0) → SHWTY audit request. Freeze v37 + Wave17/18 only via this slice | CI run ids; `built_kernel_checked` or honest `pending` | Lead → SHWTY |
 | Q-V19-6 | If Q-V19-5 CI fails on Lean 4.36.0: ≤3 evidenced attempts, then `blocked` + FAILED_APPROACHES entry (AGENTS loop rule) | ledger entries | Lead |
 | Q-V19-7 | v3.1.0 release iff §7 row 1 fully green (`release_gate.py` 0, `verify_release.py` 0, 8 assets) | release receipt | Lead (R4) |
 | Q-V19-8 | Close Q-V17-8/9 (A06/A07) + A12/A13/A14 findings or mark `blocked` with evidence | PGP reports in issue #1 | SHWTY (audit-only) |
-| Q-V19-9 | Refresh branch disposition (G43): classify the 27 ahead-branches; cherry-pick candidates named, rest archive refs; spike worktree decision recorded | disposition file refreshed | Lead |
-| Q-V19-10 | Dependabot disposition: test-or-close checkout-7.0.1 / cache-6.x branches with SHA pins | workflow diff + CI | Lead |
+| Q-V19-9 | Refresh branch disposition (G43): classify the 27 ahead-branches; cherry-pick candidates named, rest archive refs; spike worktree decision recorded | disposition file refreshed | Lead | **done 2026-12-25:** `research/BRANCH_DISPOSITION_V19.md` (208 refs, 23 unmerged remote after deletion) |
+| Q-V19-10 | Dependabot disposition: test-or-close checkout-7.0.1 / cache-6.x branches with SHA pins | workflow diff + CI | Lead | **done 2026-12-25:** checkout/setup-node/upload-artifact already adopted; superseded branch deleted; cache v6.1.0 deferred post-A07 (see disposition file) |
 | Q-V19-11 | Primary-source verification pass over V18 §4 + SOTA scan claims worth keeping (SO-RSI etc.); unverified items stay labelled or are dropped | dated check log in `research/` | Lead |
 | Q-V19-12 | Q-V17-53 finish: regenerate bundle manifest from LF blobs, PGP-sign, independence checklist (per Lead's signed queue item 4) | signed receipt | Lead+SHWTY |
 | Q-V19-13 | Q-V17-55 human review packet to Tim (accept/reject signature); no submission regardless | signed human disposition | Tim (human-gated) |
