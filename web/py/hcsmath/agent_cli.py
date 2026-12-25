@@ -19,6 +19,7 @@ import math
 import platform
 import shutil
 import sys
+from pathlib import Path
 
 from . import __version__
 from .transport import MAX_REQUEST_BYTES
@@ -50,6 +51,37 @@ def _metadata_version() -> str | None:
         return importlib.metadata.version("hcsmath")
     except importlib.metadata.PackageNotFoundError:
         return None
+
+
+def _repository_version() -> str | None:
+    """Read the repository VERSION file when running from a source checkout."""
+    try:
+        version_file = Path(__file__).resolve().parents[2] / "VERSION"
+        value = version_file.read_text(encoding="utf-8").strip()
+    except (OSError, IndexError):
+        return None
+    return value or None
+
+
+def _doctor_result() -> dict:
+    meta_ver = _metadata_version()
+    repo_ver = _repository_version()
+    metadata_match = (meta_ver == __version__) if meta_ver is not None else None
+    file_match = (repo_ver == __version__) if repo_ver is not None else None
+    version_match = metadata_match
+    if metadata_match is not None and file_match is not None:
+        version_match = metadata_match and file_match
+    return {"python": platform.python_version(),
+            "hcsmath_version": __version__,
+            "metadata_version": meta_ver,
+            "version_file": repo_ver,
+            "version_file_match": file_match,
+            "version_match": version_match,
+            "max_request_bytes": MAX_REQUEST_BYTES,
+            "lean_on_path": shutil.which("lean") is not None,
+            "lake_on_path": shutil.which("lake") is not None,
+            "z3_installed": importlib.util.find_spec("z3") is not None,
+            "note": "Availability only. No kernel or tool execution was checked."}
 
 
 def _arguments(value: str) -> dict:
@@ -115,16 +147,7 @@ def main(argv: list[str] | None = None) -> int:
             from .api import tool_definitions
             result = {"tools": tool_definitions(), "max_request_bytes": MAX_REQUEST_BYTES}
         elif args.command == "doctor":
-            meta_ver = _metadata_version()
-            result = {"python": platform.python_version(),
-                      "hcsmath_version": __version__,
-                      "metadata_version": meta_ver,
-                      "version_match": (meta_ver == __version__) if meta_ver is not None else None,
-                      "max_request_bytes": MAX_REQUEST_BYTES,
-                      "lean_on_path": shutil.which("lean") is not None,
-                      "lake_on_path": shutil.which("lake") is not None,
-                      "z3_installed": importlib.util.find_spec("z3") is not None,
-                      "note": "Availability only. No kernel or tool execution was checked."}
+            result = _doctor_result()
         else:
             from .api import call_tool
             from .db import TheoremDB

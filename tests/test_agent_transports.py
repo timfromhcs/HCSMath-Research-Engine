@@ -493,8 +493,23 @@ class TestAgentCLI(unittest.TestCase):
         self.assertIn("lean_on_path", doctor)
         self.assertIn("hcsmath_version", doctor)
         self.assertIn("metadata_version", doctor)
+        self.assertIn("version_file", doctor)
+        self.assertIn("version_file_match", doctor)
         self.assertIn("version_match", doctor)
         self.assertIn("max_request_bytes", doctor)
+        from hcsmath import agent_cli
+        with (patch.object(agent_cli, "__version__", "1.2.3"),
+              patch.object(agent_cli, "_metadata_version", return_value="1.2.3"),
+              patch.object(agent_cli, "_repository_version", return_value="9.9.9")):
+            mismatched = agent_cli._doctor_result()
+        self.assertFalse(mismatched["version_file_match"])
+        self.assertFalse(mismatched["version_match"])
+        with (patch.object(agent_cli, "__version__", "1.2.3"),
+              patch.object(agent_cli, "_metadata_version", return_value="1.2.3"),
+              patch.object(agent_cli, "_repository_version", return_value=None)):
+            without_file = agent_cli._doctor_result()
+        self.assertIsNone(without_file["version_file_match"])
+        self.assertTrue(without_file["version_match"])
 
     def test_rejects_non_standard_json_constants(self):
         # V17 G31: CLI input matches HTTP/MCP strict JSON (no NaN/Infinity).
