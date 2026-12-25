@@ -19,7 +19,8 @@ class TestAPI(unittest.TestCase):
                                  "counterexample_search_z3",
                                  "kernel_check", "axiom_audit",
                                  "repl_probe", "llm_propose", "repl_search",
-                                 "ingest_conjecture"})
+                                 "ingest_conjecture", "symbolic_diff",
+                                 "numeric_eval", "plot_samples"})
         for t in r["result"]["tools"]:
             self.assertIn("inputSchema", t)
             self.assertIn("readOnlyHint", t["annotations"])

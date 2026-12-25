@@ -118,6 +118,10 @@ const TOOL_ARG_TEMPLATES = {
   // database; response schemas differ from the local DB-backed tools.
   list_theorems: { limit: 50, offset: 0 },
   search_problems: { query: "goldbach", limit: 50, offset: 0 },
+  // Clean-room CAS tools (v3.0.0): real decimal semantics, never a proof.
+  symbolic_diff: { expression: "x^3 + 2*x", variable: "x" },
+  numeric_eval: { expression: "x^2 + 1", assignments: ["x=2"], precision: 28 },
+  plot_samples: { expression: "x^2", variable: "x", start: 0, stop: 1, samples: 3, precision: 28 },
 };
 
 async function initEngine() {

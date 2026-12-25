@@ -29,6 +29,10 @@ Tool families (Q-V17-53, see research/LOCAL_WEB_PARITY_MATRIX.md §6):
   theorem records, so these responses honestly differ from the local
   DB-backed ``list_theorems``/``search_problems`` schemas and say so in
   their ``note``. They are snapshot metadata, never a proof.
+* Clean-room CAS tools (v3.0.0): ``symbolic_diff``, ``numeric_eval`` and
+  ``plot_samples`` use the documented expression subset and real decimal
+  semantics. They are computational output only, never a proof or kernel
+  verdict, and carry the same honesty fields as every other browser result.
 
 Explicitly NOT available (no Lean kernel / Z3 / LLM / DB write in the
 browser): ``kernel_check``, ``axiom_audit``, ``repl_probe``, ``repl_search``,
@@ -41,11 +45,14 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from hcsmath.translator import parse_natural_language, parse_lean, to_lean
+from hcsmath.translator import (expression_to_string, parse_expression,
+                                parse_natural_language, parse_lean, to_lean)
 from hcsmath.fidelity import check_fidelity
 from hcsmath.counterexample import search_counterexample
 from hcsmath.audit import audit_lean_source, trust_boundary_report
-from hcsmath.ast_nodes import canonical_string, proposition_hash
+from hcsmath.ast_nodes import canonical_string, proposition_hash, to_dict
+from hcsmath.cas import (differentiate, evaluate_numeric, parse_assignments,
+                         sample_function)
 from hcsmath.tool_schema import validate_arguments
 
 _MAX_BOUND = 200
@@ -61,6 +68,11 @@ _MAX_BOUND = 200
 _STR = {"type": "string", "maxLength": 65536}
 _SOURCE = {"type": "string", "maxLength": 262144}
 _QUERY = {"type": "string", "maxLength": 512, "default": ""}
+_SHORT = {"type": "string", "maxLength": 256}
+_ASSIGNMENT = {"type": "string", "maxLength": 1024}
+_PRECISION = {"type": "integer", "minimum": 1, "maximum": 100, "default": 28}
+_SAMPLES = {"type": "integer", "minimum": 2, "maximum": 1000, "default": 32}
+_NUMBER = {"type": "number"}
 
 
 def _schema(properties: dict, required: tuple = ()) -> dict:
@@ -95,6 +107,17 @@ _SCHEMA_SEARCH_PROBLEMS = _schema(
     {"query": _QUERY,
      "limit": {"type": "integer", "minimum": 1, "maximum": 200, "default": 50},
      "offset": {"type": "integer", "minimum": 0, "default": 0}})
+
+_SCHEMA_SYMBOLIC_DIFF = _schema(
+    {"expression": _STR, "variable": _SHORT}, ("expression", "variable"))
+_SCHEMA_NUMERIC_EVAL = _schema(
+    {"expression": _STR,
+     "assignments": {"type": "array", "maxItems": 64, "items": _ASSIGNMENT},
+     "precision": _PRECISION}, ("expression",))
+_SCHEMA_PLOT_SAMPLES = _schema(
+    {"expression": _STR, "variable": _SHORT, "start": _NUMBER, "stop": _NUMBER,
+     "samples": _SAMPLES, "precision": _PRECISION},
+    ("expression", "variable", "start", "stop"))
 
 
 # ---------------------------------------------------------------------------
@@ -305,6 +328,63 @@ def _tool_search_problems(name: str, args: dict) -> dict:
     return _snapshot_list(name, args, query=args.get("query", ""))
 
 
+# --- Clean-room CAS tools (v3.0.0) -----------------------------------------
+
+def _tool_symbolic_diff(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_SYMBOLIC_DIFF)
+    expr = parse_expression(args["expression"])
+    derivative = differentiate(expr, args["variable"])
+    return {
+        "tool": name,
+        "expression": expression_to_string(expr),
+        "variable": args["variable"],
+        "derivative": expression_to_string(derivative),
+        "derivative_ast": to_dict(derivative),
+        "formally_verified": False,
+        "note": "Symbolic transformation over real semantics; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_numeric_eval(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_NUMERIC_EVAL)
+    expr = parse_expression(args["expression"])
+    assignments = parse_assignments(args.get("assignments", []))
+    precision = args.get("precision", 28)
+    result = evaluate_numeric(expr, assignments, precision=precision)
+    return {
+        "tool": name,
+        "expression": expression_to_string(expr),
+        "assignments": args.get("assignments", []),
+        "precision": precision,
+        "result": str(result),
+        "formally_verified": False,
+        "note": "Decimal computational output over real semantics; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_plot_samples(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_PLOT_SAMPLES)
+    expr = parse_expression(args["expression"])
+    precision = args.get("precision", 28)
+    points = sample_function(
+        expr, args["variable"], args["start"], args["stop"],
+        samples=args.get("samples", 32), precision=precision,
+    )
+    return {
+        "tool": name,
+        "expression": expression_to_string(expr),
+        "variable": args["variable"],
+        "start": args["start"],
+        "stop": args["stop"],
+        "samples": args.get("samples", 32),
+        "precision": precision,
+        "points": [{"x": str(point["x"]), "y": str(point["y"])}
+                   for point in points],
+        "formally_verified": False,
+        "note": "Bounded sample data only; NOT a proof, not kernel-checked.",
+    }
+
+
 # --- Dispatcher -------------------------------------------------------------
 
 _HANDLERS = {
@@ -321,6 +401,10 @@ _HANDLERS = {
     # from the local DB-backed tools; labelled as snapshot in the response).
     "list_theorems": _tool_list_theorems,
     "search_problems": _tool_search_problems,
+    # Clean-room CAS tools (v3.0.0), read-only and browser-safe.
+    "symbolic_diff": _tool_symbolic_diff,
+    "numeric_eval": _tool_numeric_eval,
+    "plot_samples": _tool_plot_samples,
 }
 
 

@@ -10,18 +10,22 @@ import math
 import os
 from dataclasses import asdict
 from .audit import audit_lean_source, trust_boundary_report
-from .ast_nodes import proposition_hash
+from .ast_nodes import proposition_hash, to_dict
+from .cas import (differentiate, evaluate_numeric, parse_assignments,
+                  sample_function)
 from .counterexample import search_counterexample
 from .db import TheoremDB
 from .fidelity import check_fidelity
 from .kernel import axiom_audit, kernel_check
 from .tool_schema import validate_arguments
-from .translator import parse_lean, parse_natural_language, to_lean
+from .translator import (expression_to_string, parse_expression, parse_lean,
+                         parse_natural_language, to_lean)
 
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
          "counterexample_search", "counterexample_search_z3",
          "kernel_check", "axiom_audit", "repl_probe", "llm_propose",
-         "repl_search", "ingest_conjecture")
+         "repl_search", "ingest_conjecture", "symbolic_diff", "numeric_eval",
+         "plot_samples")
 
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
@@ -205,6 +209,55 @@ def _verify_tool(params: dict, db: TheoremDB) -> dict:
     return _verify_statement(params)
 
 
+def _symbolic_diff(params: dict, db: TheoremDB) -> dict:
+    expr = parse_expression(params["expression"])
+    derivative = differentiate(expr, params["variable"])
+    return {
+        "expression": expression_to_string(expr),
+        "variable": params["variable"],
+        "derivative": expression_to_string(derivative),
+        "derivative_ast": to_dict(derivative),
+        "formally_verified": False,
+        "note": "Symbolic transformation over real semantics; NOT a proof, not kernel-checked.",
+    }
+
+
+def _numeric_eval(params: dict, db: TheoremDB) -> dict:
+    expr = parse_expression(params["expression"])
+    assignments = parse_assignments(params.get("assignments", []))
+    precision = params.get("precision", 28)
+    result = evaluate_numeric(expr, assignments, precision=precision)
+    return {
+        "expression": expression_to_string(expr),
+        "assignments": params.get("assignments", []),
+        "precision": precision,
+        "result": str(result),
+        "formally_verified": False,
+        "note": "Decimal computational output over real semantics; NOT a proof, not kernel-checked.",
+    }
+
+
+def _plot_samples(params: dict, db: TheoremDB) -> dict:
+    expr = parse_expression(params["expression"])
+    precision = params.get("precision", 28)
+    points = sample_function(
+        expr, params["variable"], params["start"], params["stop"],
+        samples=params.get("samples", 32), precision=precision,
+    )
+    return {
+        "expression": expression_to_string(expr),
+        "variable": params["variable"],
+        "start": params["start"],
+        "stop": params["stop"],
+        "samples": params.get("samples", 32),
+        "precision": precision,
+        "points": [{"x": str(point["x"]), "y": str(point["y"])}
+                   for point in points],
+        "formally_verified": False,
+        "note": "Bounded sample data only; NOT a proof, not kernel-checked.",
+    }
+
+
 def _schema(properties: dict, required: tuple = ()) -> dict:
     return {"type": "object", "properties": properties,
             "required": list(required), "additionalProperties": False}
@@ -217,6 +270,10 @@ _QUERY = {"type": "string", "maxLength": 512, "default": ""}
 _URL = {"type": "string", "maxLength": 2048}
 _DATE = {"type": "string", "maxLength": 32}
 _TACTIC = {"type": "string", "maxLength": 1024}
+_ASSIGNMENT = {"type": "string", "maxLength": 1024}
+_PRECISION = {"type": "integer", "minimum": 1, "maximum": 100, "default": 28}
+_SAMPLES = {"type": "integer", "minimum": 2, "maximum": 1000, "default": 32}
+_NUMBER = {"type": "number"}
 _MAX_ITEMS = 64
 def _timeout(default):
     return {"type": "number", "minimum": 0.001, "maximum": 600, "default": default}
@@ -326,6 +383,26 @@ TOOL_REGISTRY = {
                                 "origin": {"type": "string", "enum": ["formal_conjectures", "sorrydb", "compfiles", "manual"], "default": "formal_conjectures"},
                                 "proposition_text": _STR, "store": {"type": "boolean", "default": True}},
                                ("title", "lean_source", "source_url", "date_checked"))},
+    "symbolic_diff": {
+        "handler": _symbolic_diff, "read_only": True,
+        "description": "Symbolic differentiation and conservative simplification over the documented expression subset; real semantics, never a proof.",
+        "inputSchema": _schema({"expression": _STR, "variable": _SHORT},
+                               ("expression", "variable"))},
+    "numeric_eval": {
+        "handler": _numeric_eval, "read_only": True,
+        "description": "Decimal evaluation with explicit assignments and bounded precision; computational output, never a proof.",
+        "inputSchema": _schema({"expression": _STR,
+                                "assignments": {"type": "array", "maxItems": _MAX_ITEMS,
+                                                "items": _ASSIGNMENT},
+                                "precision": _PRECISION},
+                               ("expression",))},
+    "plot_samples": {
+        "handler": _plot_samples, "read_only": True,
+        "description": "Bounded function sampling over a finite interval for 2D plot data; decimal strings, never a proof.",
+        "inputSchema": _schema({"expression": _STR, "variable": _SHORT,
+                                "start": _NUMBER, "stop": _NUMBER,
+                                "samples": _SAMPLES, "precision": _PRECISION},
+                               ("expression", "variable", "start", "stop"))},
 }
 
 

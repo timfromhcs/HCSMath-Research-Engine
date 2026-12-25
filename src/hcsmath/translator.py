@@ -32,9 +32,9 @@ Supported (anything else raises ``ValueError`` -- never guessed):
 """
 from __future__ import annotations
 import re
-from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies, Le,
-                        Lt, NatLit, Not, Or, Powerful, Prime, Stmt, Sum, Var,
-                        check_ast_limits)
+from .ast_nodes import (And, BinOp, Divides, Eq, Exists, Expr, ForAll, Implies,
+                        IntLit, Le, Lt, NatLit, Not, Or, Powerful, Prime, Stmt,
+                        Sum, Var, check_ast_limits)
 
 _TOKEN_RE = re.compile(r"""
     \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|
@@ -195,6 +195,18 @@ class _Parser:
             e = self.expr(); self.expect(")"); return e
         if re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", t): return Var(t)
         raise ValueError(f"unsupported expression atom {t!r}")
+
+def parse_expression(text: str) -> Expr:
+    """Parse one expression from the documented subset, consuming all input."""
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("empty expression")
+    _text_depth(text)
+    parser = _Parser(_tokenize(text))
+    expr = parser.expr()
+    if parser.peek() is not None:
+        raise ValueError(f"unexpected trailing expression input: {parser.peek()!r}")
+    return expr
+
 
 def _text_depth(text: str, limit: int = 400) -> None:
     """Cheap pre-scan of bracket nesting before recursive descent.
@@ -390,7 +402,7 @@ def _check_ident(name: str, what: str) -> str:
 
 def _expr_str(e, style: str, parent_prec: int = 0) -> str:
     if isinstance(e, Var): return _check_ident(e.name, "variable name")
-    if isinstance(e, NatLit): return str(e.value)
+    if isinstance(e, (NatLit, IntLit)): return str(e.value)
     if isinstance(e, Sum):
         _check_ident(e.var, "sum variable")
         lo, hi, body = (_expr_str(e.lower, style), _expr_str(e.upper, style),
@@ -412,6 +424,13 @@ def _expr_str(e, style: str, parent_prec: int = 0) -> str:
         s = f"{l} {op} {r}" if e.op != "^" else f"{l}^{r}" if style == "latex" else f"{l} ^ {r}"
         return f"({s})" if prec < parent_prec else s
     raise TypeError(f"not an expression: {e!r}")
+
+def expression_to_string(expr: Expr, style: str = "lean") -> str:
+    """Format an expression in the documented infix/LaTeX/natural styles."""
+    if style not in {"lean", "latex", "nl"}:
+        raise ValueError(f"unsupported expression style {style!r}")
+    return _expr_str(expr, style)
+
 
 def _stmt_str(s, style: str) -> str:
     rel = {Eq: "=", Le: {"lean": "≤", "latex": r"\le", "nl": "is less than or equal to"}[style],

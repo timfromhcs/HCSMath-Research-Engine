@@ -8,8 +8,17 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## Unreleased
+## v3.0.0 - 2026-12-25
 
+- Added the clean-room CAS workbench: public expression parsing/formatting,
+  `symbolic_diff`, `numeric_eval` and `plot_samples` across CLI/HTTP/MCP and the
+  browser read-only dispatcher. Real decimal semantics; all results remain
+  `formally_verified: False` and are not proofs.
+- Added five dated research rounds and the v3.0.0 plan in
+  `research/V3_MAJOR_RESEARCH.md` and `research/V3_MAJOR_PLAN.md`. Mathematica
+  and Maple sources were fetched directly; MathWorks snippets remain claimed /
+  unverified because primary fetch was blocked. No proprietary code or assets
+  were copied.
 - Q-V17-53 bundle disposition: generator v4.1.1 adds proposed stable IDs,
   Mathlib checkout rev, template verification status, standalone DRAFT and
   open-conjecture/no-novelty labels, and license/copyright metadata. P24/P25

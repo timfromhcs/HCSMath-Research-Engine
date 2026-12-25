@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-765%20collected-success" alt="765 test methods">
+  <img src="https://img.shields.io/badge/Tests-785%20collected-success" alt="785 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-523-blueviolet" alt="523 Lean declarations">
 </div>
 
@@ -41,11 +41,12 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **Bounded Search** | Find counterexamples within bounded ranges |
 | **Lean Kernel Verification** | Kernel-checked proofs, axiom audit |
 | **Proof Paper Generator** | Generate AMS LaTeX papers from Lean theorems |
+| **CAS Workbench** | Symbolic differentiation, decimal evaluation and bounded plot samples (not proofs) |
 | **MCP Server** | Machine-readable JSON tool registry |
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 523 Lean declarations (freeze v35), 765 Python test methods.
+**Corpus:** 523 Lean declarations (freeze v35), 785 Python test methods.
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
 Cauchy-Schwarz + Sum of Squares).
@@ -81,7 +82,13 @@ kernel check + acceptable axiom footprint (no `sorryAx`).
 python -m hcsmath agent capabilities
 python -m hcsmath agent doctor
 python -m hcsmath agent call verify_statement --input '{"statement":"∀ n, n + 0 = n"}'
+python -m hcsmath agent call symbolic_diff --input '{"expression":"x^3 + 2*x","variable":"x"}'
+python -m hcsmath agent call numeric_eval --input '{"expression":"x^2 + 1","assignments":["x=2"]}'
+python -m hcsmath agent call plot_samples --input '{"expression":"x^2","variable":"x","start":0,"stop":1,"samples":3}'
 ```
+
+CAS tools use real decimal semantics over the documented expression subset.
+Their results are computational output, **not** Lean-kernel proofs.
 
 ### Local Cockpit (GUI)
 

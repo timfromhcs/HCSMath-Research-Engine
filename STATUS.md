@@ -1,5 +1,20 @@
 # STATUS.md
 
+## 2026-12-25 — v3.0.0 major release: CAS workbench: IN PROGRESS
+
+- Completed five research rounds and wrote `research/V3_MAJOR_RESEARCH.md` and
+  `research/V3_MAJOR_PLAN.md`. References: Mathematica, Maple and MATLAB;
+  clean-room behavior only, no proprietary code/assets.
+- Implemented public expression parsing/formatting and the read-only tools
+  `symbolic_diff`, `numeric_eval` and `plot_samples` across CLI/HTTP/MCP and the
+  browser dispatcher. Real decimal semantics; every result is
+  `formally_verified: False` and is not a proof.
+- Full local suite: **781 passed, 4 skipped, 212 subtests** (785 test methods).
+  Browser `check_dom` and Pyodide `smoke` are green with the three new tools.
+- VERSION and `pyproject.toml` are now `3.0.0`. Exact-release CI, release gate,
+  packaging and GitHub `v3.0.0` publication remain pending until all gates pass.
+  PyPI/Vercel and other external publishing remain separately human-gated.
+
 ## 2026-12-25 — Q-V17-57 operating telemetry slice: IN PROGRESS
 
 - Added stdlib-only `scripts/operating_telemetry.py` with JSONL snapshots for

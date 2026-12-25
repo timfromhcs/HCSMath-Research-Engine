@@ -118,7 +118,8 @@
     <p>Machine-usable read-only tools backed by the same Pyodide modules
     (dispatcher: <code>readonly_tools.py</code>, shared with <code>web/smoke.mjs</code>).
     Pick a tool, edit the JSON arguments, run it. All tools are read-only — they parse,
-    hash, audit, run a bounded search, or read the embedded static snapshot.
+    hash, audit, run a bounded search, evaluate clean-room CAS expressions, sample
+    functions, or read the embedded static snapshot.
     There is no Lean kernel in this demo:
     every result carries <code>formally_verified: false</code> and is <strong>NOT a proof</strong>.
     Kernel-checked results require the local EXE or <code>python -m hcsmath serve</code>.</p>
@@ -142,6 +143,9 @@
       <option value="counterexample_search">counterexample_search — alias of local tool (bounded search, bound 0..200)</option>
       <option value="list_theorems">list_theorems — static snapshot of data.json (NOT the theorem DB)</option>
       <option value="search_problems">search_problems — static snapshot file-name search (NOT DB title search)</option>
+      <option value="symbolic_diff">symbolic_diff — clean-room symbolic differentiation (NOT a proof)</option>
+      <option value="numeric_eval">numeric_eval — decimal evaluation with assignments (NOT a proof)</option>
+      <option value="plot_samples">plot_samples — bounded function samples for 2D plot data (NOT a proof)</option>
     </select>
     <label for="tool-args">Arguments (JSON object)</label>
     <textarea id="tool-args" rows="4" spellcheck="false">{

@@ -136,6 +136,19 @@ const aliasUnknownArgRejected = await callToolRejected("verify_statement",
   { statement: "for all natural n, n + 0 = n", bogus: 1 });
 const aliasMissingArgRejected = await callToolRejected("audit_lean", {});
 
+// --- Clean-room CAS tools (v3.0.0) ---
+const casDiff = await callTool("symbolic_diff",
+  { expression: "x^3 + 2*x", variable: "x" });
+const casNumeric = await callTool("numeric_eval",
+  { expression: "x^2 + 1", assignments: ["x=2"], precision: 28 });
+const casPlot = await callTool("plot_samples",
+  { expression: "x^2", variable: "x", start: 0, stop: 1, samples: 3, precision: 28 });
+const casInvalidRejected = await callToolRejected("numeric_eval",
+  { expression: "x", precision: 0 });
+console.log("CAS-DIFF", JSON.stringify(casDiff));
+console.log("CAS-NUMERIC", JSON.stringify(casNumeric));
+console.log("CAS-PLOT", JSON.stringify(casPlot));
+
 // --- Static-snapshot tools over the embedded web/data.json (Q-V17-53) ---
 // Honest schema difference: the snapshot has file -> declaration counts,
 // not theorem records, so these do NOT match the local DB-backed schemas.
@@ -198,6 +211,15 @@ if (!fid.fidelity_ok || fid.formally_verified !== false ||
     aliasCe.formally_verified !== false || aliasCe.tool !== "counterexample_search" ||
     aliasCeDefault.bound !== 10 || // local default bound is 10
     !aliasBoundRejected || !aliasUnknownArgRejected || !aliasMissingArgRejected ||
+    // Clean-room CAS tools: exact computational results + honesty fields.
+    casDiff.tool !== "symbolic_diff" ||
+    casDiff.derivative !== "3 * x ^ 2 + 2" ||
+    casDiff.formally_verified !== false ||
+    casNumeric.tool !== "numeric_eval" || casNumeric.result !== "5" ||
+    casNumeric.formally_verified !== false ||
+    casPlot.tool !== "plot_samples" || casPlot.points.length !== 3 ||
+    casPlot.points[1].x !== "0.5" || casPlot.points[1].y !== "0.25" ||
+    casPlot.formally_verified !== false || !casInvalidRejected ||
     // Snapshot tools: labelled snapshot, counts match data.json, pagination works.
     snapList.snapshot !== true || snapList.formally_verified !== false ||
     snapList.theorems_total !== snapshot.theorems_total ||

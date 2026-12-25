@@ -120,8 +120,8 @@ class TestToolSchema(unittest.TestCase):
         from hcsmath.api import tool_definitions
         canonical = json.dumps(tool_definitions(), sort_keys=True)
         digest = hashlib.sha256(canonical.encode()).hexdigest()
-        # Pinned at 2026-12-23 (12 tools, v0.7.13). Update on intentional change.
-        PINNED_HASH = "03a2e7d4b5b4e046e4892c718e6c9a881891533736c1b1263b7786521af26c35"
+        # Pinned at 2026-12-25 (15 tools, v3.0.0). Update on intentional change.
+        PINNED_HASH = "a0a6aabae1a87745380e87ae3bc19ee16a74e95d0588b64b277cf6188248ef7f"
         self.assertEqual(digest, PINNED_HASH,
                          f"Tool definitions changed: {digest}. "
                          "Update PINNED_HASH if intentional.")

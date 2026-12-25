@@ -1,5 +1,16 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — v3.0.0 major release: CAS workbench
+
+- Completed five research rounds with dated sources in
+  `research/V3_MAJOR_RESEARCH.md`; wrote the implementation/release plan in
+  `research/V3_MAJOR_PLAN.md`. Clean-room boundary: public behavior only, no
+  proprietary code, notebook formats or assets.
+- Implemented `src/hcsmath/cas.py`, public `parse_expression`/`expression_to_string`
+  and the read-only tools `symbolic_diff`, `numeric_eval`, `plot_samples` with
+  registry and browser parity. Full suite: **781 passed, 4 skipped, 212 subtests**
+  (785 methods). VERSION is `3.0.0`; release publication remains gated.
+
 ## 2026-12-25 — Q-V17-57 operating telemetry slice
 
 - Implemented `scripts/operating_telemetry.py`: append-only JSONL snapshots with

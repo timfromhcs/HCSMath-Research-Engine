@@ -8,6 +8,7 @@
   "ast_nodes.py",
   "attempts.py",
   "audit.py",
+  "cas.py",
   "counterexample.py",
   "db.py",
   "experiments.py",
