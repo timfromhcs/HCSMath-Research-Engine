@@ -27,6 +27,7 @@
   "repl_adapter.py",
   "runner.py",
   "search.py",
+  "so_rsi.py",
   "sprint.py",
   "subprocess_utils.py",
   "tool_schema.py",

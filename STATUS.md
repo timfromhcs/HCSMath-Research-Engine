@@ -1,5 +1,24 @@
 # STATUS.md
 
+## 2026-12-25 — SO-RSI detectors landed (V19 v4.0.0 row, G38); Packaging 51847196668 completed success; timed runs alive
+
+- New `src/hcsmath/so_rsi.py` (+ web mirror, 36 modules): pure-function
+  detectors for recurrence / reversal / expectation-mismatch (heuristic,
+  labelled) over AttemptRecord dicts, per arXiv:2610.05701 §4.1
+  (verified-primary in Q-V19-11). `scripts/so_rsi_report.py` CLI added.
+  Contract: `research/contracts/so-rsi-detectors.md` (slice_gate OK).
+  7 new tests; counts synced 832→839 (G42). No new registered tool yet.
+- Real-data evidence: report over
+  `research/stability/q-v17-50/attempts.jsonl` scanned 1165 records
+  (all `goals`, 0 corrupt) and found **1 recurrence** (first-3 records,
+  same normalized detail signature, no intervening `closed`) — diagnostic
+  evidence only (G16), not a verdict on the loop.
+- Timed runs alive at check time: Q-V17-50 ledger at 1165 records,
+  Q-V17-57 telemetry at 190 snapshots (`attempts.status: ok`).
+- Packaging run `51847196668` (v3.1.0 era) finally **completed success**
+  (the long pinned-Lean-REPL job finished; EXE/wheel/Pyodide had already
+  succeeded). Recorded closed; it never gated the release.
+
 ## 2026-12-25 — Q-V19-12: Q-V17-53 bundle manifest LF-regenerated (PGP signature pending key holder)
 
 - `publication/manifest-q-v17-53-p24-p25.json` regenerated from LF-normalized
