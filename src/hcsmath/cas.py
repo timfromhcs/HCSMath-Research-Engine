@@ -194,6 +194,8 @@ def _eval_decimal(expr, env: dict[str, Decimal]):
     if isinstance(expr, Sum):
         lower = _eval_decimal(expr.lower, env)
         upper = _eval_decimal(expr.upper, env)
+        if lower.copy_abs() > MAX_SUM_RANGE or upper.copy_abs() > MAX_SUM_RANGE:
+            raise ValueError(f"sum bounds exceed {MAX_SUM_RANGE}")
         if lower != lower.to_integral_value() or upper != upper.to_integral_value():
             raise ValueError("sum bounds must evaluate to integers")
         lo, hi = int(lower), int(upper)

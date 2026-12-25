@@ -190,6 +190,11 @@ class _Parser:
         if t in ("∑", "sum"):
             return self._sum_body()
 
+        if t == "-":
+            atom = self.expr_atom()
+            if isinstance(atom, (NatLit, IntLit)):
+                return IntLit(-atom.value)
+            raise ValueError("unsupported unary minus on non-literal expression")
         if t.isdigit(): return NatLit(int(t))
         if t == "(":
             e = self.expr(); self.expect(")"); return e

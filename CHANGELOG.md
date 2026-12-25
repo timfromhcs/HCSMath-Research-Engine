@@ -8,6 +8,12 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v3.0.1 - 2026-12-25
+
+- Patch after SHWTY audit `8067000966`: reject oversized sum bounds before
+  integer conversion and support negative-literal parse/format round-trips.
+  Test count remains 785; no Lean or mathematical claim changes.
+
 ## v3.0.0 - 2026-12-25
 
 - Added the clean-room CAS workbench: public expression parsing/formatting,

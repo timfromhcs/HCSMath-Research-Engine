@@ -52,3 +52,11 @@
 - Initial Auto Release `51788377450` had failed only because the contract was
   missing; `slice_gate.py research/contracts/v3.0.0.md` exits 0.
 - PyPI, Vercel and other external channels remain separately human-gated.
+
+## v3.0.1 patch follow-up
+
+SHWTY audit `8067000966` led to two bounded fixes: oversized sum bounds are
+rejected with `copy_abs()` comparisons before integer conversion, and negative
+integer literals now round-trip through `parse_expression` and
+`expression_to_string`. The patch contract is `research/contracts/v3.0.1.md`;
+VERSION is `3.0.1`, with release publication still gated.

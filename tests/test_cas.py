@@ -9,7 +9,8 @@ from hcsmath.translator import expression_to_string, parse_expression
 
 class TestExpressionAPI(unittest.TestCase):
     def test_parse_and_format_roundtrip(self) -> None:
-        for text in ["x", "x^3 + 2*x", "(x + 1) * (x - 2)", "sum i = 1 to 3, i"]:
+        for text in ["x", "x^3 + 2*x", "(x + 1) * (x - 2)",
+                     "sum i = 1 to 3, i", "x^-1", "x^(0-1)"]:
             expr = parse_expression(text)
             self.assertEqual(parse_expression(expression_to_string(expr)), expr)
 
@@ -37,6 +38,8 @@ class TestDifferentiation(unittest.TestCase):
             expression_to_string(differentiate(parse_expression("x^2"), "x")),
             "2 * x",
         )
+        negative = differentiate(parse_expression("x^-1"), "x")
+        self.assertEqual(parse_expression(expression_to_string(negative)), negative)
 
     def test_constant_and_other_variable(self) -> None:
         self.assertEqual(differentiate(parse_expression("42"), "x"), NatLit(0))
@@ -83,6 +86,9 @@ class TestNumericEvaluation(unittest.TestCase):
             evaluate_numeric(parse_expression("x"), {"x": 1}, precision=0)
         with self.assertRaises(ValueError):
             evaluate_numeric(BinOp("^", NatLit(0), IntLit(-1)))
+        with self.assertRaises(ValueError):
+            evaluate_numeric(parse_expression("sum i = 1 to n, i"),
+                             {"n": "1e1000000"})
 
     def test_assignment_parser(self) -> None:
         self.assertEqual(parse_assignments(["x=2", "y = 0.5"]),

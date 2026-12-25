@@ -1,5 +1,12 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — v3.0.1 patch: CAS audit fixes
+
+- Addressed SHWTY `8067000966`: sum bounds are compared with `copy_abs()` before
+  integer conversion, preventing huge-exponent hangs; negative integer literals
+  now parse and format round-trip, including derivative output. Full suite:
+  **781 passed, 4 skipped, 212 subtests** (785 methods). VERSION is `3.0.1`.
+
 ## 2026-12-25 — v3.0.0 major release: CAS workbench
 
 - Completed five research rounds with dated sources in
