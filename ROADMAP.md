@@ -1,8 +1,9 @@
 # ROADMAP.md
 
-The active masterplan is [V19](AGENT_PLAN_V19.md) (adopted by TimFromHCS
-2026-12-25; Gates `G1–G43`, consolidated queue `Q-V19-0..14`; supersedes the
-execution order of [V17](AGENT_PLAN_V17.md) and the uncommitted V18 draft).
+The active masterplan is [V20](AGENT_PLAN_V20.md) (adopted by TimFromHCS
+2026-12-25 after five primary-source research rounds; Gates `G1–G46`,
+queue `Q-V20-0..12`). [V19](AGENT_PLAN_V19.md) is the previous execution
+order (gates G1–G43 inherited unchanged).
 Operating mode: autonomous endless work, 2-minute ping = reminder-only
 backup, never a wait. Latest published GitHub release: **`v3.0.1`**
 (`2026-12-25T13:19:42Z`). Current working tree adds unreleased clean-room

@@ -1,5 +1,23 @@
 # STATUS.md
 
+## 2026-12-25 — V20 ADOPTED after 5 research rounds; Q-V20-1 spike decision recorded
+
+- Research rounds (primary, checked today): Lean 4.37.1 stable
+  (2026-12-17; repo pin 4.36.0 = previous-stable; `lake check --paranoid`
+  bundled checkers on 4.35–4.37.x, bubblewrap constraint on GH runners);
+  prover SOTA at extreme compute budgets (AlphaProof/Seed-Prover 1.5) —
+  no competitiveness claim (new G46); Erdős–Szekeres: Mathlib Archive
+  Finset-form + CslibFrontier Mirsky route mapped to our 4 blockers;
+  SPEC 8/PEP 740 release hardening; MCP 2026-07-28 stateless deltas;
+  Pyodide-Worker + WebGPU/COOP-COEP browser matrix.
+- [AGENT_PLAN_V20.md](AGENT_PLAN_V20.md) adopted (G1–G46, Q-V20-0..12);
+  AGENTS/ROADMAP pointers updated. V19 = previous execution order.
+- Q-V20-1 executed: `research/LEAN_4371_SPIKE_DECISION_2026-12-25.md` —
+  committed spike branch is a main ancestor still pinning 4.36.0; dirty
+  worktree preserved untouched; decision = fresh CI-only 4.37.1 spike
+  (build → lake-check true → paranoid), no mainline adoption yet.
+- Next autonomous slice: Q-V20-2 (Erdős–Szekeres conversion lemma 1).
+
 ## 2026-12-25 — Q-V19-14 prepared: final-report template + interim evidence for Q-V17-50/57
 
 - `research/Q-V19-14_FINAL_REPORT_TEMPLATE_AND_INTERIM_2026-12-25.md`:
