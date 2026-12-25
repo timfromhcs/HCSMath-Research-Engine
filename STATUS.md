@@ -13,6 +13,10 @@
   configure-pages v5 / upload-pages-artifact v4 / deploy-pages v4,
   least-privilege permissions, `web/` artifact, path-filtered).
   Human-gated remainder: enable Pages source + Vercel project (G40).
+- First Pages run `51851090716` failed at configure-pages as predicted
+  (Pages API 404 = not enabled). Workflow now self-guards: checks
+  `GET /pages`, skips deploy steps with a warning while disabled
+  (green, informative), deploys automatically once enabled.
 - Q-V20-12 side-finding (inspection completed before redirect):
   `lead-v10-20day-draft` (32 ahead) is docs-only drafts (STATUS
   addenda, V10 plan edits, SHWTY queue draft) → archive-as-ref,
