@@ -21,6 +21,10 @@ green; no release spam per commit.
   proof-loop Lean checker uses sanitized environment plus resource limits.
   Standalone Lean keeps the 4 GiB RAM cap; the Mathlib lake-project path keeps
   timeout/env isolation without `RLIMIT_AS` because of olean mmap behavior.
+- OQ-6: added a reproducible cross-process SQLite WAL benchmark. WAL measured
+  faster under contention, but rollback remains the default because TheoremDB
+  uses `:memory:` with `RLock` and no production multi-writer requirement is
+  established. No runtime DB behavior changed.
 
 ## v3.0.1 - 2026-12-25
 

@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-25 — OQ-6 SQLite WAL decision: DONE (Unreleased)
+
+- Added `scripts/benchmark_sqlite_wal_process.py` and ran the cross-process
+  benchmark. Results: DELETE **116.7 rec/s**, **43.18 ms** average read latency;
+  WAL **479.9 rec/s**, **0.11 ms**; zero errors in both modes. Full report:
+  `research/SQLITE_WAL_PROCESS_BENCHMARK_2026-12-25.md`.
+- Decision: keep rollback journal as default. TheoremDB defaults to `:memory:`
+  and serializes single-process access with `RLock`; no production multi-writer
+  requirement is established. Re-evaluate WAL only for file-based multi-process
+  deployments with a measured contention need. No runtime DB behavior changed.
+
 ## 2026-12-25 — OQ-8 subprocess sandbox: DONE (Unreleased)
 
 - `spawn_kwargs()` now includes the wall-clock timeout. The bounded proof-loop

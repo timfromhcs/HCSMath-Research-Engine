@@ -1,5 +1,15 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — OQ-6 SQLite WAL cross-process benchmark
+
+- Added and ran `scripts/benchmark_sqlite_wal_process.py` with two writer and
+  four reader processes. DELETE: 116.7 rec/s, 43.18 ms average read latency;
+  WAL: 479.9 rec/s, 0.11 ms; zero errors. Report:
+  `research/SQLITE_WAL_PROCESS_BENCHMARK_2026-12-25.md`.
+- Decision recorded in `AGENT_PLAN_V17.md`: retain rollback journal as default
+  because the default DB is `:memory:` with `RLock` serialization and no
+  production multi-writer requirement is established. No runtime DB change.
+
 ## 2026-12-25 — OQ-8 subprocess sandbox
 
 - Closed the remaining OQ-8 follow-up in commit
