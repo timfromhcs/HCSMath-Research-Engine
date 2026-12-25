@@ -1,5 +1,16 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — OQ-8 subprocess sandbox
+
+- Closed the remaining OQ-8 follow-up in commit
+  `277c4ed1dc9e310ae46372467d690ec5fab35b7e`: `spawn_kwargs()` now carries
+  `timeout_s`, and `kernel_check.py` uses sanitized env plus resource limits.
+  Standalone Lean keeps the 4 GiB RAM cap; the Mathlib lake-project path keeps
+  timeout/env isolation without `RLIMIT_AS` because of olean mmap behavior.
+- CI `51799118427`, Packaging `51799118446`, Auto Release `51799607998` all
+  succeeded; publication was correctly skipped because `v3.0.1` exists.
+  Z3 remains an in-process Python API, not a subprocess. Unreleased; no new tag.
+
 ## 2026-12-25 — OQ-15 Ruff UP/I stage
 
 - Enabled `UP` and `I` in commit `670fcb450766279b018758a495572fd4877db1ec`.

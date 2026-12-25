@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-25 — OQ-8 subprocess sandbox: DONE (Unreleased)
+
+- `spawn_kwargs()` now includes the wall-clock timeout. The bounded proof-loop
+  Lean checker uses sanitized environment and resource limits; standalone Lean
+  keeps the 4 GiB RAM cap, while the Mathlib lake-project path keeps timeout and
+  env isolation without `RLIMIT_AS` because olean mmap counts toward address space.
+- Commit `277c4ed1dc9e310ae46372467d690ec5fab35b7e`: CI `51799118427`,
+  Packaging `51799118446`, Auto Release `51799607998` all succeeded. Auto
+  Release skipped publication because tag `v3.0.1` already exists.
+- Z3 is used through the in-process Python API, not a subprocess; no subprocess
+  sandbox claim is made for it. Full local tests and all repository gates green.
+
 ## 2026-12-25 — OQ-15 Ruff UP/I stage: DONE (Unreleased)
 
 - Enabled Ruff `UP` and `I` in `pyproject.toml`; applied the mechanical
