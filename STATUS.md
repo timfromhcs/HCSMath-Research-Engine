@@ -1,5 +1,15 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V17-50/Q-V17-57 interim telemetry: RUNNING
+
+- Q-V17-50 stability process is running; latest observed iteration
+  `2026-12-25T15:09:52Z` returned `exit=0`.
+- Q-V17-57 telemetry process is running; latest snapshot
+  `2026-12-25T15:07:49Z` has `attempts.status: ok` and dependency inventory
+  containing only `hcsmath 3.0.1` after the editable-metadata cleanup.
+- These are interim health observations only. The 14-day and 30-day intervals
+  and final signed reports remain pending; no completion is claimed.
+
 ## 2026-12-25 — OQ-11 manual mutation probe: DONE (Unreleased)
 
 - Added `scripts/mutation_probe.py` and ran four single-point mutations in a

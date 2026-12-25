@@ -1,5 +1,14 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — Q-V17-50/Q-V17-57 interim telemetry
+
+- Q-V17-50 latest observed iteration `2026-12-25T15:09:52Z` returned `exit=0`;
+  the process remains running.
+- Q-V17-57 latest snapshot `2026-12-25T15:07:49Z` reports `attempts.status: ok`
+  and only `hcsmath 3.0.1` in the dependency inventory after metadata cleanup.
+- Interim health only; the 14-day/30-day runs and final signed reports remain
+  pending. No completion claim.
+
 ## 2026-12-25 — OQ-11 manual mutation probe
 
 - Added `scripts/mutation_probe.py` and executed four targeted source mutations
