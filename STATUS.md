@@ -1,5 +1,28 @@
 # STATUS.md
 
+## 2026-12-25 — v3.1.0 RELEASED + verified (Q-V19-5/Q-V19-7 closed)
+
+- Commit `2148837` "v3.1.0: land clean-room workbench slice + adopt V19
+  masterplan" on `main`: 52 files, +7835/−68. Slice contract
+  `research/contracts/v3.1.0.md` (`slice_gate.py` OK).
+- Exact-SHA CI `51847196729` **success** (incl. Lean pinned 4.36.0 jobs —
+  Wave17/18 now `built_kernel_checked` at 535 declarations, freeze v37);
+  Auto Release `51847783038` success; GitHub **v3.1.0 published
+  2026-12-25T21:07:00Z** with all 8 assets (whl, sdist, EXE, Setup,
+  2×SHA256SUMS, 2×SBOM). Packaging run `51847196668` was still in progress
+  at receipt time (independent of the release build).
+- `scripts/verify_release.py v3.1.0` → **exit 0**, every asset
+  `ok:true` incl. `gh attestation verify`. Local gates pre-push: pytest
+  827 passed/4 skipped, ruff clean, `node web/check_dom.mjs` OK,
+  self_audit 0/0 at 3.1.0.
+- Q-V19-2 partially done: CHANGELOG count drift fixed (825→831). G42 CI
+  count-diff check remains follow-up. SHWTY independent audit of the
+  committed slice requested as follow-up (author ≠ auditor, G3) — unsigned
+  request is hint-only until a Lead-signed task lands in issue #1.
+- Next: Q-V19-8 (SHWTY A06/A07 + A12–A14 receipts), Q-V19-9 (branch
+  disposition refresh), Q-V19-12/13 (Q-V17-53/55), Q-V19-14 (timed runs
+  Q-V17-50/57 continue untouched).
+
 ## 2026-12-25 — V19 ADOPTED (TimFromHCS blanket allowance), ping consolidated, tags fetched
 
 - Adopted [AGENT_PLAN_V19.md](AGENT_PLAN_V19.md) as active masterplan

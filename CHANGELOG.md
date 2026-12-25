@@ -14,6 +14,11 @@ green; no release spam per commit.
 
 ## v3.1.0 - 2026-12-25
 
+- Released: commit `2148837`, exact-SHA CI `51847196729` success, Auto
+  Release `51847783038` success; GitHub `v3.1.0` published
+  2026-12-25T21:07:00Z with all 8 expected assets;
+  `verify_release.py v3.1.0` exit 0 (checksums + attestations OK).
+  Wave17/18 Lean verified on pinned 4.36.0 in CI (535 declarations).
 - Adopted `AGENT_PLAN_V19.md` as active masterplan (TimFromHCS, 2026-12-25;
   supersedes V17 execution order + uncommitted V18 draft): gates G1–G43,
   queue Q-V19-0..14, consolidated single 2-minute reminder-only backup ping,
