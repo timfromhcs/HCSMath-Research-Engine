@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V17-55 independent read-only re-audit: PASS, human review pending
+
+- Independent re-audit `research/Q-V17-55_independent_reaudit_2026-12-25.md`
+  verified **25/25 manifest hashes** against CRLF-normalized Git blobs at baseline
+  `3a73ba8`, with zero mismatches.
+- Forbidden-token scan in the eight Erdos406 Lean files is clean. CI `51582591246`
+  on `dc5a773` is successful with all listed jobs green.
+- Two files changed after the manifest baseline (`publication/README.md` and
+  `scripts/manifest.py`) are disclosed; the packet is not claimed hash-identical
+  to current HEAD without regeneration.
+- The packet remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**. No tag,
+  release, push, prize submission, or external publication was performed.
+
 ## 2026-12-25 — Q-V17-60 v6.0.0 contract draft: DRAFT / NOT RELEASED
 
 - Created `research/contracts/v6.0.0.md` as a draft release-readiness contract;

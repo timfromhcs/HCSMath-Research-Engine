@@ -1,5 +1,14 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — Q-V17-55 independent read-only re-audit
+
+- Added `research/Q-V17-55_independent_reaudit_2026-12-25.md`: **25/25 manifest
+  hashes** match CRLF-normalized Git blobs at baseline `3a73ba8`; forbidden-token
+  scan is clean; CI `51582591246` on `dc5a773` is fully green.
+- Later changes to `publication/README.md` and `scripts/manifest.py` are disclosed;
+  no current-HEAD hash equivalence is claimed. The packet remains
+  **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**; human accept/reject is pending.
+
 ## 2026-12-25 — Q-V17-60 v6.0.0 contract draft
 
 - Created `research/contracts/v6.0.0.md` as **DRAFT / NOT RELEASED**;

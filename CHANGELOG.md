@@ -31,6 +31,9 @@ green; no release spam per commit.
   introduced.
 - Q-V17-60: drafted `research/contracts/v6.0.0.md` as **DRAFT / NOT RELEASED**;
   no tag, release, or external publication was performed.
+- Q-V17-55: independent read-only re-audit verified 25/25 manifest hashes and
+  clean CI evidence; the packet remains **DRAFT / HUMAN REVIEW REQUIRED / NOT
+  SUBMITTED**.
 
 ## v3.0.1 - 2026-12-25
 
