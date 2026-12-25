@@ -34,20 +34,26 @@ class TestAttemptSummary(unittest.TestCase):
             stability.mkdir(parents=True)
             (stability / "attempts.jsonl").write_text(
                 '{"outcome":"failed"}\n{"outcome":"blocked"}\n'
-                '{"outcome":"closed"}\n[]\n',
+                '{"outcome":"closed"}\n{"outcome":"blocked_failed"}\n[]\n',
                 encoding="utf-8",
             )
             summary = ot.attempt_summary(root)
             self.assertEqual(summary["files"], 2)
-            self.assertEqual(summary["records"], 5)
+            self.assertEqual(summary["records"], 6)
             self.assertEqual(summary["corrupt_lines"], 2)
             self.assertEqual(
                 summary["by_outcome"],
-                {"blocked": 1, "closed": 2, "failed": 1, "goals": 1},
+                {
+                    "blocked": 1,
+                    "blocked_failed": 1,
+                    "closed": 2,
+                    "failed": 1,
+                    "goals": 1,
+                },
             )
-            self.assertAlmostEqual(summary["closed_rate"], 0.4)
-            self.assertAlmostEqual(summary["failed_rate"], 0.2)
-            self.assertAlmostEqual(summary["blocked_rate"], 0.2)
+            self.assertAlmostEqual(summary["closed_rate"], 2 / 6)
+            self.assertAlmostEqual(summary["failed_rate"], 1 / 6)
+            self.assertAlmostEqual(summary["blocked_rate"], 1 / 6)
 
     def test_ignores_telemetry_snapshots(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:
@@ -60,6 +66,14 @@ class TestAttemptSummary(unittest.TestCase):
             summary = ot.attempt_summary(root)
             self.assertEqual(summary["files"], 0)
             self.assertEqual(summary["records"], 0)
+            ledger = root / "research" / "ledger"
+            ledger.mkdir(parents=True)
+            attempts = ledger / "a.jsonl"
+            attempts.write_text('{"outcome":"closed"}\n', encoding="utf-8")
+            self.assertEqual(ot.attempt_summary(root)["records"], 1)
+            self.assertEqual(
+                ot.attempt_summary(root, exclude_path=attempts)["records"], 0
+            )
 
 
 class TestCiSnapshot(unittest.TestCase):
@@ -147,6 +161,11 @@ class TestSnapshotAndCli(unittest.TestCase):
             lines = output.read_text(encoding="utf-8").splitlines()
             self.assertEqual(len(lines), 2)
             self.assertEqual([json.loads(line) for line in lines], [fixed, fixed])
+            ledger_output = Path(tmpdir) / "research" / "ledger" / "telemetry.jsonl"
+            with self.assertRaises(SystemExit) as raised:
+                ot.main(["--root", tmpdir, "--output", str(ledger_output), "--no-ci"])
+            self.assertEqual(raised.exception.code, 2)
+            self.assertFalse(ledger_output.exists())
 
     def test_environment_snapshots_are_serializable(self) -> None:
         snapshot = {

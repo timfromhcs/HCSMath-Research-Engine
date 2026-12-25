@@ -46,6 +46,8 @@ green; no release spam per commit.
   attempts, CI, dependencies, and memory/power context, with 10 regression
   tests. The 30-day collection and final operating report remain pending;
   energy use is marked unavailable without direct measurement.
+- SHWTY Q-V17-57 follow-up `8055200929`: exact failed/blocked outcome categories
+  and rejection of telemetry output paths that overlap attempt ledgers.
 
 ## v2.1.1 - 2026-12-24
 

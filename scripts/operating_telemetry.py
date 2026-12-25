@@ -62,10 +62,30 @@ def corpus_snapshot(root: Path) -> dict:
         return {"status": "error", "detail": str(exc)[:300]}
 
 
-def attempt_summary(root: Path) -> dict:
+def _path_key(path: Path) -> str:
+    return os.path.normcase(os.path.abspath(os.fspath(path)))
+
+
+def is_attempt_output_path(path: Path, root: Path) -> bool:
+    """Return whether an output path would overwrite an attempt ledger."""
+    output = _path_key(path)
+    ledger = _path_key(root / "research" / "ledger")
+    stability = _path_key(root / "research" / "stability")
+    if os.path.dirname(output) == ledger and output.endswith(".jsonl"):
+        return True
+    return (
+        output.startswith(stability + os.sep)
+        and os.path.basename(output).startswith("attempts")
+        and output.endswith(".jsonl")
+    )
+
+
+def attempt_summary(root: Path, exclude_path: Path | None = None) -> dict:
     """Summarize attempt JSONL records without counting telemetry snapshots."""
     paths = sorted((root / "research" / "ledger").glob("*.jsonl"))
     paths += sorted((root / "research" / "stability").glob("**/attempts*.jsonl"))
+    excluded = _path_key(exclude_path) if exclude_path is not None else None
+    paths = [path for path in paths if _path_key(path) != excluded]
     outcomes: dict[str, int] = {}
     records = 0
     corrupt = 0
@@ -88,11 +108,17 @@ def attempt_summary(root: Path) -> dict:
                     outcomes[outcome] = outcomes.get(outcome, 0) + 1
         except (OSError, UnicodeDecodeError):
             corrupt += 1
+    failed_names = {"fail", "failed", "failure"}
+    blocked_names = {"block", "blocked"}
     failed = sum(
-        count for outcome, count in outcomes.items() if "fail" in outcome.lower()
+        count
+        for outcome, count in outcomes.items()
+        if outcome.lower() in failed_names
     )
     blocked = sum(
-        count for outcome, count in outcomes.items() if "block" in outcome.lower()
+        count
+        for outcome, count in outcomes.items()
+        if outcome.lower() in blocked_names
     )
     closed = outcomes.get("closed", 0)
     denominator = records or 1
@@ -277,13 +303,14 @@ def build_snapshot(
     ci_limit: int = 5,
     include_ci: bool = True,
     now: str | None = None,
+    exclude_path: Path | None = None,
 ) -> dict:
     """Build one honest telemetry snapshot."""
     return {
         "schema": SCHEMA,
         "timestamp_utc": now or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
         "corpus": corpus_snapshot(root),
-        "attempts": attempt_summary(root),
+        "attempts": attempt_summary(root, exclude_path=exclude_path),
         "ci": ci_snapshot(repo, ci_limit) if include_ci else {"status": "skipped"},
         "dependencies": dependency_inventory(),
         "memory": memory_snapshot(),
@@ -303,11 +330,14 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.ci_limit < 1 or args.ci_limit > 100:
         parser.error("--ci-limit must be 1..100")
+    if is_attempt_output_path(args.output, args.root):
+        parser.error("--output must not target an attempt ledger JSONL path")
     snapshot = build_snapshot(
         args.root,
         repo=args.repo,
         ci_limit=args.ci_limit,
         include_ci=not args.no_ci,
+        exclude_path=args.output,
     )
     args.output.parent.mkdir(parents=True, exist_ok=True)
     with args.output.open("a", encoding="utf-8") as handle:

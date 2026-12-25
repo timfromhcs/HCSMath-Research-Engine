@@ -9,6 +9,8 @@
 - Added 10 regression tests in `tests/test_operating_telemetry.py`, including
   Windows RSS and localized powercfg coverage. Full local suite:
   **761 passed, 4 skipped, 207 subtests** (765 test methods).
+- SHWTY report `8055200929` returned PASS WITH NOTES; exact outcome categories
+  and an attempt-ledger output-path guard were added without count changes.
 - The 30-day collection run and final `research/OPERATING_REPORT_V6.md` remain
   pending; no operating-report completion is claimed.
 

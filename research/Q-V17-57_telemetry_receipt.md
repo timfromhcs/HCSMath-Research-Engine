@@ -44,8 +44,18 @@ call `GetProcessMemoryInfo` through `psapi` with explicit handle types. Both wer
 fixed and covered by tests. Final smoke snapshot reported memory `ok`, power
 `ok`, CI `ok`, and energy `unavailable` as designed.
 
+## SHWTY follow-up — report 8055200929 (PASS WITH NOTES)
+
+- Outcome rates now use exact single-category names for failed/blocked, so a
+  composite outcome such as `blocked_failed` cannot be counted in both rates;
+  raw `by_outcome` counts remain visible.
+- The CLI rejects `--output` paths targeting attempt ledger JSONL files, and
+  `build_snapshot` also excludes its explicit output path from attempt input.
+- Regression coverage was extended without changing the test count (10 tests;
+  live total remains 765).
+
 ## Remaining work
 
-The 30-day collection run starts only after this slice is committed. The final
+The 30-day collection is restarted after this audit follow-up commit. The final
 operating report, dependency/security audit synthesis, and any signature remain
 pending the real elapsed-time evidence. No external publication is performed.

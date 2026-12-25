@@ -8,6 +8,8 @@
   honestly `unavailable` without a direct measurement.
 - Added 10 tests; full suite: **761 passed, 4 skipped, 207 subtests** (765
   methods). The 30-day run and final operating report remain pending.
+- SHWTY report `8055200929` (PASS WITH NOTES) led to exact outcome categories
+  and a guard against writing telemetry into attempt-ledger paths; count unchanged.
 
 ## 2026-12-24 — Q-V17-53 bundle disposition and regeneration
 
