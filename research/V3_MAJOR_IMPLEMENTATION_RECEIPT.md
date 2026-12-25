@@ -39,11 +39,16 @@
 - `node web/check_dom.mjs` → **WEB DOM CHECK OK**.
 - `node web/smoke.mjs` → **WEB SMOKE OK**, including all three CAS tools.
 
-## Remaining release steps
+## Post-release evidence
 
-Commit/push the slice and the required `research/contracts/v3.0.0.md` contract,
-verify exact-SHA CI and Packaging, run the offline/online release gate and
-packaging verification, then publish GitHub `v3.0.0` with all required attested
-assets. Initial Auto Release `51788377450` failed only because the contract was
-missing; `slice_gate.py research/contracts/v3.0.0.md` now exits 0. PyPI, Vercel
-and other external channels remain separately human-gated.
+- Release commit: `9174f0495827318f37c57a2d75d3944ac5a78170`.
+- CI `51788489745`, Packaging `51788489770`, Auto Release `51789002744` all
+  succeeded after the required contract was added.
+- GitHub `v3.0.0` published at `2026-12-25T13:02:44Z` with all 8 expected assets.
+- `verify_release.py v3.0.0 --source-digest 9174f049...` returned `failures: []`;
+  both checksum manifests and all six binary/distribution attestations passed.
+- `release_gate.py --require-contract --allow-existing-tag` returned
+  `release gate: OK` in a clean clone of the exact release commit.
+- Initial Auto Release `51788377450` had failed only because the contract was
+  missing; `slice_gate.py research/contracts/v3.0.0.md` exits 0.
+- PyPI, Vercel and other external channels remain separately human-gated.

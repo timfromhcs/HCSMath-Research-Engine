@@ -9,7 +9,11 @@
 - Implemented `src/hcsmath/cas.py`, public `parse_expression`/`expression_to_string`
   and the read-only tools `symbolic_diff`, `numeric_eval`, `plot_samples` with
   registry and browser parity. Full suite: **781 passed, 4 skipped, 212 subtests**
-  (785 methods). VERSION is `3.0.0`; release publication remains gated.
+  (785 methods). VERSION is `3.0.0`.
+- Release commit `9174f0495827318f37c57a2d75d3944ac5a78170`: CI `51788489745`,
+  Packaging `51788489770`, Auto Release `51789002744` all succeeded. GitHub
+  `v3.0.0` published at `2026-12-25T13:02:44Z` with 8 assets;
+  `verify_release.py` zero failures and clean-clone release gate OK.
 
 ## 2026-12-25 — Q-V17-57 operating telemetry slice
 

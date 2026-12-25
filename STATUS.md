@@ -1,6 +1,6 @@
 # STATUS.md
 
-## 2026-12-25 — v3.0.0 major release: CAS workbench: IN PROGRESS
+## 2026-12-25 — v3.0.0 major release: CAS workbench: RELEASED
 
 - Completed five research rounds and wrote `research/V3_MAJOR_RESEARCH.md` and
   `research/V3_MAJOR_PLAN.md`. References: Mathematica, Maple and MATLAB;
@@ -13,9 +13,13 @@
   Browser `check_dom` and Pyodide `smoke` are green with the three new tools.
 - VERSION and `pyproject.toml` are now `3.0.0`. Initial Auto Release
   `51788377450` failed only because `research/contracts/v3.0.0.md` was missing;
-  the contract is now present and `slice_gate.py` exits 0. Follow-up exact-SHA
-  CI, release gate, packaging and GitHub `v3.0.0` publication remain pending.
-  PyPI/Vercel and other external publishing remain separately human-gated.
+  the contract was added and `slice_gate.py` exits 0. Release commit
+  `9174f0495827318f37c57a2d75d3944ac5a78170`: CI `51788489745`, Packaging
+  `51788489770`, Auto Release `51789002744` all succeeded. GitHub `v3.0.0` was
+  published at `2026-12-25T13:02:44Z` with all 8 expected assets;
+  `verify_release.py` returned zero failures and the online release gate was OK
+  in a clean clone. PyPI/Vercel and other external publishing remain separately
+  human-gated.
 
 ## 2026-12-25 — Q-V17-57 operating telemetry slice: IN PROGRESS
 
