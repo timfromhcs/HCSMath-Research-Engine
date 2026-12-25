@@ -1,5 +1,15 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V17-60 v6.0.0 readiness assessment: DRAFT / NOT RELEASED
+
+- Added `research/V6_0_0_READINESS_2026-12-25.md`, separating verified local
+  evidence from open release blockers.
+- Current baseline: main `9301017`, VERSION 3.0.1; v6.0.0 contract draft is
+  validated by `slice_gate.py`.
+- Open blockers remain Q-V17-50/53/55/57/8/9 and exact-SHA v6.0.0 CI,
+  Packaging, Auto Release, release gate, and asset verification.
+- **v6.0.0 remains blocked.** No tag, release, or external publication.
+
 ## 2026-12-25 — Q-V17-55 independent read-only re-audit: PASS, human review pending
 
 - Independent re-audit `research/Q-V17-55_independent_reaudit_2026-12-25.md`

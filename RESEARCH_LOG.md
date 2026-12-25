@@ -1,5 +1,12 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — Q-V17-60 v6.0.0 readiness assessment
+
+- Added `research/V6_0_0_READINESS_2026-12-25.md` with current baseline,
+  verified local evidence, and open release blockers. The v6.0.0 contract draft
+  is validated; v6.0.0 remains **DRAFT / NOT RELEASED** and blocked by the
+  listed timed, signature, human-review, and exact-SHA gates.
+
 ## 2026-12-25 — Q-V17-55 independent read-only re-audit
 
 - Added `research/Q-V17-55_independent_reaudit_2026-12-25.md`: **25/25 manifest

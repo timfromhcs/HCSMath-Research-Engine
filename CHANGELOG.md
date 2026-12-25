@@ -34,6 +34,8 @@ green; no release spam per commit.
 - Q-V17-55: independent read-only re-audit verified 25/25 manifest hashes and
   clean CI evidence; the packet remains **DRAFT / HUMAN REVIEW REQUIRED / NOT
   SUBMITTED**.
+- Q-V17-60: added `research/V6_0_0_READINESS_2026-12-25.md` separating verified
+  local evidence from open release blockers; v6.0.0 remains not released.
 
 ## v3.0.1 - 2026-12-25
 
