@@ -41,6 +41,8 @@
   skipped because `v3.0.1` already exists. No new release was created.
 - Local editable metadata was refreshed and stale ignored egg-info metadata
   was removed; package, metadata and repository VERSION now all report 3.0.1.
+  OQ-28 is closed as well: static `VERSION` synchronization remains enforced
+  by `self_audit` and is now also observable through `agent doctor`.
 
 ## 2026-12-25 — Q-V17-58 external audit closure
 

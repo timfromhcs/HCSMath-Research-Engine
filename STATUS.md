@@ -47,7 +47,9 @@
   Release correctly skipped publication because tag `v3.0.1` already exists.
 - Local editable metadata was also refreshed and a stale ignored
   `src/hcsmath.egg-info` was removed; `agent doctor` now reports 3.0.1 for the
-  package, metadata and repository VERSION.
+  package, metadata and repository VERSION. OQ-28 is closed as well: static
+  `VERSION` synchronization remains enforced by `self_audit` and is now also
+  observable through `agent doctor`.
 
 ## 2026-12-25 — Q-V17-58 external audit: DONE
 
