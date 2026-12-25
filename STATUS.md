@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V19-14 prepared: final-report template + interim evidence for Q-V17-50/57
+
+- `research/Q-V19-14_FINAL_REPORT_TEMPLATE_AND_INTERIM_2026-12-25.md`:
+  mandatory template (window proof, per-exit accounting incl. the
+  2026-12-25T12:44:55Z `NameError: IntLit` nonzero exit, record-integrity
+  + SO-RSI appendix, Lead+SHWTY signatures) and today's interim snapshot
+  (1165 stability records all `goals`, 0 corrupt, 1 SO-RSI recurrence;
+  190 telemetry snapshots, latest status `ok`).
+- SO-RSI slice CI: run `51849596879` (commit `038c0ea`) **success**.
+- Earliest honest finals remain elapsed-time-bound (≈2026-01-08 /
+  ≈2026-01-24 if uninterrupted). No backdating, no all-green wording.
+
 ## 2026-12-25 — SO-RSI detectors landed (V19 v4.0.0 row, G38); Packaging 51847196668 completed success; timed runs alive
 
 - New `src/hcsmath/so_rsi.py` (+ web mirror, 36 modules): pure-function
