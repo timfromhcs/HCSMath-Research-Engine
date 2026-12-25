@@ -8,6 +8,13 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## Unreleased
+
+- Q-V17-21/OQ-14: `agent doctor` now reports the repository `VERSION` as
+  `version_file` with `version_file_match`; `version_match` also checks that
+  repository version when available. This closes the editable-metadata drift
+  diagnostic gap without creating a new release.
+
 ## v3.0.1 - 2026-12-25
 
 - Patch after SHWTY audit `8067000966`: reject oversized sum bounds before

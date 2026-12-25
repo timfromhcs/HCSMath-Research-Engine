@@ -1,5 +1,15 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — OQ-14/Q-V17-21 doctor version guard
+
+- Closed the remaining OQ-14 follow-up in commit
+  `6d742a848d36192efbc4b744e05dd376a6a2025e`: `agent doctor` now exposes
+  `version_file` and `version_file_match`, and `version_match` includes the
+  repository VERSION when available. CI `51794155957` is green; Auto Release
+  skipped because `v3.0.1` already exists. No new release was created.
+- Local editable metadata was refreshed and stale ignored egg-info metadata
+  was removed; package, metadata and repository VERSION now all report 3.0.1.
+
 ## 2026-12-25 — Q-V17-58 external audit closure
 
 - Recorded the existing independent PASS report `research/Q-V17-58_audit.md` and

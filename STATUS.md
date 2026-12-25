@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-25 — OQ-14/Q-V17-21 doctor version guard: DONE
+
+- `agent doctor` now reads the repository `VERSION` and reports `version_file`
+  and `version_file_match`; `version_match` also requires that match when the
+  file is available. Regression coverage was added without changing the test
+  count, and the browser mirror was regenerated.
+- Commit `6d742a848d36192efbc4b744e05dd376a6a2025e`: CI `51794155957`,
+  Packaging `51794156011`, Auto Release `51794679007` all succeeded. Auto
+  Release correctly skipped publication because tag `v3.0.1` already exists.
+- Local editable metadata was also refreshed and a stale ignored
+  `src/hcsmath.egg-info` was removed; `agent doctor` now reports 3.0.1 for the
+  package, metadata and repository VERSION.
+
 ## 2026-12-25 — Q-V17-58 external audit: DONE
 
 - Independent audit report `research/Q-V17-58_audit.md` remains the PASS report.
