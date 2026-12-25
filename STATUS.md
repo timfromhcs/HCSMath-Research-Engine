@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V17-58 external audit: DONE
+
+- Independent audit report `research/Q-V17-58_audit.md` remains the PASS report.
+  Coordinator disposition commit `82c048786a360610dfdf8d376a1f485e7661ae78`
+  corrected the fidelity reference and manifest metadata/CRLF disclosure.
+- A subsequent read-only re-audit of `82c0487` confirmed all five findings
+  resolved/confirmed, including 19/19 manifest hashes and an empty Lean diff
+  against the audited parent. `AGENT_PLAN_V17.md` now records Q-V17-58 as done.
+- The stale v1.0.0 G25 checkbox remains a separate human decision and was not
+  changed. No release or external publication was performed for this docs update.
+
 ## 2026-12-25 — v3.0.1 patch: CAS audit fixes: RELEASED
 
 - SHWTY audit `8067000966` returned PASS WITH NOTES for v3.0.0. Fixed oversized

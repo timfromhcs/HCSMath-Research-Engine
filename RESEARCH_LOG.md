@@ -1,5 +1,14 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — Q-V17-58 external audit closure
+
+- Recorded the existing independent PASS report `research/Q-V17-58_audit.md` and
+  disposition commit `82c048786a360610dfdf8d376a1f485e7661ae78` as done in
+  `AGENT_PLAN_V17.md`. The read-only re-audit of `82c0487` confirmed all five
+  findings resolved/confirmed, with 19/19 manifest hashes and no Lean changes.
+- The stale v1.0.0 G25 checkbox remains a separate human decision; this entry
+  does not alter it or claim a new release.
+
 ## 2026-12-25 — v3.0.1 patch: CAS audit fixes
 
 - Addressed SHWTY `8067000966`: sum bounds are compared with `copy_abs()` before
