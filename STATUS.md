@@ -1,5 +1,23 @@
 # STATUS.md
 
+## 2026-12-25 — UI/UX+Deploy research (10 rounds) → V21-style plan; Wave 1 implemented (headers + Pages workflow)
+
+- Long plan: `research/UIUX_DEPLOY_MASTERPLAN_V21_2026-12-25.md`
+  (dual deploy Vercel-primary/Pages-fallback, semantic token system,
+  Cmd+K navigation, CSP tightening path, README inverted-pyramid,
+  7 waves with acceptance gates). Better-Design protocol applied:
+  existing screens keep own tokens; no catalog/framework adoption.
+- Wave 1 implemented: `web/vercel.json` gains HSTS, COOP, CORP,
+  Permissions-Policy (CSP unchanged; COEP deferred to Worker wave);
+  new `.github/workflows/pages.yml` (full-SHA pinned
+  configure-pages v5 / upload-pages-artifact v4 / deploy-pages v4,
+  least-privilege permissions, `web/` artifact, path-filtered).
+  Human-gated remainder: enable Pages source + Vercel project (G40).
+- Q-V20-12 side-finding (inspection completed before redirect):
+  `lead-v10-20day-draft` (32 ahead) is docs-only drafts (STATUS
+  addenda, V10 plan edits, SHWTY queue draft) → archive-as-ref,
+  no cherry-pick needed. Smoke/DOM/self_audit green at this commit.
+
 ## 2026-12-25 — Q-V20-4 done: so_rsi_report registered (24 local / 21 browser tools)
 
 - `so_rsi_report` added to the single TOOL_REGISTRY + browser dispatcher:
