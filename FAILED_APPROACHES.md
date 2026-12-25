@@ -122,6 +122,25 @@ This file is for HCSMath approaches only.
 - Status: superseded by the successful direct kernel check in
   `lean/HCSMath/GoldbachExtended1500.lean`.
 
+### 2026-12-25 — Q-V17-52 approaches (a)/(b) superseded by completed labels-route proof
+
+- Target: Q-V17-52 — full Erdős–Szekeres List formalization.
+- Superseded entries: the two 2026-12-23 `blocked` entries above
+  (Theorems100-Finset derivation; first independent pigeonhole attempt).
+- Evidence: `lean/HCSMath/ErdosSzekeres.lean` (556 lines, landed via
+  PR #9 / commit `07cc846`) proves `HCSMath.erdos_szekeres_list`
+  (`[LinearOrder α]`, `l.Nodup`, `(r-1)*(s-1)+1 ≤ l.length` →
+  strictly-increasing subsequence of length `r` or strictly-decreasing
+  of length `s`, via `(inc,dec)` labels from the right + pigeonhole)
+  and the classical real corollary `erdos_szekeres_real`.
+  Both are in freeze v37 (`research/CORPUS_FREEZE_v37_2026-12-25.txt`
+  lines 265–266) and `VERIFIED_RESULTS.md` (axioms:
+  propext/Classical.choice/Quot.sound); imported by `lean/HCSMath.lean`.
+- Status: **superseded by completed proof**. Remaining Q-V17-52-adjacent
+  work is independent fidelity/axiom audit sign-off (Q-V17-53, Q-V20-11),
+  not proof construction. V20 Q-V20-2/3 closed on this evidence
+  (discovered 2026-12-25 during Q-V20-2 inspection — premise was stale).
+
 ## Template
 
 ```markdown

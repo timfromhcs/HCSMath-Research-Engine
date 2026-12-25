@@ -1,5 +1,20 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V20-2/3 closed as premised-stale: Erdős–Szekeres proof already landed (PR #9)
+
+- Inspection for the planned retry found the proof complete:
+  `erdos_szekeres_list` + `erdos_szekeres_real` in
+  `lean/HCSMath/ErdosSzekeres.lean` (PR #9, `07cc846`, independent
+  labels/pigeonhole route — not the blocked Theorems100-conversion
+  approach). Freeze v37 lines 265–266; `VERIFIED_RESULTS.md` lists both
+  with standard axioms only; imported in `lean/HCSMath.lean`.
+- `FAILED_APPROACHES.md`: supersession entry appended for the two
+  2026-12-23 blocked approaches. SHWTY checklist gap "def not theorem"
+  is thereby stale as to proof existence; the genuine remainder is
+  Q-V17-53 independent fidelity audit + PGP (Q-V20-11), unchanged.
+- No duplicate proof work started. Next autonomous slice: Q-V20-4
+  (SO-RSI tool registration evaluation) or Q-V20-12 cherry-pick inspection.
+
 ## 2026-12-25 — V20 ADOPTED after 5 research rounds; Q-V20-1 spike decision recorded
 
 - Research rounds (primary, checked today): Lean 4.37.1 stable
