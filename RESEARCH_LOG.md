@@ -1,5 +1,14 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — Q-V17-57 operating telemetry slice
+
+- Implemented `scripts/operating_telemetry.py`: append-only JSONL snapshots with
+  corpus counts, streamed attempt-outcome rates, recent CI duration/flake data,
+  dependency inventory hash and packages, and memory/power context. Energy is
+  honestly `unavailable` without a direct measurement.
+- Added 10 tests; full suite: **761 passed, 4 skipped, 207 subtests** (765
+  methods). The 30-day run and final operating report remain pending.
+
 ## 2026-12-24 — Q-V17-53 bundle disposition and regeneration
 
 - Human selected receipt-only F1 baseline note, generator + regeneration for

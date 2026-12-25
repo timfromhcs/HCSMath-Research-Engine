@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V17-57 operating telemetry slice: IN PROGRESS
+
+- Added stdlib-only `scripts/operating_telemetry.py` with JSONL snapshots for
+  corpus counts, attempt outcomes, recent CI runs, dependency inventory, and
+  memory/power context. Energy consumption is explicitly `unavailable` unless
+  directly measured; power-plan context is not energy use.
+- Added 10 regression tests in `tests/test_operating_telemetry.py`, including
+  Windows RSS and localized powercfg coverage. Full local suite:
+  **761 passed, 4 skipped, 207 subtests** (765 test methods).
+- The 30-day collection run and final `research/OPERATING_REPORT_V6.md` remain
+  pending; no operating-report completion is claimed.
+
 ## 2026-12-24 — Q-V17-53 bundle disposition and regeneration: IN PROGRESS
 
 - Human selected receipt-only F1 baseline note, generator + regeneration for

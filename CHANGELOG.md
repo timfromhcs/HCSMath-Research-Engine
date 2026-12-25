@@ -42,6 +42,10 @@ green; no release spam per commit.
 - SHWTY report `8050937979` returned PASS for v4.1.8. Its non-blocking notes
   were addressed with a hermetic explicit-canonical-`--index-path` CLI
   regression and a receipt-date correction; test count is now 755.
+- Q-V17-57: added stdlib-only operating telemetry snapshots (JSONL) for corpus,
+  attempts, CI, dependencies, and memory/power context, with 10 regression
+  tests. The 30-day collection and final operating report remain pending;
+  energy use is marked unavailable without direct measurement.
 
 ## v2.1.1 - 2026-12-24
 
