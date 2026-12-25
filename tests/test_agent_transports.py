@@ -328,6 +328,60 @@ class TestBoundedServer(unittest.TestCase):
             self.server._worker_slots.release()
 
 
+class TestGuiToken(unittest.TestCase):
+    """Q-V17-31: ephemeral GUI token fails closed on POST."""
+
+    TOKEN = "test-token-123"
+
+    def setUp(self):
+        self.db = TheoremDB()
+        self.server = make_server("127.0.0.1", 0, self.db, gui_token=self.TOKEN)
+        self.thread = threading.Thread(target=self.server.serve_forever, daemon=True)
+        self.thread.start()
+        self.port = self.server.server_address[1]
+
+    def tearDown(self):
+        self.server.shutdown()
+        self.server.server_close()
+        self.thread.join(timeout=5)
+        self.db.close()
+
+    def _post(self, headers):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            connection.request("POST", "/audit_lean",
+                               '{"source":"theorem t : True := by trivial"}',
+                               headers)
+            response = connection.getresponse()
+            return response.status, json.loads(response.read())
+        finally:
+            connection.close()
+
+    def test_post_without_token_fails_closed(self):
+        status, _ = self._post({"Content-Type": "application/json"})
+        self.assertEqual(status, 403)
+        status, _ = self._post({"Content-Type": "application/json",
+                                "X-HCSMath-Token": "wrong"})
+        self.assertEqual(status, 403)
+
+    def test_post_with_token_succeeds(self):
+        status, _ = self._post({"Content-Type": "application/json",
+                                "X-HCSMath-Token": self.TOKEN})
+        self.assertEqual(status, 200)
+
+    def test_index_page_embeds_token(self):
+        connection = http.client.HTTPConnection("127.0.0.1", self.port, timeout=5)
+        try:
+            connection.request("GET", "/")
+            response = connection.getresponse()
+            page = response.read().decode("utf-8")
+        finally:
+            connection.close()
+        self.assertEqual(response.status, 200)
+        self.assertIn(self.TOKEN, page)
+        self.assertIn("X-HCSMath-Token", page)
+
+
 class TestAgentCLI(unittest.TestCase):
     def run_agent(self, *args, data=""):
         env = dict(os.environ, PYTHONPATH=str(ROOT / "src"))

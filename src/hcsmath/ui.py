@@ -169,9 +169,12 @@ function outcomeBadge(o) {
   const m = map[o] || ["b-info", esc(o)];
   return '<span class="badge ' + m[0] + '">' + m[1] + "</span>";
 }
+const GUI_TOKEN = "__HCSMATH_GUI_TOKEN__";
 async function post(path, body) {
   try {
-    const r = await fetch(path, {method: "POST", headers: {"Content-Type": "application/json"},
+    const headers = {"Content-Type": "application/json"};
+    if (GUI_TOKEN) headers["X-HCSMath-Token"] = GUI_TOKEN;
+    const r = await fetch(path, {method: "POST", headers: headers,
       body: JSON.stringify(body)});
     return await r.json();
   } catch (e) {
@@ -347,6 +350,12 @@ loadCampaign(); loadTools(); loadEvidence();
 """
 
 
-def render_index_html() -> str:
-    """Return the complete self-contained UI page (no external assets)."""
-    return HTML
+def render_index_html(gui_token: str = "") -> str:
+    """Return the complete self-contained UI page (no external assets).
+
+    ``gui_token`` is the ephemeral per-process GUI token (Q-V17-31)
+    embedded for same-origin POSTs; empty disables the header (plain
+    ``serve`` mode, where Host/Origin checks apply as before). The
+    token alphabet is URL-safe base64, safe inside the JS string.
+    """
+    return HTML.replace("__HCSMATH_GUI_TOKEN__", gui_token)

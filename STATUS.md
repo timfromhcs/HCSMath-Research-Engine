@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-23 — V17 Q-V17-31 ephemeral GUI anti-CSRF token (local, stacked)
+
+- GUI-launched servers (`packaging/hcsmath_app.py`) now generate a
+  per-process `secrets.token_urlsafe(32)` token passed via
+  `make_server(gui_token=...)`. Every POST must carry it in
+  `X-HCSMath-Token` (constant-time compare, fail-closed 403); the
+  served cockpit page embeds the token and sends it on same-origin
+  POSTs. Plain `serve` mode keeps the previous Host/Origin-only
+  behavior (`gui_token=None`).
+- Tests (`TestGuiToken`): missing/wrong token → 403, correct token →
+  200, index page embeds the token. Counts synced to 577.
+
 ## 2026-12-23 — V17 Q-V17-30 bounded HTTP server: deadline + worker cap (local, stacked)
 
 - `api.BoundedHTTPServer` (via `make_server`): at most `max_workers`

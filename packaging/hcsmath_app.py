@@ -17,6 +17,7 @@ whole fallback range is busy it exits 2 with a duplicate-instance hint.
 from __future__ import annotations
 
 import argparse
+import secrets
 import sys
 import threading
 import urllib.request
@@ -57,7 +58,11 @@ def _start(port: int,
         if not 0 <= candidate <= 65535:
             break
         try:
-            server = make_server("127.0.0.1", candidate)
+            # Q-V17-31: ephemeral per-process GUI token; the served
+            # cockpit page embeds it for same-origin POSTs, any other
+            # local process without it is rejected fail-closed.
+            server = make_server("127.0.0.1", candidate,
+                                 gui_token=secrets.token_urlsafe(32))
         except OSError as exc:
             if not _is_addr_in_use(exc):
                 raise

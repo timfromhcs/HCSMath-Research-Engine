@@ -5,6 +5,7 @@ service: no auth, no TLS, in-memory DB by default. ``verify_statement``
 checks statement fidelity/parseability only -- it never proves anything
 and never marks a statement formally verified."""
 from __future__ import annotations
+import hmac
 import ipaddress
 import json
 import math
@@ -465,14 +466,17 @@ class BoundedHTTPServer(ThreadingHTTPServer):
 def make_server(host: str = "127.0.0.1", port: int = 8765,
                 db: TheoremDB | None = None, *,
                 max_workers: int = DEFAULT_MAX_WORKERS,
-                request_timeout_s: float = DEFAULT_REQUEST_TIMEOUT_S) -> BoundedHTTPServer:
+                request_timeout_s: float = DEFAULT_REQUEST_TIMEOUT_S,
+                gui_token: str | None = None) -> BoundedHTTPServer:
     """Bounded local HTTP server (worker cap + request deadline)."""
-    handler = make_handler(db, request_timeout_s=request_timeout_s)
+    handler = make_handler(db, request_timeout_s=request_timeout_s,
+                           gui_token=gui_token)
     return BoundedHTTPServer((host, port), handler, max_workers=max_workers)
 
 
 def make_handler(db: TheoremDB | None = None,
-                 request_timeout_s: float = DEFAULT_REQUEST_TIMEOUT_S):
+                 request_timeout_s: float = DEFAULT_REQUEST_TIMEOUT_S,
+                 gui_token: str | None = None):
     if not (request_timeout_s > 0) or not math.isfinite(request_timeout_s):
         raise ValueError("request_timeout_s must be a positive finite number")
     db = db or TheoremDB()
@@ -633,7 +637,7 @@ def make_handler(db: TheoremDB | None = None,
             parsed = urlparse(self.path)
             qs = {k: v[0] for k, v in parse_qs(parsed.query).items()}
             if parsed.path == "/":
-                self._send_html(200, render_index_html())
+                self._send_html(200, render_index_html(gui_token or ""))
             elif parsed.path == "/health":
                 self._send(200, {"status": "ok", "service": "hcsmath-api-stub"})
             elif parsed.path == "/capabilities":
@@ -664,6 +668,12 @@ def make_handler(db: TheoremDB | None = None,
             else:
                 self._send(404, {"error": "not found"})
         def do_POST(self):
+            if gui_token is not None:
+                # Q-V17-31: GUI-launched servers require the ephemeral
+                # per-process token on every POST (fail closed).
+                provided = self.headers.get("X-HCSMath-Token", "")
+                if not hmac.compare_digest(provided, gui_token):
+                    return self._send(403, {"error": "invalid or missing GUI token"})
             origins = self.headers.get_all("Origin", [])
             if origins:
                 try:
