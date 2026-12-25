@@ -36,7 +36,11 @@
 ## 2026-12-25 — Q-V17-50/Q-V17-57 interim telemetry: RUNNING
 
 - Q-V17-50 stability process is running; latest observed iteration
-  `2026-12-25T15:09:52Z` returned `exit=0`.
+  `2026-12-25T15:09:52Z` returned `exit=0`. Interim log analysis found 1150
+  `exit=` lines: 1149 zero and **one nonzero exit** at `2026-12-25T12:44:55Z`
+  (`NameError: IntLit` in SELECT). Current reproduction returns `SELECT: ok` and
+  exit 0; see `research/Q-V17-50_interim_log_analysis_2026-12-25.md`. The final
+  report must include this historical nonzero exit.
 - Q-V17-57 telemetry process is running; latest snapshot
   `2026-12-25T15:07:49Z` has `attempts.status: ok` and dependency inventory
   containing only `hcsmath 3.0.1` after the editable-metadata cleanup.

@@ -36,6 +36,9 @@ green; no release spam per commit.
   SUBMITTED**.
 - Q-V17-60: added `research/V6_0_0_READINESS_2026-12-25.md` separating verified
   local evidence from open release blockers; v6.0.0 remains not released.
+- Q-V17-50: interim log analysis recorded one historical nonzero exit
+  (`NameError: IntLit`); current loop reproduction passes. The final 14-day
+  report must include this event; no all-green claim is made.
 
 ## v3.0.1 - 2026-12-25
 
