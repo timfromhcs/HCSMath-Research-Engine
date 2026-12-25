@@ -28,7 +28,31 @@ import hashlib
 import re
 from collections import Counter, defaultdict
 
-__all__ = ["detect_anomalies", "error_signature", "summarize_records"]
+__all__ = ["detect_anomalies", "error_signature", "sanitize_records", "summarize_records"]
+
+_MAX_RECORDS = 5000
+_FIELDS = ("statement_hash", "tactic", "outcome", "detail")
+
+
+def sanitize_records(raw: object) -> list[dict]:
+    """Validate/coerce untrusted record input from any transport.
+
+    Accepts only a list of dicts (≤5000); keeps the four detector fields
+    coerced to bounded strings. Raises ValueError on shape violations —
+    callers surface it as a clean invalid-input error (never a crash).
+    """
+    if not isinstance(raw, list):
+        raise ValueError("records must be an array")
+    if len(raw) > _MAX_RECORDS:
+        raise ValueError(f"records exceeds maximum {_MAX_RECORDS}")
+    cleaned: list[dict] = []
+    for item in raw:
+        if not isinstance(item, dict):
+            raise ValueError("each record must be an object")
+        cleaned.append({
+            f: str(item.get(f, ""))[:4096] for f in _FIELDS
+        })
+    return cleaned
 
 _SUCCESS_MARKERS = ("exit_0", "verified", "success", "closed", "kernel_exit_0")
 _ERROR_MARKERS = ("error", "failed", "exception", "traceback", "sorry", "timeout", "rejected")

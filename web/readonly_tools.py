@@ -45,21 +45,35 @@ import json
 from dataclasses import asdict
 from pathlib import Path
 
-from hcsmath.translator import (expression_to_string, parse_expression,
-                                parse_natural_language, parse_lean, to_lean)
-from hcsmath.fidelity import check_fidelity
-from hcsmath.counterexample import search_counterexample
-from hcsmath.audit import audit_lean_source, trust_boundary_report
 from hcsmath.ast_nodes import canonical_string, proposition_hash, to_dict
-from hcsmath.cas import (check_expression_equivalence, differentiate,
-                         evaluate_numeric, integrate_polynomial,
-                         parse_assignments, polynomial_info, sample_function,
-                         simplify_canonical, solve_root_numeric, taylor_series)
-from hcsmath.linalg import (SUPPORTED_OPERATIONS as _LINALG_OPS,
-                            run_matrix_operation)
-from hcsmath.numtheory import (SUPPORTED_OPERATIONS as _NUMTHEORY_OPS,
-                               run_number_theory)
+from hcsmath.audit import audit_lean_source, trust_boundary_report
+from hcsmath.cas import (
+    check_expression_equivalence,
+    differentiate,
+    evaluate_numeric,
+    integrate_polynomial,
+    parse_assignments,
+    polynomial_info,
+    sample_function,
+    simplify_canonical,
+    solve_root_numeric,
+    taylor_series,
+)
+from hcsmath.counterexample import search_counterexample
+from hcsmath.fidelity import check_fidelity
+from hcsmath.linalg import SUPPORTED_OPERATIONS as _LINALG_OPS
+from hcsmath.linalg import run_matrix_operation
+from hcsmath.numtheory import SUPPORTED_OPERATIONS as _NUMTHEORY_OPS
+from hcsmath.numtheory import run_number_theory
+from hcsmath.so_rsi import detect_anomalies, sanitize_records, summarize_records
 from hcsmath.tool_schema import validate_arguments
+from hcsmath.translator import (
+    expression_to_string,
+    parse_expression,
+    parse_lean,
+    parse_natural_language,
+    to_lean,
+)
 
 _MAX_BOUND = 200
 
@@ -165,6 +179,11 @@ _SCHEMA_NUMBER_THEORY = _schema(
      "mod": {"type": "integer"},
      "max_steps": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 500}},
     ("operation",))
+_SCHEMA_SO_RSI = _schema(
+    {"records": {"type": "array", "maxItems": 5000},
+     "min_repeat": {"type": "integer", "minimum": 2, "maximum": 50, "default": 3},
+     "min_reversals": {"type": "integer", "minimum": 1, "maximum": 20, "default": 2}},
+    ("records",))
 
 
 # ---------------------------------------------------------------------------
@@ -581,6 +600,22 @@ def _tool_number_theory(name: str, args: dict) -> dict:
     }
 
 
+def _tool_so_rsi_report(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_SO_RSI)
+    records = sanitize_records(args.get("records", []))
+    report = detect_anomalies(
+        records,
+        min_repeat=args.get("min_repeat", 3),
+        min_reversals=args.get("min_reversals", 2),
+    )
+    return {
+        "tool": name,
+        **report,
+        "summary": summarize_records(records),
+        "note": "SO-RSI diagnostics over caller-supplied records; evidence only (G16), NOT a proof, not kernel-checked.",
+    }
+
+
 # --- Dispatcher -------------------------------------------------------------
 
 _HANDLERS = {
@@ -609,6 +644,7 @@ _HANDLERS = {
     "expression_equiv": _tool_expression_equiv,
     "matrix_ops": _tool_matrix_ops,
     "number_theory": _tool_number_theory,
+    "so_rsi_report": _tool_so_rsi_report,
 }
 
 

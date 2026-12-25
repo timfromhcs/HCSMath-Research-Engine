@@ -10,7 +10,13 @@ green; no release spam per commit.
 
 ## Unreleased
 
-- _None yet._
+- Q-V20-4: `so_rsi_report` registered as the 24th local tool (21st
+  browser-safe read-only tool): SO-RSI anomaly diagnostics over
+  caller-supplied attempt records with strict sanitize/bounds validation;
+  tool-definition hash re-pinned, transport parity (CLI/HTTP/MCP/web)
+  verified. Diagnostics only (`formally_verified: False`).
+- Q-V20-1 (decision only): Lean 4.37.1 CI-spike plan recorded in
+  `research/LEAN_4371_SPIKE_DECISION_2026-12-25.md`; no toolchain adoption yet.
 
 ## v3.1.0 - 2026-12-25
 

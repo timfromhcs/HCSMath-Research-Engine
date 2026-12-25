@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-839%20collected-success" alt="839 test methods">
+  <img src="https://img.shields.io/badge/Tests-842%20collected-success" alt="842 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-535-blueviolet" alt="535 Lean declarations">
 </div>
 
@@ -43,11 +43,11 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **Lean Kernel Verification** | Kernel-checked proofs, axiom audit |
 | **Proof Paper Generator** | Generate AMS LaTeX papers from Lean theorems |
 | **CAS, Linear Algebra & Number Theory** | Exact `Q` polynomials, integration, Taylor series, root solving, equivalence check, `matrix_ops`, `number_theory` (Goldbach, Powerful, Collatz, prime/factor/totient) — computational only, not proofs |
-| **MCP Server** | Machine-readable JSON tool registry (23 local tools, 20 browser-safe read-only tools) |
+| **MCP Server** | Machine-readable JSON tool registry (24 local tools, 21 browser-safe read-only tools) |
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 535 Lean declarations (freeze v37), 839 Python test methods.
+**Corpus:** 535 Lean declarations (freeze v37), 842 Python test methods.
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
 Cauchy-Schwarz + Sum of Squares).
@@ -68,10 +68,10 @@ rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md)
 
 | Platform / Channel | Status | Notes |
 |---|---|---|
-| **CLI / Python API / MCP** | Released (`v3.0.1`) | Stdlib-only base; 23 local tools on working tree |
+| **CLI / Python API / MCP** | Released (`v3.0.1`) | Stdlib-only base; 24 local tools on working tree |
 | **Local Web Cockpit (GUI)** | Working | Offline HTML5/CSS/JS/SVG CAS workbench + presets |
 | **Windows EXE & Installer** | Released (`v3.0.1`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
-| **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 20 browser-safe read-only tools; Vercel deploy human-gated |
+| **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 21 browser-safe read-only tools; Vercel deploy human-gated |
 | **WebGPU Acceleration** | Planned (V18 Wave 2) | Feature-detected `navigator.gpu` + CPU fallback |
 | **Android PWA / APK** | Planned (V18 Wave 2–3) | PWA first, then Capacitor/Flet APK (`gradle` needed) |
 | **PyPI (`hcsmath`)** | Not published (human-gated) | OIDC Trusted Publishing workflow ready (`pypi-release.yml`) |

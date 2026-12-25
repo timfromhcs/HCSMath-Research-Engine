@@ -33,6 +33,7 @@ from .linalg import SUPPORTED_OPERATIONS as _LINALG_OPS
 from .linalg import run_matrix_operation
 from .numtheory import SUPPORTED_OPERATIONS as _NUMTHEORY_OPS
 from .numtheory import run_number_theory
+from .so_rsi import detect_anomalies, sanitize_records, summarize_records
 from .tool_schema import validate_arguments
 from .translator import (
     expression_to_string,
@@ -415,6 +416,20 @@ def _number_theory_tool(params: dict, db: TheoremDB) -> dict:
     }
 
 
+def _so_rsi_tool(params: dict, db: TheoremDB) -> dict:
+    records = sanitize_records(params.get("records", []))
+    report = detect_anomalies(
+        records,
+        min_repeat=params.get("min_repeat", 3),
+        min_reversals=params.get("min_reversals", 2),
+    )
+    return {
+        **report,
+        "summary": summarize_records(records),
+        "note": "SO-RSI diagnostics over caller-supplied records; evidence only (G16), NOT a proof, not kernel-checked.",
+    }
+
+
 def _schema(properties: dict, required: tuple = ()) -> dict:
     return {"type": "object", "properties": properties,
             "required": list(required), "additionalProperties": False}
@@ -623,6 +638,14 @@ TOOL_REGISTRY = {
             "mod": {"type": "integer"},
             "max_steps": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 500},
         }, ("operation",))},
+    "so_rsi_report": {
+        "handler": _so_rsi_tool, "read_only": True,
+        "description": "Second-order RSI diagnostics over attempt records (recurrence, tactic reversal, expectation mismatch); evidence only, never a proof.",
+        "inputSchema": _schema({
+            "records": {"type": "array", "maxItems": 5000},
+            "min_repeat": {"type": "integer", "minimum": 2, "maximum": 50, "default": 3},
+            "min_reversals": {"type": "integer", "minimum": 1, "maximum": 20, "default": 2},
+        }, ("records",))},
 }
 
 

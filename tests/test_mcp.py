@@ -76,7 +76,7 @@ class TestMCPInProcess(unittest.TestCase):
                                  "symbolic_simplify", "symbolic_integrate",
                                  "taylor_series", "polynomial_info",
                                  "numeric_solve", "expression_equiv",
-                                 "matrix_ops", "number_theory"})
+                                 "matrix_ops", "number_theory", "so_rsi_report"})
         for t in r["result"]["tools"]:
             self.assertEqual(t["inputSchema"]["type"], "object")
 

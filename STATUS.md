@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V20-4 done: so_rsi_report registered (24 local / 21 browser tools)
+
+- `so_rsi_report` added to the single TOOL_REGISTRY + browser dispatcher:
+  caller-supplied records only (no path access through transports),
+  `sanitize_records` bounds (≤5000 records, 4 fields, ≤4096 chars),
+  schema `additionalProperties: false`. Tool-definition hash re-pinned
+  (`a3c2892c…`), pinned tool sets in tests updated intentionally.
+- Parity evidence: targeted suites green (so_rsi/tool_schema/api/mcp/
+  cas_tools/observatory/readme_freshness), `node web/smoke.mjs` OK,
+  `check_dom.mjs` OK, ruff clean (one I001 import-order fix applied),
+  self_audit 0/0 at 842 test methods (G42 sync).
+- Q-V20-2/3 close-out note: see entry below (proof pre-existed via PR #9).
+
 ## 2026-12-25 — Q-V20-2/3 closed as premised-stale: Erdős–Szekeres proof already landed (PR #9)
 
 - Inspection for the planned retry found the proof complete:

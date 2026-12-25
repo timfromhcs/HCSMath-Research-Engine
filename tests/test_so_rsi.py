@@ -76,5 +76,30 @@ class TestSoRsiDetectors(unittest.TestCase):
         self.assertEqual(a, b)
 
 
+class TestSoRsiToolRegistration(unittest.TestCase):
+    """Q-V20-4: so_rsi_report registered in the single TOOL_REGISTRY."""
+
+    def test_tool_call_detects_recurrence(self) -> None:
+        from hcsmath.api import call_tool
+
+        records = [rec("s1", "simp", "error", "boom 42")] * 3
+        out = call_tool("so_rsi_report", {"records": records}, None)
+        self.assertEqual(out["totals"]["recurrence"], 1)
+        self.assertFalse(out["formally_verified"])
+        self.assertEqual(out["summary"]["records"], 3)
+
+    def test_tool_rejects_non_dict_record(self) -> None:
+        from hcsmath.api import call_tool
+
+        with self.assertRaises((ValueError, TypeError)):
+            call_tool("so_rsi_report", {"records": [1, 2, 3]}, None)
+
+    def test_tool_rejects_unknown_argument(self) -> None:
+        from hcsmath.api import call_tool
+
+        with self.assertRaises((ValueError, TypeError)):
+            call_tool("so_rsi_report", {"records": [], "path": "/etc/passwd"}, None)
+
+
 if __name__ == "__main__":
     unittest.main()
