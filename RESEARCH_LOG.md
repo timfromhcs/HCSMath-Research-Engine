@@ -1,5 +1,12 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — Q-V17-60 v6.0.0 contract draft
+
+- Created `research/contracts/v6.0.0.md` as **DRAFT / NOT RELEASED**;
+  `scripts/slice_gate.py` exits 0. The contract records the required timed,
+  signature, human-review, exact-SHA CI, release-gate, and asset-verification
+  gates. No tag, release, or external publication was performed.
+
 ## 2026-12-25 — Q-V17-50/Q-V17-57 interim telemetry
 
 - Q-V17-50 latest observed iteration `2026-12-25T15:09:52Z` returned `exit=0`;

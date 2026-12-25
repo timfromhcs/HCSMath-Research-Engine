@@ -29,6 +29,8 @@ green; no release spam per commit.
   code with a version-aware JSON record for per-minor tracking. Four targeted
   mutants were caught (0/4 survival in this probe); no mutation-score gate was
   introduced.
+- Q-V17-60: drafted `research/contracts/v6.0.0.md` as **DRAFT / NOT RELEASED**;
+  no tag, release, or external publication was performed.
 
 ## v3.0.1 - 2026-12-25
 

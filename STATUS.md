@@ -1,5 +1,15 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V17-60 v6.0.0 contract draft: DRAFT / NOT RELEASED
+
+- Created `research/contracts/v6.0.0.md` as a draft release-readiness contract;
+  `scripts/slice_gate.py` exits 0.
+- The contract explicitly forbids tagging, GitHub release, PyPI/Vercel upload,
+  prize submission, or any other external publication in this slice.
+- Release remains blocked by Q-V17-50/53/55/57/8/9 and the exact-SHA CI,
+  Packaging, Auto Release, release-gate, and asset-verification requirements.
+  No tag, release, or external publication was performed.
+
 ## 2026-12-25 — Q-V17-50/Q-V17-57 interim telemetry: RUNNING
 
 - Q-V17-50 stability process is running; latest observed iteration
