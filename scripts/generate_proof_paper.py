@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATOR_VERSION = "4.1.6"
+GENERATOR_VERSION = "4.1.7"
 
 # The known-dirty WSL checkout path is FORBIDDEN as a default.
 FORBIDDEN_WSL_PATHS = {
@@ -1087,6 +1087,12 @@ def main() -> int:
         )
         return 2
     index_display = str(args.index_path) if args.index_path else "PUBLICATION_INDEX.md"
+    if args.index_path is not None and args.stable_id_status == "assigned":
+        print(
+            "WARNING: --index-path is non-canonical; 'assigned' is only valid "
+            "for test/custom index use",
+            file=sys.stderr,
+        )
     if args.stable_id and args.stable_id_status == "assigned":
         row_count = stable_id_index_row_count(args.stable_id, args.index_path)
         if row_count != 1:
@@ -1219,6 +1225,7 @@ def main() -> int:
         "publication_index": (
             str(args.index_path) if args.index_path else "PUBLICATION_INDEX.md"
         ),
+        "index_is_canonical": args.index_path is None,
         "publication_status": "DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED",
         "verification_status": verification_status,
         "mathlib_checkout": mathlib_checkout,

@@ -588,10 +588,13 @@ class TestBundleMetadataV41(unittest.TestCase):
                 cmd, capture_output=True, text=True, timeout=30,
             )
             self.assertEqual(proc.returncode, 0, proc.stderr)
+            self.assertIn("WARNING", proc.stderr)
+            self.assertIn("non-canonical", proc.stderr)
             metadata = json.loads((root / "Test.json").read_text(encoding="utf-8"))
             self.assertEqual(metadata["stable_id"], "HCSMATH-2026-9999")
             self.assertEqual(metadata["stable_id_status"], "assigned")
             self.assertEqual(metadata["publication_index"], str(index))
+            self.assertFalse(metadata["index_is_canonical"])
             index.write_text(
                 "| HCSMATH-2026-9999 | 2026-12-24 | Test | assigned |\n"
                 "| HCSMATH-2026-9999 | 2026-12-24 | Duplicate | assigned |\n",
@@ -670,7 +673,7 @@ class TestBundleMetadataV41(unittest.TestCase):
         for key in (
             "stable_id", "stable_id_status", "verification_status",
             "mathlib_checkout", "open_conjectures", "novelty_claim",
-            "publication_status", "license", "copyright",
+            "publication_status", "license", "copyright", "index_is_canonical",
         ):
             self.assertIn(key, src)
         self.assertIn("PUBLICATION_INDEX.md", src)

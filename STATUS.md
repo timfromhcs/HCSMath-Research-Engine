@@ -29,6 +29,9 @@
 - Generator v4.1.6 rejects duplicate stable-ID index rows and streams LF
   normalization in chunks. The general manifest now covers 35 LF-normalized
   entries including proof-paper tooling and regression tests.
+- Generator v4.1.7 warns on non-canonical `--index-path` use with `assigned`
+  and records `index_is_canonical` in metadata; current proposed drafts are
+  unaffected.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication.

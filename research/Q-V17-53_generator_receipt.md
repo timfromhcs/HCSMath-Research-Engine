@@ -253,3 +253,11 @@ Addressed the remaining SHWTY note about self-asserted stable-ID status:
 - The general publication manifest was regenerated with 35 LF-normalized
   entries, adding the proof-paper generator, manifest tooling, and their
   regression tests to the dependency set.
+
+## v4.1.7 non-canonical index warning (2026-12-24)
+
+Addressed the remaining SHWTY note about operator-supplied `--index-path`:
+`assigned` with a custom index now emits a non-canonical warning on stderr,
+and metadata includes `index_is_canonical: false`. The positive CLI regression
+asserts both the warning and the flag. Default `PUBLICATION_INDEX.md` use
+remains canonical; current proposed drafts are unaffected.

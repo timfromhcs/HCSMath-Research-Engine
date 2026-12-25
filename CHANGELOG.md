@@ -33,6 +33,9 @@ green; no release spam per commit.
 - Generator v4.1.6 rejects duplicate stable-ID index rows and streams LF
   normalization in chunks with boundary coverage. The general manifest now
   has 35 LF-normalized entries including proof-paper tooling and tests.
+- Generator v4.1.7 warns on non-canonical `--index-path` use with `assigned`
+  and records `index_is_canonical` in metadata; current proposed drafts are
+  unaffected.
 
 ## v2.1.1 - 2026-12-24
 
