@@ -25,6 +25,9 @@ green; no release spam per commit.
   faster under contention, but rollback remains the default because TheoremDB
   uses `:memory:` with `RLock` and no production multi-writer requirement is
   established. No runtime DB behavior changed.
+- OQ-11: added a bounded manual mutation probe for translator/counterexample
+  code. Four targeted mutants were caught (0/4 survival in this probe); no
+  mutation-score gate was introduced.
 
 ## v3.0.1 - 2026-12-25
 

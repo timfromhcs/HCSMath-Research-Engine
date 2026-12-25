@@ -1,5 +1,14 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — OQ-11 manual mutation probe
+
+- Added `scripts/mutation_probe.py` and executed four targeted source mutations
+  in a temporary `git archive` export. The existing translator/counterexample
+  tests caught all four; probe survival rate **0/4 = 0.0%**. Report:
+  `research/MUTATION_PROBE_2026-12-25.md`.
+- Recorded as partial OQ-11 progress only. Full per-minor mutation-survival
+  tracking remains deferred; no mutation-score gate was added.
+
 ## 2026-12-25 — OQ-16 branch disposition documentation
 
 - Recorded a read-only re-inventory in `research/BRANCH_DISPOSITION_V17.md`:
