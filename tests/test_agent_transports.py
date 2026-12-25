@@ -15,8 +15,8 @@ from unittest.mock import patch
 from hcsmath.api import MAX_CONCURRENT_REQUESTS, make_handler
 from hcsmath.db import TheoremDB
 from hcsmath.mcp_server import handle_message, serve_stdio
-from hcsmath.transport import MAX_REQUEST_BYTES
 from hcsmath.translator import parse_natural_language
+from hcsmath.transport import MAX_REQUEST_BYTES
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -558,6 +558,7 @@ class TestAgentCLI(unittest.TestCase):
 
     def test_closed_db_error_is_masked_exit3(self):
         import contextlib
+
         from hcsmath.agent_cli import main as agent_main
         from hcsmath.db import DatabaseClosedError
 

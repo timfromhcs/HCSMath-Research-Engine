@@ -6,8 +6,13 @@ from pathlib import Path
 
 from hcsmath.api import handle_request
 from hcsmath.db import TheoremDB
-from hcsmath.repl_adapter import (LeanReplSession, encode_command,
-                                  parse_responses, repl_probe, repl_probe_file)
+from hcsmath.repl_adapter import (
+    LeanReplSession,
+    encode_command,
+    parse_responses,
+    repl_probe,
+    repl_probe_file,
+)
 
 # Fake REPL: blank-line separated JSON in, one JSON line per command out.
 FAKE_REPL = textwrap.dedent("""

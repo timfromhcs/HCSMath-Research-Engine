@@ -1,6 +1,8 @@
 import unittest
+
 from hcsmath.fidelity import check_fidelity
 from hcsmath.translator import parse_natural_language, to_lean
+
 
 class TestFidelity(unittest.TestCase):
     def setUp(self):

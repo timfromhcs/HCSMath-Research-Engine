@@ -16,10 +16,10 @@ import json
 import math
 import sys
 
+from . import __version__
 from .api import call_tool, tool_definitions
 from .db import TheoremDB
 from .transport import MAX_REQUEST_BYTES, rpc_error
-from . import __version__
 
 SERVER_INFO = {"name": "hcsmath", "version": __version__}
 DEFAULT_PROTOCOL = "2025-11-25"

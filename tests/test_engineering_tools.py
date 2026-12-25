@@ -7,8 +7,8 @@ from unittest.mock import patch
 
 ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT / "scripts"))
-from benchmark_engine import measure  # noqa: E402
 import release_preflight  # noqa: E402
+from benchmark_engine import measure  # noqa: E402
 
 
 class TestEngineeringTools(unittest.TestCase):

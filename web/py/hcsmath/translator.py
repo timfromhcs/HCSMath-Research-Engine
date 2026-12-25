@@ -31,10 +31,31 @@ Supported (anything else raises ``ValueError`` -- never guessed):
   string only, not a checked proof.
 """
 from __future__ import annotations
+
 import re
-from .ast_nodes import (And, BinOp, Divides, Eq, Exists, Expr, ForAll, Implies,
-                        IntLit, Le, Lt, NatLit, Not, Or, Powerful, Prime, Stmt,
-                        Sum, Var, check_ast_limits)
+
+from .ast_nodes import (
+    And,
+    BinOp,
+    Divides,
+    Eq,
+    Exists,
+    Expr,
+    ForAll,
+    Implies,
+    IntLit,
+    Le,
+    Lt,
+    NatLit,
+    Not,
+    Or,
+    Powerful,
+    Prime,
+    Stmt,
+    Sum,
+    Var,
+    check_ast_limits,
+)
 
 _TOKEN_RE = re.compile(r"""
     \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|

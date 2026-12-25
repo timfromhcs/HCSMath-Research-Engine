@@ -15,6 +15,7 @@ publication/wave5-experiment-manifest.json with SHA-256 of this script,
 the Wave 5 literature file, and the canonical result JSON.
 """
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json

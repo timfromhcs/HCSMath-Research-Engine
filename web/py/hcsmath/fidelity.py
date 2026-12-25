@@ -4,9 +4,12 @@ canonical hashes; any alteration (operator, quantifier, bound, literal...)
 is reported. A passing check means syntactic fidelity only -- it does not
 mean the statement is true or proved."""
 from __future__ import annotations
+
 from dataclasses import dataclass, field
+
 from .ast_nodes import Node, canonical_string, proposition_hash, to_dict
 from .translator import parse_lean
+
 
 @dataclass
 class FidelityReport:

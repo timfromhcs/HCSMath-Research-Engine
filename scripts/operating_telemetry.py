@@ -20,7 +20,7 @@ import json
 import os
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 import ci_ledger
@@ -316,7 +316,7 @@ def build_snapshot(
     """Build one honest telemetry snapshot."""
     return {
         "schema": SCHEMA,
-        "timestamp_utc": now or datetime.now(timezone.utc).isoformat().replace("+00:00", "Z"),
+        "timestamp_utc": now or datetime.now(UTC).isoformat().replace("+00:00", "Z"),
         "corpus": corpus_snapshot(root),
         "attempts": attempt_summary(root, exclude_path=exclude_path),
         "ci": ci_snapshot(repo, ci_limit) if include_ci else {"status": "skipped"},

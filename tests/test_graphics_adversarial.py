@@ -6,8 +6,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
 import make_graphics as g
-from hcsmath.adversarial import (bounded_counterexample_search,
-                                  neutral_profile)
+
+from hcsmath.adversarial import bounded_counterexample_search, neutral_profile
 
 
 class GraphicsTests(unittest.TestCase):

@@ -4,13 +4,16 @@ seed, so identical setups share an ID), SHA-256 manifest of inputs/outputs,
 JSON artifact written to disk. Results record what was computed; they are
 not proofs."""
 from __future__ import annotations
+
 import hashlib
 import json
 import random
+from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
-from typing import Any, Callable
+from typing import Any
+
 
 def _canonical(obj: Any) -> str:
     return json.dumps(obj, sort_keys=True, separators=(",", ":"), default=str)
@@ -42,7 +45,7 @@ class ExperimentResult:
 def run_experiment(name: str, inputs: dict, compute: Callable[[random.Random], dict],
                    seed: int = 0, artifact_dir: str | Path | None = None,
                    now: datetime | None = None) -> ExperimentResult:
-    ts = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
+    ts = (now or datetime.now(UTC)).astimezone(UTC)
     hash8 = sha256_of({"name": name, "inputs": inputs, "seed": seed})[:8]
     result_id = f"HCSMATH-EXP-{ts:%Y%m%d}-{hash8}"
     outputs = compute(random.Random(seed))

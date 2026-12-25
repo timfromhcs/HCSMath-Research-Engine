@@ -2,8 +2,13 @@ import unittest
 from decimal import Decimal
 
 from hcsmath.ast_nodes import BinOp, IntLit, NatLit, Var
-from hcsmath.cas import (differentiate, evaluate_numeric, parse_assignments,
-                         sample_function, simplify)
+from hcsmath.cas import (
+    differentiate,
+    evaluate_numeric,
+    parse_assignments,
+    sample_function,
+    simplify,
+)
 from hcsmath.translator import expression_to_string, parse_expression
 
 

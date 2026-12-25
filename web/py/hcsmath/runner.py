@@ -17,9 +17,9 @@ loop never writes into ``lean/``.
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Iterable, Sequence
 
 from .attempts import AttemptRecord, append_attempts, statement_hash
 

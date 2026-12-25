@@ -18,7 +18,6 @@ import os
 import sys
 from pathlib import Path
 
-
 DEFAULT_INPUTS = (
     Path("dist-exe") / "HCSMath.exe",
     Path("LICENSE"),

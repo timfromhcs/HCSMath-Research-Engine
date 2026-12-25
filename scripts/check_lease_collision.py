@@ -14,7 +14,7 @@ from __future__ import annotations
 
 import re
 import sys
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -31,7 +31,7 @@ def _parse_ts(value: str):
     try:
         dt = datetime.fromisoformat(value)
         if dt.tzinfo is None:
-            dt = dt.replace(tzinfo=timezone.utc)
+            dt = dt.replace(tzinfo=UTC)
         return dt
     except ValueError:
         return None
@@ -80,9 +80,9 @@ def _leases_overlap(a: dict, b: dict) -> bool:
         return False
     # If either lease has no end time, treat as open-ended
     if a_end is None:
-        a_end = datetime.max.replace(tzinfo=timezone.utc)
+        a_end = datetime.max.replace(tzinfo=UTC)
     if b_end is None:
-        b_end = datetime.max.replace(tzinfo=timezone.utc)
+        b_end = datetime.max.replace(tzinfo=UTC)
     # Overlap: a_start <= b_end AND b_start <= a_end
     return a_start <= b_end and b_start <= a_end
 

@@ -15,7 +15,9 @@ import unittest
 
 from hcsmath.ast_nodes import Eq, Exists, ForAll, NatLit, Powerful, Sum, Var
 from hcsmath.translator import (
-    to_latex, to_lean, to_natural_language,
+    to_latex,
+    to_lean,
+    to_natural_language,
 )
 
 GENERATORS = (to_lean, to_latex, to_natural_language)

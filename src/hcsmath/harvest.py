@@ -16,11 +16,11 @@ from __future__ import annotations
 
 import hashlib
 import json
+from collections.abc import Iterable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Iterable
 
-from .ast_nodes import ForAll, Exists, Implies, Le, Lt, NatLit, Var, free_variables
+from .ast_nodes import Exists, ForAll, Implies, Le, Lt, NatLit, Var, free_variables
 from .translator import parse_lean
 
 TRIAGE_BUCKETS = (

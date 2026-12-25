@@ -6,18 +6,22 @@ statement. Anything else raises ``ValueError``. No other status claims
 verification; bounded numerics or a clean textual audit never suffice.
 """
 from __future__ import annotations
+
 import json
 import sqlite3
 import uuid
-from functools import wraps
-from threading import RLock
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
+from functools import wraps
 from pathlib import Path
+from threading import RLock
+
 from .ast_nodes import Node, from_dict, proposition_hash, to_dict
 
-class Status(str, Enum):
+
+# UP042: keep the str, Enum mixin for stable str()/serialization behavior.
+class Status(str, Enum):  # noqa: UP042
     CONJECTURE = "conjecture"
     PENDING_VERIFICATION = "pending_verification"
     FORMALLY_VERIFIED = "formally_verified"
@@ -25,7 +29,7 @@ class Status(str, Enum):
     FAILED = "failed"
 
 def _now() -> str:
-    return datetime.now(timezone.utc).isoformat().replace("+00:00", "Z")
+    return datetime.now(UTC).isoformat().replace("+00:00", "Z")
 
 @dataclass
 class TheoremRecord:

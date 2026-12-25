@@ -44,7 +44,7 @@ import re
 import subprocess
 import sys
 import uuid
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -266,7 +266,7 @@ def get_git_date() -> str:
         )
         if result.returncode == 0 and result.stdout.strip():
             dt = datetime.fromisoformat(result.stdout.strip())
-            return dt.astimezone(timezone.utc).strftime("%Y-%m-%d")
+            return dt.astimezone(UTC).strftime("%Y-%m-%d")
     except (subprocess.TimeoutExpired, FileNotFoundError, ValueError):
         pass
     return "unknown"

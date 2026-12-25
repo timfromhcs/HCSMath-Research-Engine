@@ -11,8 +11,24 @@ from __future__ import annotations
 
 from dataclasses import fields, replace
 
-from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
-                        Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Var)
+from .ast_nodes import (
+    And,
+    BinOp,
+    Divides,
+    Eq,
+    Exists,
+    ForAll,
+    Implies,
+    Le,
+    Lt,
+    NatLit,
+    Node,
+    Not,
+    Or,
+    Powerful,
+    Prime,
+    Var,
+)
 
 _SWAPS = [
     (Lt, lambda n: Le(n.left, n.right), "Lt->Le"),

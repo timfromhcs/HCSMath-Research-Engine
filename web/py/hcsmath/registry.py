@@ -5,21 +5,27 @@ handlers, the single ``TOOL_REGISTRY``, ``tool_definitions()``, ``call_tool()``
 and the pure ``handle_request()`` JSON-RPC dispatcher. No HTTP concerns here.
 """
 from __future__ import annotations
+
 import json
 import math
 import os
 from dataclasses import asdict
-from .audit import audit_lean_source, trust_boundary_report
+
 from .ast_nodes import proposition_hash, to_dict
-from .cas import (differentiate, evaluate_numeric, parse_assignments,
-                  sample_function)
+from .audit import audit_lean_source, trust_boundary_report
+from .cas import differentiate, evaluate_numeric, parse_assignments, sample_function
 from .counterexample import search_counterexample
 from .db import TheoremDB
 from .fidelity import check_fidelity
 from .kernel import axiom_audit, kernel_check
 from .tool_schema import validate_arguments
-from .translator import (expression_to_string, parse_expression, parse_lean,
-                         parse_natural_language, to_lean)
+from .translator import (
+    expression_to_string,
+    parse_expression,
+    parse_lean,
+    parse_natural_language,
+    to_lean,
+)
 
 TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
          "counterexample_search", "counterexample_search_z3",

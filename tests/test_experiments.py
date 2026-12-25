@@ -2,13 +2,15 @@ import json
 import re
 import tempfile
 import unittest
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
+
 from hcsmath.experiments import manifest, run_experiment
+
 
 class TestExperiments(unittest.TestCase):
     def test_reproducible_id_and_artifact(self):
-        now = datetime(2026, 12, 15, 12, 0, tzinfo=timezone.utc)
+        now = datetime(2026, 12, 15, 12, 0, tzinfo=UTC)
         with tempfile.TemporaryDirectory() as d:
             r = run_experiment("prime-count", {"bound": 10},
                                lambda rng: {"sample": rng.randint(0, 10**6)},

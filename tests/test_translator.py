@@ -1,8 +1,26 @@
 import unittest
-from hcsmath.ast_nodes import (BinOp, Eq, ForAll, NatLit, Prime, Var,
-                               canonical_string, from_json, proposition_hash, to_json)
-from hcsmath.translator import (parse_latex, parse_lean, parse_natural_language,
-                                to_latex, to_lean, to_natural_language)
+
+from hcsmath.ast_nodes import (
+    BinOp,
+    Eq,
+    ForAll,
+    NatLit,
+    Prime,
+    Var,
+    canonical_string,
+    from_json,
+    proposition_hash,
+    to_json,
+)
+from hcsmath.translator import (
+    parse_latex,
+    parse_lean,
+    parse_natural_language,
+    to_latex,
+    to_lean,
+    to_natural_language,
+)
+
 
 class TestTranslator(unittest.TestCase):
     def test_nl_forall(self):
@@ -49,8 +67,8 @@ class TestTranslator(unittest.TestCase):
 
     def test_powerful_predicate_registry(self):
         # F-H3 registry entry: Powerful n parses, round-trips, evaluates.
+        from hcsmath.ast_nodes import NatLit, Powerful
         from hcsmath.counterexample import evaluate, search_counterexample
-        from hcsmath.ast_nodes import Powerful, NatLit
         ast = parse_lean("∀ n : Nat, Powerful n")
         self.assertEqual(parse_lean(to_lean(ast)), ast)
         ast2 = parse_lean("¬ ∃ n : Nat, Powerful n ∧ Powerful (n + 1) ∧ Powerful (n + 2)")

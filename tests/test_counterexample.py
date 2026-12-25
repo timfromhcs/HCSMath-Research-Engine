@@ -1,6 +1,8 @@
 import unittest
+
 from hcsmath.counterexample import EvaluationLimitError, evaluate, search_counterexample
 from hcsmath.translator import parse_natural_language
+
 
 class TestCounterexample(unittest.TestCase):
     def test_nested_quantifier_bound_coupling_warning(self):
@@ -155,7 +157,9 @@ class TestCounterexample(unittest.TestCase):
         # Auditor F-H22/F-H23/F-H24 (hunt23): env-copy charged in Sum
         # loops; deep left-chains rejected at parse; negative Sum
         # bounds (API-level ASTs) are evaluation limits.
-        from hcsmath.ast_nodes import Sum as _Sum, IntLit as _IL, Var as _V
+        from hcsmath.ast_nodes import IntLit as _IL
+        from hcsmath.ast_nodes import Sum as _Sum
+        from hcsmath.ast_nodes import Var as _V
         from hcsmath.translator import parse_lean as _pl
         with self.assertRaises(ValueError):
             _pl(" + ".join(f"x{i}" for i in range(1000)) + " = 0")
@@ -184,8 +188,12 @@ class TestCounterexample(unittest.TestCase):
     def test_fh18_count_helpers_match_originals(self):
         # Auditor F-H18 (hunt22): the counting variants used for the
         # Prime/Powerful sub-budget must return identical results.
-        from hcsmath.counterexample import (_is_prime, _is_powerful,
-                                            _is_prime_count, _is_powerful_count)
+        from hcsmath.counterexample import (
+            _is_powerful,
+            _is_powerful_count,
+            _is_prime,
+            _is_prime_count,
+        )
         for n in list(range(0, 500)) + [1099511627689, 618475290624,
                                         2147483647, 549755813881]:
             self.assertEqual(_is_prime_count(n)[0], _is_prime(n), n)

@@ -1,8 +1,10 @@
 import json
 import unittest
+
 from hcsmath.api import handle_request
 from hcsmath.db import TheoremDB
 from hcsmath.translator import parse_natural_language
+
 
 class TestAPI(unittest.TestCase):
     def setUp(self):

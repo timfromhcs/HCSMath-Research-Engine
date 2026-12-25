@@ -4,9 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
+
 from hcsmath.ast_nodes import proposition_hash, to_dict
 from hcsmath.db import (
-    DatabaseClosedError, Status, TheoremDB, TransactionRecoveryError,
+    DatabaseClosedError,
+    Status,
+    TheoremDB,
+    TransactionRecoveryError,
 )
 from hcsmath.translator import parse_natural_language
 

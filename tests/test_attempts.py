@@ -6,10 +6,18 @@ from unittest import mock
 
 VALID_DIGEST = "a" * 64
 
-from hcsmath.attempts import (AttemptRecord, append_attempts, read_attempts,
-                              read_attempts_tolerant, records_for,
-                              statement_hash, statement_rows, summarize,
-                              summarize_campaign, summarize_tracker)
+from hcsmath.attempts import (
+    AttemptRecord,
+    append_attempts,
+    read_attempts,
+    read_attempts_tolerant,
+    records_for,
+    statement_hash,
+    statement_rows,
+    summarize,
+    summarize_campaign,
+    summarize_tracker,
+)
 from hcsmath.search import tactic_search
 
 try:

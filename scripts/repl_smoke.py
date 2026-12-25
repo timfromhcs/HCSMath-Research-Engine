@@ -13,8 +13,12 @@ import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
-from hcsmath.repl_adapter import (LeanReplSession, find_repl_cmd, repl_probe,  # noqa: E402
-                                  repl_probe_file)
+from hcsmath.repl_adapter import (  # noqa: E402
+    LeanReplSession,
+    find_repl_cmd,
+    repl_probe,
+    repl_probe_file,
+)
 
 COMMANDS = [
     "def smokeProbeNat : Nat := 41",

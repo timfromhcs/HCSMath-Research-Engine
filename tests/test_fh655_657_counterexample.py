@@ -20,7 +20,17 @@ from __future__ import annotations
 import unittest
 
 from hcsmath.ast_nodes import (
-    And, BinOp, Eq, ForAll, Implies, Le, NatLit, Not, Powerful, Sum, Var,
+    And,
+    BinOp,
+    Eq,
+    ForAll,
+    Implies,
+    Le,
+    NatLit,
+    Not,
+    Powerful,
+    Sum,
+    Var,
 )
 from hcsmath.counterexample import search_counterexample
 

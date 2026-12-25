@@ -9,6 +9,7 @@ All public names from the previous monolithic ``api.py`` are re-exported here
 for backward compatibility (tests, CLI, MCP server, GUI launcher).
 """
 from __future__ import annotations
+
 import ipaddress
 import json
 import threading
@@ -17,16 +18,26 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from urllib.parse import parse_qs, unquote, urlparse
 
 from .db import TheoremDB
-from .transport import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
-from .ui import render_index_html
 
 # Re-export the tool registry and JSON-RPC dispatcher (backward compat).
 from .registry import (  # noqa: F401
-    TOOLS, TOOL_REGISTRY, MAX_COUNTEREXAMPLE_BOUND,
-    attempts_summary, attempts_statements, attempts_tracker, attempts_records,
-    evidence_summary, tool_definitions, call_tool, handle_request,
-    _clamp_page, _reject_json_constant, _finite_json_float,
+    MAX_COUNTEREXAMPLE_BOUND,
+    TOOL_REGISTRY,
+    TOOLS,
+    _clamp_page,
+    _finite_json_float,
+    _reject_json_constant,
+    attempts_records,
+    attempts_statements,
+    attempts_summary,
+    attempts_tracker,
+    call_tool,
+    evidence_summary,
+    handle_request,
+    tool_definitions,
 )
+from .transport import MAX_REQUEST_BYTES, MAX_RESPONSE_BYTES
+from .ui import render_index_html
 
 # Q-V17-30 / G20: bounded connection concurrency and per-request deadline
 # checks for the local HTTP server. A deadline is checked before a successful

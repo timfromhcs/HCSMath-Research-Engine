@@ -18,7 +18,16 @@ except Exception:  # pragma: no cover
     HAVE_Z3 = False
 
 from hcsmath.ast_nodes import (
-    And, BinOp, Eq, ForAll, Implies, Le, NatLit, Not, Sum, Var,
+    And,
+    BinOp,
+    Eq,
+    ForAll,
+    Implies,
+    Le,
+    NatLit,
+    Not,
+    Sum,
+    Var,
 )
 from hcsmath.z3backend import z3_counterexample_search
 

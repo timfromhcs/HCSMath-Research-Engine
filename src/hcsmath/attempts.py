@@ -62,7 +62,7 @@ class AttemptRecord:
     evidence_paths: str = ""  # comma-separated log paths
 
 
-def _validate_v3_fields(r: "AttemptRecord") -> None:
+def _validate_v3_fields(r: AttemptRecord) -> None:
     """Ledger v3 field validation (only when a value is present)."""
     if r.loop and r.loop not in VALID_LOOPS:
         raise ValueError(f"AttemptRecord.loop must be one of {sorted(VALID_LOOPS)}")

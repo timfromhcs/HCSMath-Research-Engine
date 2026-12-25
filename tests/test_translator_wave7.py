@@ -7,8 +7,7 @@ spellings as the identical proposition -- which they are.
 import unittest
 
 from hcsmath.ast_nodes import Le, Lt, Var, proposition_hash
-from hcsmath.translator import (parse_latex, parse_lean,
-                                parse_natural_language, to_lean)
+from hcsmath.translator import parse_latex, parse_lean, parse_natural_language, to_lean
 
 
 class TestGreaterEqualWave7(unittest.TestCase):

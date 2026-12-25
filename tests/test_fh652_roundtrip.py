@@ -17,11 +17,30 @@ from __future__ import annotations
 import unittest
 
 from hcsmath.ast_nodes import (
-    And, BinOp, Divides, Eq, Exists, ForAll, Implies, Le, Lt, NatLit, Not,
-    Or, Powerful, Prime, Sum, Var, canonical_string,
+    And,
+    BinOp,
+    Divides,
+    Eq,
+    Exists,
+    ForAll,
+    Implies,
+    Le,
+    Lt,
+    NatLit,
+    Not,
+    Or,
+    Powerful,
+    Prime,
+    Sum,
+    Var,
+    canonical_string,
 )
 from hcsmath.translator import (
-    parse_latex, parse_lean, parse_natural_language, to_latex, to_lean,
+    parse_latex,
+    parse_lean,
+    parse_natural_language,
+    to_latex,
+    to_lean,
     to_natural_language,
 )
 

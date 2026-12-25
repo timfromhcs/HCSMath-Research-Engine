@@ -3,8 +3,21 @@ node-count cap alongside the depth cap, charged expensive-body scan,
 and AST position type-checking (no Prop in expression positions)."""
 import unittest
 
-from hcsmath.ast_nodes import (And, BinOp, Eq, Exists, ForAll, Le, NatLit,
-                               Not, Or, Sum, Var, count_nodes, from_dict)
+from hcsmath.ast_nodes import (
+    And,
+    BinOp,
+    Eq,
+    Exists,
+    ForAll,
+    Le,
+    NatLit,
+    Not,
+    Or,
+    Sum,
+    Var,
+    count_nodes,
+    from_dict,
+)
 from hcsmath.counterexample import _contains_expensive, search_counterexample
 
 

@@ -13,9 +13,28 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
-from .ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
-                        IntLit, Le, Lt, NatLit, Node, Not, Or, Powerful, Prime, Sum,
-                        Var, check_ast_limits, validate_ast_positions)
+from .ast_nodes import (
+    And,
+    BinOp,
+    Divides,
+    Eq,
+    Exists,
+    ForAll,
+    Implies,
+    IntLit,
+    Le,
+    Lt,
+    NatLit,
+    Node,
+    Not,
+    Or,
+    Powerful,
+    Prime,
+    Sum,
+    Var,
+    check_ast_limits,
+    validate_ast_positions,
+)
 from .counterexample import evaluate
 
 MAX_BOUND = 1000

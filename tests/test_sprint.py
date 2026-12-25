@@ -8,10 +8,13 @@ import unittest
 from pathlib import Path
 
 from hcsmath.attempts import read_attempts_tolerant
-from hcsmath.sprint import (
-    SprintReport, ledger_summary, run_sprint, statements_to_targets,
-)
 from hcsmath.runner import StrategyResult
+from hcsmath.sprint import (
+    SprintReport,
+    ledger_summary,
+    run_sprint,
+    statements_to_targets,
+)
 
 
 def checker_accept_rfl(t, res):

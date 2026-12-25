@@ -11,9 +11,9 @@ ledger rows, and only the kernel check decides `closed`.
 """
 from __future__ import annotations
 
+from collections.abc import Callable, Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Iterable, Sequence
 
 from .attempts import summarize_campaign
 from .runner import StrategyResult, Target, run_loop

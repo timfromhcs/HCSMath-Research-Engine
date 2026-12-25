@@ -11,7 +11,9 @@ import unittest
 from pathlib import Path
 
 from hcsmath.kernel_check import (
-    candidate_source, check_forbidden, make_lean_checker,
+    candidate_source,
+    check_forbidden,
+    make_lean_checker,
 )
 from hcsmath.runner import StrategyResult, Target, run_loop
 

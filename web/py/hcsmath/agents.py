@@ -6,14 +6,17 @@ no-ops; failures are captured and the loop continues with the next stage
 hard-bounded; there is no endless process.
 """
 from __future__ import annotations
+
 import json
+from collections.abc import Callable
 from dataclasses import asdict, dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
-from typing import Callable
 
-class Role(str, Enum):
+
+# UP042: keep the str, Enum mixin for stable str()/serialization behavior.
+class Role(str, Enum):  # noqa: UP042
     DIRECTION = "Direction"
     LITERATURE = "Literature"
     STRATEGY = "Strategy"
@@ -25,7 +28,8 @@ class Role(str, Enum):
     PUBLICATION = "Publication"
     HCSMATH_DEV = "HCSMathDev"
 
-class TaskStatus(str, Enum):
+# UP042: keep the str, Enum mixin for stable str()/serialization behavior.
+class TaskStatus(str, Enum):  # noqa: UP042
     PENDING = "pending"; RUNNING = "running"; DONE = "done"; FAILED = "failed"
 
 STAGES = ("DISCOVER", "RESEARCH", "SELECT", "FORMALIZE", "EXPERIMENT",
@@ -48,7 +52,7 @@ class Task:
         d = asdict(self); d["role"] = self.role.value; d["status"] = self.status.value
         return d
     @classmethod
-    def from_dict(cls, d: dict) -> "Task":
+    def from_dict(cls, d: dict) -> Task:
         return cls(d["id"], d["title"], Role(d["role"]), d.get("priority", 0),
                    TaskStatus(d.get("status", "pending")), d.get("payload", {}),
                    d.get("result"), d.get("error"))
@@ -67,7 +71,7 @@ class TaskQueue:
     def to_dict(self) -> dict:
         return {"tasks": [t.to_dict() for t in self._tasks]}
     @classmethod
-    def from_dict(cls, d: dict) -> "TaskQueue":
+    def from_dict(cls, d: dict) -> TaskQueue:
         q = cls(); q._tasks = [Task.from_dict(t) for t in d.get("tasks", [])]
         return q
 
@@ -134,14 +138,14 @@ class LoopRunner:
         return report
 
     def checkpoint(self, path: str | Path) -> None:
-        data = {"saved_at": datetime.now(timezone.utc).isoformat(),
+        data = {"saved_at": datetime.now(UTC).isoformat(),
                 "queue": self.queue.to_dict(), "context": self.context}
         Path(path).write_text(json.dumps(data, indent=2, sort_keys=True) + "\n",
                               encoding="utf-8")
 
     @classmethod
     def recover(cls, path: str | Path,
-                handlers: dict[str, Callable[[dict], dict]] | None = None) -> "LoopRunner":
+                handlers: dict[str, Callable[[dict], dict]] | None = None) -> LoopRunner:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         runner = cls(handlers, TaskQueue.from_dict(data.get("queue", {})))
         runner.context = data.get("context", {})

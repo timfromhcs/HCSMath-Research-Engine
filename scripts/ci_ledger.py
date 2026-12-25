@@ -15,12 +15,13 @@ import argparse
 import json
 import subprocess
 import sys
+from datetime import UTC
 from pathlib import Path
 
 
 def _parse_ts(value: str):
     """Parse ISO-8601 with Z / +00:00 offsets and fractional seconds (F-H691)."""
-    from datetime import datetime, timezone
+    from datetime import datetime
     text = value.strip()
     if text.endswith("Z"):
         text = text[:-1] + "+00:00"
@@ -29,7 +30,7 @@ def _parse_ts(value: str):
     except ValueError:
         return None
     if parsed.tzinfo is None:
-        parsed = parsed.replace(tzinfo=timezone.utc)
+        parsed = parsed.replace(tzinfo=UTC)
     return parsed
 
 

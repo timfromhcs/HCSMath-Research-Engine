@@ -7,12 +7,13 @@ v1.0.0 only after Mathlib CI green + stable corpus. Pre-release when
 CI/Mathlib verification is pending.
 """
 from __future__ import annotations
+
 import argparse
 import hashlib
 import json
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -60,7 +61,7 @@ def git_head() -> str:
 
 def notes(version: str, ci_status: str, mathlib_status: str) -> str:
     th = count_theorems(); total = sum(th.values())
-    ts = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    ts = datetime.now(UTC).strftime("%Y-%m-%dT%H:%M:%SZ")
     man = manifest()
     lines = [
         f"# HCSMath Research Engine v{version}", "",

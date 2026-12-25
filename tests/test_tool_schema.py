@@ -117,6 +117,7 @@ class TestToolSchema(unittest.TestCase):
         # Update PINNED_HASH only when definitions change intentionally.
         import hashlib
         import json
+
         from hcsmath.api import tool_definitions
         canonical = json.dumps(tool_definitions(), sort_keys=True)
         digest = hashlib.sha256(canonical.encode()).hexdigest()
@@ -130,6 +131,7 @@ class TestToolSchema(unittest.TestCase):
         # OQ-19: scan tool descriptions for prompt-injection / external-URL
         # patterns that could hijack host agents.
         import re
+
         from hcsmath.api import tool_definitions
         suspicious = re.compile(
             r"ignore\s+(all\s+)?(previous|above)\s+instructions|"

@@ -2,15 +2,32 @@
 plus sum notation (new: AST ``Sum``, translator, fidelity hash)."""
 import unittest
 
-from hcsmath.ast_nodes import (BinOp, Divides, Eq, Exists, ForAll, Implies,
-                               NatLit, Sum, Var, canonical_string,
-                               free_variables, from_json, proposition_hash,
-                               to_json)
+from hcsmath.ast_nodes import (
+    BinOp,
+    Divides,
+    Eq,
+    Exists,
+    ForAll,
+    Implies,
+    NatLit,
+    Sum,
+    Var,
+    canonical_string,
+    free_variables,
+    from_json,
+    proposition_hash,
+    to_json,
+)
 from hcsmath.counterexample import evaluate
 from hcsmath.fidelity import check_fidelity
-from hcsmath.translator import (parse_latex, parse_lean,
-                                parse_natural_language, to_latex, to_lean,
-                                to_natural_language)
+from hcsmath.translator import (
+    parse_latex,
+    parse_lean,
+    parse_natural_language,
+    to_latex,
+    to_lean,
+    to_natural_language,
+)
 
 SUM_N = Sum("i", NatLit(1), Var("n"), Var("i"))
 

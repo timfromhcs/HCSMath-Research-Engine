@@ -10,9 +10,11 @@ checked by the Lean kernel with no extra axioms counts as formally
 verified in this project.
 """
 from __future__ import annotations
+
 import re
 from dataclasses import dataclass, field
 from pathlib import Path
+
 
 @dataclass
 class Finding:

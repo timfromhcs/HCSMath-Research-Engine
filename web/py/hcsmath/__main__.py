@@ -35,6 +35,7 @@ def main(argv=None) -> int:
         return agent_main(rest)
     if cmd == "audit" and rest:
         import json
+
         from .audit import audit_lean_file, trust_boundary_report
         reports = [audit_lean_file(p) for p in rest]
         print(_cli_safe(json.dumps(trust_boundary_report(reports), indent=2)))

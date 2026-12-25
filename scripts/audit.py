@@ -5,8 +5,10 @@ Exit 1 if any finding. Textual audit only -- not kernel verification."""
 import json
 import sys
 from pathlib import Path
+
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "src"))
 from hcsmath.audit import audit_lean_file, trust_boundary_report
+
 
 def main(argv):
     if not argv:

@@ -10,9 +10,25 @@ import unittest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from hcsmath.ast_nodes import (And, BinOp, Divides, Eq, Exists, ForAll, Implies,
-                               Le, Lt, NatLit, Not, Or, Prime, Var,
-                               from_json, proposition_hash, to_json)
+from hcsmath.ast_nodes import (
+    And,
+    BinOp,
+    Divides,
+    Eq,
+    Exists,
+    ForAll,
+    Implies,
+    Le,
+    Lt,
+    NatLit,
+    Not,
+    Or,
+    Prime,
+    Var,
+    from_json,
+    proposition_hash,
+    to_json,
+)
 from hcsmath.audit import audit_lean_source
 from hcsmath.counterexample import evaluate, search_counterexample
 from hcsmath.db import Status, TheoremDB
@@ -191,7 +207,7 @@ class TestLatexProperties(unittest.TestCase):
 
     def test_latex_roundtrip(self):
         """LaTeX → AST → Lean → parse → same AST (hash preserved)."""
-        from hcsmath.translator import parse_latex, to_lean, parse_lean
+        from hcsmath.translator import parse_latex, parse_lean, to_lean
         cases = [
             r"\forall n \in \mathbb{N}, n + 1 > 0",
             r"\exists n \in \mathbb{N}, n = 42",

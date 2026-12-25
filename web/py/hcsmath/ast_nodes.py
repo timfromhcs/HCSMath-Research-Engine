@@ -5,10 +5,11 @@ S-expression form; ``proposition_hash`` is its SHA-256 hex digest. The hash
 identifies a proposition syntactically -- it is not a proof of anything.
 """
 from __future__ import annotations
+
 import hashlib
 import json
 from dataclasses import dataclass
-from typing import Any, Union
+from typing import Any
 
 BIN_OPS = ("+", "*", "^", "-")
 
@@ -46,8 +47,8 @@ class IntLit:
 @dataclass(frozen=True)
 class BinOp:
     op: str
-    left: "Expr"
-    right: "Expr"
+    left: Expr
+    right: Expr
     def __post_init__(self):
         if self.op not in BIN_OPS:
             raise ValueError(f"unsupported BinOp: {self.op!r}")
@@ -60,7 +61,7 @@ class Sum:
     bounds. Empty range (lower > upper) is the empty sum; evaluation
     semantics live in ``counterexample.evaluate``.
     """
-    var: str; lower: "Expr"; upper: "Expr"; body: "Expr"
+    var: str; lower: Expr; upper: Expr; body: Expr
     def __post_init__(self):
         if not self.var or not (self.var[0].isalpha() or self.var[0] == "_") \
                 or not all(c.isalnum() or c == "_" for c in self.var):
@@ -68,45 +69,45 @@ class Sum:
 
 @dataclass(frozen=True)
 class Eq:
-    left: "Expr"; right: "Expr"
+    left: Expr; right: Expr
 @dataclass(frozen=True)
 class Le:
-    left: "Expr"; right: "Expr"
+    left: Expr; right: Expr
 @dataclass(frozen=True)
 class Lt:
-    left: "Expr"; right: "Expr"
+    left: Expr; right: Expr
 @dataclass(frozen=True)
 class Divides:
-    left: "Expr"; right: "Expr"
+    left: Expr; right: Expr
 @dataclass(frozen=True)
 class Prime:
-    expr: "Expr"
+    expr: Expr
 @dataclass(frozen=True)
 class Powerful:
     """Mathlib ``Nat.Powerful``: every prime divisor p of n has p*p | n."""
-    expr: "Expr"
+    expr: Expr
 @dataclass(frozen=True)
 class ForAll:
-    var: str; body: "Stmt"; domain: str = "Nat"
+    var: str; body: Stmt; domain: str = "Nat"
 @dataclass(frozen=True)
 class Exists:
-    var: str; body: "Stmt"; domain: str = "Nat"
+    var: str; body: Stmt; domain: str = "Nat"
 @dataclass(frozen=True)
 class Implies:
-    left: "Stmt"; right: "Stmt"
+    left: Stmt; right: Stmt
 @dataclass(frozen=True)
 class And:
-    left: "Stmt"; right: "Stmt"
+    left: Stmt; right: Stmt
 @dataclass(frozen=True)
 class Or:
-    left: "Stmt"; right: "Stmt"
+    left: Stmt; right: Stmt
 @dataclass(frozen=True)
 class Not:
-    body: "Stmt"
+    body: Stmt
 
-Expr = Union[Var, NatLit, IntLit, BinOp, Sum]
-Stmt = Union[Eq, Le, Lt, Divides, Prime, Powerful, ForAll, Exists, Implies, And, Or, Not]
-Node = Union[Expr, Stmt]
+Expr = Var | NatLit | IntLit | BinOp | Sum
+Stmt = Eq | Le | Lt | Divides | Prime | Powerful | ForAll | Exists | Implies | And | Or | Not
+Node = Expr | Stmt
 
 _CLASSES = {c.__name__: c for c in
             (Var, NatLit, IntLit, BinOp, Sum, Eq, Le, Lt, Divides, Prime,

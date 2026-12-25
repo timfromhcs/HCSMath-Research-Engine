@@ -14,6 +14,9 @@ green; no release spam per commit.
   `version_file` with `version_file_match`; `version_match` also checks that
   repository version when available. This closes the editable-metadata drift
   diagnostic gap without creating a new release.
+- OQ-15: enabled Ruff `UP` and `I` rules and applied pyupgrade/import-sorting
+  fixes across `src`, `scripts`, `tests`, and the regenerated browser mirror.
+  The `str, Enum` compatibility cases retain explicit `UP042` noqa comments.
 
 ## v3.0.1 - 2026-12-25
 

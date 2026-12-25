@@ -11,7 +11,6 @@ sys.path.insert(0, str(ROOT / "scripts"))
 
 import ci_ledger  # noqa: E402
 
-
 RUNS = [
     {
         "databaseId": 1,

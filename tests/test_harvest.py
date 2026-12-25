@@ -8,7 +8,11 @@ import unittest
 from pathlib import Path
 
 from hcsmath.harvest import (
-    HarvestedStatement, TRIAGE_BUCKETS, classify, harvest_records, triage,
+    TRIAGE_BUCKETS,
+    HarvestedStatement,
+    classify,
+    harvest_records,
+    triage,
 )
 
 FIXTURES = Path(__file__).resolve().parent.parent / "tests" / "fixtures"

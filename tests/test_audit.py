@@ -1,6 +1,7 @@
 import unittest
-from hcsmath.audit import (audit_lean_source, print_axioms_template,
-                           trust_boundary_report)
+
+from hcsmath.audit import audit_lean_source, print_axioms_template, trust_boundary_report
+
 
 class TestAudit(unittest.TestCase):
     def test_clean(self):

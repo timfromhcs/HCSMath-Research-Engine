@@ -1,5 +1,5 @@
-import threading
 import re
+import threading
 import unittest
 import urllib.request
 from http.server import ThreadingHTTPServer

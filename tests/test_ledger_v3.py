@@ -11,7 +11,10 @@ import unittest
 from pathlib import Path
 
 from hcsmath.attempts import (
-    AttemptRecord, append_attempts, read_attempts_tolerant, statement_hash,
+    AttemptRecord,
+    append_attempts,
+    read_attempts_tolerant,
+    statement_hash,
     summarize_campaign,
 )
 
