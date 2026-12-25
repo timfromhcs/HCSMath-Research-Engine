@@ -13,11 +13,26 @@ from dataclasses import asdict
 
 from .ast_nodes import proposition_hash, to_dict
 from .audit import audit_lean_source, trust_boundary_report
-from .cas import differentiate, evaluate_numeric, parse_assignments, sample_function
+from .cas import (
+    check_expression_equivalence,
+    differentiate,
+    evaluate_numeric,
+    integrate_polynomial,
+    parse_assignments,
+    polynomial_info,
+    sample_function,
+    simplify_canonical,
+    solve_root_numeric,
+    taylor_series,
+)
 from .counterexample import search_counterexample
 from .db import TheoremDB
 from .fidelity import check_fidelity
 from .kernel import axiom_audit, kernel_check
+from .linalg import SUPPORTED_OPERATIONS as _LINALG_OPS
+from .linalg import run_matrix_operation
+from .numtheory import SUPPORTED_OPERATIONS as _NUMTHEORY_OPS
+from .numtheory import run_number_theory
 from .tool_schema import validate_arguments
 from .translator import (
     expression_to_string,
@@ -31,7 +46,9 @@ TOOLS = ("list_theorems", "verify_statement", "audit_lean", "search_problems",
          "counterexample_search", "counterexample_search_z3",
          "kernel_check", "axiom_audit", "repl_probe", "llm_propose",
          "repl_search", "ingest_conjecture", "symbolic_diff", "numeric_eval",
-         "plot_samples")
+         "plot_samples", "symbolic_simplify", "symbolic_integrate",
+         "taylor_series", "polynomial_info", "numeric_solve",
+         "expression_equiv", "matrix_ops", "number_theory")
 
 # Bounds for the adversarial counterexample tool: keep calls finite and
 # honestly labelled (absence within bound is never a proof).
@@ -264,6 +281,140 @@ def _plot_samples(params: dict, db: TheoremDB) -> dict:
     }
 
 
+def _symbolic_simplify(params: dict, db: TheoremDB) -> dict:
+    expr = parse_expression(params["expression"])
+    variable = params.get("variable")
+    info = simplify_canonical(expr, variable=variable)
+    return {
+        "expression": expression_to_string(expr),
+        "simplified": expression_to_string(info["simplified_expr"]),
+        "canonical_polynomial": info["canonical_polynomial"],
+        "polynomial": info["polynomial"],
+        "variable": info["variable"],
+        "is_polynomial": info["is_polynomial"],
+        "degree": info["degree"],
+        "formally_verified": False,
+        "note": "Canonical simplification over real semantics; NOT a proof, not kernel-checked.",
+    }
+
+
+def _symbolic_integrate(params: dict, db: TheoremDB) -> dict:
+    expr = parse_expression(params["expression"])
+    precision = params.get("precision", 28)
+    info = integrate_polynomial(
+        expr, params["variable"],
+        lower=params.get("lower"), upper=params.get("upper"),
+        precision=precision,
+    )
+    return {
+        "expression": expression_to_string(expr),
+        **info,
+        "precision": precision,
+        "formally_verified": False,
+        "note": "Exact polynomial integration over Q; NOT a proof, not kernel-checked.",
+    }
+
+
+def _taylor_series_tool(params: dict, db: TheoremDB) -> dict:
+    expr = parse_expression(params["expression"])
+    precision = params.get("precision", 28)
+    info = taylor_series(
+        expr, params["variable"],
+        center=params.get("center", 0),
+        order=params.get("order", 5),
+        precision=precision,
+    )
+    return {
+        "expression": expression_to_string(expr),
+        **info,
+        "formally_verified": False,
+        "note": "Finite Taylor/Maclaurin expansion over real semantics; NOT a proof, not kernel-checked.",
+    }
+
+
+def _polynomial_info_tool(params: dict, db: TheoremDB) -> dict:
+    expr = parse_expression(params["expression"])
+    precision = params.get("precision", 28)
+    info = polynomial_info(expr, params["variable"], precision=precision)
+    return {
+        "expression": expression_to_string(expr),
+        **info,
+        "precision": precision,
+        "formally_verified": False,
+        "note": "Polynomial algebra & bounded root search over Q/R; NOT a proof, not kernel-checked.",
+    }
+
+
+def _numeric_solve_tool(params: dict, db: TheoremDB) -> dict:
+    expr = parse_expression(params["expression"])
+    precision = params.get("precision", 28)
+    info = solve_root_numeric(
+        expr, params["variable"],
+        params["start"], params["stop"],
+        tolerance=params.get("tolerance", "1e-12"),
+        max_iter=params.get("max_iter", 100),
+        precision=precision,
+    )
+    return {
+        "expression": expression_to_string(expr),
+        "variable": params["variable"],
+        **info,
+        "precision": precision,
+        "formally_verified": False,
+        "note": "Bounded numerical root search; NOT a proof, not kernel-checked.",
+    }
+
+
+def _expression_equiv_tool(params: dict, db: TheoremDB) -> dict:
+    expr_a = parse_expression(params["expression_a"])
+    expr_b = parse_expression(params["expression_b"])
+    precision = params.get("precision", 28)
+    info = check_expression_equivalence(
+        expr_a, expr_b,
+        variable=params.get("variable"),
+        samples=params.get("samples", 25),
+        precision=precision,
+    )
+    return {
+        "expression_a": expression_to_string(expr_a),
+        "expression_b": expression_to_string(expr_b),
+        **info,
+        "precision": precision,
+        "formally_verified": False,
+        "note": "Computational equivalence check only; NOT a proof, not kernel-checked.",
+    }
+
+
+def _matrix_ops_tool(params: dict, db: TheoremDB) -> dict:
+    info = run_matrix_operation(
+        params["operation"],
+        params["matrix_a"],
+        matrix_b_raw=params.get("matrix_b"),
+        vector_raw=params.get("vector"),
+    )
+    return {
+        **info,
+        "formally_verified": False,
+        "note": "Exact rational computation over Q; NOT a proof, not kernel-checked.",
+    }
+
+
+def _number_theory_tool(params: dict, db: TheoremDB) -> dict:
+    info = run_number_theory(
+        params["operation"],
+        n=params.get("n"),
+        a=params.get("a"),
+        b=params.get("b"),
+        mod=params.get("mod"),
+        max_steps=params.get("max_steps", 500),
+    )
+    return {
+        **info,
+        "formally_verified": False,
+        "note": "Bounded number-theory computation; NOT a proof, not kernel-checked.",
+    }
+
+
 def _schema(properties: dict, required: tuple = ()) -> dict:
     return {"type": "object", "properties": properties,
             "required": list(required), "additionalProperties": False}
@@ -409,6 +560,69 @@ TOOL_REGISTRY = {
                                 "start": _NUMBER, "stop": _NUMBER,
                                 "samples": _SAMPLES, "precision": _PRECISION},
                                ("expression", "variable", "start", "stop"))},
+    "symbolic_simplify": {
+        "handler": _symbolic_simplify, "read_only": True,
+        "description": "Conservative simplification and canonical polynomial expansion over Q; real semantics, never a proof.",
+        "inputSchema": _schema({"expression": _STR, "variable": _SHORT},
+                               ("expression",))},
+    "symbolic_integrate": {
+        "handler": _symbolic_integrate, "read_only": True,
+        "description": "Exact symbolic indefinite and optional definite polynomial integration over Q; never a proof.",
+        "inputSchema": _schema({"expression": _STR, "variable": _SHORT,
+                                "lower": _NUMBER, "upper": _NUMBER,
+                                "precision": _PRECISION},
+                               ("expression", "variable"))},
+    "taylor_series": {
+        "handler": _taylor_series_tool, "read_only": True,
+        "description": "Finite Taylor/Maclaurin series expansion around a center up to order 12; never a proof.",
+        "inputSchema": _schema({"expression": _STR, "variable": _SHORT,
+                                "center": {"type": "number", "default": 0},
+                                "order": {"type": "integer", "minimum": 0, "maximum": 12, "default": 5},
+                                "precision": _PRECISION},
+                               ("expression", "variable"))},
+    "polynomial_info": {
+        "handler": _polynomial_info_tool, "read_only": True,
+        "description": "Analyze a univariate polynomial: degree, terms, exact rational roots and quadratic roots; never a proof.",
+        "inputSchema": _schema({"expression": _STR, "variable": _SHORT,
+                                "precision": _PRECISION},
+                               ("expression", "variable"))},
+    "numeric_solve": {
+        "handler": _numeric_solve_tool, "read_only": True,
+        "description": "Safeguarded Newton-Raphson + bisection real root finder on a bounded interval; never a proof.",
+        "inputSchema": _schema({"expression": _STR, "variable": _SHORT,
+                                "start": _NUMBER, "stop": _NUMBER,
+                                "tolerance": {"type": "string", "maxLength": 64, "default": "1e-12"},
+                                "max_iter": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
+                                "precision": _PRECISION},
+                               ("expression", "variable", "start", "stop"))},
+    "expression_equiv": {
+        "handler": _expression_equiv_tool, "read_only": True,
+        "description": "Computational equivalence check via polynomial subtraction and numeric probes; never a proof.",
+        "inputSchema": _schema({"expression_a": _STR, "expression_b": _STR,
+                                "variable": _SHORT,
+                                "samples": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 25},
+                                "precision": _PRECISION},
+                               ("expression_a", "expression_b"))},
+    "matrix_ops": {
+        "handler": _matrix_ops_tool, "read_only": True,
+        "description": "Exact rational linear algebra over Q (analyze, determinant, rref, inverse, transpose, add, sub, mul, solve); never a proof.",
+        "inputSchema": _schema({
+            "operation": {"type": "string", "enum": list(_LINALG_OPS)},
+            "matrix_a": {"type": "array", "maxItems": 16},
+            "matrix_b": {"type": "array", "maxItems": 16},
+            "vector": {"type": "array", "maxItems": 16},
+        }, ("operation", "matrix_a"))},
+    "number_theory": {
+        "handler": _number_theory_tool, "read_only": True,
+        "description": "Bounded number theory (is_prime, factorize, divisors, totient, gcd_lcm, mod_pow, is_powerful, goldbach_pairs, collatz_orbit); never a proof.",
+        "inputSchema": _schema({
+            "operation": {"type": "string", "enum": list(_NUMTHEORY_OPS)},
+            "n": {"type": "integer"},
+            "a": {"type": "integer"},
+            "b": {"type": "integer"},
+            "mod": {"type": "integer"},
+            "max_steps": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 500},
+        }, ("operation",))},
 }
 
 

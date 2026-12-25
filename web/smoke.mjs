@@ -136,18 +136,36 @@ const aliasUnknownArgRejected = await callToolRejected("verify_statement",
   { statement: "for all natural n, n + 0 = n", bogus: 1 });
 const aliasMissingArgRejected = await callToolRejected("audit_lean", {});
 
-// --- Clean-room CAS tools (v3.0.0) ---
+// --- Clean-room CAS tools (v3.0.0+) ---
 const casDiff = await callTool("symbolic_diff",
   { expression: "x^3 + 2*x", variable: "x" });
 const casNumeric = await callTool("numeric_eval",
   { expression: "x^2 + 1", assignments: ["x=2"], precision: 28 });
 const casPlot = await callTool("plot_samples",
   { expression: "x^2", variable: "x", start: 0, stop: 1, samples: 3, precision: 28 });
+const casSimplify = await callTool("symbolic_simplify",
+  { expression: "(x - 2)*(x + 2)", variable: "x" });
+const casIntegrate = await callTool("symbolic_integrate",
+  { expression: "x^2", variable: "x", lower: 0, upper: 1, precision: 28 });
+const casTaylor = await callTool("taylor_series",
+  { expression: "x^3 + 2*x + 1", variable: "x", center: 0, order: 4, precision: 28 });
+const casPoly = await callTool("polynomial_info",
+  { expression: "2*x^2 - 3*x + 1", variable: "x", precision: 28 });
+const casSolve = await callTool("numeric_solve",
+  { expression: "x^2 - 2", variable: "x", start: 1, stop: 2, precision: 28 });
+const casEquiv = await callTool("expression_equiv",
+  { expression_a: "(x - 1)*(x + 1)", expression_b: "x^2 - 1", variable: "x" });
 const casInvalidRejected = await callToolRejected("numeric_eval",
   { expression: "x", precision: 0 });
 console.log("CAS-DIFF", JSON.stringify(casDiff));
 console.log("CAS-NUMERIC", JSON.stringify(casNumeric));
 console.log("CAS-PLOT", JSON.stringify(casPlot));
+console.log("CAS-SIMPLIFY", JSON.stringify(casSimplify));
+console.log("CAS-INTEGRATE", JSON.stringify(casIntegrate));
+console.log("CAS-TAYLOR", JSON.stringify(casTaylor));
+console.log("CAS-POLY", JSON.stringify(casPoly));
+console.log("CAS-SOLVE", JSON.stringify(casSolve));
+console.log("CAS-EQUIV", JSON.stringify(casEquiv));
 
 // --- Static-snapshot tools over the embedded web/data.json (Q-V17-53) ---
 // Honest schema difference: the snapshot has file -> declaration counts,
@@ -220,6 +238,24 @@ if (!fid.fidelity_ok || fid.formally_verified !== false ||
     casPlot.tool !== "plot_samples" || casPlot.points.length !== 3 ||
     casPlot.points[1].x !== "0.5" || casPlot.points[1].y !== "0.25" ||
     casPlot.formally_verified !== false || !casInvalidRejected ||
+    casSimplify.tool !== "symbolic_simplify" ||
+    casSimplify.canonical_polynomial !== "x^2 - 4" ||
+    casSimplify.formally_verified !== false ||
+    casIntegrate.tool !== "symbolic_integrate" ||
+    casIntegrate.definite_exact !== "1/3" ||
+    casIntegrate.formally_verified !== false ||
+    casTaylor.tool !== "taylor_series" ||
+    casTaylor.series !== "1 + 2*x + x^3" ||
+    casTaylor.formally_verified !== false ||
+    casPoly.tool !== "polynomial_info" ||
+    casPoly.rational_roots[0] !== "1/2" ||
+    casPoly.formally_verified !== false ||
+    casSolve.tool !== "numeric_solve" ||
+    casSolve.found !== true ||
+    casSolve.formally_verified !== false ||
+    casEquiv.tool !== "expression_equiv" ||
+    casEquiv.equivalent !== true ||
+    casEquiv.formally_verified !== false ||
     // Snapshot tools: labelled snapshot, counts match data.json, pagination works.
     snapList.snapshot !== true || snapList.formally_verified !== false ||
     snapList.theorems_total !== snapshot.theorems_total ||

@@ -10,6 +10,41 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- _None yet._
+
+## v3.1.0 - 2026-12-25
+
+- Adopted `AGENT_PLAN_V19.md` as active masterplan (TimFromHCS, 2026-12-25;
+  supersedes V17 execution order + uncommitted V18 draft): gates G1–G43,
+  queue Q-V19-0..14, consolidated single 2-minute reminder-only backup ping,
+  new `skills/hcsmath-endless-v19` protocol, tooling inventory in
+  `research/TOOLING_EXPANSION_V19_2026-12-25.md` (no new external MCP/skills
+  installed; G18/G30 pin+trust review required first).
+- Q-V19-1: `git fetch --tags` — local tags were stale at v2.0.0.
+- Clean-room computational workbench expansion (`formally_verified: False` on
+  every result — never a Lean-kernel proof):
+  - `src/hcsmath/cas.py`: exact univariate polynomials over `Q` (`Fraction`),
+    canonical simplification (`symbolic_simplify`), exact indefinite/definite
+    polynomial integration (`symbolic_integrate`), finite Taylor/Maclaurin
+    series (`taylor_series`), polynomial analysis & rational/quadratic roots
+    (`polynomial_info`), safeguarded Newton-Raphson + bisection root solver
+    (`numeric_solve`), computational equivalence checking (`expression_equiv`),
+    and offline WCAG-accessible SVG plot rendering (`render_plot_svg`).
+  - `src/hcsmath/linalg.py`: exact rational linear algebra over `Q` via
+    `matrix_ops` (`analyze`, `determinant`, `rref`, `inverse`, `transpose`,
+    `add`, `sub`, `mul`, `solve` with unique/inconsistent/underdetermined
+    classification).
+  - `src/hcsmath/numtheory.py`: bounded elementary number theory via
+    `number_theory` (`is_prime`, `factorize`, `divisors`, `totient`, `gcd_lcm`,
+    `mod_pow`, `is_powerful`, `goldbach_pairs`, `collatz_orbit`).
+  - `src/hcsmath/ui.py`: offline interactive CAS workbench with safe SVG curve
+    preview plus quick tool-explorer presets for `matrix_ops` and
+    `number_theory`.
+  - Full parity across CLI/HTTP/MCP (**23 tools**) and the Pyodide web demo
+    (**20 browser-safe read-only tools**). Tests expanded to **831** methods
+    (`tests/test_cas_advanced.py`, `tests/test_linalg.py`,
+    `tests/test_numtheory.py`).
+
 - Q-V17-21/OQ-14: `agent doctor` now reports the repository `VERSION` as
   `version_file` with `version_file_match`; `version_match` also checks that
   repository version when available. This closes the editable-metadata drift

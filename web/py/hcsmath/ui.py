@@ -102,6 +102,11 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
 /* Theme toggle */
 #theme-toggle { position:fixed; top:1rem; right:1rem; z-index:1000; }
 
+.cas-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(140px, 1fr)); gap:.75rem; }
+.cas-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin:.5rem 0; }
+#cas-plot { margin-top:.75rem; overflow-x:auto; }
+#cas-plot svg { max-width:100%; height:auto; display:block; }
+
 /* Responsive */
 @media (max-width: 768px) {
   header, nav, main, footer { padding:.5rem; }
@@ -126,7 +131,8 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
     <a href="#dashboard">Dashboard</a><a href="#theorems">Theorems</a>
     <a href="#campaign">Campaign</a>
     <a href="#statement">Statement check</a><a href="#audit">Audit / kernel</a>
-    <a href="#counter">Counter-prover</a><a href="#explorer">Tool explorer</a>
+    <a href="#counter">Counter-prover</a><a href="#cas">CAS workbench</a>
+    <a href="#explorer">Tool explorer</a>
     <a href="#evidence">Evidence</a>
   </nav>
 </header>
@@ -219,6 +225,52 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
     <pre id="counter-out" aria-live="polite"></pre>
   </section>
 
+  <section id="cas" aria-labelledby="cas-h">
+    <div class="section-header">
+      <h2 id="cas-h">CAS workbench (computational — NOT a proof)</h2>
+    </div>
+    <p>Clean-room symbolic &amp; numeric tools over real semantics. Every result
+       carries <code>formally_verified: false</code> and is never a Lean-kernel verdict.</p>
+    <label for="cas-expr">Expression</label>
+    <input id="cas-expr" type="text" value="x^3 - 2*x - 5">
+    <div class="cas-grid">
+      <div>
+        <label for="cas-var">Variable</label>
+        <input id="cas-var" type="text" value="x">
+      </div>
+      <div>
+        <label for="cas-start">Start / lower</label>
+        <input id="cas-start" type="number" step="any" value="-2">
+      </div>
+      <div>
+        <label for="cas-stop">Stop / upper</label>
+        <input id="cas-stop" type="number" step="any" value="4">
+      </div>
+      <div>
+        <label for="cas-order">Taylor order (0..12)</label>
+        <input id="cas-order" type="number" min="0" max="12" value="4">
+      </div>
+      <div>
+        <label for="cas-samples">Plot samples (2..1000)</label>
+        <input id="cas-samples" type="number" min="2" max="1000" value="48">
+      </div>
+    </div>
+    <label for="cas-expr-b">Compare expression (for equivalence check)</label>
+    <input id="cas-expr-b" type="text" value="(x - 2)*(x + 2)">
+    <div class="cas-actions">
+      <button id="cas-simplify" type="button">Simplify</button>
+      <button id="cas-diff" type="button">Differentiate</button>
+      <button id="cas-integrate" type="button">Integrate</button>
+      <button id="cas-taylor" type="button">Taylor series</button>
+      <button id="cas-poly" type="button">Polynomial info</button>
+      <button id="cas-solve" type="button">Solve root</button>
+      <button id="cas-equiv" type="button">Check equiv</button>
+      <button id="cas-plot-btn" type="button" class="primary">Plot curve</button>
+    </div>
+    <pre id="cas-out" aria-live="polite"></pre>
+    <div id="cas-plot" aria-live="polite"></div>
+  </section>
+
   <section id="explorer" aria-labelledby="explorer-h">
     <div class="section-header">
       <h2 id="explorer-h">Tool explorer</h2>
@@ -227,6 +279,12 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
        the evidence status returned by the tool.</p>
     <label for="tool-name">Read-only tool</label>
     <select id="tool-name"><option>Loading tools…</option></select>
+    <div class="cas-actions" id="tool-presets" aria-label="Quick tool presets">
+      <button type="button" class="small" data-preset="matrix_ops">Preset: Linear system</button>
+      <button type="button" class="small" data-preset="number_theory">Preset: Goldbach 28</button>
+      <button type="button" class="small" data-preset="powerful">Preset: Powerful 72</button>
+      <button type="button" class="small" data-preset="collatz">Preset: Collatz 27</button>
+    </div>
     <pre id="tool-schema" aria-live="polite"></pre>
     <label for="tool-args">Arguments as JSON</label>
     <textarea id="tool-args" rows="4">{"statement":"for all natural n, n + 0 = n"}</textarea>
@@ -458,6 +516,21 @@ async function loadTools() {
   }
 }
 $("tool-name").addEventListener("change", showToolSchema);
+const TOOL_PRESETS = {
+  matrix_ops: {name: "matrix_ops", args: {operation: "solve", matrix_a: [["2", "1"], ["1", "3"]], vector: ["5", "5"]}},
+  number_theory: {name: "number_theory", args: {operation: "goldbach_pairs", n: 28}},
+  powerful: {name: "number_theory", args: {operation: "is_powerful", n: 72}},
+  collatz: {name: "number_theory", args: {operation: "collatz_orbit", n: 27, max_steps: 200}},
+};
+$("tool-presets").addEventListener("click", ev => {
+  const btn = ev.target.closest("button[data-preset]");
+  if (!btn) return;
+  const preset = TOOL_PRESETS[btn.getAttribute("data-preset")];
+  if (!preset) return;
+  $("tool-name").value = preset.name;
+  showToolSchema();
+  $("tool-args").value = JSON.stringify(preset.args, null, 2);
+});
 $("tool-run").addEventListener("click", async () => {
   try {
     const args = JSON.parse($("tool-args").value);
@@ -467,6 +540,101 @@ $("tool-run").addEventListener("click", async () => {
     show("tool-out", {error: String(e)});
   }
 });
+
+/* CAS workbench helpers (offline, safe DOM/SVG rendering). */
+function renderCasPlotSvg(points, exprLabel, varLabel) {
+  const ns = "http://www.w3.org/2000/svg";
+  const w = 640, h = 240, pl = 52, pr = 16, pt = 28, pb = 34;
+  const pw = w - pl - pr, ph = h - pt - pb;
+  const xs = points.map(p => Number(p.x));
+  const ys = points.map(p => Number(p.y));
+  let xmin = Math.min(...xs), xmax = Math.max(...xs);
+  let ymin = Math.min(...ys), ymax = Math.max(...ys);
+  if (!Number.isFinite(xmin) || !Number.isFinite(xmax) ||
+      !Number.isFinite(ymin) || !Number.isFinite(ymax)) return null;
+  if (xmin === xmax) { xmin -= 1; xmax += 1; }
+  if (ymin === ymax) { ymin -= 1; ymax += 1; }
+  else { const m = (ymax - ymin) * 0.08; ymin -= m; ymax += m; }
+  const sx = x => pl + (x - xmin) / (xmax - xmin) * pw;
+  const sy = y => pt + ph - (y - ymin) / (ymax - ymin) * ph;
+  const mk = (tag, attrs, text) => {
+    const el = document.createElementNS(ns, tag);
+    for (const [k, v] of Object.entries(attrs || {})) el.setAttribute(k, String(v));
+    if (text !== undefined) el.textContent = String(text);
+    return el;
+  };
+  const svg = mk("svg", {viewBox: "0 0 " + w + " " + h, role: "img",
+    "aria-label": "Plot of " + exprLabel + " vs " + varLabel});
+  svg.append(mk("title", {}, "Plot of " + exprLabel));
+  svg.append(mk("rect", {x: 0, y: 0, width: w, height: h, rx: 8,
+    fill: "var(--card)", stroke: "var(--line)"}));
+  svg.append(mk("text", {x: w / 2, y: 18, "text-anchor": "middle",
+    "font-size": 12, "font-weight": 600, fill: "var(--fg)"}, exprLabel));
+  for (const frac of [0, 0.25, 0.5, 0.75, 1]) {
+    const gy = pt + frac * ph;
+    const yv = ymax - frac * (ymax - ymin);
+    svg.append(mk("line", {x1: pl, y1: gy.toFixed(1), x2: w - pr, y2: gy.toFixed(1),
+      stroke: "var(--line)", "stroke-dasharray": "2,3"}));
+    svg.append(mk("text", {x: pl - 6, y: (gy + 4).toFixed(1), "text-anchor": "end",
+      "font-size": 10, fill: "var(--fg)"}, yv.toPrecision(3)));
+  }
+  if (ymin <= 0 && ymax >= 0) {
+    const zy = sy(0).toFixed(1);
+    svg.append(mk("line", {x1: pl, y1: zy, x2: w - pr, y2: zy,
+      stroke: "var(--fg)", opacity: 0.5}));
+  }
+  if (xmin <= 0 && xmax >= 0) {
+    const zx = sx(0).toFixed(1);
+    svg.append(mk("line", {x1: zx, y1: pt, x2: zx, y2: pt + ph,
+      stroke: "var(--fg)", opacity: 0.5}));
+  }
+  const d = xs.map((x, i) => sx(x).toFixed(2) + "," + sy(ys[i]).toFixed(2)).join(" ");
+  svg.append(mk("polyline", {fill: "none", stroke: "var(--info)",
+    "stroke-width": 2, points: d}));
+  svg.append(mk("text", {x: pl + pw / 2, y: h - 10, "text-anchor": "middle",
+    "font-size": 11, fill: "var(--fg)"}, varLabel));
+  return svg;
+}
+async function runCas(tool, args, plotIt) {
+  try {
+    const res = await post("/tools/call", {name: tool, arguments: args});
+    show("cas-out", res);
+    const holder = $("cas-plot");
+    if (!plotIt) { holder.replaceChildren(); return; }
+    if (res && Array.isArray(res.points) && res.points.length) {
+      const svg = renderCasPlotSvg(res.points, args.expression, args.variable);
+      holder.replaceChildren(...(svg ? [svg] : []));
+    } else {
+      holder.replaceChildren();
+    }
+  } catch (e) {
+    show("cas-out", {error: String(e)});
+  }
+}
+const casExpr = () => $("cas-expr").value;
+const casVar = () => $("cas-var").value.trim() || "x";
+$("cas-simplify").addEventListener("click", () =>
+  runCas("symbolic_simplify", {expression: casExpr(), variable: casVar()}, false));
+$("cas-diff").addEventListener("click", () =>
+  runCas("symbolic_diff", {expression: casExpr(), variable: casVar()}, false));
+$("cas-integrate").addEventListener("click", () =>
+  runCas("symbolic_integrate", {expression: casExpr(), variable: casVar(),
+    lower: Number($("cas-start").value), upper: Number($("cas-stop").value)}, false));
+$("cas-taylor").addEventListener("click", () =>
+  runCas("taylor_series", {expression: casExpr(), variable: casVar(),
+    center: Number($("cas-start").value), order: Number($("cas-order").value)}, false));
+$("cas-poly").addEventListener("click", () =>
+  runCas("polynomial_info", {expression: casExpr(), variable: casVar()}, false));
+$("cas-solve").addEventListener("click", () =>
+  runCas("numeric_solve", {expression: casExpr(), variable: casVar(),
+    start: Number($("cas-start").value), stop: Number($("cas-stop").value)}, false));
+$("cas-equiv").addEventListener("click", () =>
+  runCas("expression_equiv", {expression_a: casExpr(),
+    expression_b: $("cas-expr-b").value, variable: casVar()}, false));
+$("cas-plot-btn").addEventListener("click", () =>
+  runCas("plot_samples", {expression: casExpr(), variable: casVar(),
+    start: Number($("cas-start").value), stop: Number($("cas-stop").value),
+    samples: Number($("cas-samples").value)}, true));
 async function loadEvidence() {
   try {
     const d = await get("/evidence");

@@ -63,8 +63,11 @@ class TestCasTools(unittest.TestCase):
 
     def test_tool_definitions_include_read_only_cas_tools(self) -> None:
         definitions = {tool["name"]: tool for tool in tool_definitions()}
-        self.assertEqual(len(definitions), 15)
-        for name in ("symbolic_diff", "numeric_eval", "plot_samples"):
+        self.assertEqual(len(definitions), 23)
+        for name in ("symbolic_diff", "numeric_eval", "plot_samples",
+                     "symbolic_simplify", "symbolic_integrate", "taylor_series",
+                     "polynomial_info", "numeric_solve", "expression_equiv",
+                     "matrix_ops", "number_theory"):
             self.assertTrue(definitions[name]["annotations"]["readOnlyHint"])
             self.assertFalse(definitions[name]["annotations"]["openWorldHint"])
 

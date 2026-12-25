@@ -118,10 +118,18 @@ const TOOL_ARG_TEMPLATES = {
   // database; response schemas differ from the local DB-backed tools.
   list_theorems: { limit: 50, offset: 0 },
   search_problems: { query: "goldbach", limit: 50, offset: 0 },
-  // Clean-room CAS tools (v3.0.0): real decimal semantics, never a proof.
+  // Clean-room CAS tools (v3.0.0+): real decimal semantics, never a proof.
   symbolic_diff: { expression: "x^3 + 2*x", variable: "x" },
   numeric_eval: { expression: "x^2 + 1", assignments: ["x=2"], precision: 28 },
   plot_samples: { expression: "x^2", variable: "x", start: 0, stop: 1, samples: 3, precision: 28 },
+  symbolic_simplify: { expression: "(x - 2)*(x + 2)", variable: "x" },
+  symbolic_integrate: { expression: "x^2", variable: "x", lower: 0, upper: 1, precision: 28 },
+  taylor_series: { expression: "x^3 + 2*x + 1", variable: "x", center: 0, order: 4, precision: 28 },
+  polynomial_info: { expression: "2*x^2 - 3*x + 1", variable: "x", precision: 28 },
+  numeric_solve: { expression: "x^3 - 2*x - 5", variable: "x", start: 2, stop: 3, tolerance: "1e-12", max_iter: 100, precision: 28 },
+  expression_equiv: { expression_a: "(x - 1)*(x + 1)", expression_b: "x^2 - 1", variable: "x", samples: 25, precision: 28 },
+  matrix_ops: { operation: "solve", matrix_a: [["2", "1"], ["1", "3"]], vector: ["5", "5"] },
+  number_theory: { operation: "goldbach_pairs", n: 28 },
 };
 
 async function initEngine() {

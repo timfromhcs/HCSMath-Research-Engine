@@ -51,8 +51,14 @@ from hcsmath.fidelity import check_fidelity
 from hcsmath.counterexample import search_counterexample
 from hcsmath.audit import audit_lean_source, trust_boundary_report
 from hcsmath.ast_nodes import canonical_string, proposition_hash, to_dict
-from hcsmath.cas import (differentiate, evaluate_numeric, parse_assignments,
-                         sample_function)
+from hcsmath.cas import (check_expression_equivalence, differentiate,
+                         evaluate_numeric, integrate_polynomial,
+                         parse_assignments, polynomial_info, sample_function,
+                         simplify_canonical, solve_root_numeric, taylor_series)
+from hcsmath.linalg import (SUPPORTED_OPERATIONS as _LINALG_OPS,
+                            run_matrix_operation)
+from hcsmath.numtheory import (SUPPORTED_OPERATIONS as _NUMTHEORY_OPS,
+                               run_number_theory)
 from hcsmath.tool_schema import validate_arguments
 
 _MAX_BOUND = 200
@@ -118,6 +124,47 @@ _SCHEMA_PLOT_SAMPLES = _schema(
     {"expression": _STR, "variable": _SHORT, "start": _NUMBER, "stop": _NUMBER,
      "samples": _SAMPLES, "precision": _PRECISION},
     ("expression", "variable", "start", "stop"))
+_SCHEMA_SYMBOLIC_SIMPLIFY = _schema(
+    {"expression": _STR, "variable": _SHORT}, ("expression",))
+_SCHEMA_SYMBOLIC_INTEGRATE = _schema(
+    {"expression": _STR, "variable": _SHORT,
+     "lower": _NUMBER, "upper": _NUMBER, "precision": _PRECISION},
+    ("expression", "variable"))
+_SCHEMA_TAYLOR_SERIES = _schema(
+    {"expression": _STR, "variable": _SHORT,
+     "center": {"type": "number", "default": 0},
+     "order": {"type": "integer", "minimum": 0, "maximum": 12, "default": 5},
+     "precision": _PRECISION},
+    ("expression", "variable"))
+_SCHEMA_POLYNOMIAL_INFO = _schema(
+    {"expression": _STR, "variable": _SHORT, "precision": _PRECISION},
+    ("expression", "variable"))
+_SCHEMA_NUMERIC_SOLVE = _schema(
+    {"expression": _STR, "variable": _SHORT,
+     "start": _NUMBER, "stop": _NUMBER,
+     "tolerance": {"type": "string", "maxLength": 64, "default": "1e-12"},
+     "max_iter": {"type": "integer", "minimum": 1, "maximum": 500, "default": 100},
+     "precision": _PRECISION},
+    ("expression", "variable", "start", "stop"))
+_SCHEMA_EXPRESSION_EQUIV = _schema(
+    {"expression_a": _STR, "expression_b": _STR, "variable": _SHORT,
+     "samples": {"type": "integer", "minimum": 1, "maximum": 1000, "default": 25},
+     "precision": _PRECISION},
+    ("expression_a", "expression_b"))
+_SCHEMA_MATRIX_OPS = _schema(
+    {"operation": {"type": "string", "enum": list(_LINALG_OPS)},
+     "matrix_a": {"type": "array", "maxItems": 16},
+     "matrix_b": {"type": "array", "maxItems": 16},
+     "vector": {"type": "array", "maxItems": 16}},
+    ("operation", "matrix_a"))
+_SCHEMA_NUMBER_THEORY = _schema(
+    {"operation": {"type": "string", "enum": list(_NUMTHEORY_OPS)},
+     "n": {"type": "integer"},
+     "a": {"type": "integer"},
+     "b": {"type": "integer"},
+     "mod": {"type": "integer"},
+     "max_steps": {"type": "integer", "minimum": 1, "maximum": 2000, "default": 500}},
+    ("operation",))
 
 
 # ---------------------------------------------------------------------------
@@ -385,6 +432,155 @@ def _tool_plot_samples(name: str, args: dict) -> dict:
     }
 
 
+def _tool_symbolic_simplify(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_SYMBOLIC_SIMPLIFY)
+    expr = parse_expression(args["expression"])
+    info = simplify_canonical(expr, variable=args.get("variable"))
+    return {
+        "tool": name,
+        "expression": expression_to_string(expr),
+        "simplified": expression_to_string(info["simplified_expr"]),
+        "canonical_polynomial": info["canonical_polynomial"],
+        "polynomial": info["polynomial"],
+        "variable": info["variable"],
+        "is_polynomial": info["is_polynomial"],
+        "degree": info["degree"],
+        "formally_verified": False,
+        "note": "Canonical simplification over real semantics; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_symbolic_integrate(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_SYMBOLIC_INTEGRATE)
+    expr = parse_expression(args["expression"])
+    precision = args.get("precision", 28)
+    info = integrate_polynomial(
+        expr, args["variable"],
+        lower=args.get("lower"), upper=args.get("upper"),
+        precision=precision,
+    )
+    return {
+        "tool": name,
+        "expression": expression_to_string(expr),
+        **info,
+        "precision": precision,
+        "formally_verified": False,
+        "note": "Exact polynomial integration over Q; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_taylor_series(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_TAYLOR_SERIES)
+    expr = parse_expression(args["expression"])
+    precision = args.get("precision", 28)
+    info = taylor_series(
+        expr, args["variable"],
+        center=args.get("center", 0),
+        order=args.get("order", 5),
+        precision=precision,
+    )
+    return {
+        "tool": name,
+        "expression": expression_to_string(expr),
+        **info,
+        "formally_verified": False,
+        "note": "Finite Taylor/Maclaurin expansion over real semantics; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_polynomial_info(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_POLYNOMIAL_INFO)
+    expr = parse_expression(args["expression"])
+    precision = args.get("precision", 28)
+    info = polynomial_info(expr, args["variable"], precision=precision)
+    return {
+        "tool": name,
+        "expression": expression_to_string(expr),
+        **info,
+        "precision": precision,
+        "formally_verified": False,
+        "note": "Polynomial algebra & bounded root search over Q/R; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_numeric_solve(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_NUMERIC_SOLVE)
+    expr = parse_expression(args["expression"])
+    precision = args.get("precision", 28)
+    info = solve_root_numeric(
+        expr, args["variable"],
+        args["start"], args["stop"],
+        tolerance=args.get("tolerance", "1e-12"),
+        max_iter=args.get("max_iter", 100),
+        precision=precision,
+    )
+    return {
+        "tool": name,
+        "expression": expression_to_string(expr),
+        "variable": args["variable"],
+        **info,
+        "precision": precision,
+        "formally_verified": False,
+        "note": "Bounded numerical root search; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_expression_equiv(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_EXPRESSION_EQUIV)
+    expr_a = parse_expression(args["expression_a"])
+    expr_b = parse_expression(args["expression_b"])
+    precision = args.get("precision", 28)
+    info = check_expression_equivalence(
+        expr_a, expr_b,
+        variable=args.get("variable"),
+        samples=args.get("samples", 25),
+        precision=precision,
+    )
+    return {
+        "tool": name,
+        "expression_a": expression_to_string(expr_a),
+        "expression_b": expression_to_string(expr_b),
+        **info,
+        "precision": precision,
+        "formally_verified": False,
+        "note": "Computational equivalence check only; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_matrix_ops(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_MATRIX_OPS)
+    info = run_matrix_operation(
+        args["operation"],
+        args["matrix_a"],
+        matrix_b_raw=args.get("matrix_b"),
+        vector_raw=args.get("vector"),
+    )
+    return {
+        "tool": name,
+        **info,
+        "formally_verified": False,
+        "note": "Exact rational computation over Q; NOT a proof, not kernel-checked.",
+    }
+
+
+def _tool_number_theory(name: str, args: dict) -> dict:
+    validate_arguments(args, _SCHEMA_NUMBER_THEORY)
+    info = run_number_theory(
+        args["operation"],
+        n=args.get("n"),
+        a=args.get("a"),
+        b=args.get("b"),
+        mod=args.get("mod"),
+        max_steps=args.get("max_steps", 500),
+    )
+    return {
+        "tool": name,
+        **info,
+        "formally_verified": False,
+        "note": "Bounded number-theory computation; NOT a proof, not kernel-checked.",
+    }
+
+
 # --- Dispatcher -------------------------------------------------------------
 
 _HANDLERS = {
@@ -401,10 +597,18 @@ _HANDLERS = {
     # from the local DB-backed tools; labelled as snapshot in the response).
     "list_theorems": _tool_list_theorems,
     "search_problems": _tool_search_problems,
-    # Clean-room CAS tools (v3.0.0), read-only and browser-safe.
+    # Clean-room CAS tools (v3.0.0+), read-only and browser-safe.
     "symbolic_diff": _tool_symbolic_diff,
     "numeric_eval": _tool_numeric_eval,
     "plot_samples": _tool_plot_samples,
+    "symbolic_simplify": _tool_symbolic_simplify,
+    "symbolic_integrate": _tool_symbolic_integrate,
+    "taylor_series": _tool_taylor_series,
+    "polynomial_info": _tool_polynomial_info,
+    "numeric_solve": _tool_numeric_solve,
+    "expression_equiv": _tool_expression_equiv,
+    "matrix_ops": _tool_matrix_ops,
+    "number_theory": _tool_number_theory,
 }
 
 

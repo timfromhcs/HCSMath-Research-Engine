@@ -1,5 +1,80 @@
 # STATUS.md
 
+## 2026-12-25 — V19 ADOPTED (TimFromHCS blanket allowance), ping consolidated, tags fetched
+
+- Adopted [AGENT_PLAN_V19.md](AGENT_PLAN_V19.md) as active masterplan
+  (supersedes V17 execution order + uncommitted V18 draft; V18 header marked
+  `SUPERSEDED DRAFT`). `AGENTS.md` + `ROADMAP.md` pointers updated (Q-V19-0).
+  Allowance scope: full pace/autonomy **within** hard rules — kernel honesty,
+  no credentials/costs, external publishing/prize submissions still gated.
+- Q-V19-1 done: `git fetch --tags origin` — local tags now include
+  `v2.1.0`, `v2.1.1`, `v3.0.0`, `v3.0.1` (were stale at `v2.0.0`).
+- Capability expansion (Q-V19-0 evidence):
+  `research/TOOLING_EXPANSION_V19_2026-12-25.md` (31-server MCP catalog
+  inventoried, 6 repo skills + new `skills/hcsmath-endless-v19/SKILL.md`;
+  **no new external MCP/skills installed** — G18/G30 pin+trust review first,
+  recorded honestly rather than claimed).
+- 2-minute ping: 3 active duplicates consolidated to exactly one
+  (`HCSMath V19 endless backup ping (2 min, reminder only)`, no expiry);
+  others paused. Reminder-only backup per TimFromHCS: never waited on,
+  endless autonomous work proceeds without it.
+- Next execution step remains Q-V19-5 (land dirty workbench slice with
+  contract + exact-SHA CI). Working tree still dirty; nothing above claims
+  the dirty slice is committed or released.
+
+## 2026-12-25 — AGENT_PLAN_V18 masterplan (G1–G40), coverage & multi-platform matrix
+
+- Added [AGENT_PLAN_V18.md](AGENT_PLAN_V18.md) (`v3.0.1 -> v6.0.0`, Hard Gates
+  v7 `G1–G40`, SO-RSI diagnostic architecture, WebGPU/Worker/PWA/Android APK
+  roadmap, PyPI OIDC separation, and external-reference copyright hygiene).
+- Added `Wave17.lean` and `Wave18.lean` (**535 Lean declarations**, freeze
+  `v37`, locally kernel-checked on Lean `4.33.1`, zero `sorryAx`; pinned Lean
+  `4.36.0` / CI remains `pending_verification`).
+- Measured real workbench line coverage (`coverage 7.18.0`, 52 targeted tests):
+  `linalg.py` **89%**, `numtheory.py` **86%**, `cas.py` **81%** (**83%**
+  combined across 1,066 statements). No fake 100% claim.
+- Upgraded `README.md` and `ROADMAP.md` with an honest Platform & Delivery Matrix
+  and links to V18 and `SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md`.
+- Local-only reference index added in gitignored
+  `research/references_local/INDEX.md`.
+- **Release status:** Latest published GitHub release remains **`v3.0.1`**
+  (`2026-12-25T13:19:42Z`). PyPI, Vercel live deploy, Android APK signing, code
+  signing, and `v6.0.0` remain un-deployed / human-gated / blocked as recorded.
+
+## 2026-12-25 — Unreleased clean-room workbench expansion, SOTA scan & benchmarks
+
+- Added clean-room computational modules (all `stdlib`-only, every response
+  carries `formally_verified: False` and `"NOT a proof"`):
+  - `src/hcsmath/cas.py`: exact univariate polynomials over `Q`,
+    `symbolic_simplify`, `symbolic_integrate`, `taylor_series`,
+    `polynomial_info`, `numeric_solve`, `expression_equiv`, and offline
+    WCAG-accessible `render_plot_svg`.
+  - `src/hcsmath/linalg.py`: exact rational linear algebra over `Q`
+    (`matrix_ops`: `analyze`, `determinant`, `rref`, `inverse`, `transpose`,
+    `add`, `sub`, `mul`, `solve`).
+  - `src/hcsmath/numtheory.py`: bounded elementary number theory
+    (`number_theory`: `is_prime`, `factorize`, `divisors`, `totient`,
+    `gcd_lcm`, `mod_pow`, `is_powerful`, `goldbach_pairs`, `collatz_orbit`).
+- Interactive CAS workbench + tool-explorer presets added to `src/hcsmath/ui.py`;
+  full parity across CLI/HTTP/MCP (**23 tools**) and browser demo (**20
+  browser-safe read-only tools**); `web/py/hcsmath/` regenerated (35 modules).
+- Added gitignored local reference folder `research/references_local/` (in
+  `.gitignore`, verified with `git check-ignore`) plus clean-room scan
+  `research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md` (all secondary-source
+  claims labelled `claimed / unverified` per `AGENTS.md` rule 2).
+- Measured benchmarks on Python 3.14.6 / Windows 11 (`git_rev: 8b997e9`, dirty):
+  - `benchmark_engine.py`: `tool_definitions` 0.0058 ms, `parse_render`
+    0.0556 ms, `counterexample_bound_20` 0.0766 ms, `process_startup` 113.57 ms.
+  - Workbench medians: `cas_integrate_definite_deg4` 0.120 ms,
+    `cas_taylor_order5` 0.229 ms, `cas_polynomial_info_deg4` 0.167 ms,
+    `cas_newton_solve_cubic` 0.088 ms, `cas_equiv_deg3` 0.103 ms,
+    `linalg_4x4_analyze` 0.141 ms, `linalg_4x4_solve` 0.117 ms,
+    `numtheory_is_prime_64bit` 0.130 ms, `numtheory_factorize_360360` 0.003 ms,
+    `numtheory_goldbach_1000` 0.703 ms, `numtheory_collatz_27` 0.016 ms.
+- Latest published GitHub release: **`v3.0.1`** (`2026-12-25T13:19:42Z`). No
+  new tag/release pushed; `v6.0.0` remains blocked on open timed runs and
+  human/signature dispositions.
+
 ## 2026-12-25 — Q-V17-60 v6.0.0 readiness assessment: DRAFT / NOT RELEASED
 
 - Added `research/V6_0_0_READINESS_2026-12-25.md`, separating verified local

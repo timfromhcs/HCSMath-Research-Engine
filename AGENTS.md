@@ -101,11 +101,21 @@ queue and acceptance criteria. V14 evidence and V12 gates remain in force.
 measured acceptance criteria and v6.0.0 horizon. V15 research evidence and
 the V12 gates remain in force.
 
-**V17 (2026-12-23) is the active execution order.** See
+**V17 (2026-12-23) was the previous active execution order.** See
 [AGENT_PLAN_V17.md](AGENT_PLAN_V17.md) for the comprehensive 10-domain
-roadmap (`v0.7.11 -> v6.0.0`), HARD GATES v6 (G1–G34), 36 open questions,
+roadmap (`v0.7.11 -> v6.0.0`), HARD GATES v6 (G1-G34), 36 open questions,
 cloud/branch inventory, and autonomous execution queue (`Q-V17-0..60`).
 Shared checks and optional hooks are documented in [docs/AGENT_CHECKS.md](docs/AGENT_CHECKS.md).
+
+**V19 (2026-12-25) is the active masterplan**, adopted by TimFromHCS on
+2026-12-25 with full standing allowance within the hard rules above and
+below (kernel honesty, no credentials/costs, external publishing and prize
+submissions remain gated by rule 4 — "everything allowed" never overrides
+a red gate). See [AGENT_PLAN_V19.md](AGENT_PLAN_V19.md): it supersedes the
+execution order of V4–V17 and the uncommitted V18 draft, consolidates gates
+G1–G40 plus G41–G43 (commit-before-claim, single-source counts, branch-lease
+expiry), and carries queue Q-V19-0..14. Operating mode: autonomous endless
+work; the 2-minute ping is a reminder-only backup, never a wait condition.
 
 ## Roles
 

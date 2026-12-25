@@ -60,3 +60,6 @@ tmp_qh4.patch
 
 lean/.axiom_dbg/
 dist/
+
+# Local-only external references / vendor PDFs (never commit to GitHub)
+research/references_local/

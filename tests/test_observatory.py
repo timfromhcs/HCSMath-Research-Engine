@@ -64,7 +64,7 @@ class Content(unittest.TestCase):
             root = make_tree(Path(d), DATA, freeze_lines=4)
             text = observatory.build(root)
             self.assertIn("Pinned declarations: <strong>4</strong>", text)
-            self.assertIn("Freeze inventory (v35)", text)
+            self.assertIn("Freeze inventory (v37)", text)
             self.assertRegex(text, r"Inventory sha256: <span class=\"hash\">[0-9a-f]{64}")
 
     def test_ledger_analytics(self) -> None:

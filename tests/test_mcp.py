@@ -72,7 +72,11 @@ class TestMCPInProcess(unittest.TestCase):
                                  "kernel_check", "axiom_audit",
                                  "repl_probe", "llm_propose", "repl_search",
                                  "ingest_conjecture", "symbolic_diff",
-                                 "numeric_eval", "plot_samples"})
+                                 "numeric_eval", "plot_samples",
+                                 "symbolic_simplify", "symbolic_integrate",
+                                 "taylor_series", "polynomial_info",
+                                 "numeric_solve", "expression_equiv",
+                                 "matrix_ops", "number_theory"})
         for t in r["result"]["tools"]:
             self.assertEqual(t["inputSchema"]["type"], "object")
 

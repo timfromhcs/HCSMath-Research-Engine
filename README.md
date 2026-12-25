@@ -7,8 +7,8 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-785%20collected-success" alt="785 test methods">
-  <img src="https://img.shields.io/badge/Lean%20declarations-523-blueviolet" alt="523 Lean declarations">
+  <img src="https://img.shields.io/badge/Tests-831%20collected-success" alt="831 test methods">
+  <img src="https://img.shields.io/badge/Lean%20declarations-535-blueviolet" alt="535 Lean declarations">
 </div>
 
 ---
@@ -21,8 +21,9 @@ python -m venv .venv
 . .venv/bin/activate          # Linux/macOS
 # .\.venv\Scripts\Activate.ps1  # Windows PowerShell
 
-# 2. Install
+# 2. Install (pip or uv)
 pip install -e '.[z3]'
+# or: uv pip install -e '.[z3]'
 
 # 3. Verify a statement
 python scripts/hunt.py '∀ n : Nat, n + 0 = n' --lean --z3
@@ -41,12 +42,12 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **Bounded Search** | Find counterexamples within bounded ranges |
 | **Lean Kernel Verification** | Kernel-checked proofs, axiom audit |
 | **Proof Paper Generator** | Generate AMS LaTeX papers from Lean theorems |
-| **CAS Workbench** | Symbolic differentiation, decimal evaluation and bounded plot samples (not proofs) |
-| **MCP Server** | Machine-readable JSON tool registry |
+| **CAS, Linear Algebra & Number Theory** | Exact `Q` polynomials, integration, Taylor series, root solving, equivalence check, `matrix_ops`, `number_theory` (Goldbach, Powerful, Collatz, prime/factor/totient) — computational only, not proofs |
+| **MCP Server** | Machine-readable JSON tool registry (23 local tools, 20 browser-safe read-only tools) |
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 523 Lean declarations (freeze v35), 785 Python test methods.
+**Corpus:** 535 Lean declarations (freeze v37), 831 Python test methods.
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
 Cauchy-Schwarz + Sum of Squares).
@@ -54,10 +55,26 @@ Cauchy-Schwarz + Sum of Squares).
 Green-Tao, Goldbach 4..1500, Twin Prime finite checks; latest exhaustive
 interval 1400..1500).
 
-See [verified results](VERIFIED_RESULTS.md) for exact statements and
-[status](STATUS.md) for evidence and blockers. For independent clean-room
+See [verified results](VERIFIED_RESULTS.md) for exact statements,
+[status](STATUS.md) for evidence and blockers,
+[AGENT_PLAN_V18.md](AGENT_PLAN_V18.md) for the `v3.0.1 → v6.0.0` multi-platform
+& SO-RSI masterplan (Gates `G1–G40`), and
+[SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md)
+for the clean-room SOTA & prize-problem scan. For independent clean-room
 rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md)
 (Q-V17-59 preparation; third-party verification remains pending).
+
+### Platform & Delivery Matrix (honest status, 2026-12-25)
+
+| Platform / Channel | Status | Notes |
+|---|---|---|
+| **CLI / Python API / MCP** | Released (`v3.0.1`) | Stdlib-only base; 23 local tools on working tree |
+| **Local Web Cockpit (GUI)** | Working | Offline HTML5/CSS/JS/SVG CAS workbench + presets |
+| **Windows EXE & Installer** | Released (`v3.0.1`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
+| **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 20 browser-safe read-only tools; Vercel deploy human-gated |
+| **WebGPU Acceleration** | Planned (V18 Wave 2) | Feature-detected `navigator.gpu` + CPU fallback |
+| **Android PWA / APK** | Planned (V18 Wave 2–3) | PWA first, then Capacitor/Flet APK (`gradle` needed) |
+| **PyPI (`hcsmath`)** | Not published (human-gated) | OIDC Trusted Publishing workflow ready (`pypi-release.yml`) |
 
 ---
 

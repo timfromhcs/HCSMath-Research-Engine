@@ -60,8 +60,8 @@ check("index.html has the #tool select", toolSelect !== null);
 const toolOptions = toolSelect
   ? [...toolSelect[0].matchAll(/<option value="([^"]+)"/g)].map(m => m[1])
   : [];
-check("#tool select offers the 12 read-only tools (4 native + 3 aliases + 2 snapshot + 3 CAS)",
-  toolOptions.length === 12, toolOptions.join(","));
+check("#tool select offers the 20 read-only tools (4 native + 3 aliases + 2 snapshot + 9 CAS + 1 linalg + 1 numtheory)",
+  toolOptions.length === 20, toolOptions.join(","));
 
 // Every offered tool has an argument template in demo.js ...
 const missingTemplates = toolOptions.filter(t => !js.includes(`  ${t}: {`));

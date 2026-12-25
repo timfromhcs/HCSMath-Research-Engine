@@ -1,6 +1,19 @@
 # ROADMAP.md
 
-The active execution order is [V17](AGENT_PLAN_V17.md). The historical waves below retain their original status at the time of writing.
+The active masterplan is [V19](AGENT_PLAN_V19.md) (adopted by TimFromHCS
+2026-12-25; Gates `G1–G43`, consolidated queue `Q-V19-0..14`; supersedes the
+execution order of [V17](AGENT_PLAN_V17.md) and the uncommitted V18 draft).
+Operating mode: autonomous endless work, 2-minute ping = reminder-only
+backup, never a wait. Latest published GitHub release: **`v3.0.1`**
+(`2026-12-25T13:19:42Z`). Current working tree adds unreleased clean-room
+CAS / linear-algebra / number-theory workbench tools (23 local / 20
+browser-safe read-only tools), `Wave17.lean` & `Wave18.lean` (535 Lean
+declarations, freeze `v37`), and 831 tests. The `v6.0.0` release line remains
+blocked on `Q-V17-50/53/55/57/8/9` (see
+[V6_0_0_READINESS_2026-12-25.md](research/V6_0_0_READINESS_2026-12-25.md)).
+Clean-room SOTA & prize-problem scan:
+[SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md).
+The historical waves below retain their original status at the time of writing.
 
 Waves are sequential gates, not dates. A wave is done only when its
 exit criteria are evidenced (build/test/kernel output, sourced data),
