@@ -1,5 +1,21 @@
 # STATUS.md
 
+## 2026-12-25 — Q-V19-12: Q-V17-53 bundle manifest LF-regenerated (PGP signature pending key holder)
+
+- `publication/manifest-q-v17-53-p24-p25.json` regenerated from LF-normalized
+  git-blob contents at `0a849a5`: all 6 hashes changed vs the raw-byte
+  CRLF-sensitive values (content unchanged since `04a006f` — CRLF-only
+  effect, cross-checked against `scripts/manifest.py --lf-normalize`).
+  `generated_utc`/`generation_commit`/note updated; packet stays
+  `DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED`.
+- New regression test `test_qv1753_bundle_manifest_matches_lf_hashes`
+  pins the LF convention cross-platform.
+- **PGP signature still pending:** no Lead signing key in this session —
+  the manifest note records this honestly instead of faking a signature.
+  Signature + human review (Q-V19-13) remain the blocking items for v4.0.0.
+- Packaging run `51847196668` still `in_progress` (Lean REPL job); recorded,
+  not waited on, no release-evidence role.
+
 ## 2026-12-25 — Q-V19-2 done (G42 enforcement pre-existed) + Q-V19-11 spot-check: SO-RSI/daVinci verified, ProofGym venue corrected
 
 - Q-V19-2 closed with evidence: G42 single-source-count enforcement already

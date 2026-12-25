@@ -67,5 +67,22 @@ class TestManifestTooling(unittest.TestCase):
             )
 
 
+    def test_qv1753_bundle_manifest_matches_lf_hashes(self) -> None:
+        # Q-V19-12: bundle manifest hashes are LF-normalized (git-blob
+        # equivalent) since 2026-12-25 regeneration; they must match
+        # --lf-normalize hashes of the worktree files on any platform.
+        repo = Path(__file__).resolve().parent.parent
+        bundle = json.loads(
+            (repo / "publication" / "manifest-q-v17-53-p24-p25.json").read_text(
+                encoding="utf-8"
+            )
+        )
+        self.assertEqual(bundle["algorithm"], "sha256")
+        self.assertIn("LF-normalized", bundle["note"])
+        for rel, expected in sorted(bundle["files"].items()):
+            got = manifest.sha256_file(repo / rel, lf_normalize=True)
+            self.assertEqual(got, expected, rel)
+
+
 if __name__ == "__main__":
     unittest.main()
