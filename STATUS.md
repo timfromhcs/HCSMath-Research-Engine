@@ -3365,3 +3365,22 @@ Current evidence is the checkpoint at the top of this file and the
   (Q-V12-13…35, 49–53; category-B choice OQ-14/15), Q-V13-7 SHWTY audit
   (pending their report), immutable-releases toggle (human decision).
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-26 (Q-V20-5 done: MCP 2026-07-28 dual-era compat + fixture suite) CURRENT
+
+- **Q-V20-5 implemented** (`src/hcsmath/mcp_server.py`): `server/discover`
+  (DiscoverResult: supportedVersions, capabilities, serverInfo `_meta`,
+  instructions, ttlMs/cacheScope), modern per-request `_meta` validation
+  (`-32022` with supported/requested data, `-32602` missing
+  clientCapabilities), `resultType: "complete"` + serverInfo `_meta` on
+  modern results, `tools/list` ttlMs/cacheScope; legacy 2025-11-25 responses
+  stay byte-compatible (no injected fields). `initialize` on a modern request
+  -> `-32601`; `ping` kept for both eras (documented caveat).
+- **Evidence:** 12 fixture tests `tests/test_mcp_2026_07_28.py` (incl. stdio
+  subprocess discover->tools/list->tools/call probe); 62 tests OK across
+  test_mcp + test_agent_transports + new suite; `docs/MCP_2026_07_28_COMPAT.md`;
+  `self_audit` 535/854/3.1.0 ok on clean export of HEAD+slice; ruff clean.
+- **Count note:** 854 = 842 (HEAD) + 12 (this slice). A parallel session has
+  uncommitted Wave-3 web/CSP files in the shared working tree (+6 tests,
+  -> 860 including them); those files were not touched or committed here.
+- Keine v1.0.0/v2.0.0/Preis-Claims. Next queue: Q-V20-6/7/8/12.

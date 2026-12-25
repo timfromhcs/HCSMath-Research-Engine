@@ -10,6 +10,15 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Q-V20-5: MCP 2026-07-28 dual-era compatibility — `server/discover`
+  (DiscoverResult with supportedVersions/capabilities/serverInfo/cache hints),
+  per-request `_meta` protocolVersion/clientCapabilities validation
+  (`-32022` UnsupportedProtocolVersionError, `-32602` missing params),
+  `resultType: "complete"` + serverInfo `_meta` on modern results,
+  `tools/list` caching hints; legacy 2025-11-25 responses unchanged
+  (no `resultType` injected). 12 fixture tests + stdio probe suite
+  (`tests/test_mcp_2026_07_28.py`), deltas documented in
+  `docs/MCP_2026_07_28_COMPAT.md`.
 - Q-V20-4: `so_rsi_report` registered as the 24th local tool (21st
   browser-safe read-only tool): SO-RSI anomaly diagnostics over
   caller-supplied attempt records with strict sanitize/bounds validation;

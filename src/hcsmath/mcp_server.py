@@ -26,8 +26,22 @@ DEFAULT_PROTOCOL = "2025-11-25"
 # Q-V17-39: dual protocol version support. The 2026-07-28 spec adds a
 # stateless `_meta` mode; we negotiate the version during `initialize`
 # and accept `_meta` fields gracefully on both versions.
+# Q-V20-5: dual-era server per MCP 2026-07-28 (spec pages checked
+# 2026-12-26): modern requests carry io.modelcontextprotocol/* in `_meta`,
+# `server/discover` is implemented, results on modern requests carry
+# `resultType` and serverInfo, list results carry caching hints. Legacy
+# `initialize`/`ping` stay for 2025-11-25 clients.
+MODERN_PROTOCOL = "2026-07-28"
 SUPPORTED_PROTOCOLS = ("2025-11-25", "2026-07-28")
+META_PROTOCOL = "io.modelcontextprotocol/protocolVersion"
+META_CLIENT_CAPS = "io.modelcontextprotocol/clientCapabilities"
+META_SERVER_INFO = "io.modelcontextprotocol/serverInfo"
+TOOLS_LIST_TTL_MS = 60000
+UNSUPPORTED_PROTOCOL_VERSION = -32022
 MAX_DISCARD_CHUNKS = 16
+DISCOVER_INSTRUCTIONS = (
+    "HCSMath: kernel-gated mathematics engine. Tools return evidence objects; "
+    "only the Lean kernel can mark a statement formally verified.")
 
 
 def _reject_constant(value: str):
@@ -59,10 +73,32 @@ def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
     rid = msg.get("id")
     if rid is None:  # notification: never reply
         return None
+    meta = params.get("_meta")
+    modern = isinstance(meta, dict) and META_PROTOCOL in meta
+    if method == "server/discover":
+        # Discovery is answered with or without per-request _meta; when a
+        # protocolVersion is declared it must be supported (-32022).
+        if modern:
+            version = meta.get(META_PROTOCOL)
+            if version not in SUPPORTED_PROTOCOLS:
+                return _unsupported_version(rid, version)
+            if not isinstance(meta.get(META_CLIENT_CAPS), dict):
+                return rpc_error(rid, -32602, "Invalid params")
+        return _reply(rid, _discover_result())
+    if modern:
+        # Every modern request declares its version and capabilities in _meta.
+        version = meta.get(META_PROTOCOL)
+        if version not in SUPPORTED_PROTOCOLS:
+            return _unsupported_version(rid, version)
+        if not isinstance(meta.get(META_CLIENT_CAPS), dict):
+            return rpc_error(rid, -32602, "Invalid params")
     owns_db = db is None
     db = TheoremDB() if owns_db else db
     try:
         if method == "initialize":
+            if modern:
+                # 2026-07-28 has no handshake; initialize is a legacy method.
+                return rpc_error(rid, -32601, "unknown method 'initialize'")
             # Q-V17-39: negotiate protocol version. The client may request
             # either 2025-11-25 or 2026-07-28; we respond with the highest
             # mutually supported version, defaulting to 2025-11-25.
@@ -75,9 +111,14 @@ def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
                 "serverInfo": SERVER_INFO,
             })
         if method == "ping":
-            return _reply(rid, {})
+            # Kept for legacy clients on both eras (documented dual-era caveat).
+            return _reply(rid, {}, modern)
         if method == "tools/list":
-            return _reply(rid, {"tools": tool_definitions()})
+            result = {"tools": tool_definitions()}
+            if modern:
+                result["ttlMs"] = TOOLS_LIST_TTL_MS
+                result["cacheScope"] = "public"
+            return _reply(rid, result, modern)
         if method == "tools/call":
             name = params.get("name", "")
             arguments = params.get("arguments", {})
@@ -90,25 +131,57 @@ def handle_message(msg: dict, db: TheoremDB | None = None) -> dict | None:
                 return _reply(rid, {
                     "content": [{"type": "text", "text": f"error: {e}"}],
                     "isError": True,
-                })
+                }, modern)
             except Exception:
                 # A failed tool must not terminate the stdio session or leak internals.
                 return _reply(rid, {
                     "content": [{"type": "text", "text": "Tool execution failed"}],
                     "isError": True,
-                })
+                }, modern)
             return _reply(rid, {
                 "content": [{"type": "text", "text": text}],
                 "structuredContent": result,
                 "isError": False,
-            })
+            }, modern)
         return rpc_error(rid, -32601, f"unknown method {method!r}")
     finally:
         if owns_db:
             db.close()
 
 
-def _reply(rid, result: dict) -> dict:
+def _discover_result() -> dict:
+    """DiscoverResult for server/discover (MCP 2026-07-28)."""
+    return {
+        "resultType": "complete",
+        "supportedVersions": list(SUPPORTED_PROTOCOLS),
+        "capabilities": {"tools": {}},
+        "_meta": {META_SERVER_INFO: dict(SERVER_INFO)},
+        "instructions": DISCOVER_INSTRUCTIONS,
+        "ttlMs": TOOLS_LIST_TTL_MS,
+        "cacheScope": "public",
+    }
+
+
+def _unsupported_version(rid, requested) -> dict:
+    return {
+        "jsonrpc": "2.0",
+        "id": rid,
+        "error": {
+            "code": UNSUPPORTED_PROTOCOL_VERSION,
+            "message": "Unsupported protocol version",
+            "data": {"supported": list(SUPPORTED_PROTOCOLS),
+                     "requested": requested},
+        },
+    }
+
+
+def _reply(rid, result: dict, modern: bool = False) -> dict:
+    if modern:
+        result = dict(result)
+        result["resultType"] = "complete"
+        meta = dict(result.get("_meta") or {})
+        meta[META_SERVER_INFO] = dict(SERVER_INFO)
+        result["_meta"] = meta
     return {"jsonrpc": "2.0", "id": rid, "result": result}
 
 
