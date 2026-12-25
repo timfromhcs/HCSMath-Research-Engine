@@ -1,5 +1,13 @@
 # RESEARCH_LOG.md
 
+## 2026-12-25 — OQ-16 branch disposition documentation
+
+- Recorded a read-only re-inventory in `research/BRANCH_DISPOSITION_V17.md`:
+  173 remote heads and 26 unmerged remote-tracking branches. No branches were
+  deleted, retagged, or merged; `spike/lean-4-37-1` and its dirty worktree were
+  not accessed or modified. OQ-16 is closed as documentation; future cleanup
+  remains a separate Lead decision per slice.
+
 ## 2026-12-25 — OQ-6 SQLite WAL cross-process benchmark
 
 - Added and ran `scripts/benchmark_sqlite_wal_process.py` with two writer and

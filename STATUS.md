@@ -1,5 +1,15 @@
 # STATUS.md
 
+## 2026-12-25 — OQ-16 branch disposition documentation: DONE
+
+- Read-only re-inventory recorded in `research/BRANCH_DISPOSITION_V17.md`:
+  **173 remote heads** via `git ls-remote --heads origin` and **26 unmerged
+  remote-tracking branches** via `git branch -r --no-merged origin/main`.
+- No branches were deleted, retagged, or merged. The dirty spike worktree
+  `E:/HCSMATHNEW/hcsmath-spike437` (`spike/lean-4-37-1`) remains preserve-spike
+  and was not accessed or modified. Future cleanup remains a separate Lead
+  decision per slice.
+
 ## 2026-12-25 — OQ-6 SQLite WAL decision: DONE (Unreleased)
 
 - Added `scripts/benchmark_sqlite_wal_process.py` and ran the cross-process

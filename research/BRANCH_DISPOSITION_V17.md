@@ -20,3 +20,13 @@ worktree `E:/HCSMATHNEW/hcsmath-spike437` (`spike/lean-4-37-1`) is
 
 New agents: work from `main` or a fresh `codex/v17-*` branch; a stale
 branch is evidence, not a base.
+
+## Status re-inventory (2026-12-25)
+
+- Read-only `git ls-remote --heads origin`: **173 remote heads**.
+- `git branch -r --no-merged origin/main`: **26 remote-tracking branches**.
+- No branches were deleted, retagged, or merged by this note. The dirty spike
+  worktree `E:/HCSMATHNEW/hcsmath-spike437` (`spike/lean-4-37-1`) remains
+  **preserve-spike** and was not accessed or modified.
+- The historical archive classifications above remain guidance, not deletion
+  authorization; any future cleanup remains a separate Lead decision per slice.
