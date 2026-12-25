@@ -108,9 +108,10 @@ class TestResourceLimits(unittest.TestCase):
 
 class TestSpawnKwargs(unittest.TestCase):
     def test_returns_env_and_preexec(self):
-        kwargs = spawn_kwargs(memory_mb=256, extra_env={"TEST": "1"})
+        kwargs = spawn_kwargs(memory_mb=256, extra_env={"TEST": "1"}, timeout_s=5)
         self.assertIn("env", kwargs)
         self.assertEqual(kwargs["env"].get("TEST"), "1")
+        self.assertEqual(kwargs["timeout"], 5)
         if sys.platform != "win32":
             self.assertIn("preexec_fn", kwargs)
             self.assertTrue(callable(kwargs["preexec_fn"]))
@@ -125,8 +126,7 @@ class TestSpawnKwargs(unittest.TestCase):
 
 class TestIntegration(unittest.TestCase):
     def test_sandboxed_subprocess_runs(self):
-        kwargs = spawn_kwargs(memory_mb=128)
-        kwargs["timeout"] = 10
+        kwargs = spawn_kwargs(memory_mb=128, timeout_s=10)
         result = subprocess.run(
             [sys.executable, "-c", "print('hello')"],
             capture_output=True, text=True,
@@ -136,8 +136,7 @@ class TestIntegration(unittest.TestCase):
         self.assertIn("hello", result.stdout)
 
     def test_sandboxed_subprocess_timeout(self):
-        kwargs = spawn_kwargs(memory_mb=128)
-        kwargs["timeout"] = 1  # 1 second
+        kwargs = spawn_kwargs(memory_mb=128, timeout_s=1)  # 1 second
         with self.assertRaises(subprocess.TimeoutExpired):
             subprocess.run(
                 [sys.executable, "-c", "import time; time.sleep(10)"],

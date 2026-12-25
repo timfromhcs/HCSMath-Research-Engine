@@ -101,13 +101,17 @@ def make_resource_limits(memory_mb: int | None = None,
 
 def spawn_kwargs(memory_mb: int | None = None,
                  cpu_seconds: int | None = None,
-                 extra_env: dict[str, str] | None = None) -> dict:
+                 extra_env: dict[str, str] | None = None,
+                 timeout_s: float | None = None) -> dict:
     """Build kwargs for ``subprocess.run``/``Popen`` with all sandbox limits.
 
-    Returns a dict with ``env``, ``preexec_fn`` (POSIX only) keys ready to
-    unpack: ``subprocess.run(cmd, **spawn_kwargs(...))``.
+    Returns a dict with ``env``, ``preexec_fn`` (POSIX only), and optional
+    ``timeout`` keys ready to unpack: ``subprocess.run(cmd, **spawn_kwargs(...))``.
+    ``Popen`` callers must enforce their own wall-clock deadline.
     """
     kwargs: dict = {"env": sanitized_env(extra_env)}
+    if timeout_s is not None:
+        kwargs["timeout"] = timeout_s
     limits = make_resource_limits(memory_mb, cpu_seconds)
     if limits is not None:
         kwargs["preexec_fn"] = limits

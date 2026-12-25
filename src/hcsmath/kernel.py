@@ -64,8 +64,9 @@ def _run_lean(source: str, timeout_s: float, lean_cmd: list[str] | None) -> dict
         try:
             proc = subprocess.run(
                 [*cmd_prefix, str(path)], capture_output=True, text=True,
-                encoding="utf-8", errors="replace", timeout=timeout_s,
-                **spawn_kwargs(memory_mb=4096))  # 4 GiB RAM cap for Lean
+                encoding="utf-8", errors="replace",
+                **spawn_kwargs(memory_mb=4096, timeout_s=timeout_s)
+            )  # 4 GiB RAM cap + wall-clock timeout for Lean
         except subprocess.TimeoutExpired:
             base.update({"kernel_available": True, "kernel_exit_code": None,
                          "timeout_s": timeout_s,

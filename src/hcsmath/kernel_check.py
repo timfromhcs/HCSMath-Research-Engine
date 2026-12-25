@@ -22,6 +22,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from .runner import StrategyResult, Target
+from .subprocess_utils import spawn_kwargs
 
 FORBIDDEN_TOKENS = ("sorry", "admit", "native_decide", "axiom ")
 
@@ -81,9 +82,15 @@ def make_lean_checker(
                 cmd = [binary, str(path)]
                 cwd = tmp
             try:
+                # Standalone Lean gets a 4 GiB RAM cap. The lake-project path
+                # loads Mathlib oleans via mmap, so it keeps sanitized env and
+                # wall-clock timeout without RLIMIT_AS (REPL CI lesson).
+                sandbox = spawn_kwargs(
+                    memory_mb=None if project is not None else 4096,
+                    timeout_s=timeout_s,
+                )
                 proc = subprocess.run(
-                    cmd, capture_output=True, text=True, timeout=timeout_s,
-                    cwd=cwd,
+                    cmd, capture_output=True, text=True, cwd=cwd, **sandbox,
                 )
             except (OSError, subprocess.TimeoutExpired):
                 return False

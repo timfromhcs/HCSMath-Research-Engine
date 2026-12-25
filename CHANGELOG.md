@@ -17,6 +17,10 @@ green; no release spam per commit.
 - OQ-15: enabled Ruff `UP` and `I` rules and applied pyupgrade/import-sorting
   fixes across `src`, `scripts`, `tests`, and the regenerated browser mirror.
   The `str, Enum` compatibility cases retain explicit `UP042` noqa comments.
+- OQ-8: `spawn_kwargs()` now carries the wall-clock timeout, and the bounded
+  proof-loop Lean checker uses sanitized environment plus resource limits.
+  Standalone Lean keeps the 4 GiB RAM cap; the Mathlib lake-project path keeps
+  timeout/env isolation without `RLIMIT_AS` because of olean mmap behavior.
 
 ## v3.0.1 - 2026-12-25
 
