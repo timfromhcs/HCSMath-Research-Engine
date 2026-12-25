@@ -12,6 +12,23 @@
 globalThis.__hcsmathDemoLoaded = true;
 
 const $ = id => document.getElementById(id);
+
+/* Theme toggle (Wave 2): system default; explicit choice persisted.
+   Guarded storage access so file:// or blocked storage fails soft. */
+(function initThemeToggle() {
+  const btn = $("theme-toggle");
+  const root = document.documentElement;
+  const stored = (() => { try { return localStorage.getItem("hcstheme"); } catch { return null; } })();
+  if (stored === "light" || stored === "dark") root.dataset.theme = stored;
+  if (!btn) return;
+  btn.addEventListener("click", () => {
+    const prefersDark = window.matchMedia("(prefers-color-scheme: dark)").matches;
+    const current = root.dataset.theme || (prefersDark ? "dark" : "light");
+    const next = current === "dark" ? "light" : "dark";
+    root.dataset.theme = next;
+    try { localStorage.setItem("hcstheme", next); } catch { /* storage unavailable: session-only theme */ }
+  });
+})();
 const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";

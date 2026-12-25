@@ -1,0 +1,76 @@
+/* HCSMath semantic design tokens — single source for web demo +
+   Observatory (Wave 2, research/UIUX_DEPLOY_MASTERPLAN_V21_2026-12-25.md §3.3).
+   Pattern: shadcn/ui-style role tokens switched once at the root;
+   GOV.UK-style spacing scale. The offline cockpit (src/hcsmath/ui.py)
+   mirrors these values inline because it must stay one self-contained
+   file with zero external requests.
+   Theme selection: system (prefers-color-scheme) by default;
+   [data-theme="light"|"dark"] on <html> overrides (toggle button). */
+
+:root {
+  color-scheme: light dark;
+  --bg: #f7f7f5;
+  --fg: #1b1b18;
+  --card: #ffffff;
+  --line: #d8d8d0;
+  --info: #2456a6;
+  --warn: #8a5a00;
+  --ok: #146c2e;
+  --bad: #a11111;
+  --muted-fg: #475569;
+  --ring: #2456a6;
+  /* spacing scale: fine steps small, bigger jumps large */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.5rem;
+  --space-6: 2rem;
+  --space-8: 3rem;
+  --radius: 0.6rem;
+  --radius-sm: 0.4rem;
+  --measure: 64rem;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    --bg: #121210;
+    --fg: #ecece6;
+    --card: #1c1c19;
+    --line: #3a3a34;
+    --info: #9db9ec;
+    --warn: #f0c36d;
+    --ok: #7ddb9a;
+    --bad: #ff9a8a;
+    --muted-fg: #b8b5a8;
+    --ring: #9db9ec;
+  }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121210;
+  --fg: #ecece6;
+  --card: #1c1c19;
+  --line: #3a3a34;
+  --info: #9db9ec;
+  --warn: #f0c36d;
+  --ok: #7ddb9a;
+  --bad: #ff9a8a;
+  --muted-fg: #b8b5a8;
+  --ring: #9db9ec;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f7f7f5;
+  --fg: #1b1b18;
+  --card: #ffffff;
+  --line: #d8d8d0;
+  --info: #2456a6;
+  --warn: #8a5a00;
+  --ok: #146c2e;
+  --bad: #a11111;
+  --muted-fg: #475569;
+  --ring: #2456a6;
+}

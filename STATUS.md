@@ -1,5 +1,23 @@
 # STATUS.md
 
+## 2026-12-25 — Wave 2 (tokens): shared tokens.css, theme toggles, contrast-verified all surfaces
+
+- New `web/tokens.css`: canonical semantic tokens (light/dark via media
+  query + `[data-theme]` override, `--muted-fg`, `--ring`, spacing/
+  radius/measure scales). `demo.css` :root block removed (tokens linked
+  first in `index.html`); focus ring now `--ring`; disabled buttons use
+  muted tokens instead of opacity.
+- Web demo gains theme toggle (localStorage-persisted, guarded);
+  cockpit mirrors `--muted-fg`, loses button/label opacity hacks, gains
+  `prefers-reduced-motion` block for spinner/toast.
+- Observatory template (scripts/observatory.py) now links tokens.css;
+  badge fixed from failing `#2b6/#fff` (~2.3:1) to token pair.
+- Contrast evidence (computed this session, WCAG luminance): all
+  fg/muted/info/ok/warn/bad pairs on bg+card ≥5.5:1 in both themes
+  (light 5.53–17.26, dark 8.31–15.81); badge 6.53/10.14.
+- Gates: check_dom OK, smoke OK, test_ui/observatory/freshness 32 passed,
+  wcag 4 passed, ruff clean, self_audit 0/0. Next: Wave 3 CSP tightening.
+
 ## 2026-12-25 — UI/UX+Deploy research (10 rounds) → V21-style plan; Wave 1 implemented (headers + Pages workflow)
 
 - Long plan: `research/UIUX_DEPLOY_MASTERPLAN_V21_2026-12-25.md`

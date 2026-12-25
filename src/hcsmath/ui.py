@@ -29,6 +29,10 @@ HTML = """<!DOCTYPE html>
 :root[data-theme="light"] { color-scheme: light; --bg:#f7f7f5; --fg:#1b1b18; --card:#fff;
   --line:#d8d8d0; --ok:#146c2e; --warn:#8a5a00; --bad:#a11; --info:#2456a6;
   --shadow:0 1px 3px rgba(0,0,0,.12), 0 1px 2px rgba(0,0,0,.24); }
+:root { --muted-fg:#475569; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) { --muted-fg:#b8b5a8; } }
+:root[data-theme="dark"] { --muted-fg:#b8b5a8; }
+:root[data-theme="light"] { --muted-fg:#475569; }
 * { box-sizing: border-box; }
 body { margin:0; font:16px/1.5 system-ui, sans-serif; background:var(--bg); color:var(--fg); }
 header, nav, main, footer { max-width:64rem; margin:0 auto; padding:1rem; }
@@ -60,7 +64,7 @@ textarea, input, select { width:100%; min-height:28px; padding:.5rem; margin:.3r
 button { min-height:28px; min-width:28px; padding:.5rem 1rem; border:1px solid var(--line); border-radius:.4rem;
   background:var(--card); color:var(--fg); font-weight:600; cursor:pointer; }
 button:hover:not(:disabled) { background:var(--bg); }
-button:disabled { opacity:.65; cursor:default; }
+button:disabled { color:var(--muted-fg); background:var(--bg); cursor:not-allowed; }
 button.primary { background:var(--info); color:#fff; border-color:var(--info); }
 button.primary:hover:not(:disabled) { opacity:.9; }
 button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
@@ -91,7 +95,7 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
 /* Dashboard status cards */
 .status-grid { display:grid; grid-template-columns:repeat(auto-fit, minmax(200px, 1fr)); gap:1rem; margin-top:1rem; }
 .status-card { background:var(--bg); border:1px solid var(--line); border-radius:.4rem; padding:.75rem; }
-.status-card .label { font-size:.85rem; color:var(--fg); opacity:.7; }
+.status-card .label { font-size:.85rem; color:var(--muted-fg); }
 .status-card .value { font-size:1.2rem; font-weight:700; margin-top:.25rem; }
 
 /* Error state */
@@ -112,6 +116,10 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
   header, nav, main, footer { padding:.5rem; }
   .chart-row { grid-template-columns:5rem minmax(3rem, 1fr) 3rem; }
   nav a { margin-right:.5rem; font-size:.9rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .spinner { animation:none; }
+  .toast { animation:none; }
 }
 </style>
 </head>
