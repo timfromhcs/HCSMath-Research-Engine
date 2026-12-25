@@ -61,6 +61,15 @@ def _export_head(destination: Path) -> None:
         tar.extractall(destination)
 
 
+def _version_commit() -> tuple[str, str]:
+    version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+    commit = subprocess.run(
+        ["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
+        capture_output=True, text=True,
+    ).stdout.strip()
+    return version, commit
+
+
 def _run_probe() -> list[dict]:
     results = []
     with tempfile.TemporaryDirectory(prefix="hcsmath-mutation-probe-") as td:
@@ -101,7 +110,7 @@ def _run_probe() -> list[dict]:
     return results
 
 
-def _report(results: list[dict]) -> str:
+def _report(results: list[dict], version: str, commit: str) -> str:
     survived = sum(bool(r["survived"]) for r in results)
     rows = "\n".join(
         f"| {r['label']} | `{r['file']}` | {r['pytest_exit']} | "
@@ -109,6 +118,9 @@ def _report(results: list[dict]) -> str:
         for r in results
     )
     return f"""# Manual mutation probe — translator and counterexample (2026-12-25)
+
+- Version: `{version}`
+- Commit: `{commit}`
 
 OQ-11 bounded research probe; **not a mutation-score gate**.
 
@@ -150,9 +162,17 @@ def main() -> int:
     )
     args = parser.parse_args()
     results = _run_probe()
+    version, commit = _version_commit()
     args.report.parent.mkdir(parents=True, exist_ok=True)
-    args.report.write_text(_report(results), encoding="utf-8")
+    args.report.write_text(_report(results, version, commit), encoding="utf-8")
+    sidecar = args.report.with_suffix(".json")
+    sidecar.write_text(json.dumps({
+        "version": version,
+        "commit": commit,
+        "results": results,
+    }, ensure_ascii=False, indent=2, sort_keys=True) + "\n", encoding="utf-8")
     print(f"Report written to {args.report}")
+    print(f"JSON record written to {sidecar}")
     return 0
 
 

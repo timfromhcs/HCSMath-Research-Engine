@@ -1,14 +1,15 @@
 # STATUS.md
 
-## 2026-12-25 — OQ-11 manual mutation probe: PARTIAL (Unreleased)
+## 2026-12-25 — OQ-11 manual mutation probe: DONE (Unreleased)
 
 - Added `scripts/mutation_probe.py` and ran four single-point mutations in a
   temporary `git archive` export against the existing translator/counterexample
   tests. All four were caught; probe survival rate **0/4 = 0.0%**. Report:
   `research/MUTATION_PROBE_2026-12-25.md`.
-- This is a bounded manual probe, **not** a mutation-score gate. Full per-minor
-  mutation-survival tracking remains deferred; no CI gate or runtime behavior
-  change was introduced.
+- The probe now writes a version-aware JSON record
+  `research/MUTATION_PROBE_2026-12-25.json` with version, commit and per-mutant
+  results for per-minor tracking. This remains a bounded manual probe, **not** a
+  mutation-score gate; no CI gate or runtime behavior change was introduced.
 
 ## 2026-12-25 — OQ-16 branch disposition documentation: DONE
 

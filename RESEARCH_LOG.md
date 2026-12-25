@@ -6,8 +6,9 @@
   in a temporary `git archive` export. The existing translator/counterexample
   tests caught all four; probe survival rate **0/4 = 0.0%**. Report:
   `research/MUTATION_PROBE_2026-12-25.md`.
-- Recorded as partial OQ-11 progress only. Full per-minor mutation-survival
-  tracking remains deferred; no mutation-score gate was added.
+- Added the version-aware JSON record `research/MUTATION_PROBE_2026-12-25.json`
+  with version, commit and per-mutant results for per-minor tracking. OQ-11 is
+  closed as a bounded probe mechanism; no mutation-score gate was added.
 
 ## 2026-12-25 — OQ-16 branch disposition documentation
 
