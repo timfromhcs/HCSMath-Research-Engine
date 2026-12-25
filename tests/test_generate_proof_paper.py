@@ -592,6 +592,20 @@ class TestBundleMetadataV41(unittest.TestCase):
             self.assertEqual(metadata["stable_id"], "HCSMATH-2026-9999")
             self.assertEqual(metadata["stable_id_status"], "assigned")
             self.assertEqual(metadata["publication_index"], str(index))
+            index.write_text(
+                "| HCSMATH-2026-9999 | 2026-12-24 | Test | assigned |\n"
+                "| HCSMATH-2026-9999 | 2026-12-24 | Duplicate | assigned |\n",
+                encoding="utf-8",
+            )
+            self.assertEqual(
+                gpp.stable_id_index_row_count("HCSMATH-2026-9999", index), 2
+            )
+            self.assertFalse(gpp.stable_id_is_indexed("HCSMATH-2026-9999", index))
+            proc = subprocess.run(
+                cmd, capture_output=True, text=True, timeout=30,
+            )
+            self.assertEqual(proc.returncode, 2)
+            self.assertIn("duplicate", proc.stderr)
 
     def _generate(self, **overrides) -> str:
         theorems = [{

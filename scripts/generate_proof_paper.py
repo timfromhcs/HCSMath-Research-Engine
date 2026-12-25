@@ -48,7 +48,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-GENERATOR_VERSION = "4.1.5"
+GENERATOR_VERSION = "4.1.6"
 
 # The known-dirty WSL checkout path is FORBIDDEN as a default.
 FORBIDDEN_WSL_PATHS = {
@@ -323,20 +323,30 @@ def validate_stable_id(stable_id: str) -> bool:
     return bool(re.fullmatch(r"HCSMATH-\d{4}-\d{4}", stable_id))
 
 
-def stable_id_is_indexed(stable_id: str, index_path: Path | None = None) -> bool:
-    """Return whether stable_id has a table row in PUBLICATION_INDEX.md.
+def stable_id_index_row_count(
+    stable_id: str, index_path: Path | None = None
+) -> int:
+    """Return the number of matching table rows for stable_id in the index.
 
-    ``assigned`` status is accepted only for IDs already present in the
-    publication index; ``proposed`` IDs may remain unindexed. Row presence is
-    the assignment signal; the index status column is not parsed.
+    Row presence is the assignment signal; the index status column is not
+    parsed. Missing/unreadable indexes return 0.
     """
     path = index_path or (ROOT / "PUBLICATION_INDEX.md")
     try:
         rows = path.read_text(encoding="utf-8").splitlines()
     except OSError:
-        return False
+        return 0
     row_pattern = re.compile(rf"^\|\s*{re.escape(stable_id)}\s*\|")
-    return any(row_pattern.match(row) for row in rows)
+    return sum(1 for row in rows if row_pattern.match(row))
+
+
+def stable_id_is_indexed(stable_id: str, index_path: Path | None = None) -> bool:
+    """Return whether stable_id has exactly one index row.
+
+    ``assigned`` status requires exactly one row; duplicate rows are rejected
+    by the CLI guard. ``proposed`` IDs may remain unindexed.
+    """
+    return stable_id_index_row_count(stable_id, index_path) == 1
 
 
 def get_worktree_status() -> dict:
@@ -1077,17 +1087,19 @@ def main() -> int:
         )
         return 2
     index_display = str(args.index_path) if args.index_path else "PUBLICATION_INDEX.md"
-    if (
-        args.stable_id
-        and args.stable_id_status == "assigned"
-        and not stable_id_is_indexed(args.stable_id, args.index_path)
-    ):
-        print(
-            f"Error: stable ID {args.stable_id!r} is marked 'assigned' but has "
-            f"no row in {index_display}; use 'proposed' or add the index row first",
-            file=sys.stderr,
-        )
-        return 2
+    if args.stable_id and args.stable_id_status == "assigned":
+        row_count = stable_id_index_row_count(args.stable_id, args.index_path)
+        if row_count != 1:
+            if row_count == 0:
+                detail = f"no row in {index_display}"
+            else:
+                detail = f"duplicate rows in {index_display} (count={row_count})"
+            print(
+                f"Error: stable ID {args.stable_id!r} is marked 'assigned' but has "
+                f"{detail}; use 'proposed' or add exactly one index row first",
+                file=sys.stderr,
+            )
+            return 2
 
     print(f"Generating paper for: {lean_file}")
 

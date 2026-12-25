@@ -8,11 +8,13 @@
     "lean/lakefile.toml": "242ab3297593fe7aa6f98389df1497e3f4dd6257db966f2556ff54be46625461",
     "lean/lean-toolchain": "582a63f8f9c5128067b688778c1051cf1464c3ca9d57b9325025c051c29b774a",
     "publication/2026-12-15-discovery-note.md": "3c1ae8921627997555231ea34c9350d91720dd1921aed0e8f577b1be5dd80d1d",
-    "publication/README.md": "fec2d34cdf2d1965c20a136f8f10367bda040409f5bd79150453a540f19746c7",
+    "publication/README.md": "610892de04900358235a601ff6c621ec4c35dc3efdbeb3fcaece4b772a466b49",
     "publication/TEMPLATE.md": "0f9f5965ef348100eb00974907d026a03a080bf859231ec289f06d067b9bc40c",
     "research/DISCOVERY_AUDIT.md": "5c861f2f4a9b013fd83e9f1547c8927c81ad9573af369d4f0dda94519aa90f65",
     "research/OPEN_PROBLEMS_DATA.md": "449e4a1f0f2950b87eb713dd6725d1c99e9849cdf4f657ce440625f388d52f4b",
     "research/PRIZE_TRACKER_DATA.md": "98c78689eca05c0b1ffcf6387f72377eb7222ee86baa839768f34448f51a3c2b",
+    "scripts/generate_proof_paper.py": "e3b73ebafce6f0539386b10ee6724d9384316d4fdce92e9602ca2d5e0274c904",
+    "scripts/manifest.py": "6dadc703090d8eab2d874fa713b3567eccf0ca9cb620a5d466971ac23b364c87",
     "src/hcsmath/__init__.py": "eb09cee3b6833cd3540c980b2544d99e42679a9db00d6821cf85ee601a588b7e",
     "src/hcsmath/__main__.py": "1dcedd77f2e17d4c3c0811f6b2d9063d2323d44c9328cbeb6af8fd7cd6428cf3",
     "src/hcsmath/agents.py": "7f5e8550bdc965dbd94152712a932b2b06a12646af4c9eb139f92a3f516b75f0",
@@ -31,8 +33,10 @@
     "tests/test_db.py": "20b0d563e37910fe4251e92de002cd5408e437342d4f4f980ea499d2c8630569",
     "tests/test_experiments.py": "c8f8f9420ab75197fc1e35cf98d63a962917db89d9794cc362db2aa1a7c4f91a",
     "tests/test_fidelity.py": "bf170959b73dd081d47789728654c5c87ac99100caf69503be0767cb4a0f7ff4",
+    "tests/test_generate_proof_paper.py": "ec3aecef124367f9ada5b116a989fb9fff2712806698c2981bd78fa5e5f56614",
+    "tests/test_manifest.py": "7faa8264beeaa96d6fe836680d8551abaf211efad91350ebceb4e4466b30c89f",
     "tests/test_translator.py": "fc9a77e203e279f2d42d9bc8e2fc768bf1c8d30986ef1581559b96991a353efd"
   },
-  "generated_utc": "2026-12-25T00:03:38Z",
-  "note": "LF-normalized (CRLF -> LF) before hashing for cross-platform comparison. Paths use POSIX separators."
+  "generated_utc": "2026-12-25T00:10:41Z",
+  "note": "LF-normalized (CRLF -> LF) before hashing for cross-platform comparison. Paths use POSIX separators. Dependency set includes proof-paper generator, manifest tooling, and regression tests."
 }

@@ -26,6 +26,9 @@
 - Generator v4.1.5 adds `--index-path` with hermetic positive/negative CLI
   tests for stable-ID assignment and a CLI test for `--lf-normalize`; README
   scoping distinguishes general LF and bundle raw-byte manifests.
+- Generator v4.1.6 rejects duplicate stable-ID index rows and streams LF
+  normalization in chunks with boundary coverage. The general manifest now
+  has 35 LF-normalized entries including proof-paper tooling and tests.
 - PGP signature, final stable-ID/index confirmation, and human review remain
   pending. Bundle remains **DRAFT / HUMAN REVIEW REQUIRED / NOT SUBMITTED**;
   no external publication. See `research/Q-V17-53_publication_receipt.md` and

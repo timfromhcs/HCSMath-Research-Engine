@@ -241,3 +241,15 @@ Addressed the remaining SHWTY note about self-asserted stable-ID status:
 - Added a CLI-level test for `scripts/manifest.py --lf-normalize` and clarified
   in `publication/README.md` that LF normalization applies to the general
   manifest while bundle manifests may declare raw-byte conventions.
+
+## v4.1.6 final edge-case hardening (2026-12-24)
+
+- Added `stable_id_index_row_count()` and an exactly-one-row guard for
+  `assigned` stable IDs; duplicate index rows now exit 2 with an explicit
+  duplicate-row error. Regression coverage includes helper and CLI duplicate
+  cases.
+- `scripts/manifest.py` now streams LF normalization in chunks with a
+  chunk-boundary regression test, avoiding whole-file memory use.
+- The general publication manifest was regenerated with 35 LF-normalized
+  entries, adding the proof-paper generator, manifest tooling, and their
+  regression tests to the dependency set.

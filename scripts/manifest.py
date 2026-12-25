@@ -12,11 +12,35 @@ import json
 from pathlib import Path
 
 
+def _iter_lf_normalized_chunks(p: Path):
+    """Yield LF-normalized chunks without loading the whole file.
+
+    A trailing CR is held back until the next chunk so a CRLF split across
+    chunk boundaries is normalized correctly. A lone CR at EOF is preserved.
+    """
+    pending = b""
+    with p.open("rb") as f:
+        while True:
+            chunk = f.read(65536)
+            if not chunk:
+                break
+            data = pending + chunk
+            if data.endswith(b"\r"):
+                pending = data[-1:]
+                data = data[:-1]
+            else:
+                pending = b""
+            yield data.replace(b"\r\n", b"\n")
+        if pending:
+            yield pending
+
+
 def sha256_file(p: Path, *, lf_normalize: bool = False) -> str:
-    if lf_normalize:
-        data = p.read_bytes().replace(b"\r\n", b"\n")
-        return hashlib.sha256(data).hexdigest()
     h = hashlib.sha256()
+    if lf_normalize:
+        for chunk in _iter_lf_normalized_chunks(p):
+            h.update(chunk)
+        return h.hexdigest()
     with p.open("rb") as f:
         for chunk in iter(lambda: f.read(65536), b""):
             h.update(chunk)

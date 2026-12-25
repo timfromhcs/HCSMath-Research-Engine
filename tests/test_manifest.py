@@ -45,6 +45,16 @@ class TestManifestTooling(unittest.TestCase):
             self.assertEqual(
                 cli_result[path.as_posix()], hashlib.sha256(b"hello\n").hexdigest()
             )
+            boundary = Path(tmpdir) / "boundary.txt"
+            data = b"a" * 65535 + b"\r\n" + b"b"
+            boundary.write_bytes(data)
+            normalized_boundary = manifest.build_manifest(
+                [str(boundary)], lf_normalize=True
+            )
+            self.assertEqual(
+                normalized_boundary[boundary.as_posix()],
+                hashlib.sha256(data.replace(b"\r\n", b"\n")).hexdigest(),
+            )
 
     def test_build_manifest_walks_directory(self) -> None:
         with tempfile.TemporaryDirectory() as tmpdir:

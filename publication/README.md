@@ -21,7 +21,9 @@ artifacts and their dependency files. It uses the compact `files`-map schema:
 ```
 
 The `files` map covers the dependency set selected at generation time; it is
-not necessarily a whole-repository inventory. Paths use POSIX `/` separators.
+not necessarily a whole-repository inventory. The current set includes the
+proof-paper generator, manifest tooling, and their regression tests. Paths
+use POSIX `/` separators.
 Hashes are computed after normalizing CRLF to LF, so the general manifest can
 be verified from a clean checkout on any platform. This normalization applies
 to the general manifest; bundle manifests may declare a different raw-byte
