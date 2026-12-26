@@ -1,11 +1,11 @@
-# Release Notes V23 — v3.3.0 / v3.4.0 / v3.5.0 (2026-12-26)
+# Release Notes V23 — v3.3.0 / v3.4.0 / v3.5.0 / v3.6.0 / v3.7.0 (2026-12-26)
 
-Evidence-based release notes for the three V23 consolidation releases of
+Evidence-based release notes for the five V23 consolidation releases of
 HCSMath-Research-Engine. Every row below is either **verified live** during
-the creation of this document (2026-12-26T12:17Z, via `git`, `gh`, and
+the creation of this document (2026-12-26, via `git`, `gh`, and
 `scripts/verify_release.py` against `timfromhcs/HCSMath-Research-Engine`)
 or **contract-stated** from the post-merge receipts in
-`research/contracts/v3.3.0.md`, `v3.4.0.md`, `v3.5.0.md`. Anything not in
+`research/contracts/v3.3.0.md` … `v3.7.0.md`. Anything not in
 the repo or not re-verified is marked **unverified**.
 
 ## v3.3.0 — consolidated V23 release
@@ -81,30 +81,84 @@ remains **OPEN**; evidence-based documentation reconciliation update
 | self_audit | 0 failures / 0 warnings (560 declarations / 970 test methods / 3.5.0) | contract-stated |
 | unittest suite | 967 run, OK (17 skipped) | contract-stated |
 
+## v3.6.0 — theorem searcher hardening + extended finite checks
+
+**Slide summary** (from `CHANGELOG.md` / contract v3.6.0):
+Deterministic theorem searcher hardening — bounded `summarize_attempts`
+JSONL summary (counts by outcome/tactic, `records_dropped`, tolerant
+corrupt-line handling, honest labels) and fail-closed kernel-check
+exceptions/timeouts (attempt logged as `error`, candidate unverified);
+kernel-only acceptance and `none_within_bound` labels unchanged; 8 new
+regression tests, test-method count 970 → 978; 8 additional zero-axiom
+Erdős #153 finite checks in `lean/HCSMath/Erdos153Gap.lean` for Sidon
+sets {1,2,6,9} and {1,3,4,9} (including Sidon-membership proofs) — all
+22 `Erdos153Gap` theorems axiom-free, full conjecture remains **OPEN**;
+evidence-based release notes for v3.3.0–v3.5.0
+(`research/RELEASE_NOTES_V23_2026-12-26.md`).
+
+| Item | Value | Evidence |
+|---|---|---|
+| Release commit | `9593a1125ef5df507091b0c98ecec9daa7feaa1d` | verified: commit in local history, ancestor of HEAD |
+| Tag `v3.6.0` | published, not draft | verified via `gh release view` (created 2026-12-26T12:46:33Z; published 2026-12-26T12:53:07Z, matches contract receipt) |
+| CI run | `51949782296` — success on `9593a112…` | verified via `gh run view` |
+| Auto Release run | `51950269535` — success | verified via `gh run view` |
+| `verify_release.py v3.6.0` | exit 0, `failures: []`, `skipped: []`, all 8 assets ok | re-verified live 2026-12-26 (contract receipt also states exit 0) |
+| Assets (8) | wheel, sdist (`tar.gz`), `HCSMath.exe`, `HCSMath-Setup.exe`, `SHA256SUMS.txt`, `SHA256SUMS-windows.txt`, 2× SBOM (`cdx.json`) | verified via `gh release view` |
+| self_audit | 0 failures / 0 warnings (568 declarations / 978 test methods / 3.6.0) | contract-stated |
+| unittest suite | 975 run, OK (17 skipped) | contract-stated |
+
+## v3.7.0 — omega candidate step + extended finite checks
+
+**Slide summary** (from `CHANGELOG.md` / contract v3.7.0):
+Deterministic `omega` candidate step for closed linear Nat equations in
+the theorem searcher (`closed_linear_nat_eq_candidates` emits an `omega`
+candidate for closed `Eq` statements over linear Nat expressions);
+acceptance remains exclusively via the injected Lean-kernel check;
+`none_within_bound` stays labelled "not a proof"; fail-closed when omega
+is unavailable; 13 new regression tests, 4 existing tests updated for
+the two-candidate (decide + omega) behaviour, test-method count 978 → 991;
+8 additional zero-axiom Erdős #153 finite checks for Sidon sets
+{1,2,7,10} and {1,4,6,10} — all 30 `Erdos153Gap` theorems axiom-free,
+full conjecture remains **OPEN**; prioritized next-queue plan receipt
+(`research/NEXT_QUEUE_PLAN_V23_2026-12-26.md`), plan-only.
+
+| Item | Value | Evidence |
+|---|---|---|
+| Release commit | `482ee502e96a1658f557912ae4722aa4f65cb395` | verified: commit in local history, ancestor of HEAD |
+| Tag `v3.7.0` | published, not draft | verified via `gh release view` (created 2026-12-26T13:02:46Z; published 2026-12-26T13:11:56Z, matches contract receipt) |
+| CI run | `51951561750` — success on `482ee502…` | verified via `gh run view` |
+| Auto Release run | `51952298303` — success | verified via `gh run view` |
+| `verify_release.py v3.7.0` | exit 0, `failures: []`, `skipped: []`, all 8 assets ok | re-verified live 2026-12-26 (contract receipt also states exit 0) |
+| Assets (8) | wheel, sdist (`tar.gz`), `HCSMath.exe`, `HCSMath-Setup.exe`, `SHA256SUMS.txt`, `SHA256SUMS-windows.txt`, 2× SBOM (`cdx.json`) | verified via `gh release view` |
+| self_audit | 0 failures / 0 warnings (576 declarations / 991 test methods / 3.7.0) | contract-stated |
+| unittest suite | 988 run, OK (17 skipped) | contract-stated |
+
 ## Platform matrix (honest)
 
-| Platform / channel | v3.3.0 | v3.4.0 | v3.5.0 | Evidence |
-|---|---|---|---|---|
-| GitHub Release (wheel) | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (sdist) | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (Windows EXE) | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (installer `HCSMath-Setup.exe`) | yes | yes | yes | verified via `gh release view` |
-| Checksums (`SHA256SUMS*.txt`) | yes, `--strict` verified | yes, `--strict` verified | yes, `--strict` verified | `verify_release.py` exit 0, re-run live |
-| SBOMs (CycloneDX) | yes (2×) | yes (2×) | yes (2×) | verified via `gh release view` |
-| Attestations | verified | verified | verified | `gh attestation verify` via `verify_release.py`, re-run live |
-| Android / PWA | not started | not started | not started | contract non-goals (repo-stated) |
-| PyPI | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals; no `pypi-release.yml` run evidence in repo — unverified beyond contracts |
-| Vercel / Pages live | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals |
-| arXiv / Zenodo / prize submissions | not submitted | not submitted | not submitted | contract non-goals |
+| Platform / channel | v3.3.0 | v3.4.0 | v3.5.0 | v3.6.0 | v3.7.0 | Evidence |
+|---|---|---|---|---|---|---|
+| GitHub Release (wheel) | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (sdist) | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (Windows EXE) | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (installer `HCSMath-Setup.exe`) | yes | yes | yes | yes | yes | verified via `gh release view` |
+| Checksums (`SHA256SUMS*.txt`) | yes, `--strict` verified | yes, `--strict` verified | yes, `--strict` verified | yes, verified | yes, verified | `verify_release.py` exit 0, re-run live |
+| SBOMs (CycloneDX) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | verified via `gh release view` |
+| Attestations | verified | verified | verified | verified | verified | `gh attestation verify` via `verify_release.py`, re-run live |
+| Android / PWA | not started | not started | not started | not started | not started | contract non-goals (repo-stated) |
+| PyPI | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals; no `pypi-release.yml` run evidence in repo — unverified beyond contracts |
+| Vercel / Pages live | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals |
+| arXiv / Zenodo / prize submissions | not submitted | not submitted | not submitted | not submitted | not submitted | contract non-goals |
 
 ## Mathematical status (unchanged by these releases)
 
-- Erdős #153 full conjecture: **OPEN** in all three releases (contract
+- Erdős #153 full conjecture: **OPEN** in all five releases (contract
   non-goals, repo-stated).
 - Kernel-checked additions only: v3.3.0 Erdős #153 sub-lemma (3 decls,
   `propext` + `Quot.sound`); v3.4.0 six `Erdos153Gap` finite checks (zero
   axioms); v3.5.0 eight more `Erdos153Gap` finite checks (zero axioms,
-  14 total). No `sorry`/`admit` under `lean/` (contract-stated invariants).
+  14 total); v3.6.0 eight more (zero axioms, 22 total); v3.7.0 eight
+  more (zero axioms, 30 total). No `sorry`/`admit` under `lean/`
+  (contract-stated invariants).
 - No diffusion or Jev training; LoRA smoke result toy-scale, not promoted
   (contract-stated).
 
@@ -118,4 +172,5 @@ remains **OPEN**; evidence-based documentation reconciliation update
   found in repo evidence).
 - Tag publish timestamps differ slightly between `gh release view`
   `createdAt` and the contract receipt "published" times (draft→publish
-  delay); both are reported above.
+  delay); both are reported above. For v3.6.0 and v3.7.0 the
+  `gh release view` `publishedAt` matches the contract receipt exactly.
