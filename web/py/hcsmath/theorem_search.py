@@ -211,6 +211,22 @@ def _is_closed_linear_nat_eq(node: Node) -> bool:
     return _is_linear_nat_expr(node.left) and _is_linear_nat_expr(node.right)
 
 
+def _is_closed_linear_nat_ineq(node: Node) -> bool:
+    """True iff ``node`` is a closed linear Nat inequality (``<=``/``≥``).
+
+    A ``Le`` statement whose both sides are linear Nat expressions
+    (``NatLit``/``+``/``*`` only) with no free variables. The parser
+    canonicalises ``>=``/``≥``/``>`` by swapping sides to ``Le``/``Lt``,
+    so only ``Le`` needs recognition here. This is the deterministic
+    Presburger-arithmetic subset recognised by the inequality candidate
+    step; acceptance still happens exclusively through the injected
+    Lean kernel check.
+    """
+    if not isinstance(node, Le) or free_variables(node):
+        return False
+    return _is_linear_nat_expr(node.left) and _is_linear_nat_expr(node.right)
+
+
 def closed_linear_nat_eq_candidates(node: Stmt) -> list[CandidateProof]:
     """Deterministic candidate step for closed linear Nat equations.
 
@@ -225,6 +241,23 @@ def closed_linear_nat_eq_candidates(node: Stmt) -> list[CandidateProof]:
         return []
     return [CandidateProof(tactic="omega", detail="omega",
                            origin="closed_linear_nat_eq")]
+
+
+def closed_linear_nat_ineq_candidates(node: Stmt) -> list[CandidateProof]:
+    """Deterministic candidate step for closed linear Nat inequalities.
+
+    For a closed ``Le`` (``<=``/``≥``) of linear Nat expressions (literals
+    with ``+``/``*`` only), returns an ``omega`` candidate — the Lean tactic
+    for Presburger arithmetic, which covers linear inequalities as well as
+    equations. The candidate is evidence only: acceptance happens
+    exclusively through the injected Lean kernel check, and if ``omega``
+    is unavailable in the checked environment the check rejects it
+    (fail closed). Every other statement yields no candidates here.
+    """
+    if not _is_closed_linear_nat_ineq(node):
+        return []
+    return [CandidateProof(tactic="omega", detail="omega",
+                           origin="closed_linear_nat_ineq")]
 
 
 def deterministic_candidates(node: Stmt) -> list[CandidateProof]:
@@ -301,10 +334,12 @@ def search_statement(
         report.note += " | refuted within bound: no proof candidates generated"
     else:
         # Deterministic candidate ladder plus the closed-linear-Nat-equation
-        # step (omega for Presburger arithmetic). Both are evidence only:
-        # acceptance happens exclusively through the injected kernel check.
+        # and closed-linear-Nat-inequality steps (omega for Presburger
+        # arithmetic). All are evidence only: acceptance happens exclusively
+        # through the injected kernel check.
         all_cands = (deterministic_candidates(node)
-                     + closed_linear_nat_eq_candidates(node))
+                     + closed_linear_nat_eq_candidates(node)
+                     + closed_linear_nat_ineq_candidates(node))
         for cand in all_cands:
             entry = {"tactic": cand.tactic, "detail": cand.detail,
                      "origin": cand.origin, "kernel_checked": None}
