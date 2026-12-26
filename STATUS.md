@@ -1,5 +1,35 @@
 # STATUS.md
 
+## 2026-12-26 - BUILD slice v23-4: bounded attempt-log summary + fail-closed kernel hardening (branch `build/v23-4`)
+
+- `src/hcsmath/theorem_search.py`: new `summarize_attempts(attempt_log,
+  cap=SUMMARY_RECORD_CAP=500)` — bounded JSONL attempt-log summary (counts by
+  outcome/tactic, `records_dropped` at cap, `corrupt_lines` via the tolerant
+  reader, honest labels: a closed attempt is not kernel-verified,
+  `none_within_bound` is not a proof). Hardening without new verification
+  semantics: a crashing/timing-out injected `kernel_check` now fails closed
+  (attempt logged as `error`, candidate stays unverified) instead of
+  propagating the exception. Kernel-only acceptance and the
+  `none_within_bound` label are unchanged; no models/LLMs.
+- `tests/test_theorem_search.py` (+8 tests, repo recount 970 → 978):
+  fidelity-mismatch fail-closed, evaluation_limit logging/summary, kernel
+  timeout fail-closed, corrupt JSONL lines tolerated, cap/`records_dropped`,
+  missing log, cap validation.
+- Sync: `make_readme_graphics.py` / `build_web_demo.py` / `observatory.py`
+  re-run; README badges + prose now 978 test methods; `web/py` engine copies
+  byte-identical to `src/`.
+- Gates (worktree): focused suite 30/30 OK; full local suite green
+  (975 ran, OK, 17 skipped); `ruff` clean; `self_audit` 0/0;
+  `check_change` exit 0 (replay gate); `validate_workflows` OK.
+- Environmental note (honest, analogous to rounds 2/3): a full
+  `lake build` from source (~18k Mathlib jobs) aborts on this hardware with
+  `std::bad_alloc` (memory-critical) and was stopped per lead instruction —
+  no further full-build attempts. The RealLean lake-project test
+  `test_lake_project_path_uses_pinned_toolchain` was red in fresh worktrees
+  lacking materialized `lean/.lake` packages (pre-existing environmental
+  blocker); it is green in this worktree after partial `.lake`
+  materialization. CI builds the pinned toolchain. Not faked, not skipped.
+
 ## 2026-12-26 - Server restart gap #2 disclosed, loops restarted; paranoid timeout diagnosed (25→90 min)
 
 - Server restart killed the background stability loop at ~01:37Z;

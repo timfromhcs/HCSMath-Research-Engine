@@ -8,18 +8,22 @@ statement records are captured before any search.
 from __future__ import annotations
 
 import shutil
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 from hcsmath.ast_nodes import NatLit, Powerful, proposition_hash
 from hcsmath.attempts import read_attempts
+from hcsmath.fidelity import FidelityReport
 from hcsmath.kernel_check import make_lean_checker
 from hcsmath.theorem_search import (
     MAX_BOUND,
     deterministic_candidates,
     record_statement,
     search_statement,
+    summarize_attempts,
 )
 from hcsmath.translator import parse_lean
 
@@ -185,6 +189,113 @@ class TestAttemptLog(unittest.TestCase):
             rows = read_attempts(log)
             self.assertEqual(rows[1]["outcome"], "goals")
             self.assertEqual(rows[1]["detail"], "kernel_check:rejected")
+
+
+class TestSummarizeAttempts(unittest.TestCase):
+    """Bounded attempt-log summary helper (hardening slice).
+
+    Measurements on logged data only: a closed attempt is not
+    kernel-verified and ``none_within_bound`` is not a proof.
+    """
+
+    def test_counts_by_outcome_and_tactic(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            search_statement("∀ n : Nat, n + 1 = n", bound=10, attempt_log=log)
+            summary = summarize_attempts(log)
+            self.assertEqual(summary["total"], 3)
+            self.assertEqual(summary["by_tactic"],
+                             {"bounded_search": 2, "decide": 1})
+            self.assertEqual(summary["by_outcome"], {"closed": 2, "goals": 1})
+            self.assertEqual(summary["records_dropped"], 0)
+            self.assertEqual(summary["corrupt_lines"], 0)
+            self.assertTrue(summary["log_present"])
+            self.assertIn("not kernel-verified", summary["note"])
+
+    def test_cap_drops_records_and_counts_dropped(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            # 2 records (bounded_search + kernel-checked decide)
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            # +1 record (refuted bounded search)
+            search_statement("2 + 2 = 5", bound=3, attempt_log=log)
+            capped = summarize_attempts(log, cap=2)
+            self.assertEqual(capped["total"], 2)
+            self.assertEqual(capped["records_dropped"], 1)
+            full = summarize_attempts(log)
+            self.assertEqual(full["total"], 3)
+            self.assertEqual(full["records_dropped"], 0)
+
+    def test_corrupt_jsonl_lines_tolerated(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3, attempt_log=log)  # 1 valid
+            with log.open("ab") as f:
+                f.write(b"this is not json\n")          # unparseable JSON
+                f.write(b"[1, 2, 3]\n")                  # non-dict record
+                f.write(b'{"statement_hash": "x"}\n')    # invalid record
+                f.write(b"\xff\xfe bad bytes\n")         # undecodable line
+            summary = summarize_attempts(log)
+            self.assertEqual(summary["total"], 1)
+            self.assertEqual(summary["corrupt_lines"], 4)
+            self.assertTrue(summary["log_present"])
+
+    def test_missing_log_reported_absent(self):
+        with tempfile.TemporaryDirectory() as td:
+            summary = summarize_attempts(Path(td) / "missing.jsonl")
+            self.assertEqual(summary["total"], 0)
+            self.assertEqual(summary["records_dropped"], 0)
+            self.assertFalse(summary["log_present"])
+
+    def test_cap_must_be_positive_int(self):
+        for bad in (0, -1, True, 1.5):
+            with self.assertRaises(ValueError):
+                summarize_attempts("unused.jsonl", cap=bad)
+
+
+class TestSearchEdgeCases(unittest.TestCase):
+    def test_fidelity_mismatch_generates_no_candidates(self):
+        bad = FidelityReport(False, "0" * 64, None,
+                             ["canonical form differs"], "boom")
+        with mock.patch("hcsmath.theorem_search.check_fidelity",
+                        return_value=bad):
+            rep = search_statement("2 + 2 = 4", bound=3)
+        self.assertFalse(rep.record.fidelity_ok)
+        self.assertEqual(rep.candidates, [])
+        self.assertFalse(rep.formally_verified)
+        self.assertIn("fidelity check failed", rep.note)
+
+    def test_evaluation_limit_logged_and_summarized(self):
+        # 9 free variables exceed the bounded-search variable cap.
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            rep = search_statement("a + b + c + d + e + f + g + h + i = 0",
+                                   bound=3, attempt_log=log)
+            self.assertEqual(rep.status, "evaluation_limit")
+            self.assertFalse(rep.formally_verified)
+            summary = summarize_attempts(log)
+            self.assertEqual(summary["total"], 1)
+            self.assertEqual(summary["by_tactic"], {"bounded_search": 1})
+
+    def test_kernel_timeout_fails_closed(self):
+        def timeout_checker(target, result):
+            raise subprocess.TimeoutExpired(cmd=["lean"], timeout=1)
+
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=timeout_checker,
+                                   attempt_log=log)
+            self.assertFalse(rep.formally_verified)
+            self.assertEqual(rep.candidates[0]["kernel_checked"], False)
+            self.assertIn("fail closed", rep.note)
+            rows = read_attempts(log)
+            self.assertEqual(rows[1]["outcome"], "error")
+            self.assertTrue(
+                rows[1]["detail"].startswith("kernel_check:error:"))
 
 
 @unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")
