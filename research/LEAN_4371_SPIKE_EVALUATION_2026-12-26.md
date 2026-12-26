@@ -11,13 +11,17 @@ Interpretation: 4.37.1 compiles the full 543-declaration corpus with
 the same axiom profile. This satisfies spike stages (a) build and
 (b) axiom parity from `LEAN_4371_SPIKE_DECISION_2026-12-25.md`.
 
-## Paranoid stage
-Dispatched 2026-12-26 (runs 51876186895 / 51876267731, stage=paranoid;
-two dispatches raced — parallel session + this session — both read-only
-runner-local retargets, no shared state). Result pending at record time;
-evaluation completes when a paranoid run concludes. Failure there does
-not block adoption by itself (fallback: leanchecker job), but must be
-recorded either way (G44).
+## Paranoid stage (attempts 1-2, diagnosed 2026-12-26)
+- Run 51876186895: paranoid step **cancelled** (superseded/raced dispatch).
+- Run 51876267731: paranoid step **timed out at the 25-minute step limit**
+  (02:02→02:27Z) during "Running Lean paranoid kernel" — export succeeded,
+  axioms printed are exactly propext/Classical.choice/Quot.sound, **no
+  checker rejection**. This is a budget failure, not a soundness finding.
+- Fix applied: step `timeout-minutes: 25 → 90` in
+  `.github/workflows/lean-4371-spike.yml`; attempt 3 dispatched singly.
+  If attempt 3 also times out, paranoid adoption evidence is recorded as
+  `blocked: stage budget` and adoption proceeds on build+axiom evidence
+  with G11 second-kernel lane kept on the existing leanchecker replay.
 
 ## Adoption recommendation (not yet executed)
 Adopt 4.37.1 in its own release-grade slice after paranoid evidence:

@@ -113,5 +113,7 @@ jobs:
       - name: Lake check --paranoid (bundled second-kernel checkers)
         if: inputs.stage == 'paranoid'
         working-directory: lean
-        timeout-minutes: 25
+        # Attempt 2 measured: 25 min default was hit mid-replay
+        # (02:02-02:27Z, axioms clean, no rejection) -> 90 min budget.
+        timeout-minutes: 90
         run: lake check --paranoid

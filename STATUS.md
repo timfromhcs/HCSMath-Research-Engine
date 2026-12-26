@@ -1,5 +1,18 @@
 # STATUS.md
 
+## 2026-12-26 - Server restart gap #2 disclosed, loops restarted; paranoid timeout diagnosed (25→90 min)
+
+- Server restart killed the background stability loop at ~01:37Z;
+  restarted 2026-12-26T08:26:52Z (`exit=0` verified, attempts
+  1195→1196+). Gap #2 ≈6h49m joins gap #1 in the mandatory final-report
+  disclosure (Q-V19-14 template). Windows are segmented, not continuous.
+- Paranoid attempts: run1 cancelled (race), run2 **timed out at 25 min**
+  mid-replay — export ok, axioms exactly standard, no rejection
+  (budget failure, not soundness). Step timeout raised to 90 min;
+  attempt 3 dispatched singly after this push. Build+axiom evidence on
+  4.37.1 remains green from spike run 51874096097. Details:
+  `research/LEAN_4371_SPIKE_EVALUATION_2026-12-26.md`.
+
 ## 2026-12-26 - Workbench coverage 89% measured (+24 tests); Lean 4.37.1 spike build green, paranoid dispatched
 
 - `tests/test_workbench_coverage.py` (24 tests): coverage of
