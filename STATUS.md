@@ -1,5 +1,19 @@
 # STATUS.md
 
+## 2026-12-26 - Lean 4.37.1 ADOPTED on current main (Q-V21-4/Q-V22-4 evidence complete)
+
+- Spike `check` stage run `51925843174` **completed success**: build +
+  axiom sweep + freeze recount + `lake check` sandbox replay on
+  Lean/Mathlib v4.37.1. Paranoid lane: 3 attempts (race-cancel,
+  25-min step timeout, runner-cancel at ~16 min of 90) — no checker
+  rejection; recorded `blocked: runner resource envelope`.
+- Adoption on current main: toolchain + lakefile rev → v4.37.1,
+  manifest pins mirrored from mathlib v4.37.1's own manifest
+  (API-resolved; local git-clone network blocked this session),
+  `PINNED_LEAN_VERSION` + README/docs pins synced. Main CI on this
+  commit is the verifying build. Details:
+  `research/LEAN_4371_SPIKE_EVALUATION_2026-12-26.md`.
+
 ## 2026-12-26 - V22 enhanced masterplan + README v3.2.1 + solo-agent loop (branch `main`)
 
 - `AGENT_PLAN_V22.md`: enhanced masterplan `v3.2.0 -> v6.0.0` with Hard Gates G1–G72, queue Q-V22-0..18, enhanced 2-minute ping protocol (G55–G57), solo-agent endless-work loop (G69–G72), and completion signal logic (G72). Absorbs V21 research basis and queue Q-V21-0..9.

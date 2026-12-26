@@ -2,7 +2,7 @@
 """Generate AMS LaTeX paper from Lean theorem file.
 
 Reads a Lean file, extracts theorem statements, attempts kernel verification
-via WSL Ubuntu (pinned Lean 4.36.0), and generates an AMS-style LaTeX paper.
+via WSL Ubuntu (pinned Lean 4.37.1), and generates an AMS-style LaTeX paper.
 
 Honesty guarantees (per AGENTS.md hard rules):
 - `sorryAx` is NEVER in ALLOWED_AXIOMS (it is in FORBIDDEN_AXIOMS).
@@ -12,7 +12,7 @@ Honesty guarantees (per AGENTS.md hard rules):
   export of the target commit. There is no default path.
 - The generator verifies the target file's SHA-256 matches between
   the Windows source and the WSL checkout before claiming verification.
-- The Lean toolchain version is checked (must be 4.36.0) before
+- The Lean toolchain version is checked (must be 4.37.1) before
   claiming kernel verification.
 - No unconditional "CI green" or "kernel_check: passed" claims.
 - "without sorry or admit" claim is LIMITED TO THE SINGLE TARGET FILE.
@@ -57,7 +57,7 @@ FORBIDDEN_WSL_PATHS = {
 }
 
 # Pinned Lean toolchain version (per repository policy).
-PINNED_LEAN_VERSION = "4.36.0"
+PINNED_LEAN_VERSION = "4.37.1"
 
 # Allowlisted axioms per AGENTS.md hard rule 1.
 ALLOWED_AXIOMS = {
@@ -482,7 +482,7 @@ def get_wsl_lean_version(wsl_dist: str, wsl_lean_path: str) -> tuple[bool, str]:
         if result.returncode == 0:
             version = result.stdout.strip()
             # Accept both the repository's full elan toolchain specifier
-            # (leanprover/lean4:v4.36.0) and a bare version (4.36.0).
+            # (leanprover/lean4:v4.37.1) and a bare version (4.37.1).
             if version.startswith("leanprover/lean4:"):
                 version = version.split(":", 1)[1]
             version = version.removeprefix("v")
@@ -544,7 +544,7 @@ def check_kernel_wsl(
     1. WSL is available
     2. The WSL path is not a known-dirty path
     3. The target file in WSL matches the Windows source (SHA-256)
-    4. The Lean toolchain is the pinned version (4.36.0)
+    4. The Lean toolchain is the pinned version (4.37.1)
 
     Returns (ok, message, command_used, evidence_dict).
     """

@@ -20,7 +20,9 @@ cat lean/lean-toolchain
 ```
 
 The expected toolchain is read from the repository, not from a globally
-installed Lean. At the time of this guide it is pinned to Lean 4.36.0. The
+installed Lean. At the time of this guide it is pinned to Lean 4.37.1 (adopted
+2026-12-26 after CI spike evidence; see
+research/LEAN_4371_SPIKE_EVALUATION_2026-12-26.md). The
 Mathlib revision is locked by `lean/lake-manifest.json`; do not replace it with
 an unpinned latest release.
 

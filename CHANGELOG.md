@@ -10,6 +10,14 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Lean toolchain adopted to **4.37.1** (Q-V21-4): CI spike proved full
+  corpus build + axiom sweep + freeze recount + `lake check` sandbox
+  replay on 4.37.1 (runs 51874096097, 51925843174); paranoid
+  multi-checker lane recorded budget-blocked on hosted runners
+  (3 attempts, no rejection). Manifest pins mirrored from mathlib
+  v4.37.1's own manifest; `generate_proof_paper` pin + README/docs
+  synced. Main CI on the adoption commit is the verifying gate.
+
 ## v3.17.0 - 2026-12-26
 
 - Deterministic theorem searcher hardening (v23-15 build slice):

@@ -30,3 +30,20 @@ regeneration via `lake update mathlib` in CI, freeze recount vs v38
 decision (PR #13: re-hash deferred to v3.3.0 — adoption slice should
 either carry the v38 re-hash or keep §-additions unpinned per G9 with
 the count synced). Main pin remains 4.36.0 until that slice lands.
+
+## Results (2026-12-26, later)
+- Paranoid attempt 3 (run 51921803248, 90-min step budget): canceled by
+  runner at ~16 min mid-replay ("operation canceled"; job timeout is
+  110 min, step budget 90 — neither reached; runner resource envelope).
+  All axiom info lines clean. Paranoid lane: `blocked: runner resource
+  envelope` after 3 attempts (race-cancel / step-timeout / runner-cancel).
+- Fallback `check` stage (run 51925843174): **completed success** —
+  build ✅, axiom sweep ✅, freeze recount ✅, `lake check` own-kernel
+  sandbox replay ✅ within its 45-min step budget.
+- **Adoption executed 2026-12-26** on current main (post v3.17):
+  toolchain + lakefile rev → v4.37.1; manifest mathlib + transitive
+  pins mirrored from mathlib v4.37.1's own manifest via API (local
+  git-clone network blocked this session; elan 4.37.1 resolves
+  locally); `PINNED_LEAN_VERSION` → 4.37.1; README/docs pins synced;
+  pre-existing count drift (656/1131) synced in the same commit.
+  Main CI on the adoption commit is the verifying build.

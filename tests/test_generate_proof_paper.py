@@ -155,10 +155,10 @@ class TestWslPathValidation(unittest.TestCase):
 
 
 class TestPinnedToolchain(unittest.TestCase):
-    """Lean toolchain must be verified as pinned 4.36.0 (issue #1)."""
+    """Lean toolchain must be verified as pinned 4.37.1 (issue #1; adopted Q-V21-4)."""
 
     def test_pinned_version_constant(self) -> None:
-        self.assertEqual(gpp.PINNED_LEAN_VERSION, "4.36.0")
+        self.assertEqual(gpp.PINNED_LEAN_VERSION, "4.37.1")
 
     def test_real_elan_toolchain_string_is_normalized(self) -> None:
         from unittest.mock import patch

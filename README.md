@@ -6,9 +6,9 @@
   <a href="https://github.com/timfromhcs/HCSMath-Research-Engine/releases/latest"><img src="https://img.shields.io/github/v/release/timfromhcs/HCSMath-Research-Engine?label=release" alt="Latest release"></a>
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
-  <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-861%20collected-success" alt="861 test methods">
-  <img src="https://img.shields.io/badge/Lean%20declarations-543-blueviolet" alt="543 Lean declarations">
+  <img src="https://img.shields.io/badge/Lean-4.37.1-8A4FFF" alt="Lean 4.37.1">
+  <img src="https://img.shields.io/badge/Tests-1131%20collected-success" alt="1131 test methods">
+  <img src="https://img.shields.io/badge/Lean%20declarations-656-blueviolet" alt="656 Lean declarations">
 </div>
 
 <picture>
@@ -52,7 +52,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 543 Lean declarations (freeze v37 pins 535; +8 CollatzAffine additions), 861 Python test methods.
+**Corpus:** 656 Lean declarations (freeze v37 pins 535; additions since, re-hash deferred to v3.3.0 per PR #13 decision), 1131 Python test methods.
 
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM, Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev, Cauchy-Schwarz + Sum of Squares).
 
