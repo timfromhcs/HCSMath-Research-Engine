@@ -10,6 +10,23 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.5.0 - 2026-12-26
+
+- Bounded deterministic local theorem searcher (compute addendum §3
+  slice): new stdlib-only `src/hcsmath/theorem_search.py` with exact
+  statement records, bounded numeric search, a deterministic candidate
+  ladder (`by decide` only for closed quantifier-free decidable statements),
+  and an optional injected Lean-kernel check as the only acceptance path.
+  `none_within_bound` remains labelled "not a proof"; no models/LLMs and no
+  new dependencies. 22 regression tests; test-method count 948 -> 970.
+- Erdős #153 finite checks extended: 8 additional kernel-checked declarations
+  in `lean/HCSMath/Erdos153Gap.lean` for Sidon sets {1,2,5,11} and {1,3,7,8}
+  (including Sidon-membership proofs), again with **zero axioms**. Corpus now
+  560 declarations; full conjecture remains OPEN.
+- Documentation: evidence-based update proposal for the five reconciliation
+  blockers (`research/DOC_RECONCILIATION_UPDATE_2026-12-26.md`) plus
+  `research/INDEX.md` disposition entries. No mathematical status changed.
+
 ## v3.4.0 - 2026-12-26
 
 - Q-V23-13: machine-checkable Lean replay exclusions —
