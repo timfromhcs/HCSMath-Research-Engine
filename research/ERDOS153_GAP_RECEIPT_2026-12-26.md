@@ -1,7 +1,7 @@
 # Research receipt — Erdős #153 finite gap-sum checks (2026-12-26)
 
 **Date:** 2026-12-26 (UTC)
-**Workstream:** theorems (branch `theorem/v23-9`, worktree `E:/HCSMath-theorem9`; v23-8 in `E:/HCSMath-theorem8`, v23-7 in `E:/HCSMath-theorem7`, v23-6 in `E:/HCSMath-theorem6`, v23-5 in `E:/HCSMath-theorem5`, v23-4 in `E:/HCSMath-theorem4`, v23-3 in `E:/HCSMath-theorem3`)
+**Workstream:** theorems (branch `theorem/v23-10`, worktree `E:/HCSMath-theorem10`; v23-9 in `E:/HCSMath-theorem9`, v23-8 in `E:/HCSMath-theorem8`, v23-7 in `E:/HCSMath-theorem7`, v23-6 in `E:/HCSMath-theorem6`, v23-5 in `E:/HCSMath-theorem5`, v23-4 in `E:/HCSMath-theorem4`, v23-3 in `E:/HCSMath-theorem3`)
 **Status:** finite computational checks **formally verified** (kernel-checked, zero axioms); Erdős #153 full conjecture remains **OPEN**.
 
 ## 1. Slice selected
@@ -12,7 +12,8 @@ is finite computational checks of the normalized gap sum
 
 Fourteen concrete Sidon sets were checked (two in v23-2, two added in v23-3,
 two added in v23-4, two added in v23-5, two added in v23-6, two added in v23-7,
-two added in v23-8), plus two more added in v23-9 — sixteen in total:
+two added in v23-8), plus two more added in v23-9 and two added in v23-10 —
+eighteen in total:
 - **A = {1, 2, 5, 10}** — |A+A| = 10, sorted A+A = [2,3,4,6,7,10,11,12,15,20],
   sum of squared gaps = 52, normalized value = 52/10 = 26/5 = 5.2
 - **A = {1, 2, 4, 8, 13}** — |A+A| = 15, sorted A+A =
@@ -56,6 +57,12 @@ two added in v23-8), plus two more added in v23-9 — sixteen in total:
 - **A = {1, 6, 7, 10}** (new in v23-9) — |A+A| = 10, sorted A+A =
   [2,7,8,11,12,13,14,16,17,20],
   sum of squared gaps = 52, normalized value = 52/10 = 26/5 = 5.2
+- **A = {1, 2, 12, 15}** (new in v23-10) — |A+A| = 10, sorted A+A =
+  [2,3,4,13,14,16,17,24,27,30],
+  sum of squared gaps = 156, normalized value = 156/10 = 78/5 = 15.6
+- **A = {2, 4, 5, 9}** (new in v23-10) — |A+A| = 10, sorted A+A =
+  [4,6,7,8,9,10,11,13,14,18],
+  sum of squared gaps = 30, normalized value = 30/10 = 3.0
 
 ## 2. Statement fidelity
 
@@ -98,23 +105,25 @@ Theorems (all proved by `decide`, kernel-checked):
 - `sidon_1_4_8_13`, `sortedSumset_1_4_8_13`, `sumSqGaps_1_4_8_13`, `card_sumset_1_4_8_13` (new in v23-8)
 - `sidon_2_3_7_9`, `sortedSumset_2_3_7_9`, `sumSqGaps_2_3_7_9`, `card_sumset_2_3_7_9` (new in v23-9)
 - `sidon_1_6_7_10`, `sortedSumset_1_6_7_10`, `sumSqGaps_1_6_7_10`, `card_sumset_1_6_7_10` (new in v23-9)
+- `sidon_1_2_12_15`, `sortedSumset_1_2_12_15`, `sumSqGaps_1_2_12_15`, `card_sumset_1_2_12_15` (new in v23-10)
+- `sidon_2_4_5_9`, `sortedSumset_2_4_5_9`, `sumSqGaps_2_4_5_9`, `card_sumset_2_4_5_9` (new in v23-10)
 
-62 theorems in total. No existing theorem statements were changed; the new
-sections only append finite checks for {2,3,7,9} and {1,6,7,10}.
+70 theorems in total. No existing theorem statements were changed; the new
+sections only append finite checks for {1,2,12,15} and {2,4,5,9}.
 
 ## 4. Verification evidence
 
 - **Kernel check:** `lake build HCSMath.Erdos153Gap` exits 0 (Lean 4.36.0).
-  In the fresh worktree `E:/HCSMath-theorem9` (no `.lake`), lake fetched the
+  In the fresh worktree `E:/HCSMath-theorem10` (no `.lake`), lake fetched the
   declared dependencies and the module-targeted build succeeded: this module
   depends only on `HCSMath.Sidon` (core Lean, no Mathlib); a full mathlib
   build was not needed or attempted.
-- **Axiom audit:** `#print axioms` on all 62 theorems reports **zero axioms**
+- **Axiom audit:** `#print axioms` on all 70 theorems reports **zero axioms**
   (not even `propext`/`Quot.sound` — `decide` produces axiom-free proofs).
-  The 8 new theorems (`sidon_2_3_7_9`, `sortedSumset_2_3_7_9`,
-  `sumSqGaps_2_3_7_9`, `card_sumset_2_3_7_9`, `sidon_1_6_7_10`,
-  `sortedSumset_1_6_7_10`, `sumSqGaps_1_6_7_10`, `card_sumset_1_6_7_10`)
-  and all 54 pre-existing theorems were checked via `lake env lean` on a
+  The 8 new theorems (`sidon_1_2_12_15`, `sortedSumset_1_2_12_15`,
+  `sumSqGaps_1_2_12_15`, `card_sumset_1_2_12_15`, `sidon_2_4_5_9`,
+  `sortedSumset_2_4_5_9`, `sumSqGaps_2_4_5_9`, `card_sumset_2_4_5_9`)
+  and all 62 pre-existing theorems were checked via `lake env lean` on a
   temporary audit file; every one reports "does not depend on any axioms".
 - **No `sorry`/`admit`:** grep confirms zero occurrences.
 - **Standalone check:** the file imports only `HCSMath.Sidon` (core Lean,
@@ -122,23 +131,24 @@ sections only append finite checks for {2,3,7,9} and {1,6,7,10}.
 
 ## 5. Gates
 
-- `scripts/self_audit.py`: **ok: true** (608 theorems, 1026 tests, version 3.10.0)
-- `scripts/check_change.py`: **ok: true** (fidelity bridges: 5 records, 0 failures;
-  readme-freshness: OK; freshness: OK; replay-exclusions gate unchanged —
+- `scripts/self_audit.py`: **ok: true** (616 theorems, 1038 tests, version 3.11.0)
+- `scripts/check_change.py`: **ok: true** (fidelity bridges green;
+  readme-freshness: OK; replay-exclusions gate unchanged —
   `Erdos153Gap` was already excluded and the exclusion entry in
   `lean/replay_exclusions.txt` was not modified)
 - `scripts/validate_workflows.py`: **OK**
-- README badge and corpus count updated (608 Lean declarations, +8 additions
-  with 62 Erdos153Gap); `web/data.json`, `docs/graphics/`,
+- README badge and corpus count updated (616 Lean declarations, +8 additions
+  with 70 Erdos153Gap); `web/data.json`, `docs/graphics/`,
   `web/observatory.html` regenerated via `make_readme_graphics.py` and
   `observatory.py`; `build_web_demo.py` run (37 modules copied to web/py).
 
 ## 6. Scope and non-claims
 
 - Erdős #153 full conjecture is **OPEN**. This slice proves only finite
-  computational facts about sixteen specific Sidon sets.
+  computational facts about eighteen specific Sidon sets.
 - No novelty is claimed. The normalized gap sum values (26/5, 62/15, 33/5,
-  13/5, 18/5, 21/5, 23/5, 22/5, 6.0, 3.0, 37/5, 22/5, 10.0, 39/5, 13/5, 26/5)
+  13/5, 18/5, 21/5, 23/5, 22/5, 6.0, 3.0, 37/5, 22/5, 10.0, 39/5, 13/5, 26/5,
+  78/5, 3.0)
   are elementary finite computations, formalized as infrastructure for future
   work on #153.
 - `VERIFIED_RESULTS.md` was **not** edited — this slice is recorded in this
