@@ -30,6 +30,7 @@
   "so_rsi.py",
   "sprint.py",
   "subprocess_utils.py",
+  "theorem_search.py",
   "tool_schema.py",
   "translator.py",
   "transport.py",
