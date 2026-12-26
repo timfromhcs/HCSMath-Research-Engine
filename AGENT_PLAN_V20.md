@@ -147,7 +147,7 @@
 | Q-V20-9 | actions/cache v4→v6.1.0 bump slice **after** A07 audit (Q-V17-9) closes | workflow diff + green CI | pending (audit-blocked) |
 | Q-V20-10 | Timed finals Q-V17-50/57 when elapsed windows complete, per Q-V19-14 template | signed final reports | elapsed-time-bound |
 | Q-V20-11 | PGP signatures: Q-V17-53 bundle + SHWTY acceptance dispositions (key holders only) | signature blocks in issue #1/repo | key-holder-bound |
-| Q-V20-12 | Cherry-pick inspections from BRANCH_DISPOSITION_V19 (`lead-v10-20day-draft` first) | per-branch disposition receipt | pending |
+| Q-V20-12 | Cherry-pick inspections from BRANCH_DISPOSITION_V19 (`lead-v10-20day-draft` first) | per-branch disposition receipt | **done 2026-12-26:** `research/BRANCH_DISPOSITION_Q-V20-12_2026-12-26.md` — v10-draft/codex/rec109/rec110 superseded-archive; P06 CollatzAffine + hunt26 F-H31 are real candidates for own slices (F-H36/F-H37 superseded; cache v6.1.0 stays audit-blocked) |
 
 ## 5. Horizons (unchanged definitions, V19 §7 rows carry over)
 

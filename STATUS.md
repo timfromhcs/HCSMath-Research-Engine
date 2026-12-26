@@ -3400,3 +3400,16 @@ Current evidence is the checkpoint at the top of this file and the
   HEAD+slice. No PyPI publication (human-gated, rule 4).
 - Keine v1.0.0/v2.0.0/Preis-Claims. Next queue: Q-V20-12 (branch cherry-pick
   inspections), Q-V20-6/7 (web, possibly parallel session), Q-V20-9 blocked.
+
+## Addendum 2026-12-26 (Q-V20-12 done: cherry-pick inspection receipt) CURRENT
+
+- **Q-V20-12 done:** `research/BRANCH_DISPOSITION_Q-V20-12_2026-12-26.md`
+  (read-only git inspection of the 7 V19 cherry-pick candidates, evidence per
+  branch). Superseded archive: `lead-v10-20day-draft` (docs-only, items
+  implemented since), `codex/v17-q32-port-fallback` (features on main via
+  other commits; only cache v6.1.0 bump remains audit-blocked Q-V20-9),
+  `rec109`/`rec110` (old release receipts). Real candidates for own slices:
+  **P06 `CollatzAffine`** (SHWTY, not on main; needs kernel check + axiom
+  sweep + freeze re-hash) and **hunt26 F-H31** (`tactic_search`
+  work-parameter clamps absent on main). F-H36/F-H37 superseded by F-H652.
+- Nothing merged or cherry-picked by this receipt. Keine v1.0.0/v2.0.0/Preis-Claims.

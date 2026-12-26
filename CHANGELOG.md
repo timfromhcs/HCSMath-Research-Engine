@@ -10,6 +10,12 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Q-V20-12: cherry-pick inspection receipt
+  (`research/BRANCH_DISPOSITION_Q-V20-12_2026-12-26.md`) for the 7 V19
+  candidate branches: v10-draft/codex/rec109/rec110 superseded archive;
+  P06 `CollatzAffine` and hunt26 F-H31 (`tactic_search` work-parameter
+  clamps, still missing on main) are real candidates for their own
+  verified slices; F-H36/F-H37 superseded; cache v6.1.0 stays audit-blocked.
 - Q-V20-8: SPEC 8 PyPI release-security review — `docs/SPEC8_PYPI_CHECKLIST.md`
   (12-point checklist, human-config gaps listed: `pypi` environment reviewers,
   branch protection, PyPI trusted publisher, actions allow-list);
