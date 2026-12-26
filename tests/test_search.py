@@ -72,6 +72,18 @@ class TestTacticSearch(unittest.TestCase):
                 "theorem": "theorem t : True := by sorry", "ladder": [1]}}, db)
         self.assertIn("error", r)
 
+    def test_out_of_range_work_params_rejected(self):
+        # Auditor F-H31 (hunt26): tactic_search work-parameter clamps.
+        for kwargs in ({"max_depth": 10 ** 6}, {"max_depth": 0},
+                       {"max_depth": True}, {"budget": 10 ** 9},
+                       {"budget": 0}, {"timeout_s": 10 ** 9},
+                       {"timeout_s": 0}, {"timeout_s": True},
+                       {"timeout_s": "nope"},
+                       {"ladder": tuple(["omega"] * 33)}):
+            with self.assertRaises(ValueError, msg=str(kwargs)):
+                tactic_search("theorem t : True := by sorry",
+                              session_factory=factory, **kwargs)
+
 
 if __name__ == "__main__":
     unittest.main()

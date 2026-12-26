@@ -3413,3 +3413,17 @@ Current evidence is the checkpoint at the top of this file and the
   sweep + freeze re-hash) and **hunt26 F-H31** (`tactic_search`
   work-parameter clamps absent on main). F-H36/F-H37 superseded by F-H652.
 - Nothing merged or cherry-picked by this receipt. Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-26 (F-H31 port: tactic_search work-parameter clamps) CURRENT
+
+- **F-H31 (hunt26 candidate from Q-V20-12)** ported onto current main:
+  `src/hcsmath/search.py` clamps `max_depth` (1..2), `budget` (1..256),
+  `ladder` length (<=32), `timeout_s` ((0, 600], bool rejected) before any
+  REPL/frontier work; closes the direct-caller gap (registry schema already
+  declared the bounds, `tactic_search` did not enforce them). Regression test
+  `test_out_of_range_work_params_rejected` (10 cases); web mirror synced.
+- Evidence: test_search + test_api + test_mcp_2026_07_28 +
+  test_agent_transports 68 tests OK; ruff clean; self_audit on clean export
+  535/855/3.1.0 ok; counts synced (855).
+- Keine v1.0.0/v2.0.0/Preis-Claims. Next candidate slice: P06 CollatzAffine
+  (kernel check + freeze re-hash).

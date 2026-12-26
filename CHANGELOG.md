@@ -10,6 +10,11 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- F-H31 port (hunt26 follow-up from Q-V20-12 receipt): `tactic_search`
+  validates its work parameters at the search boundary (`max_depth` 1–2,
+  `budget` 1–256, `ladder` ≤ 32 entries, `timeout_s` (0, 600], bool
+  rejected) — closes the direct-caller gap left when the API schema bounds
+  were not enforced in `search.py`; regression test added; web mirror synced.
 - Q-V20-12: cherry-pick inspection receipt
   (`research/BRANCH_DISPOSITION_Q-V20-12_2026-12-26.md`) for the 7 V19
   candidate branches: v10-draft/codex/rec109/rec110 superseded archive;
