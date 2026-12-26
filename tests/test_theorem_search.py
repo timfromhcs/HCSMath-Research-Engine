@@ -21,6 +21,7 @@ from hcsmath.kernel_check import make_lean_checker
 from hcsmath.theorem_search import (
     MAX_BOUND,
     closed_linear_nat_eq_candidates,
+    closed_linear_nat_ineq_candidates,
     deterministic_candidates,
     record_statement,
     search_statement,
@@ -405,6 +406,129 @@ class TestClosedLinearNatEqStep(unittest.TestCase):
         tactics = [c["tactic"] for c in rep.candidates]
         self.assertNotIn("omega", tactics)
         self.assertIn("decide", tactics)
+
+
+class TestClosedLinearNatIneqStep(unittest.TestCase):
+    """Regression tests for the closed-linear-Nat-inequality candidate step.
+
+    The step recognises closed ``Le`` (``<=``/``≥``) statements of linear Nat
+    expressions (literals with ``+``/``*`` only) and emits an ``omega``
+    candidate. The parser canonicalises ``>=``/``≥`` by swapping sides to
+    ``Le``, so only ``Le`` needs recognition. Acceptance remains exclusively
+    through the injected Lean kernel check; ``none_within_bound`` stays
+    "not a proof". No new verification semantics.
+    """
+
+    def test_closed_linear_nat_le_gets_omega_candidate(self):
+        cands = closed_linear_nat_ineq_candidates(parse_lean("2 + 2 ≤ 4"))
+        self.assertEqual(len(cands), 1)
+        self.assertEqual(cands[0].tactic, "omega")
+        self.assertEqual(cands[0].detail, "omega")
+        self.assertEqual(cands[0].origin, "closed_linear_nat_ineq")
+
+    def test_closed_linear_nat_ge_gets_omega_candidate(self):
+        # >= is canonicalised by the parser to <= with swapped sides.
+        cands = closed_linear_nat_ineq_candidates(parse_lean("4 ≥ 2 + 2"))
+        self.assertEqual(len(cands), 1)
+        self.assertEqual(cands[0].tactic, "omega")
+        self.assertEqual(cands[0].origin, "closed_linear_nat_ineq")
+
+    def test_multiplication_gets_omega_candidate(self):
+        cands = closed_linear_nat_ineq_candidates(parse_lean("2 * 3 ≤ 6"))
+        self.assertEqual(len(cands), 1)
+        self.assertEqual(cands[0].tactic, "omega")
+
+    def test_eq_statement_gets_no_ineq_candidates(self):
+        self.assertEqual(
+            closed_linear_nat_ineq_candidates(parse_lean("2 + 2 = 4")), [])
+
+    def test_lt_statement_gets_no_ineq_candidates(self):
+        # The step covers <=/>= only; strict < is excluded (fail closed).
+        self.assertEqual(
+            closed_linear_nat_ineq_candidates(parse_lean("2 + 2 < 4")), [])
+
+    def test_free_variable_gets_no_candidates(self):
+        self.assertEqual(
+            closed_linear_nat_ineq_candidates(parse_lean("n + 1 ≤ n + 1")), [])
+
+    def test_power_operator_gets_no_candidates(self):
+        # ^ is not linear arithmetic.
+        self.assertEqual(
+            closed_linear_nat_ineq_candidates(parse_lean("2 ^ 3 ≤ 8")), [])
+
+    def test_truncated_subtraction_gets_no_candidates(self):
+        # - is truncated Nat subtraction, not linear Presburger arithmetic.
+        self.assertEqual(
+            closed_linear_nat_ineq_candidates(parse_lean("5 - 2 ≤ 3")), [])
+
+    def test_quantified_gets_no_candidates(self):
+        self.assertEqual(
+            closed_linear_nat_ineq_candidates(parse_lean("∀ n : Nat, n ≤ n")), [])
+
+    def test_search_statement_ineq_candidate_accept(self):
+        rep = search_statement("2 + 2 ≤ 4", bound=3, kernel_check=_accept)
+        omega_entries = [c for c in rep.candidates if c["tactic"] == "omega"]
+        self.assertEqual(len(omega_entries), 1)
+        self.assertEqual(omega_entries[0]["origin"], "closed_linear_nat_ineq")
+        self.assertTrue(omega_entries[0]["kernel_checked"])
+        self.assertTrue(rep.formally_verified)
+
+    def test_search_statement_ineq_candidate_reject(self):
+        rep = search_statement("2 + 2 ≤ 4", bound=3, kernel_check=_reject)
+        omega_entries = [c for c in rep.candidates if c["tactic"] == "omega"]
+        self.assertEqual(len(omega_entries), 1)
+        self.assertFalse(omega_entries[0]["kernel_checked"])
+        self.assertFalse(rep.formally_verified)
+
+    def test_search_statement_ineq_candidate_timeout_fails_closed(self):
+        def timeout_checker(target, result):
+            raise subprocess.TimeoutExpired(cmd=["lean"], timeout=1)
+
+        rep = search_statement("2 + 2 ≤ 4", bound=3,
+                               kernel_check=timeout_checker)
+        omega_entries = [c for c in rep.candidates if c["tactic"] == "omega"]
+        self.assertEqual(len(omega_entries), 1)
+        self.assertFalse(omega_entries[0]["kernel_checked"])
+        self.assertFalse(rep.formally_verified)
+        self.assertIn("fail closed", rep.note)
+
+    def test_fidelity_mismatch_generates_no_ineq_candidate(self):
+        bad = FidelityReport(False, "0" * 64, None,
+                             ["canonical form differs"], "boom")
+        with mock.patch("hcsmath.theorem_search.check_fidelity",
+                        return_value=bad):
+            rep = search_statement("2 + 2 ≤ 4", bound=3)
+        self.assertFalse(rep.record.fidelity_ok)
+        self.assertEqual(rep.candidates, [])
+        self.assertFalse(rep.formally_verified)
+        self.assertIn("fidelity check failed", rep.note)
+
+    def test_ineq_candidate_logged_in_attempt_log(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            rep = search_statement("2 + 2 ≤ 4", bound=3,
+                                   kernel_check=_accept, attempt_log=log)
+            rows = read_attempts(log)
+            omega_rows = [r for r in rows if r["tactic"] == "omega"]
+            self.assertEqual(len(omega_rows), 1)
+            self.assertEqual(omega_rows[0]["outcome"], "closed")
+            self.assertEqual(omega_rows[0]["detail"], "kernel_check:accepted")
+
+    def test_non_linear_inequality_gets_no_omega_candidate(self):
+        # 2 ^ 3 ≤ 8 uses ^, not a linear Nat expression: only decide.
+        rep = search_statement("2 ^ 3 ≤ 8", bound=3, kernel_check=_accept)
+        tactics = [c["tactic"] for c in rep.candidates]
+        self.assertNotIn("omega", tactics)
+        self.assertIn("decide", tactics)
+
+    def test_decide_and_omega_both_present_for_closed_le(self):
+        # A closed linear Nat inequality gets both the generic decide
+        # candidate and the omega inequality candidate.
+        rep = search_statement("2 + 2 ≤ 4", bound=3)
+        tactics = [c["tactic"] for c in rep.candidates]
+        self.assertIn("decide", tactics)
+        self.assertIn("omega", tactics)
+        self.assertEqual(len(rep.candidates), 2)
 
 
 @unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")
