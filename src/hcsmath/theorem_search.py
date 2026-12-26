@@ -273,6 +273,29 @@ def deterministic_candidates(node: Stmt) -> list[CandidateProof]:
     return [CandidateProof(tactic="decide", detail="decide")]
 
 
+def deduplicate_candidates(
+    candidates: list[CandidateProof],
+) -> list[CandidateProof]:
+    """Bounded candidate deduplication for the deterministic ladder.
+
+    Candidates with the same ``(tactic, detail)`` pair appear at most once
+    in the ladder; the first occurrence wins and later duplicates are
+    dropped. This is ladder hygiene only — it changes no verification
+    semantics: acceptance still happens exclusively through the injected
+    Lean kernel check, and a deduplicated candidate is evidence only
+    until the kernel accepts it.
+    """
+    seen: set[tuple[str, str]] = set()
+    unique: list[CandidateProof] = []
+    for cand in candidates:
+        key = (cand.tactic, cand.detail)
+        if key in seen:
+            continue
+        seen.add(key)
+        unique.append(cand)
+    return unique
+
+
 def search_statement(
     text: str,
     bound: int = 20,
@@ -336,10 +359,12 @@ def search_statement(
         # Deterministic candidate ladder plus the closed-linear-Nat-equation
         # and closed-linear-Nat-inequality steps (omega for Presburger
         # arithmetic). All are evidence only: acceptance happens exclusively
-        # through the injected kernel check.
-        all_cands = (deterministic_candidates(node)
-                     + closed_linear_nat_eq_candidates(node)
-                     + closed_linear_nat_ineq_candidates(node))
+        # through the injected kernel check. The ladder is deduplicated by
+        # (tactic, detail) so no candidate is checked or logged twice.
+        all_cands = deduplicate_candidates(
+            deterministic_candidates(node)
+            + closed_linear_nat_eq_candidates(node)
+            + closed_linear_nat_ineq_candidates(node))
         for cand in all_cands:
             entry = {"tactic": cand.tactic, "detail": cand.detail,
                      "origin": cand.origin, "kernel_checked": None}
@@ -392,9 +417,13 @@ def summarize_attempts(
     corrupt lines are skipped and counted in ``corrupt_lines`` instead of
     crashing the summary. At most ``cap`` valid records are aggregated into
     ``by_outcome``/``by_tactic``; further valid records are dropped and
-    counted in ``records_dropped``. Honest labels: a ``closed`` attempt is
-    NOT kernel-verified, and ``none_within_bound`` is not a proof — these
-    counts are measurements on logged data only.
+    counted in ``records_dropped``. The dedup fields ``unique_tactic_detail``
+    and ``duplicate_records`` measure how many kept records share the same
+    ``(tactic, detail)`` pair (repeated attempts of the same candidate);
+    they are counted, never merged away, so the raw counts stay honest.
+    Honest labels: a ``closed`` attempt is NOT kernel-verified, and
+    ``none_within_bound`` is not a proof — these counts are measurements on
+    logged data only.
     """
     if isinstance(cap, bool) or not isinstance(cap, int) or cap < 1:
         raise ValueError("cap must be a positive int")
@@ -402,6 +431,8 @@ def summarize_attempts(
     kept = records[:cap]
     by_outcome = Counter(r.get("outcome", "?") for r in kept)
     by_tactic = Counter(r.get("tactic", "?") for r in kept)
+    keys = [(r.get("tactic", "?"), r.get("detail", "?")) for r in kept]
+    unique_keys = len(set(keys))
     return {
         "total": len(kept),
         "by_outcome": dict(by_outcome),
@@ -410,6 +441,10 @@ def summarize_attempts(
         "corrupt_lines": corrupt,
         "log_present": present,
         "cap": cap,
+        "unique_tactic_detail": unique_keys,
+        "duplicate_records": len(kept) - unique_keys,
         "note": ("Measurement on logged attempts only: a closed attempt is "
-                 "not kernel-verified; none_within_bound is not a proof."),
+                 "not kernel-verified; none_within_bound is not a proof. "
+                 "Duplicate (tactic, detail) records are counted, not "
+                 "merged."),
     }
