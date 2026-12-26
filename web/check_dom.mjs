@@ -63,6 +63,14 @@ for (const s of ["id=\"webgpu-status\"", "id=\"webgpu-run\"", "id=\"webgpu-out\"
                  "not a proof", "no performance claim", "CPU fallback"]) {
   check(`WebGPU probe markup/honesty present: ${s}`, html.includes(s));
 }
+for (const s of ["id=\"nav-toggle\"", "id=\"cmdk-open\"", "id=\"cmdk\"",
+                 "id=\"cmdk-input\"", "id=\"cmdk-list\"", "role=\"combobox\"",
+                 "role=\"listbox\"", "aria-activedescendant"]) {
+  check(`Wave 5 navigation markup present: ${s}`, html.includes(s));
+}
+check("demo.js implements the Wave 5 command palette and nav collapse",
+  js.includes("initCommandPalette") && js.includes("fuzzyMatch") &&
+  js.includes("initNavCollapse") && js.includes("aria-activedescendant"));
 
 /* ---------- 1b. Read-only tool parity guards (Q-V17-53) ---------- */
 
@@ -108,8 +116,9 @@ check("readonly_tools.py alias responses carry the local note strings",
 class El {
   constructor(tag = "div") {
     this.tagName = tag; this.children = []; this._listeners = {};
-    this.classList = { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); } };
-    this.attributes = {}; this.value = ""; this.textContent = ""; this.innerHTML = "";
+    this.classList = { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); },
+      toggle(c, force) { const on = force === undefined ? !this._s.has(c) : !!force; if (on) this._s.add(c); else this._s.delete(c); return on; } };
+    this.attributes = {}; this.dataset = {}; this.value = ""; this.textContent = ""; this.innerHTML = "";
     this.disabled = false; this.className = ""; this.scope = ""; this.colSpan = 0;
   }
   addEventListener(t, f) { (this._listeners[t] ||= []).push(f); }
@@ -118,7 +127,9 @@ class El {
   append(...cs) { this.children.push(...cs); }
   replaceChildren(...cs) { this.children = [...cs]; }
   setAttribute(k, v) { this.attributes[k] = v; }
+  getAttribute(k) { return k in this.attributes ? this.attributes[k] : null; }
   removeAttribute(k) { delete this.attributes[k]; }
+  hasAttribute(k) { return k in this.attributes; }
 }
 const registry = {};
 // Mimic the HTML `disabled` attributes so the fails-closed assertion is real.
@@ -128,6 +139,9 @@ for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) {
 const documentShim = {
   getElementById: id => registry[id] || (registry[id] = new El()),
   createElement: tag => new El(tag),
+  createTextNode: text => ({ nodeType: 3, textContent: String(text) }),
+  documentElement: { dataset: {}, attributes: {}, setAttribute() {}, removeAttribute() {}, hasAttribute() { return false; } },
+  addEventListener() {},
 };
 const fetchShim = async url => {
   const p = path.join(webDir, url.replace(/^\//, ""));
@@ -204,6 +218,27 @@ check("engine fails closed when Pyodide cannot load",
   $("fid-out").textContent.includes("no SRI pin") &&
   $("fid-run").disabled === true && $("tool-run").disabled === true);
 
+// Wave 5 navigation: command palette open/filter/Escape + nav collapse toggle.
+await $("cmdk-open").dispatch("click");
+check("command palette opens via the visible Commands button",
+  $("cmdk").hasAttribute("open"));
+$("cmdk-input").value = "gold";
+await $("cmdk-input").dispatch("input");
+check("command palette filters with fuzzy match and sets aria-activedescendant",
+  $("cmdk-list").children.length >= 1 &&
+  String($("cmdk-input").getAttribute("aria-activedescendant")).startsWith("cmdk-opt-"));
+await $("cmdk-input").dispatch("keydown", { key: "Escape", preventDefault() {} });
+check("command palette closes on Escape", !$("cmdk").hasAttribute("open"));
+const navBefore = $("page-nav").classList.contains("collapsed");
+await $("nav-toggle").dispatch("click");
+check("nav toggle collapses the section sidebar and updates aria-expanded",
+  $("page-nav").classList.contains("collapsed") !== navBefore &&
+  $("nav-toggle").getAttribute("aria-expanded") === "false");
+await $("nav-toggle").dispatch("click");
+check("nav toggle expands the section sidebar again",
+  $("page-nav").classList.contains("collapsed") === navBefore &&
+  $("nav-toggle").getAttribute("aria-expanded") === "true");
+
 // WebGPU probe (Q-V20-7): in Node there is no navigator.gpu, so the probe
 // must take the honest CPU-fallback path and still produce the 4x4 result.
 const webgpuJs = fs.readFileSync(path.join(webDir, "webgpu_probe.js"), "utf8");
@@ -264,7 +299,9 @@ const registry2 = {};
 const documentShim2 = {
   getElementById: id => registry2[id] || (registry2[id] = new El()),
   createElement: tag => new El(tag),
-  documentElement: { dataset: {} },
+  createTextNode: text => ({ nodeType: 3, textContent: String(text) }),
+  documentElement: { dataset: {}, attributes: {}, setAttribute() {}, removeAttribute() {}, hasAttribute() { return false; } },
+  addEventListener() {},
 };
 for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) {
   registry2[id] = new El("button"); registry2[id].disabled = true;

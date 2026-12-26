@@ -239,6 +239,15 @@ measured locally.
 Sidebar collapse + Cmd+K palette + grouped tool explorer in both
 surfaces (cockpit first). Acceptance: full keyboard-only path test,
 focus-return tests, palette a11y pattern checks, smoke green.
+**Status 2026-12-26 (branch `codex/v20-17-navigation`, stacked on
+Worker/WebGPU/Wave 3):** cockpit (`ui.py`) and web demo (`index.html`,
+`demo.js`, `demo.css`) ship the collapsible sidebar (visible button +
+keyboard `[`), the Cmd/Ctrl+K palette (`<dialog>` + ARIA
+combobox/listbox + `aria-activedescendant`, fuzzy `<mark>` filter,
+frecency, focus return, visible mirror button) and the grouped tool
+explorer (`<optgroup>` by domain). check_dom simulates palette
+open/filter/Escape and nav toggle; `tests/test_navigation_upgrade.py`
+locks the pattern. Real-browser keyboard walkthrough still to run.
 
 ### Wave 6 — README rebuild + hero visual
 Screenshot pipeline (headless render of cockpit/demo at fixed

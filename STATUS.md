@@ -1,5 +1,27 @@
 # STATUS.md
 
+## 2026-12-26 — Wave 5 navigation upgrade (branch `codex/v20-17-navigation`, stacked on Worker/WebGPU/Wave 3)
+
+- Cockpit (`src/hcsmath/ui.py`): collapsible section sidebar (visible
+  `nav-toggle` button, `aria-expanded`/`aria-controls`, icon+label
+  links, keyboard `[`, session-only state), Cmd/Ctrl+K command palette
+  (`<dialog>` + ARIA combobox/listbox, `aria-activedescendant`, fuzzy
+  subsequence filter with `<mark>` highlights, frecency ordering in
+  localStorage, Esc/arrow/Enter handling, focus return to invoker,
+  every action mirrors a visible button/section link), and a
+  domain-grouped tool explorer (native `<optgroup>`: core evidence,
+  CAS workbench, number theory, agent/diagnostics).
+- Web demo (`web/index.html`, `web/demo.js`, `web/demo.css`): same
+  palette + nav collapse pattern, CSP-safe (external JS/CSS only, no
+  inline styles/handlers); `web/check_dom.mjs` simulates open/filter/
+  Escape and nav toggle in the DOM shim.
+- `tests/test_navigation_upgrade.py` (8 tests) locks markup, ARIA
+  pattern, behaviour hooks, tool grouping (all 18 read-only tools
+  covered) and self-contained cockpit. Counts synced to 864;
+  `node web/check_dom.mjs` OK, `node web/smoke.mjs` OK, ruff clean,
+  self_audit 0/0. Real-browser keyboard walkthrough not run locally
+  (DOM-shim + static gates only).
+
 ## 2026-12-26 — Q-V20-6 / Wave 4 Pyodide Web Worker bridge (branch `codex/v20-6-pyodide-worker`, stacked on WebGPU)
 
 - `web/pyodide_worker.js`: module Web Worker running Pyodide + the shared
