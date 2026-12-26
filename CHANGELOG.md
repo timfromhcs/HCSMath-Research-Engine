@@ -10,27 +10,38 @@ green; no release spam per commit.
 
 ## Unreleased
 
-- RSI research-receipt gaps closed: `LoopRunner._so_rsi_snapshot` now caps the
-  attempt-ledger records fed to `detect_anomalies` at the public
-  `so_rsi.MAX_RECORDS` bound (most recent records, `records_dropped` reported)
-  instead of passing the uncapped ledger, and `scripts/loop_once.py` exits
-  non-zero when stages are only `blocked` (circuit-broken via resumed
-  checkpoint) instead of returning 0. Regression tests added; test-method
-  count 922 -> 924 (README badge/corpus and generated web artifacts synced).
+## v3.3.0 - 2026-12-26
 
-- Auto-release race guard (v3.2.0 incident): `workflow_run` events whose
-  CI-tested `head_sha` is older than the run's `github.sha` (main moved
-  while the event queued) are skipped cleanly; previously the OIDC provenance
-  source digest (run SHA) mismatched the checked-out commit and
-  `verify_release.py` refused to publish (the draft stayed private, and the
-  release succeeded on the next matching event). Next CI success on main
-  releases.
+- SO-RSI LoopRunner integration: optional `attempt_log`, per-iteration
+  `so_rsi` snapshots, `--attempt-log` CLI in `loop_once`/`__main__`, and
+  checkpoint/recover persistence with integration tests.
+- Q-V23-10: checkpoints now persist circuit-breaker state
+  (`stage_failures`/`blocked_stages`/`max_stage_failures`); `recover` raises
+  a clear `ValueError` on missing/corrupt checkpoints; `loop_once --resume`
+  loads and writes checkpoints; SO-RSI snapshots cap detector input at
+  `MAX_RECORDS` and report `records_dropped`; `loop_once` exits non-zero on
+  `blocked` stages. Test-method count 922 -> 924.
+- CI hardening: `check_freshness.py` wired into shared checks (Q-V23-3),
+  new `reallean-tests` lane with pinned elan/toolchain and lake warm-up
+  (Q-V23-4), fail-closed workflow YAML validation (Q-V23-5), dependency
+  pins + Dependabot for actions/pip/npm (Q-V23-6), Pages `workflow_run`
+  CI gate (Q-V23-7), toolchain/manifest pin derivation (Q-V23-8).
+- Rust workspace `hcsmath-core` with SO-RSI parity tests (Q-V23-11) and
+  `research/INDEX.md` disposition backlog (Q-V23-2).
+- Erdős #153 sub-lemma: three kernel-checked declarations in
+  `lean/HCSMath/Erdos153.lean` (pair-count identity; axioms propext +
+  Quot.sound only). Full conjecture remains OPEN; corpus now 546
+  declarations.
+- Documentation/plan reconciliation, dLLM gate fixed after deep research,
+  bounded CPU LoRA smoke-training receipt (toy scale, not promoted), and
+  Q-V23-12 plan-only PR-scoped Lake-cache experiment receipt.
+- Auto-release race guard (v3.2.0 incident): stale `workflow_run` events
+  whose CI-tested `head_sha` is older than the run's `github.sha` are
+  skipped cleanly.
 - Q-V21-6: GitHub hardening verification receipt
   (`research/GITHUB_HARDENING_STATUS_2026-12-26.md`): secret scanning and
-  push protection enabled; Dependabot alerts/security updates, CodeQL
-  default setup, rulesets/branch protection and Actions allow-list/SHA
-  pinning not configured (owner clicks documented); open secret-scanning
-  alerts = 0.
+  push protection enabled; Dependabot/CodeQL/rulesets owner clicks
+  documented; open secret-scanning alerts = 0.
 
 ## v3.2.0 - 2026-12-26
 
