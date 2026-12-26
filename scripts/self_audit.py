@@ -715,6 +715,10 @@ def audit_repo(root: Path) -> dict:
             continue
         if rel_parts and rel_parts[0] in SKIP_DIRS:
             continue
+        # Q-V23-11: Cargo build output is generated, not source. Skip only
+        # rust/target; rust source and manifests remain in the secret scan.
+        if len(rel_parts) >= 2 and rel_parts[0] == "rust" and rel_parts[1] == "target":
+            continue
         suffix = p.suffix.lower()
         known = suffix in SCAN_SUFFIXES or suffix == ""
         try:

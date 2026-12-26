@@ -10,6 +10,7 @@ htmlcov/
 
 # Tooling caches
 .ruff_cache/
+rust/target/
 
 # Lean / Lake
 lean/.lake/

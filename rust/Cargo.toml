@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/hcsmath-core"]
+resolver = "2"
