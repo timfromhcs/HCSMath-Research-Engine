@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from hcsmath.agents import STAGES, LoopRunner, Role, Task, TaskQueue, TaskStatus
+from hcsmath.attempts import AttemptRecord, append_attempts
 
 
 class TestAgents(unittest.TestCase):
@@ -22,6 +23,7 @@ class TestAgents(unittest.TestCase):
         report = LoopRunner().loop_once()
         self.assertEqual([r.stage for r in report.records], list(STAGES))
         self.assertTrue(all(r.status == "noop" for r in report.records))
+        self.assertEqual(report.so_rsi, [])
 
     def test_loop_failure_captured_and_continues(self):
         def boom(ctx): raise RuntimeError("nope")
@@ -61,6 +63,38 @@ class TestAgents(unittest.TestCase):
         self.assertIn("PROVE", runner.blocked_stages)
         prove_statuses = [r.status for r in report.records if r.stage == "PROVE"]
         self.assertEqual(prove_statuses, ["failed", "failed", "failed", "blocked", "blocked"])
+
+    def test_loop_so_rsi_snapshot_when_attempt_log_provided(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "attempts.jsonl"
+            append_attempts(p, [
+                AttemptRecord(statement_hash="0" * 64, tactic="simp", outcome="error",
+                              depth=0, source="ladder", detail="boom 42")
+                for _ in range(3)
+            ])
+            report = LoopRunner(attempt_log=p).loop_once(iterations=2)
+        self.assertEqual(len(report.so_rsi), 2)
+        self.assertEqual(report.so_rsi[0]["totals"]["recurrence"], 1)
+        self.assertFalse(report.so_rsi[0]["formally_verified"])
+        self.assertTrue(report.so_rsi[0]["log_present"])
+        self.assertEqual(report.so_rsi[1]["iteration"], 2)
+
+    def test_loop_missing_attempt_log_is_tolerated(self):
+        with tempfile.TemporaryDirectory() as d:
+            report = LoopRunner(attempt_log=Path(d) / "missing.jsonl").loop_once()
+        self.assertEqual(len(report.so_rsi), 1)
+        self.assertFalse(report.so_rsi[0]["log_present"])
+        self.assertEqual(report.so_rsi[0]["records_scanned"], 0)
+        self.assertEqual(report.failures, [])
+
+    def test_checkpoint_recovery_preserves_attempt_log(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "ckpt.json"
+            runner = LoopRunner(attempt_log="attempts.jsonl")
+            runner.checkpoint(p)
+            recovered = LoopRunner.recover(p)
+        self.assertEqual(recovered.attempt_log, Path("attempts.jsonl"))
+
 
 if __name__ == "__main__":
     unittest.main()

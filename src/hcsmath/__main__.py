@@ -52,10 +52,20 @@ def main(argv=None) -> int:
         serve_stdio()  # pragma: no cover
         return 0  # pragma: no cover
     if cmd == "loop-once":
+        import json
+
         from .agents import LoopRunner
-        report = LoopRunner().loop_once()
+        attempt_log = "attempts.jsonl"
+        if rest:
+            if len(rest) == 2 and rest[0] == "--attempt-log":
+                attempt_log = rest[1]
+            else:
+                print(_cli_safe(__doc__)); return 2
+        report = LoopRunner(attempt_log=attempt_log).loop_once()
         for r in report.records:
             print(f"{r.stage}: {r.status} {r.detail or r.error or ''}".rstrip())
+        if report.so_rsi:
+            print(_cli_safe(json.dumps({"so_rsi": report.so_rsi}, indent=2)))
         return 1 if report.failures else 0
     print(__doc__); return 2
 

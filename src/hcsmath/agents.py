@@ -14,6 +14,9 @@ from datetime import UTC, datetime
 from enum import Enum
 from pathlib import Path
 
+from .attempts import read_attempts_tolerant
+from .so_rsi import detect_anomalies
+
 
 # UP042: keep the str, Enum mixin for stable str()/serialization behavior.
 class Role(str, Enum):  # noqa: UP042
@@ -86,6 +89,7 @@ class StageRecord:
 class LoopReport:
     iterations: int
     records: list[StageRecord] = field(default_factory=list)
+    so_rsi: list[dict] = field(default_factory=list)
     @property
     def failures(self) -> list[StageRecord]:
         return [r for r in self.records if r.status == "failed"]
@@ -94,7 +98,8 @@ class LoopRunner:
     """Bounded loop: ``loop_once`` runs each stage once per iteration."""
     def __init__(self, handlers: dict[str, Callable[[dict], dict]] | None = None,
                  queue: TaskQueue | None = None,
-                 max_stage_failures: int = DEFAULT_MAX_STAGE_FAILURES):
+                 max_stage_failures: int = DEFAULT_MAX_STAGE_FAILURES,
+                 attempt_log: str | Path | None = None):
         if max_stage_failures < 1:
             raise ValueError("max_stage_failures must be >= 1")
         self.handlers = dict(handlers or {})
@@ -104,6 +109,7 @@ class LoopRunner:
         self.queue = queue or TaskQueue()
         self.context: dict = {}
         self.max_stage_failures = max_stage_failures
+        self.attempt_log = Path(attempt_log) if attempt_log else None
         self.stage_failures: dict[str, int] = {}
         self.blocked_stages: set[str] = set()
 
@@ -111,7 +117,7 @@ class LoopRunner:
         if not 1 <= iterations <= MAX_ITERATIONS:
             raise ValueError(f"iterations must be 1..{MAX_ITERATIONS} (bounded loop)")
         report = LoopReport(iterations)
-        for _ in range(iterations):
+        for iteration in range(1, iterations + 1):
             for stage in STAGES:
                 if stage in self.blocked_stages:
                     report.records.append(StageRecord(
@@ -135,11 +141,28 @@ class LoopRunner:
                     if count >= self.max_stage_failures:
                         self.blocked_stages.add(stage)
                     report.records.append(StageRecord(stage, "failed", "", f"{type(e).__name__}: {e}"))
+            if self.attempt_log is not None:
+                report.so_rsi.append(self._so_rsi_snapshot(iteration))
         return report
+
+    def _so_rsi_snapshot(self, iteration: int) -> dict:
+        """Read the configured ledger tolerantly and attach diagnostics only."""
+        if self.attempt_log is None:  # pragma: no cover - guarded by caller
+            raise RuntimeError("attempt_log is not configured")
+        records, corrupt, present = read_attempts_tolerant(self.attempt_log)
+        snapshot = detect_anomalies(records)
+        snapshot.update({
+            "iteration": iteration,
+            "log_present": present,
+            "corrupt_lines": corrupt,
+            "source": str(self.attempt_log),
+        })
+        return snapshot
 
     def checkpoint(self, path: str | Path) -> None:
         data = {"saved_at": datetime.now(UTC).isoformat(),
-                "queue": self.queue.to_dict(), "context": self.context}
+                "queue": self.queue.to_dict(), "context": self.context,
+                "attempt_log": str(self.attempt_log) if self.attempt_log is not None else None}
         Path(path).write_text(json.dumps(data, indent=2, sort_keys=True) + "\n",
                               encoding="utf-8")
 
@@ -147,7 +170,8 @@ class LoopRunner:
     def recover(cls, path: str | Path,
                 handlers: dict[str, Callable[[dict], dict]] | None = None) -> LoopRunner:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
-        runner = cls(handlers, TaskQueue.from_dict(data.get("queue", {})))
+        runner = cls(handlers, TaskQueue.from_dict(data.get("queue", {})),
+                     attempt_log=data.get("attempt_log"))
         runner.context = data.get("context", {})
         # Tasks left RUNNING by a crash return to PENDING for retry.
         for t in runner.queue.all():

@@ -1,16 +1,15 @@
 # ROADMAP.md
 
-The active masterplan is [V20](AGENT_PLAN_V20.md) (adopted by TimFromHCS
-2026-12-25 after five primary-source research rounds; Gates `G1–G46`,
-queue `Q-V20-0..12`). [V19](AGENT_PLAN_V19.md) is the previous execution
-order (gates G1–G43 inherited unchanged).
+The active masterplan is [V21](AGENT_PLAN_V21.md) (adopted by TimFromHCS
+2026-12-26; Gates `G1–G48`, queue `Q-V21-0..9`). [V23](AGENT_PLAN_V23.md)
+is a **proposed** consolidated evidence, engineering, and clean-room evolution
+masterplan and becomes active only upon adoption by TimFromHCS. [V22](AGENT_PLAN_V22.md)
+is a historical proposed draft and was never active. [V20](AGENT_PLAN_V20.md)
+is the previous active masterplan (Gates `G1–G46` inherited unchanged).
 Operating mode: autonomous endless work, 2-minute ping = reminder-only
-backup, never a wait. Latest published GitHub release: **`v3.0.1`**
-(`2026-12-25T13:19:42Z`). Current working tree adds unreleased clean-room
-CAS / linear-algebra / number-theory workbench tools (23 local / 20
-browser-safe read-only tools), `Wave17.lean` & `Wave18.lean` (535 Lean
-declarations, freeze `v37`), and 831 tests. The `v6.0.0` release line remains
-blocked on `Q-V17-50/53/55/57/8/9` (see
+backup, never a wait. Local `VERSION` is `3.2.0`; declaration, test, and tool
+counts are generated from `self_audit` rather than maintained as drifting prose.
+The `v6.0.0` release line remains blocked on `Q-V17-50/53/55/57/8/9` (see
 [V6_0_0_READINESS_2026-12-25.md](research/V6_0_0_READINESS_2026-12-25.md)).
 Clean-room SOTA & prize-problem scan:
 [SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md).

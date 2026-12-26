@@ -8,6 +8,7 @@ Usage:
 from __future__ import annotations
 
 import argparse
+import json
 import sys
 from pathlib import Path
 
@@ -21,7 +22,8 @@ def run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--research", action="store_true",
                     help="wire SELECT/COUNTEREXAMPLE/VERIFY against a seeded TheoremDB")
     ap.add_argument("--bound", type=int, default=20)
-    ap.add_argument("--attempt-log", default=None)
+    ap.add_argument("--attempt-log", default="attempts.jsonl",
+                    help="SO-RSI attempt ledger (default: attempts.jsonl; empty disables)")
     args = ap.parse_args(argv)
 
     if args.research:
@@ -38,14 +40,16 @@ def run_cli(argv: list[str] | None = None) -> int:
             handlers = build_research_handlers(
                 db, bound=args.bound, attempt_log=args.attempt_log
             )
-            runner = LoopRunner(handlers=handlers)
+            runner = LoopRunner(handlers=handlers, attempt_log=args.attempt_log)
             report = runner.loop_once(iterations=1)
     else:
-        runner = LoopRunner()
+        runner = LoopRunner(attempt_log=args.attempt_log)
         report = runner.loop_once(iterations=1)
 
     for r in report.records:
         print(f"{r.stage}: {r.status}" + (f" ({r.error})" if r.error else ""))
+    if report.so_rsi:
+        print(json.dumps({"so_rsi": report.so_rsi}, indent=2, sort_keys=True))
     if args.checkpoint:
         runner.checkpoint(args.checkpoint)
         print(f"checkpoint written: {args.checkpoint}")
