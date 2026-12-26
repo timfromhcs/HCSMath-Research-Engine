@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-26 - Timed runs restarted after disclosed gap; Lean spike in flight
+
+- Q-V17-50/57 processes had stopped at 2026-12-25T20:10:08Z (last
+  `exit=0`; telemetry last snapshot 20:09:48Z, 190 snapshots; attempts
+  frozen at 1165). Gap ≈4h58m — final reports MUST disclose this segment
+  break; elapsed windows are not silently continuous.
+- Restarted 2026-12-26T01:07:48Z via `scripts/stability_restart.ps1`
+  (~60 s/iter `loop_once --research`, telemetry every 5th iteration,
+  same ledgers). Verified live: attempts 1165→1166, `exit=0`.
+- Lean 4.37.1 spike run `51874096097` still in progress (build stage,
+  started 2026-12-26T00:57Z) at check time — no adoption claim made.
+
 ## 2026-12-26 - v3.2.0 RELEASED + verified (target b379207; auto-release race lesson)
 
 - GitHub **v3.2.0 published 2026-12-26T01:04:02Z**, tag target
