@@ -167,6 +167,13 @@ class TestPackaging(unittest.TestCase):
         self.assertIn("github.event.workflow_run.event == 'push'", pages)
         self.assertIn("github.event.workflow_run.head_branch == 'main'", pages)
         self.assertIn("github.event.workflow_run.head_sha", pages)
+        # Q-V23-8: toolchain and Mathlib pins come from canonical project files.
+        self.assertIn("scripts/check_toolchain_pins.py", ci)
+        self.assertNotIn("grep -q 'version 4.36.0'", ci)
+        self.assertNotIn("grep -q 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842'", ci)
+        release = (ROOT / ".github/workflows/auto-release.yml").read_text(encoding="utf-8")
+        self.assertNotIn("Mathlib v4.36.0", release)
+        self.assertIn("lean/lean-toolchain", release)
 
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")

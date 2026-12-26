@@ -101,7 +101,7 @@ jobs:
         run: |
           python3 scripts/auto_release.py \
             --ci-status "CI green (workflow_run success or manual dispatch)" \
-            --mathlib-status "Mathlib v4.36.0 built in CI, see STATUS.md" \
+            --mathlib-status "Mathlib v$(sed -n 's/.*:v//p' lean/lean-toolchain) built in CI, see STATUS.md" \
             --notes-out release-notes.md
           cat release-notes.md
       - name: Verify CI for the checked-out commit is green

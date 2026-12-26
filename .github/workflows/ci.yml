@@ -137,10 +137,7 @@ jobs:
           test -x "$HOME/.elan/bin/lean" || { echo "::error::elan install failed after 3 attempts"; exit 1; }
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Verify toolchain identity
-        run: |
-          lean --version
-          lake --version
-          lean --version | grep -q 'version 4.36.0' || { echo "::error::unexpected Lean version"; exit 1; }
+        run: python scripts/check_toolchain_pins.py
       - name: Core-Lean check (no Mathlib)
         run: |
           lean lean/HCSMath/Basic.lean
@@ -193,11 +190,7 @@ jobs:
           test -x "$HOME/.elan/bin/lean" || { echo "::error::elan install failed after 3 attempts"; exit 1; }
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Verify toolchain identity and manifest pin
-        run: |
-          lean --version
-          lake --version
-          lean --version | grep -q 'version 4.36.0' || { echo "::error::unexpected Lean version"; exit 1; }
-          grep -q 'fc4f59e577feb1a4956671bc04ac18aaaf8cd842' lean/lake-manifest.json || { echo "::error::Mathlib revision not pinned as expected"; exit 1; }
+        run: python scripts/check_toolchain_pins.py
       # F-H214 (2026-12-18): the previous single `lake build` let Lake compile
       # every HCSMath module in parallel on an 8-core runner. Peak RSS was
       # ~6 Mathlib-importing processes (each mapping the Mathlib oleans) plus
