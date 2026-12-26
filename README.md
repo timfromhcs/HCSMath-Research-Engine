@@ -9,7 +9,7 @@
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
   <img src="https://img.shields.io/badge/Tests-1101%20collected-success" alt="1101 test methods">
 
-  <img src="https://img.shields.io/badge/Lean%20declarations-640-blueviolet" alt="640 Lean declarations">
+  <img src="https://img.shields.io/badge/Lean%20declarations-648-blueviolet" alt="648 Lean declarations">
 </div>
 
 <picture>
@@ -53,7 +53,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 640 Lean declarations (freeze v37 pins 535; +105 additions: 8 CollatzAffine + 3 Erdos153 + 94 Erdos153Gap), 1101 Python test methods.
+**Corpus:** 648 Lean declarations (freeze v37 pins 535; +113 additions: 8 CollatzAffine + 3 Erdos153 + 102 Erdos153Gap), 1101 Python test methods.
 
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
