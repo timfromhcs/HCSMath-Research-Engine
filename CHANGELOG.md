@@ -10,6 +10,26 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.14.0 - 2026-12-26
+
+- Deterministic theorem searcher hardening (v23-12 build slice):
+  schema-versioned `SearchReport` export/serialization —
+  `REPORT_SCHEMA_VERSION = 1` plus `report_to_dict` / `report_from_dict`
+  with strict fail-closed validation on both sides (exact key sets, types,
+  ranges, status enum, `kernel_metrics` counter invariants and
+  candidate-label/metrics consistency; any violation raises `ValueError`,
+  and `to_dict` never emits a payload `from_dict` would reject). Purely
+  additive: kernel-only acceptance, honest labels and fail-closed behavior
+  unchanged. 21 new regression tests; test-method count 1066 -> 1087.
+- Erdős #153 finite checks extended (v23-12 theorem slice): 8 additional
+  zero-axiom declarations in `lean/HCSMath/Erdos153Gap.lean` for Sidon sets
+  {2,5,6,12} (sumSqGaps=66) and {1,2,14,17} (sumSqGaps=228), all proved by
+  `decide`, `#print axioms`: "does not depend on any axioms". Corpus now
+  632 declarations; full conjecture remains OPEN. (Candidate set
+  {1,3,12,14} was rejected pre-verification: not Sidon, 1+14 = 3+12.)
+- Release notes: v3.13.0 section completed with live `gh` evidence after
+  publication; v3.12.0 status block cleaned up.
+
 - Deterministic theorem searcher hardening (v23-12 build slice):
   `report_to_dict`/`report_from_dict` — a bounded, schema-versioned
   (`REPORT_SCHEMA_VERSION = 1`) JSON-safe export/restore helper for
