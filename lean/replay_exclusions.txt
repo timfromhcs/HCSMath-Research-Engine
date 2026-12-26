@@ -1,0 +1,104 @@
+# Lean kernel-replay (leanchecker) exclusions - machine-readable (Q-V23-13).
+#
+# The CI lean job replays core oleans through `leanchecker`
+# (.github/workflows/ci.yml, step "Replay core oleans through leanchecker").
+# Every module file under lean/HCSMath/ must be either replayed in that step
+# or listed here with a reason. scripts/check_lean_replay_exclusions.py
+# validates this fail-closed: any module that is neither replayed nor excluded
+# with a reason is a hard failure.
+#
+# Format: one entry per line, `ModuleName | reason`. Lines starting with `#`
+# and blank lines are ignored. The reason must be non-empty and factual
+# (source + date where available); never invent a segfault or measurement
+# claim that has not been observed.
+#
+# Reason taxonomy (all reasons restate documented ci.yml/plan statements):
+#   * Mathlib-importing modules are outside the core-only replay scope
+#     ("no Mathlib import", ci.yml) and are covered by `lake build` + axiom
+#     audit + axiom sweep;
+#   * the heavy modules named in the ci.yml comment segfault the runner
+#     (exit 139) in leanchecker replay as the corpus grows;
+#   * the remaining Erdos406 chain modules stay build+sweep only until the
+#     replay cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18);
+#   * AxiomAudit.lean is the CI axiom-audit driver, not a replay target;
+#   * core-only modules with no replay measurement on record stay excluded
+#     pending measurement (Q-V23-13 is blocked on measurement).
+
+# --- Mathlib-importing modules (directly or transitively): outside the
+# --- core-only replay scope; covered by lake build + axiom audit + sweep.
+AmGm | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+BenchmarkC1 | imports Mathlib transitively (via HCSMath.PowerfulCertificates) - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+Bernoulli | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+CauchySchwarz4 | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+CauchySchwarz5 | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+Chebyshev | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+Erdos137General | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+ErdosSzekeres | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+Imo2010P4 | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+Imo2010P4Bridge | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+Imo2010P4Complex | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+MathlibExamples | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+PowerfulCertificates | imports Mathlib.Data.Nat.Prime.Defs - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+PowerfulFinite46 | imports Mathlib transitively (via HCSMath.PowerfulCertificates) - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+PowerfulFinite47 | imports Mathlib transitively (via HCSMath.PowerfulCertificates) - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+PowerfulFinite48 | imports Mathlib transitively (via HCSMath.PowerfulCertificates) - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+PowerfulFinite49 | imports Mathlib transitively (via HCSMath.PowerfulCertificates) - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+PowerfulFinite50 | imports Mathlib transitively (via HCSMath.PowerfulCertificates) - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+PowerfulPredicateAudit | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+SumSquares | imports Mathlib - outside the core-only leanchecker replay scope (ci.yml); covered by lake build + axiom audit + axiom sweep
+
+# --- Heavy modules named in the ci.yml replay-step comment: their leanchecker
+# --- replay segfaults the runner (exit 139) as the corpus grows; they are
+# --- verified by `lake build` + axiom audit + axiom sweep instead
+# --- (ci.yml comment; AGENT_PLAN_V6.md).
+BealBounds | leanchecker replay segfaults the runner (exit 139) as the corpus grows; verified by lake build + axiom audit + axiom sweep instead (ci.yml comment, AGENT_PLAN_V6.md)
+Erdos1004 | leanchecker replay segfaults the runner (exit 139) as the corpus grows; verified by lake build + axiom audit + axiom sweep instead (ci.yml comment, AGENT_PLAN_V6.md)
+Erdos137 | leanchecker replay segfaults the runner (exit 139) as the corpus grows; verified by lake build + axiom audit + axiom sweep instead (ci.yml comment, AGENT_PLAN_V6.md)
+Erdos373 | leanchecker replay segfaults the runner (exit 139) as the corpus grows; verified by lake build + axiom audit + axiom sweep instead (ci.yml comment, AGENT_PLAN_V6.md)
+GreenAdditive | leanchecker replay segfaults the runner (exit 139) as the corpus grows; verified by lake build + axiom audit + axiom sweep instead (ci.yml comment, AGENT_PLAN_V6.md)
+Sidon | leanchecker replay segfaults the runner (exit 139) as the corpus grows; verified by lake build + axiom audit + axiom sweep instead (ci.yml comment, AGENT_PLAN_V6.md)
+
+# --- Remaining Erdos406 chain modules: stay build+sweep only until the replay
+# --- cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18: only the first
+# --- chain module Erdos406 is replayed, 2.66 GB peak locally).
+Erdos406B | split Erdos406 chain module; stays build+sweep only until the replay cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18)
+Erdos406C | split Erdos406 chain module; stays build+sweep only until the replay cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18)
+Erdos406D | split Erdos406 chain module; stays build+sweep only until the replay cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18)
+Erdos406E | split Erdos406 chain module; stays build+sweep only until the replay cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18)
+Erdos406F | split Erdos406 chain module; stays build+sweep only until the replay cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18)
+Erdos406G | split Erdos406 chain module; stays build+sweep only until the replay cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18)
+Erdos406General | split Erdos406 chain module; stays build+sweep only until the replay cost is measured (ci.yml Q-V12-21 pilot note, 2026-12-18)
+
+# --- CI axiom-audit driver: executed via `lake env lean HCSMath/AxiomAudit.lean`
+# --- in the "Axiom audit (core theorems)" step, not a leanchecker replay target.
+AxiomAudit | CI axiom-audit driver, executed via lake env lean HCSMath/AxiomAudit.lean in the axiom audit step (ci.yml); not a leanchecker replay target
+
+# --- Core-only modules with no replay measurement on record. They are not in
+# --- the CI leanchecker replay list and no leanchecker replay measurement
+# --- exists for them; they stay excluded pending measurement (Q-V23-13 is
+# --- blocked on measurement). Note: the ci.yml scope comment says "Basic +
+# --- Waves", so Wave16/Wave17/Wave18 look like replay-list drift - adding them
+# --- to the replay list is a separate CI-behavior decision, not part of this
+# --- exclusions check.
+CollatzAffine | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+CollatzPrefix | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+Erdos153 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended1000 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended1100 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended1200 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended1300 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended1400 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended1500 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended300 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended400 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended500 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended600 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended700 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended800 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachExtended900 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+GoldbachFinite | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+SchurS2 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+Wave16 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13); ci.yml scope comment says "Basic + Waves" - possible replay-list drift, decision pending
+Wave17 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13); ci.yml scope comment says "Basic + Waves" - possible replay-list drift, decision pending
+Wave18 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13); ci.yml scope comment says "Basic + Waves" - possible replay-list drift, decision pending
