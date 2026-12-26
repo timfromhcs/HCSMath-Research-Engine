@@ -139,6 +139,18 @@
   clean, translator suites green. Origin: Q-V20-12 inspection receipt
   (`research/Q-V20-12_CHERRY_PICK_INSPECTION_2026-12-26.md`).
 ## 2026-12-26 — V21 adopted; v3.2.0 release cut (Wave 3 CSP + P06 + F-H31 + Q-V20-5/8 integrated)
+## 2026-12-26 - Q-V21-5 freeze v38 re-hash deferred to v3.3.0 (branch `codex/v21-5-freeze-decision`)
+
+- Decision receipt: `research/FREEZE_V38_DECISION_2026-12-26.md`.
+  Active pin stays `CORPUS_FREEZE_v37_2026-12-25.txt` (535 pinned);
+  `freeze_inventory.py --check` confirms 8 unpinned CollatzAffine
+  additions (543 live), which G9 allows. Re-hash into
+  `CORPUS_FREEZE_v38_*.txt` is scheduled for the v3.3.0 minor prep
+  (Wave 4/5/6 + possible Lean 4.37.1 spike additions) as one deliberate
+  slice with its own contract and green CI. No freeze file or hash was
+  changed here.
+
+## 2026-12-26 - V21 adopted; v3.2.0 release cut (Wave 3 CSP + P06 + F-H31 + Q-V20-5/8 integrated)
 
 - Integrated parallel-session work verified in-tree: Q-V20-5 MCP
   2026-07-28 compat, Q-V20-8 SPEC-8 checklist, Q-V20-12 disposition,
