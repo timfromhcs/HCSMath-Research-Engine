@@ -108,6 +108,20 @@
   `lean/.lake` packages (unrelated; CI builds the pinned toolchain).
   Human-gated remainder: Vercel preview header verification +
   Report-Only soak before enforce (G40).
+## 2026-12-26 — Q-V20-12 residuals: LaTeX exponent braces + deep-chain RecursionError guard (branch `codex/v20-translator-residuals`)
+
+- `src/hcsmath/translator.py`: `to_latex` now braces exponents
+  (`n^{10}` instead of `n^10`, which LaTeX renders as x¹0);
+  `parse_latex` folds braced superscripts innermost-first back to
+  parenthesised exponents so the round-trip stays closed (incl. nested
+  `(n^{2})^{10}`). `_parse_symbolic` catches `RecursionError` from
+  bracket-free deep chains (`"not " * 1000 + "n = n"`, `"¬ " * 1000`)
+  and surfaces the same clean `ValueError` as the post-parse depth cap.
+- `tests/test_translator_residuals.py` (6 tests) covers both residuals
+  and round-trips; `web/py` mirror resynced; counts synced to 848
+  (`make_readme_graphics.py`, `observatory.py`); self_audit 0/0, ruff
+  clean, translator suites green. Origin: Q-V20-12 inspection receipt
+  (`research/Q-V20-12_CHERRY_PICK_INSPECTION_2026-12-26.md`).
 
 ## 2026-12-25 — Wave 2 (tokens): shared tokens.css, theme toggles, contrast-verified all surfaces
 

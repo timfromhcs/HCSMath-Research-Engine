@@ -57,6 +57,16 @@ from .ast_nodes import (
     check_ast_limits,
 )
 
+
+class DepthRecursionError(ValueError, RecursionError):
+    """Bracket-free chain depth overflow (Q-V20-12 residual F-H37).
+
+    It is a ``ValueError`` (clean parse error for API/MCP/CLI boundaries)
+    and a ``RecursionError`` (the tagged resource-limit contract used by
+    ``scripts/hunt.py`` F-H16, exit 3 ``recursion_limit``).
+    """
+
+
 _TOKEN_RE = re.compile(r"""
     \s*(?:(?P<num>\d+)|(?P<name>[A-Za-z_][A-Za-z0-9_.]*)|
     (?P<sym>∀|∃|∑|∈|≤|≥|∣|→|∧|∨|¬|≠|<=|>=|->|[=+*^<>|(),:\-{}]))""", re.VERBOSE)
@@ -257,7 +267,14 @@ def _parse_symbolic(text: str) -> Stmt:
         raise ValueError("empty statement")
     _text_depth(text)  # F-H26: before any recursion
     p = _Parser(_tokenize(text))
-    s = p.stmt()
+    try:
+        s = p.stmt()
+    except RecursionError:
+        # Q-V20-12 residual (F-H37): bracket-free chains (not/implies/^/
+        # quantifier binders) recurse past the bracket pre-scan and past
+        # the post-parse AST depth cap; surface the same clean message
+        # while staying a RecursionError (hunt.py F-H16 exit 3 contract).
+        raise DepthRecursionError("statement nesting too deep (>400)") from None
     if p.peek() is not None:
         raise ValueError(f"trailing unsupported input: {p.peek()!r}")
     # Auditor F-H23 (hunt23 o1) depth cap + F-H29 node-count cap,
@@ -393,6 +410,15 @@ def parse_latex(text: str) -> Stmt:
                r"\^\{\s*([^{}]+?)\s*\}",
                lambda m: (f"∑ {m.group(1)} ∈ Finset.Icc ({m.group(2)}) "
                           f"({m.group(3)}),"), s)
+    # Q-V20-12 residual (F-H36): generation now braces LaTeX exponents
+    # (x^{10}); fold braced superscripts innermost-first into parenthesised
+    # exponents so the round-trip parses. Nested exponents converge by
+    # iterating until no innermost brace group remains.
+    while True:
+        rewritten = re.sub(r"\^\{([^{}]*)\}", r"^(\1)", s)
+        if rewritten == s:
+            break
+        s = rewritten
     # \in is a binder annotation only in quantifier position.
     s = re.sub(r"(\b(?:forall|exists)\s+[A-Za-z_]\w*)\s*\\in(?![A-Za-z])\s*",
                r"\1 : ", s)
@@ -447,7 +473,14 @@ def _expr_str(e, style: str, parent_prec: int = 0) -> str:
         # A14-6: a+(b-c) must not reparse as (a+b)-c).
         l = _expr_str(e.left, style, prec + (1 if e.op == "^" else 0))
         r = _expr_str(e.right, style, prec + (1 if e.op in ("+", "-", "*") else 0))
-        s = f"{l} {op} {r}" if e.op != "^" else f"{l}^{r}" if style == "latex" else f"{l} ^ {r}"
+        if e.op != "^":
+            s = f"{l} {op} {r}"
+        elif style == "latex":
+            # Q-V20-12 residual (F-H36): LaTeX superscripts must be braced;
+            # `x^10` would render as x-superscript-1 followed by 0.
+            s = f"{l}^{{{r}}}"
+        else:
+            s = f"{l} ^ {r}"
         return f"({s})" if prec < parent_prec else s
     raise TypeError(f"not an expression: {e!r}")
 
