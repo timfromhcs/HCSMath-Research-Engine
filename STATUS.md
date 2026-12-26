@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-26 - Lean 4.37.1 adoption VERIFIED by main CI (52009573138 success)
+
+- First adoption CI (`76314f3`) failed only on a pre-existing README
+  pointer drift (`test_readme_hero`: Current release v3.17.0) — fixed
+  in `2d34e51`. Rerun CI `52009573138` **success**: Lean build (pinned
+  4.37.1 + Mathlib) ✅, RealLean kernel tests ✅, axiom/sorry audit ✅,
+  Python 3.12/3.14/Windows ✅, WCAG ✅, ruff ✅.
+- Adoption is now evidence-complete end-to-end (spike build/axiom/
+  recount/lake-check + main CI). Paranoid lane remains budget-blocked
+  on hosted runners (3 attempts, no rejection).
+
 ## 2026-12-26 - Lean 4.37.1 ADOPTED on current main (Q-V21-4/Q-V22-4 evidence complete)
 
 - Spike `check` stage run `51925843174` **completed success**: build +
