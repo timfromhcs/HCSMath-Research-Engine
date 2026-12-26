@@ -39,7 +39,8 @@ class TestReadmeHero(unittest.TestCase):
 
     def test_plan_and_release_pointers_current(self) -> None:
         self.assertIn("AGENT_PLAN_V21.md", self.readme)
-        self.assertIn("Current release: **v3.2.0**", self.readme)
+        version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
+        self.assertIn(f"Current release: **v{version}**", self.readme)
 
     def test_hero_script_exists_and_enforces_size_budget(self) -> None:
         script = (ROOT / "scripts" / "make_readme_hero.py").read_text(encoding="utf-8")

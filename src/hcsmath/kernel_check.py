@@ -82,11 +82,12 @@ def make_lean_checker(
                 cmd = [binary, str(path)]
                 cwd = tmp
             try:
-                # Standalone Lean gets a 4 GiB RAM cap. The lake-project path
-                # loads Mathlib oleans via mmap, so it keeps sanitized env and
-                # wall-clock timeout without RLIMIT_AS (REPL CI lesson).
+                # No RLIMIT_AS for Lean on POSIX: the 4 GiB address-space cap
+                # killed valid Lean runs in CI (same REPL CI lesson as
+                # repl_adapter.py). Wall-clock timeout + sanitized env remain;
+                # the lake-project path also loads oleans via mmap.
                 sandbox = spawn_kwargs(
-                    memory_mb=None if project is not None else 4096,
+                    memory_mb=None,
                     timeout_s=timeout_s,
                 )
                 proc = subprocess.run(

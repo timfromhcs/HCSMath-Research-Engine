@@ -35,6 +35,11 @@ green; no release spam per commit.
 - Documentation/plan reconciliation, dLLM gate fixed after deep research,
   bounded CPU LoRA smoke-training receipt (toy scale, not promoted), and
   Q-V23-12 plan-only PR-scoped Lake-cache experiment receipt.
+- CI release fixes: Lean subprocesses in `kernel_check.py`/`kernel.py` no
+  longer use `RLIMIT_AS` on POSIX (the 4 GiB address-space cap killed valid
+  Lean runs in CI; wall-clock timeout + sanitized env retained), and the
+  README release-pointer test derives the expected version from `VERSION`
+  instead of a hardcoded string.
 - Auto-release race guard (v3.2.0 incident): stale `workflow_run` events
   whose CI-tested `head_sha` is older than the run's `github.sha` are
   skipped cleanly.

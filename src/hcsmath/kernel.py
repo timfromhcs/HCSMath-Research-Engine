@@ -65,8 +65,10 @@ def _run_lean(source: str, timeout_s: float, lean_cmd: list[str] | None) -> dict
             proc = subprocess.run(
                 [*cmd_prefix, str(path)], capture_output=True, text=True,
                 encoding="utf-8", errors="replace",
-                **spawn_kwargs(memory_mb=4096, timeout_s=timeout_s)
-            )  # 4 GiB RAM cap + wall-clock timeout for Lean
+                **spawn_kwargs(memory_mb=None, timeout_s=timeout_s)
+            )  # wall-clock timeout + sanitized env; no RLIMIT_AS on POSIX
+               # (the 4 GiB address-space cap killed valid Lean runs in CI,
+               # same REPL CI lesson as repl_adapter.py)
         except subprocess.TimeoutExpired:
             base.update({"kernel_available": True, "kernel_exit_code": None,
                          "timeout_s": timeout_s,
