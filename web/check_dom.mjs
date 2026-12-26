@@ -49,8 +49,14 @@ for (const s of ["kein Lean-Kernel", "NOT a proof", "Trust boundary", "cdn.jsdel
 }
 check("demo.js populates #trust from data.json (regression guard)",
   /\$\("trust"\)\.innerHTML\s*=/.test(js) && js.includes("no sorryAx"));
-check("index.html has fails-closed fallback for missing demo.js",
-  html.includes("__hcsmathDemoLoaded"));
+const fallbackJs = fs.readFileSync(path.join(webDir, "fallback.js"), "utf8");
+check("index.html references external fallback.js (CSP: no inline script)",
+  /<script src="fallback\.js"/.test(html));
+check("fallback.js has fails-closed fallback for missing demo.js",
+  fallbackJs.includes("__hcsmathDemoLoaded"));
+check("index.html has no inline <script> body or <style> block",
+  !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/.test(html) &&
+  !/<style[\s>]/.test(html));
 
 /* ---------- 1b. Read-only tool parity guards (Q-V17-53) ---------- */
 

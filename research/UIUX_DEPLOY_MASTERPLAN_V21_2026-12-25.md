@@ -214,6 +214,13 @@ Remove `'unsafe-inline'` (script/style hashes or externalize inline
 assets to hashed files), Report-Only soak on preview, then enforce.
 Acceptance: CSP report-only clean over full smoke flow, then enforced;
 fallback documented if a directive must stay (recorded exception).
+**Status 2026-12-26 (branch `codex/v21-wave3-csp`):** inline code
+externalized (`fallback.js`, `observatory.css`), CSP in `vercel.json`
+tightened to `script-src 'self' https://cdn.jsdelivr.net
+'wasm-unsafe-eval'` + `style-src 'self'`, guarded by
+`tests/test_csp_tightening.py` + updated `web/check_dom.mjs`; smoke and
+DOM checks green locally. Human-gated remainder: preview header check +
+Report-Only soak before enforcing on the live Vercel project (G40).
 
 ### Wave 4 — Worker + COEP (with Q-V20-6)
 Pyodide into Web Worker (message bridge to `readonly_tools.py`

@@ -1,5 +1,31 @@
 # STATUS.md
 
+## 2026-12-26 — Wave 3 (CSP tightening): no 'unsafe-inline' in deployed CSP (branch `codex/v21-wave3-csp`)
+
+- `web/vercel.json` CSP: `script-src 'self' https://cdn.jsdelivr.net
+  'wasm-unsafe-eval'` and `style-src 'self'` (no `'unsafe-inline'`).
+- Inline code externalized: `index.html` fallback timer moved to
+  `web/fallback.js` (referenced via `<script src="fallback.js">`);
+  Observatory template (`scripts/observatory.py`) now links
+  `observatory.css` instead of an inline `<style>` block and
+  `web/observatory.html` regenerated. `web/observatory.css` holds the
+  page-local layout rules on top of `tokens.css`.
+- `web/check_dom.mjs` updated: checks `index.html` references
+  `fallback.js`, `fallback.js` keeps the `__hcsmathDemoLoaded`
+  fail-closed guard, and no inline `<script>`/`<style>` remains.
+- New `tests/test_csp_tightening.py` (6 tests): CSP has no
+  `'unsafe-inline'`, security headers intact, no inline script/style/
+  `style=`/`on*=` in `index.html` + `observatory.html`, local CSS
+  links present, generator emits no inline style.
+- Gates (branch worktree): `node web/check_dom.mjs` OK,
+  `node web/smoke.mjs` OK, `ruff` clean, `self_audit.py` 0/0
+  (535 declarations / 848 tests), targeted suites green; full local
+  suite 847/848 with the single `test_lake_project_path_uses_pinned_toolchain`
+  RealLean failure caused by the fresh worktree lacking materialized
+  `lean/.lake` packages (unrelated; CI builds the pinned toolchain).
+  Human-gated remainder: Vercel preview header verification +
+  Report-Only soak before enforce (G40).
+
 ## 2026-12-25 — Wave 2 (tokens): shared tokens.css, theme toggles, contrast-verified all surfaces
 
 - New `web/tokens.css`: canonical semantic tokens (light/dark via media
