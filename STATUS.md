@@ -1,6 +1,17 @@
 # STATUS.md
 
-## 2026-12-26 — V21 adopted; v3.2.0 release cut (Wave 3 CSP + P06 + F-H31 + Q-V20-5/8 integrated)
+## 2026-12-26 - Q-V21-6 GitHub hardening verification receipt (branch `codex/v21-6-hardening-receipt`)
+
+- Read-only API receipt: `research/GITHUB_HARDENING_RECEIPT_2026-12-26.md`.
+  Observed on: secret scanning + push protection enabled, 0 open
+  secret-scanning alerts, default workflow token `read`, Actions
+  permissive (`allowed_actions: all`, `sha_pinning_required: false`).
+  Gaps (owner-only clicks): Dependabot alerts/security updates disabled
+  (API 403), no code-scanning analysis (404), main branch unprotected
+  (404) and no rulesets, `pypi` environment absent, GitHub Pages not
+  enabled. No setting was changed by this slice.
+
+## 2026-12-26 - V21 adopted; v3.2.0 release cut (Wave 3 CSP + P06 + F-H31 + Q-V20-5/8 integrated)
 
 - Integrated parallel-session work verified in-tree: Q-V20-5 MCP
   2026-07-28 compat, Q-V20-8 SPEC-8 checklist, Q-V20-12 disposition,
