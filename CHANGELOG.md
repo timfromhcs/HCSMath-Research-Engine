@@ -10,6 +10,19 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Deterministic theorem searcher hardening (v23-13 build slice):
+  `candidate_ladder` — a pure candidate-ladder introspection helper that
+  lists the canonical (ordered + deduplicated) candidate ladder of a
+  statement (origins, ladder ranks, tactics, details) WITHOUT executing
+  any kernel check and without running the bounded counterexample search
+  or fidelity check. Fail-closed by construction: no `kernel_check`
+  parameter exists, unknown origins get the fallback rank 99, and parse
+  errors raise `ValueError`. The ladder construction is shared with
+  `search_statement` via the new `_canonical_ladder` helper (no semantic
+  change). Kernel-only acceptance, `none_within_bound` labels and
+  fail-closed behavior unchanged. 14 new regression tests; test-method
+  count 1087 -> 1101.
+
 ## v3.14.0 - 2026-12-26
 
 - Deterministic theorem searcher hardening (v23-12 build slice):
