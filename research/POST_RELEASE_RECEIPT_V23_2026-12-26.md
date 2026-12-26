@@ -101,3 +101,57 @@
   computational facts (zero axioms), not a proof of the conjecture.
 - Android/PWA: not started. PyPI/Vercel: not published (contract non-goals).
 - No diffusion/Jev training; LoRA smoke test toy-scale, not promoted.
+
+---
+
+# Addendum 2 — v3.14.0 + Round 13 consolidation (2026-12-26)
+
+## Release v3.14.0 (live-verified)
+
+- **Release commit:** `d7ce167` (main HEAD at publish time; includes
+  version-bump commit `98b3753` + docs receipt)
+- **Tag:** `v3.14.0`, published `2026-12-26T15:12:36Z`, not draft
+- **CI run:** `51965037252` — success on `d7ce167…`
+- **Auto Release run:** `51966139296` — success on `d7ce167…`
+  (earlier push-triggered run skipped cleanly while CI was in flight)
+- **Assets:** 8 confirmed via `gh release view`
+- **`release_gate.py` (online):** exit 0, OK
+- **`verify_release.py v3.14.0`:** exit 0, `failures: []`, `skipped: []`,
+  checksums + attestations OK
+- **Content:** schema-versioned `SearchReport` export/serialization
+  (`REPORT_SCHEMA_VERSION=1`, `report_to_dict`/`report_from_dict`, strict
+  fail-closed validation) + 21 tests (1066→1087), 8 new zero-axiom
+  Erdos153Gap theorems for Sidon {2,5,6,12} and {1,2,14,17} (86 module
+  theorems), v3.13.0 release notes completed with live evidence.
+
+## Round 13 subagent results (all committed, merged into main)
+
+| Subagent | Branch | Commit | Result |
+|---|---|---|---|
+| Build | `build/v23-13` | `3858382` | `candidate_ladder(text, parser="lean")` pure introspection helper (no kernel check by construction, fail-closed) + shared `_canonical_ladder` refactor + 14 regression tests; tests 1087→1101; kernel-only acceptance unchanged |
+| Text | `text/v23-13` | `7e527a7` + live-evidence fill | v3.14.0 release notes section; pending fields filled after publication; self_audit re-verified live (632/1087/3.14.0) |
+| Theorem | `theorem/v23-13` | `0d67812` | 8 new zero-axiom Erdos153Gap theorems for Sidon {1,4,10,14} (sumSqGaps=82) and {2,3,10,13} (sumSqGaps=78); 94 module theorems total, all "does not depend on any axioms" |
+
+## Merge into main (coordinator)
+
+- `theorem/v23-13` merged cleanly (corpus 632→640 declarations)
+- `build/v23-13` merged with README corpus-line conflict resolved by
+  combining counts (640 declarations from theorem side + 1101 tests from
+  build side), then regenerated via the standard generators
+- `text/v23-13` merged cleanly (release notes only)
+
+## Post-merge verification on main (pre-v3.15.0-candidate)
+
+- `PYTHONPATH=src python -m unittest discover -s tests`: **Ran 1098 tests, OK (skipped=17)**
+- `ruff check src scripts tests`: All checks passed
+- `self_audit.py`: ok:true, 0 failures, 0 warnings (640 theorems / 1101 tests)
+- `check_change.py`: exit 0 (13 replayed + 57 excluded modules)
+- `validate_workflows.py`: OK · `check_readme_freshness.py`: OK
+- `lake build HCSMath.Erdos153Gap`: exit 0
+
+## Honest status
+
+- Erdős #153 full conjecture: **OPEN**. All Erdos153Gap theorems are finite
+  computational facts (zero axioms), not a proof of the conjecture.
+- Android/PWA: not started. PyPI/Vercel: not published (contract non-goals).
+- No diffusion/Jev training; LoRA smoke test toy-scale, not promoted.
