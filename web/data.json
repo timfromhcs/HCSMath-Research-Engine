@@ -16,7 +16,7 @@
     "Erdos137": 44,
     "Erdos137General": 5,
     "Erdos153": 3,
-    "Erdos153Gap": 22,
+    "Erdos153Gap": 30,
     "Erdos373": 12,
     "Erdos406": 55,
     "Erdos406B": 8,
@@ -71,6 +71,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 568,
+  "theorems_total": 576,
   "version": "3.6.0"
 }
