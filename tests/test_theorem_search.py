@@ -1,0 +1,206 @@
+"""Regression tests for the bounded deterministic theorem searcher
+(AGENT_PLAN_V23 Compute Addendum §3 slice, module hcsmath.theorem_search).
+
+Honesty contract under test: ``none_within_bound`` is never a proof,
+candidates are only accepted by an injected Lean kernel check, and exact
+statement records are captured before any search.
+"""
+from __future__ import annotations
+
+import shutil
+import tempfile
+import unittest
+from pathlib import Path
+
+from hcsmath.ast_nodes import NatLit, Powerful, proposition_hash
+from hcsmath.attempts import read_attempts
+from hcsmath.kernel_check import make_lean_checker
+from hcsmath.theorem_search import (
+    MAX_BOUND,
+    deterministic_candidates,
+    record_statement,
+    search_statement,
+)
+from hcsmath.translator import parse_lean
+
+HAVE_LEAN = shutil.which("lean") is not None
+
+
+def _accept(target, result):
+    return True
+
+
+def _reject(target, result):
+    return False
+
+
+class TestStatementRecord(unittest.TestCase):
+    def test_exact_record_fields(self):
+        rec = record_statement("∀ n : Nat, n ≤ n")
+        node = parse_lean("∀ n : Nat, n ≤ n")
+        self.assertEqual(rec.source_text, "∀ n : Nat, n ≤ n")
+        self.assertEqual(rec.parser, "lean")
+        self.assertEqual(rec.proposition_hash, proposition_hash(node))
+        self.assertEqual(rec.canonical, "(forall n:Nat (<= n n))")
+        self.assertTrue(rec.fidelity_ok)
+        self.assertEqual(rec.lean_statement, "∀ n : Nat, n ≤ n")
+        self.assertTrue(rec.recorded_at.endswith("Z"))
+
+    def test_natural_language_parser_record(self):
+        rec = record_statement("for all natural n, n ≤ n",
+                               parser="natural_language")
+        self.assertEqual(rec.parser, "natural_language")
+        self.assertTrue(rec.fidelity_ok)
+        self.assertEqual(rec.canonical, "(forall n:Nat (<= n n))")
+
+    def test_unknown_parser_rejected(self):
+        with self.assertRaises(ValueError):
+            record_statement("n ≤ n", parser="llm")
+
+    def test_empty_text_rejected(self):
+        with self.assertRaises(ValueError):
+            record_statement("   ")
+
+
+class TestDeterministicCandidates(unittest.TestCase):
+    def test_closed_decidable_gets_decide_candidate(self):
+        cands = deterministic_candidates(parse_lean("2 + 2 = 4"))
+        self.assertEqual(len(cands), 1)
+        self.assertEqual(cands[0].tactic, "decide")
+        self.assertEqual(cands[0].detail, "decide")
+        self.assertEqual(cands[0].origin, "deterministic_ladder")
+
+    def test_quantified_statement_gets_no_candidates(self):
+        self.assertEqual(
+            deterministic_candidates(parse_lean("∀ n : Nat, n ≤ n")), [])
+
+    def test_powerful_gets_no_candidates(self):
+        # Fail closed: no guaranteed Decidable instance for Powerful.
+        self.assertEqual(deterministic_candidates(Powerful(NatLit(4))), [])
+
+    def test_free_variable_gets_no_candidates(self):
+        self.assertEqual(
+            deterministic_candidates(parse_lean("n + 1 = n")), [])
+
+
+class TestBoundedSearch(unittest.TestCase):
+    def test_counterexample_found_for_false_statement(self):
+        rep = search_statement("∀ n : Nat, n + 1 = n", bound=10)
+        self.assertEqual(rep.status, "counterexample_found")
+        self.assertEqual(rep.counterexample, {"n": 0})
+        self.assertFalse(rep.warned)
+        self.assertFalse(rep.formally_verified)
+        self.assertEqual(rep.candidates, [])
+        self.assertIn("evidence, not a kernel-checked refutation", rep.note)
+
+    def test_none_within_bound_is_not_a_proof(self):
+        rep = search_statement("∀ n : Nat, n ≤ n", bound=5)
+        self.assertEqual(rep.status, "none_within_bound")
+        self.assertIsNone(rep.counterexample)
+        self.assertFalse(rep.formally_verified)
+        self.assertIn("none_within_bound is not a proof", rep.note)
+
+    def test_closed_true_statement_candidate_unverified_without_checker(self):
+        rep = search_statement("2 + 2 = 4", bound=3)
+        self.assertEqual(rep.status, "none_within_bound")
+        self.assertEqual(len(rep.candidates), 1)
+        self.assertIsNone(rep.candidates[0]["kernel_checked"])
+        self.assertFalse(rep.formally_verified)
+
+    def test_closed_false_statement_refuted_no_candidates(self):
+        rep = search_statement("2 + 2 = 5", bound=3)
+        self.assertEqual(rep.status, "counterexample_found")
+        self.assertEqual(rep.counterexample, {})
+        self.assertEqual(rep.candidates, [])
+        self.assertIn("refuted within bound", rep.note)
+
+    def test_evaluation_limit_reported(self):
+        # 9 free variables exceed the bounded-search variable cap.
+        rep = search_statement("a + b + c + d + e + f + g + h + i = 0", bound=3)
+        self.assertEqual(rep.status, "evaluation_limit")
+        self.assertFalse(rep.formally_verified)
+        self.assertIn("evaluation limit", rep.note)
+
+    def test_bound_validation(self):
+        for bad in (-1, True, MAX_BOUND + 1, 1.5):
+            with self.assertRaises(ValueError):
+                search_statement("2 + 2 = 4", bound=bad)
+
+
+class TestKernelCheckGate(unittest.TestCase):
+    def test_accepting_kernel_check_sets_formally_verified(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+        self.assertTrue(rep.formally_verified)
+        self.assertEqual(rep.candidates[0]["kernel_checked"], True)
+        self.assertIn("Lean kernel accepted", rep.note)
+
+    def test_rejecting_kernel_check_stays_unverified(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_reject)
+        self.assertFalse(rep.formally_verified)
+        self.assertEqual(rep.candidates[0]["kernel_checked"], False)
+
+    def test_kernel_check_not_run_for_refuted_statement(self):
+        calls = []
+
+        def spy(target, result):
+            calls.append(target)
+            return True
+
+        rep = search_statement("2 + 2 = 5", bound=3, kernel_check=spy)
+        self.assertEqual(calls, [])
+        self.assertFalse(rep.formally_verified)
+        self.assertEqual(rep.candidates, [])
+
+
+class TestAttemptLog(unittest.TestCase):
+    def test_bounded_search_recorded(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            rep = search_statement("∀ n : Nat, n + 1 = n", bound=10,
+                                   attempt_log=log)
+            self.assertEqual(rep.attempts_logged, 1)
+            rows = read_attempts(log)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["tactic"], "bounded_search")
+            self.assertEqual(rows[0]["outcome"], "closed")
+            self.assertEqual(rows[0]["source"], "pipeline")
+
+    def test_kernel_checked_candidate_recorded(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=_accept, attempt_log=log)
+            self.assertEqual(rep.attempts_logged, 2)
+            rows = read_attempts(log)
+            self.assertEqual([r["tactic"] for r in rows],
+                             ["bounded_search", "decide"])
+            self.assertEqual(rows[1]["outcome"], "closed")
+            self.assertEqual(rows[1]["detail"], "kernel_check:accepted")
+
+    def test_rejected_candidate_recorded_as_goals(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_reject, attempt_log=log)
+            rows = read_attempts(log)
+            self.assertEqual(rows[1]["outcome"], "goals")
+            self.assertEqual(rows[1]["detail"], "kernel_check:rejected")
+
+
+@unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")
+class TestRealLeanKernel(unittest.TestCase):
+    def test_decide_candidate_accepted_by_real_kernel(self):
+        checker = make_lean_checker(timeout_s=120)
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=checker)
+        self.assertTrue(rep.formally_verified)
+        self.assertEqual(rep.candidates[0]["kernel_checked"], True)
+
+    def test_false_statement_never_verified(self):
+        checker = make_lean_checker(timeout_s=120)
+        rep = search_statement("2 + 2 = 5", bound=3, kernel_check=checker)
+        self.assertFalse(rep.formally_verified)
+        self.assertEqual(rep.status, "counterexample_found")
+
+
+if __name__ == "__main__":
+    unittest.main()

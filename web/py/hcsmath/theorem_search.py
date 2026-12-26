@@ -1,0 +1,261 @@
+"""Bounded deterministic theorem searcher (AGENT_PLAN_V23 Compute Addendum §3).
+
+Small bounded slice of the local theorem searcher:
+
+```text
+RECORD_EXACT_STATEMENT -> BOUNDED_NUMERIC_SEARCH -> GENERATE_CANDIDATES
+-> LEAN_KERNEL_CHECK (optional, injected) -> RECORD_SUCCESS_OR_FAILURE
+```
+
+Invariants (AGENTS.md hard rules + addendum §3):
+
+- No models or LLMs: candidates come only from a fixed deterministic
+  ladder and are accepted exclusively by the Lean kernel
+  (``kernel_check.make_lean_checker``) or described by the deterministic
+  bounded oracle. Model output never upgrades verification status.
+- ``none_within_bound`` is NOT a proof and keeps its label.
+- Exact statement records (source text, canonical form, proposition
+  hash, Lean round-trip fidelity) are captured before any search.
+- Nothing here sets any database status; only a real kernel check can
+  set ``SearchReport.formally_verified``.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import UTC, datetime
+from pathlib import Path
+
+from .ast_nodes import (
+    And,
+    Divides,
+    Eq,
+    Exists,
+    ForAll,
+    Implies,
+    Le,
+    Lt,
+    Node,
+    Not,
+    Or,
+    Powerful,
+    Prime,
+    Stmt,
+    canonical_string,
+    free_variables,
+    proposition_hash,
+)
+from .attempts import AttemptRecord, append_attempts, statement_hash
+from .counterexample import search_counterexample
+from .fidelity import check_fidelity
+from .runner import StrategyResult, Target
+from .translator import parse_lean, parse_natural_language, to_lean
+
+# Auditor-style clamp at the search boundary (same pattern as search.py
+# F-H31): work parameters are validated before any search work happens.
+MAX_BOUND = 10_000
+
+_PARSERS = {"lean": parse_lean, "natural_language": parse_natural_language}
+
+# Statement nodes with a Decidable instance in the documented subset.
+# ``Powerful`` is deliberately excluded (no guaranteed Decidable
+# instance in the subset) so ``decide`` candidates stay fail-closed.
+_DECIDABLE_STMT = (Eq, Le, Lt, Divides, Prime, And, Or, Not, Implies)
+
+_CHILD_ATTRS = ("left", "right", "body", "expr", "lower", "upper")
+
+
+@dataclass(frozen=True)
+class StatementRecord:
+    """Exact statement record captured before any search (addendum §3).
+
+    ``canonical``/``proposition_hash`` identify the proposition
+    syntactically; ``fidelity_ok`` records that the Lean round-trip
+    re-parses to the identical AST. None of these fields is a proof.
+    """
+
+    source_text: str
+    parser: str
+    canonical: str
+    proposition_hash: str
+    lean_statement: str
+    fidelity_ok: bool
+    recorded_at: str
+
+
+@dataclass(frozen=True)
+class CandidateProof:
+    """A deterministic candidate proof script (evidence only until the
+    Lean kernel accepts it)."""
+
+    tactic: str
+    detail: str
+    origin: str = "deterministic_ladder"
+
+
+@dataclass
+class SearchReport:
+    """Result of one bounded deterministic search slice.
+
+    ``formally_verified`` is True only when an injected Lean kernel
+    check accepted a candidate for the exact recorded statement.
+    """
+
+    record: StatementRecord
+    bound: int
+    status: str  # counterexample_found | none_within_bound | evaluation_limit
+    counterexample: dict | None
+    warned: bool
+    warning: str | None
+    candidates: list[dict] = field(default_factory=list)
+    formally_verified: bool = False
+    attempts_logged: int = 0
+    note: str = ""
+
+
+def _parse(text: str, parser: str) -> Stmt:
+    if parser not in _PARSERS:
+        raise ValueError(
+            f"unknown parser {parser!r}; expected one of {sorted(_PARSERS)}")
+    if not isinstance(text, str) or not text.strip():
+        raise ValueError("statement text must be a non-empty string")
+    return _PARSERS[parser](text)
+
+
+def record_statement(text: str, parser: str = "lean") -> StatementRecord:
+    """Record the exact statement (source, hashes, Lean round-trip)
+    before any search or candidate generation happens."""
+    node = _parse(text, parser)
+    lean = to_lean(node)
+    fid = check_fidelity(node, lean)
+    return StatementRecord(
+        source_text=text,
+        parser=parser,
+        canonical=canonical_string(node),
+        proposition_hash=proposition_hash(node),
+        lean_statement=lean,
+        fidelity_ok=fid.ok,
+        recorded_at=datetime.now(UTC).isoformat().replace("+00:00", "Z"),
+    )
+
+
+def _closed_decidable(node: Node) -> bool:
+    """True iff ``node`` is a closed, quantifier-free statement built
+    only from decidable nodes of the documented subset.
+
+    Iterative scan (no recursion on untrusted ASTs); ``Powerful`` and
+    any quantifier disqualify the statement so the deterministic
+    ``decide`` candidate never relies on an unverified Decidable
+    instance.
+    """
+    if not isinstance(node, _DECIDABLE_STMT) or free_variables(node):
+        return False
+    stack = [node]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, (ForAll, Exists, Powerful)):
+            return False
+        for attr in _CHILD_ATTRS:
+            child = getattr(cur, attr, None)
+            if child is not None:
+                stack.append(child)
+    return True
+
+
+def deterministic_candidates(node: Stmt) -> list[CandidateProof]:
+    """Fixed deterministic candidate ladder.
+
+    ``by decide`` is a sound deterministic candidate exactly for closed,
+    quantifier-free, decidable statements of the subset. Every other
+    statement yields no candidates (fail closed: this slice has no
+    model-generated candidates).
+    """
+    if not _closed_decidable(node):
+        return []
+    return [CandidateProof(tactic="decide", detail="decide")]
+
+
+def search_statement(
+    text: str,
+    bound: int = 20,
+    parser: str = "lean",
+    kernel_check=None,
+    attempt_log: str | Path | None = None,
+) -> SearchReport:
+    """Run one bounded deterministic search slice over a Nat statement.
+
+    ``kernel_check`` is an optional ``kernel_check.make_lean_checker``
+    compatible callable ``(Target, StrategyResult) -> bool``. Without
+    one, candidates are reported with ``kernel_checked: None`` and the
+    report stays unverified (fail closed). ``attempt_log`` receives
+    JSONL attempt records (source ``pipeline``) for the bounded search
+    and each kernel-checked candidate.
+    """
+    if (isinstance(bound, bool) or not isinstance(bound, int)
+            or not 0 <= bound <= MAX_BOUND):
+        raise ValueError(f"bound must be an int in 0..{MAX_BOUND}")
+    # Exact statement record BEFORE any search work (addendum §3).
+    record = record_statement(text, parser)
+    node = _parse(text, parser)
+    res = search_counterexample(node, bound=bound)
+    warned = res.bound_coupling_warning is not None
+    report = SearchReport(
+        record=record,
+        bound=bound,
+        status=res.status,
+        counterexample=res.counterexample,
+        warned=warned,
+        warning=res.bound_coupling_warning,
+    )
+    logs: list[AttemptRecord] = []
+    refuted = res.status == "counterexample_found" and not warned
+    logs.append(AttemptRecord(
+        statement_hash=statement_hash(record.lean_statement),
+        tactic="bounded_search",
+        outcome="closed" if refuted else "goals",
+        depth=1,
+        source="pipeline",
+        detail=(res.bound_coupling_warning or res.status) if warned else res.status,
+    ))
+    if res.status == "none_within_bound":
+        report.note = (
+            f"none_within_bound is not a proof: no counterexample within "
+            f"bound {bound}; kernel verification still required")
+    elif res.status == "counterexample_found":
+        report.note = (
+            "deterministic bounded oracle found a counterexample "
+            "(evidence, not a kernel-checked refutation)")
+    else:
+        report.note = f"bounded search hit evaluation limit: {res.note}"
+    # Deterministic candidates; the Lean kernel (if injected) is the
+    # only acceptance path. An unwarned counterexample refutes the
+    # statement within the bound, so no proof candidates are generated.
+    if not record.fidelity_ok:
+        report.note += " | fidelity check failed: no candidates generated (fail closed)"
+    elif refuted:
+        report.note += " | refuted within bound: no proof candidates generated"
+    else:
+        for cand in deterministic_candidates(node):
+            entry = {"tactic": cand.tactic, "detail": cand.detail,
+                     "origin": cand.origin, "kernel_checked": None}
+            if kernel_check is not None:
+                target = Target(
+                    "hcsmath_bounded_search",
+                    f"theorem hcsmath_bounded_search : {record.lean_statement}")
+                result = StrategyResult(True, cand.tactic, detail=cand.detail)
+                accepted = bool(kernel_check(target, result))
+                entry["kernel_checked"] = accepted
+                logs.append(AttemptRecord(
+                    statement_hash=statement_hash(record.lean_statement),
+                    tactic=cand.tactic,
+                    outcome="closed" if accepted else "goals",
+                    depth=1,
+                    source="pipeline",
+                    detail=f"kernel_check:{'accepted' if accepted else 'rejected'}",
+                ))
+                if accepted:
+                    report.formally_verified = True
+                    report.note += " | Lean kernel accepted the candidate"
+            report.candidates.append(entry)
+    if attempt_log is not None:
+        report.attempts_logged = append_attempts(attempt_log, logs)
+    return report
