@@ -8,8 +8,9 @@
   (`scripts/check_toolchain_pins.py`). Remaining was the pure version
   bump: all `actions/cache/{restore,save}` pins v4 (`0057852b…`) →
   v6.1.0 (`55cc8345…`, API-resolved) in ci.yml/packaging.yml.
-- YAML parses, self_audit 0/0. Main CI on this commit exercises
-  cache restore/save v6.1.0 in the Lean jobs (verifying evidence).
+- YAML parses, self_audit 0/0. Main CI `52010347689` **completed
+  success**: cache restore steps green on v6.1.0 in the Lean job
+  (save steps skipped on exact-key hit). Q-V21-7 closed.
 
 ## 2026-12-26 - Lean 4.37.1 adoption VERIFIED by main CI (52009573138 success)
 
