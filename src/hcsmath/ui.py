@@ -42,6 +42,28 @@ h2 { font-size:1.1rem; margin-top:0; }
 .skip-link:focus { position:static; width:auto; height:auto; display:inline-block;
   padding:.4rem .8rem; background:var(--card); color:var(--info); border:2px solid var(--info); }
 nav a { display:inline-flex; align-items:center; min-height:28px; margin-right:1rem; color:var(--info); }
+.nav-actions { display:flex; flex-wrap:wrap; gap:.5rem; margin:.4rem 0; }
+nav.sidebar { display:flex; flex-wrap:wrap; gap:.25rem 1rem; align-items:center; }
+nav.sidebar.collapsed a { margin-right:.25rem; }
+nav.sidebar.collapsed .nav-label { position:absolute; width:1px; height:1px; overflow:hidden; clip:rect(0 0 0 0); white-space:nowrap; }
+nav.sidebar a .nav-icon { display:inline-block; min-width:1.2em; text-align:center; }
+nav.sidebar a .nav-label { margin-left:.3rem; }
+kbd { font-family:ui-monospace, monospace; font-size:.8em; border:1px solid var(--line);
+  border-radius:.25rem; padding:0 .3rem; background:var(--bg); }
+dialog#cmdk { width:min(36rem, 92vw); padding:0; border:1px solid var(--line); border-radius:.6rem;
+  background:var(--card); color:var(--fg); box-shadow:var(--shadow); }
+dialog#cmdk::backdrop { background:rgba(0,0,0,.45); }
+.cmdk-head { padding:.75rem 1rem .25rem; }
+.cmdk-head h2 { margin:0 0 .4rem; font-size:1rem; }
+#cmdk-input { margin:.25rem 0 .5rem; }
+#cmdk-list { list-style:none; margin:0; padding:0 .5rem; max-height:18rem; overflow-y:auto; }
+#cmdk-list li { display:flex; justify-content:space-between; gap:.75rem; padding:.45rem .6rem;
+  border-radius:.35rem; cursor:pointer; }
+#cmdk-list li[aria-selected="true"] { outline:2px solid var(--info); background:var(--bg); }
+#cmdk-list li small { color:var(--muted-fg); }
+#cmdk-list mark { background:var(--info); color:#fff; border-radius:.15rem; }
+.cmdk-foot { display:flex; justify-content:space-between; align-items:center; gap:.5rem;
+  padding:.5rem 1rem .75rem; color:var(--muted-fg); font-size:.85rem; }
 section { background:var(--card); border:1px solid var(--line); border-radius:.6rem;
   padding:1rem; margin-bottom:1rem; box-shadow:var(--shadow); }
 .section-header { display:flex; justify-content:space-between; align-items:center; margin-bottom:.5rem; }
@@ -135,13 +157,21 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
   <p>Local-first research cockpit. A status shown here is only ever as
      strong as its Lean-kernel evidence — this page never upgrades a claim.
      <span class="badge b-info">i pending_verification = unverified until kernel evidence exists</span></p>
-  <nav aria-label="Sections">
-    <a href="#dashboard">Dashboard</a><a href="#theorems">Theorems</a>
-    <a href="#campaign">Campaign</a>
-    <a href="#statement">Statement check</a><a href="#audit">Audit / kernel</a>
-    <a href="#counter">Counter-prover</a><a href="#cas">CAS workbench</a>
-    <a href="#explorer">Tool explorer</a>
-    <a href="#evidence">Evidence</a>
+  <div class="nav-actions">
+    <button id="nav-toggle" type="button" aria-expanded="true" aria-controls="sections-nav"
+            title="Collapse or expand the section navigation (keyboard: [)">☰ Collapse sections</button>
+    <button id="cmdk-open" type="button" title="Open the command palette (Ctrl/⌘ K)">Commands <kbd>Ctrl K</kbd></button>
+  </div>
+  <nav id="sections-nav" class="sidebar" aria-label="Sections">
+    <a href="#dashboard" title="Dashboard"><span class="nav-icon" aria-hidden="true">▦</span><span class="nav-label">Dashboard</span></a>
+    <a href="#theorems" title="Theorems"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Theorems</span></a>
+    <a href="#campaign" title="Campaign"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-label">Campaign</span></a>
+    <a href="#statement" title="Statement check"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Statement check</span></a>
+    <a href="#audit" title="Audit / kernel"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Audit / kernel</span></a>
+    <a href="#counter" title="Counter-prover"><span class="nav-icon" aria-hidden="true">✗</span><span class="nav-label">Counter-prover</span></a>
+    <a href="#cas" title="CAS workbench"><span class="nav-icon" aria-hidden="true">∑</span><span class="nav-label">CAS workbench</span></a>
+    <a href="#explorer" title="Tool explorer"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Tool explorer</span></a>
+    <a href="#evidence" title="Evidence"><span class="nav-icon" aria-hidden="true">◎</span><span class="nav-label">Evidence</span></a>
   </nav>
 </header>
 <main id="main" tabindex="-1">
@@ -284,7 +314,8 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
       <h2 id="explorer-h">Tool explorer</h2>
     </div>
     <p>Inspect registered read-only tools and their input schemas. Results retain
-       the evidence status returned by the tool.</p>
+       the evidence status returned by the tool. Tools are grouped by domain
+       (core evidence, CAS workbench, number theory, diagnostics).</p>
     <label for="tool-name">Read-only tool</label>
     <select id="tool-name"><option>Loading tools…</option></select>
     <div class="cas-actions" id="tool-presets" aria-label="Quick tool presets">
@@ -315,6 +346,20 @@ button.small { padding:.25rem .5rem; font-size:.85rem; min-height:24px; }
      Local loopback only — unsigned local build; this UI never upgrades a claim.
      Made with love by HCSMEDIA and TimFromHCS.</p>
 </footer>
+<dialog id="cmdk" aria-labelledby="cmdk-title">
+  <div class="cmdk-head">
+    <h2 id="cmdk-title">Command palette</h2>
+    <label for="cmdk-input">Jump to a section or action</label>
+    <input id="cmdk-input" type="text" role="combobox" aria-controls="cmdk-list"
+           aria-expanded="true" aria-autocomplete="list" aria-activedescendant=""
+           autocomplete="off" placeholder="Type to filter sections and actions…">
+  </div>
+  <ul id="cmdk-list" role="listbox" aria-label="Commands"></ul>
+  <div class="cmdk-foot">
+    <span id="cmdk-help">Enter runs · Esc closes · ↑/↓ move</span>
+    <button id="cmdk-close" type="button" class="small">Close</button>
+  </div>
+</dialog>
 <script>
 "use strict";
 const $ = id => document.getElementById(id);
@@ -502,6 +547,18 @@ async function loadCampaign() {
   }
 }
 let readOnlyTools = [];
+/* Wave 5: tool explorer grouped by domain (native optgroup, keyboard-friendly). */
+const TOOL_DOMAINS = [
+  {label: "Core evidence", names: ["list_theorems", "verify_statement", "audit_lean",
+    "search_problems", "counterexample_search", "counterexample_search_z3",
+    "kernel_check", "axiom_audit"]},
+  {label: "CAS workbench", names: ["symbolic_diff", "numeric_eval", "plot_samples",
+    "symbolic_simplify", "symbolic_integrate", "taylor_series", "polynomial_info",
+    "numeric_solve", "expression_equiv", "matrix_ops"]},
+  {label: "Number theory", names: ["number_theory"]},
+  {label: "Agent / diagnostics", names: ["repl_probe", "repl_search", "llm_propose",
+    "ingest_conjecture", "so_rsi_report"]},
+];
 function showToolSchema() {
   const tool = readOnlyTools.find(t => t.name === $("tool-name").value);
   show("tool-schema", tool ? tool.inputSchema : {error: "No read-only tools available"});
@@ -512,10 +569,31 @@ async function loadTools() {
     if (!response.ok) throw new Error("HTTP " + response.status);
     const data = await response.json();
     readOnlyTools = (data.tools || []).filter(t => t.annotations && t.annotations.readOnlyHint);
-    $("tool-name").replaceChildren(...readOnlyTools.map(t => {
+    const byName = new Map(readOnlyTools.map(t => [t.name, t]));
+    const placed = new Set();
+    const groups = [];
+    for (const domain of TOOL_DOMAINS) {
+      const opts = domain.names.filter(n => byName.has(n)).map(n => {
+        placed.add(n);
+        const option = document.createElement("option");
+        option.value = n; option.textContent = n; return option;
+      });
+      if (opts.length) {
+        const og = document.createElement("optgroup");
+        og.label = domain.label;
+        og.append(...opts);
+        groups.push(og);
+      }
+    }
+    const rest = readOnlyTools.filter(t => !placed.has(t.name)).map(t => {
       const option = document.createElement("option");
       option.value = t.name; option.textContent = t.name; return option;
-    }));
+    });
+    if (rest.length) {
+      const og = document.createElement("optgroup");
+      og.label = "Other"; og.append(...rest); groups.push(og);
+    }
+    $("tool-name").replaceChildren(...groups);
     if (readOnlyTools.some(t => t.name === "verify_statement")) $("tool-name").value = "verify_statement";
     $("tool-run").disabled = !readOnlyTools.length;
     showToolSchema();
@@ -708,6 +786,210 @@ async function loadEvidence() {
   // Update label when system preference changes (only if no manual override)
   window.matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
     if (!document.documentElement.hasAttribute("data-theme")) applyTheme(null);
+  });
+})();
+
+/* Wave 5 navigation: collapsible section sidebar (keyboard "[", session only). */
+(function initNavCollapse() {
+  const btn = $("nav-toggle"), nav = $("sections-nav");
+  if (!btn || !nav) return;
+  let collapsed = false;
+  try { collapsed = sessionStorage.getItem("hcs-nav-collapsed") === "1"; } catch (e) { /* session only */ }
+  function apply() {
+    nav.classList.toggle("collapsed", collapsed);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.textContent = collapsed ? "☰ Expand sections" : "☰ Collapse sections";
+  }
+  function toggle() {
+    collapsed = !collapsed;
+    try { sessionStorage.setItem("hcs-nav-collapsed", collapsed ? "1" : "0"); } catch (e) { /* ignore */ }
+    apply();
+  }
+  apply();
+  btn.addEventListener("click", toggle);
+  document.addEventListener("keydown", ev => {
+    const tag = (ev.target && ev.target.tagName) || "";
+    if (ev.key === "[" && !ev.ctrlKey && !ev.metaKey && !ev.altKey &&
+        !/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) {
+      toggle();
+    }
+  });
+})();
+
+/* Wave 5 navigation: Cmd/Ctrl+K command palette (native dialog, ARIA combobox/
+   listbox pattern, fuzzy subsequence filter, frecency ordering, focus return).
+   Every palette action mirrors a visible button or section link. */
+(function initCommandPalette() {
+  const dlg = $("cmdk"), input = $("cmdk-input"), list = $("cmdk-list");
+  const openBtn = $("cmdk-open"), closeBtn = $("cmdk-close");
+  if (!dlg || !input || !list) return;
+  let lastFocus = null;
+  let active = 0;
+  let rendered = [];
+  function goSection(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (typeof el.scrollIntoView === "function") el.scrollIntoView({block: "start"});
+    if (typeof el.focus === "function") el.focus();
+    if (location && typeof location.hash === "string") location.hash = "#" + id;
+  }
+  function clickIfPresent(id) {
+    const el = document.getElementById(id);
+    if (el && typeof el.click === "function") el.click();
+  }
+  const COMMANDS = [
+    {id: "go-dashboard", label: "Go to Dashboard", hint: "health, counts, status cards", run: () => goSection("dashboard")},
+    {id: "go-theorems", label: "Go to Theorems", hint: "search and list theorem records", run: () => goSection("theorems")},
+    {id: "focus-theorem-search", label: "Focus theorem search", hint: "filter theorems by title", run: () => { goSection("theorems"); const q = $("q"); if (q) q.focus(); }},
+    {id: "go-campaign", label: "Go to Campaign", hint: "attempt log and chart", run: () => goSection("campaign")},
+    {id: "go-statement", label: "Go to Statement check", hint: "fidelity only, not a proof", run: () => goSection("statement")},
+    {id: "focus-statement", label: "Focus statement input", hint: "check fidelity", run: () => { goSection("statement"); const s = $("stmt"); if (s) s.focus(); }},
+    {id: "go-audit", label: "Go to Audit / kernel", hint: "textual audit and kernel check", run: () => goSection("audit")},
+    {id: "focus-audit", label: "Focus Lean source input", hint: "audit or kernel check", run: () => { goSection("audit"); const s = $("src"); if (s) s.focus(); }},
+    {id: "go-counter", label: "Go to Counter-prover", hint: "bounded search, absence is not a proof", run: () => goSection("counter")},
+    {id: "focus-counter", label: "Focus counterexample input", hint: "bounded counterexample search", run: () => { goSection("counter"); const s = $("cstmt"); if (s) s.focus(); }},
+    {id: "go-cas", label: "Go to CAS workbench", hint: "symbolic/numeric tools, never a proof", run: () => goSection("cas")},
+    {id: "go-explorer", label: "Go to Tool explorer", hint: "read-only tool schemas and runner", run: () => goSection("explorer")},
+    {id: "focus-tool", label: "Focus tool arguments", hint: "edit JSON arguments", run: () => { goSection("explorer"); const s = $("tool-args"); if (s) s.focus(); }},
+    {id: "go-evidence", label: "Go to Evidence explorer", hint: "corpus snapshot, not a kernel verdict", run: () => goSection("evidence")},
+    {id: "refresh-evidence", label: "Refresh evidence", hint: "reload corpus snapshot summary", run: () => clickIfPresent("refresh-evidence")},
+    {id: "refresh-dashboard", label: "Refresh dashboard", hint: "reload health and counts", run: () => clickIfPresent("refresh-dashboard")},
+    {id: "toggle-nav", label: "Toggle section navigation", hint: "collapse or expand sidebar", run: () => clickIfPresent("nav-toggle")},
+    {id: "toggle-theme", label: "Toggle color theme", hint: "light or dark", run: () => clickIfPresent("theme-toggle")},
+  ];
+  function loadFrecency() {
+    try { return JSON.parse(localStorage.getItem("hcs-cmdk-frecency") || "{}") || {}; } catch (e) { return {}; }
+  }
+  function bumpFrecency(id) {
+    const f = loadFrecency();
+    f[id] = (Number(f[id]) || 0) + 1;
+    try { localStorage.setItem("hcs-cmdk-frecency", JSON.stringify(f)); } catch (e) { /* ignore */ }
+  }
+  function fuzzyMatch(text, query) {
+    const t = text.toLowerCase(), q = query.toLowerCase();
+    if (!q) return {score: 0, positions: []};
+    let ti = 0, score = 0, streak = 0;
+    const positions = [];
+    for (let qi = 0; qi < q.length; qi++) {
+      const ch = q[qi];
+      let found = -1;
+      for (let i = ti; i < t.length; i++) {
+        if (t[i] === ch) { found = i; break; }
+      }
+      if (found === -1) return null;
+      positions.push(found);
+      if (found === ti) { streak += 1; score += 2 + streak; }
+      else { streak = 0; score += 1; }
+      if (found === 0 || t[found - 1] === " ") score += 2;
+      ti = found + 1;
+    }
+    return {score, positions};
+  }
+  function buildOption(cmd, index, positions) {
+    const li = document.createElement("li");
+    li.id = "cmdk-opt-" + index;
+    li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", index === active ? "true" : "false");
+    li.dataset.cmdId = cmd.id;
+    const label = document.createElement("span");
+    const posSet = new Set((positions || []).filter(p => p < cmd.label.length));
+    if (posSet.size) {
+      let buffer = "", last = 0;
+      for (const p of [...posSet].sort((a, b) => a - b)) {
+        if (p > last) { buffer += cmd.label.slice(last, p); }
+        const mark = document.createElement("mark");
+        mark.textContent = cmd.label[p];
+        label.appendChild(document.createTextNode(buffer));
+        label.appendChild(mark);
+        buffer = "";
+        last = p + 1;
+      }
+      if (last < cmd.label.length) buffer += cmd.label.slice(last);
+      if (buffer) label.appendChild(document.createTextNode(buffer));
+    } else {
+      label.textContent = cmd.label;
+    }
+    const hint = document.createElement("small");
+    hint.textContent = cmd.hint;
+    li.append(label, hint);
+    li.addEventListener("click", () => { runCommand(index); });
+    return li;
+  }
+  function render() {
+    const query = input.value.trim();
+    const frec = loadFrecency();
+    const scored = [];
+    for (const cmd of COMMANDS) {
+      const m = fuzzyMatch(cmd.label + " " + cmd.hint, query);
+      if (!m) continue;
+      scored.push({cmd, score: m.score + (Number(frec[cmd.id]) || 0) * 3, positions: m.positions});
+    }
+    scored.sort((a, b) => b.score - a.score || a.cmd.label.localeCompare(b.cmd.label));
+    rendered = scored.map(s => s.cmd);
+    if (active >= rendered.length) active = rendered.length ? rendered.length - 1 : 0;
+    if (active < 0) active = 0;
+    list.replaceChildren();
+    if (!rendered.length) {
+      const li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-disabled", "true");
+      li.textContent = "No matching command";
+      list.appendChild(li);
+      input.setAttribute("aria-activedescendant", "");
+      return;
+    }
+    rendered.forEach((cmd, i) => {
+      const src = scored[i];
+      list.appendChild(buildOption(cmd, i, query ? src.positions : []));
+    });
+    input.setAttribute("aria-activedescendant", "cmdk-opt-" + active);
+  }
+  function moveActive(delta) {
+    if (!rendered.length) return;
+    active = (active + delta + rendered.length) % rendered.length;
+    render();
+    const el = document.getElementById("cmdk-opt-" + active);
+    if (el && typeof el.scrollIntoView === "function") el.scrollIntoView({block: "nearest"});
+  }
+  function runCommand(index) {
+    const cmd = rendered[index];
+    if (!cmd) return;
+    bumpFrecency(cmd.id);
+    close();
+    try { cmd.run(); } catch (e) { toast("Command failed: " + String(e), "error"); }
+  }
+  function open() {
+    lastFocus = document.activeElement || null;
+    input.value = "";
+    active = 0;
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+    render();
+    input.focus();
+  }
+  function close() {
+    if (typeof dlg.close === "function" && dlg.open) dlg.close();
+    else dlg.removeAttribute("open");
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+  }
+  input.addEventListener("input", () => { active = 0; render(); });
+  input.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowDown") { ev.preventDefault(); moveActive(1); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); moveActive(-1); }
+    else if (ev.key === "Enter") { ev.preventDefault(); runCommand(active); }
+    else if (ev.key === "Escape") { ev.preventDefault(); close(); }
+  });
+  if (openBtn) openBtn.addEventListener("click", open);
+  if (closeBtn) closeBtn.addEventListener("click", close);
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  document.addEventListener("keydown", ev => {
+    if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === "k" || ev.key === "K")) {
+      ev.preventDefault();
+      if (dlg.open || dlg.hasAttribute("open")) close(); else open();
+    }
   });
 })();
 
