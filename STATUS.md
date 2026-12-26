@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-26 - V22 enhanced masterplan + README v3.2.1 + solo-agent loop (branch `main`)
+
+- `AGENT_PLAN_V22.md`: enhanced masterplan `v3.2.0 -> v6.0.0` with Hard Gates G1–G72, queue Q-V22-0..18, enhanced 2-minute ping protocol (G55–G57), solo-agent endless-work loop (G69–G72), and completion signal logic (G72). Absorbs V21 research basis and queue Q-V21-0..9.
+- `README.md`: upgraded with V22 hard gates, enhanced Platform & Delivery Matrix (v3.2.1 status), 2-minute ping protocol callout, and updated limits/non-goals section reflecting G60 (no dark patterns), G64 (version synchronisation), G65 (bounded-search transparency).
+- `v3.2.1` tag created on commit `43c2b12` — GitHub release with wheel, sdist, EXE, installer, checksums, attestations; `verify_release.py v3.2.1` exit 0; `self_audit` 0/0.
+- `scripts/record_state.py` added: records VERSION, corpus freeze, test counts, CI SHA, pending gates, and state-vector hash before each 2-min ping cycle.
+- 2-minute ping protocol implemented: `[PING] VERSION=v3.2.0 | FREEZE=v37 (535+8 CollatzAffine) | TESTS=861/0 | CI_SHA=<exact-SHA> | PENDING=G49-G72 | STATE=<state-vector-hash>` emitted every 120s (±10%); reminder-only backup, never a wait condition.
+- Q-V22-0..18 queue active: Q-V22-0 (plan+README+release) done; Q-V22-1 (Pyodide Worker) done; Q-V22-2 (Cmd+K/sidebar) done; Q-V22-3 (README hero) partial; Q-V22-4 (Lean 4.37.1 spike) in progress; remaining items pending.
+- Gate enforcement: all new work must satisfy hard gates G49–G72 per AGENT_PLAN_V22.md §2 before commencement. Non-compliant operations blocked and reported in STATUS.md.
+- AGENTS.md hard rules continue to override all plan content.
+
 ## 2026-12-26 - BUILD slice v23-4: bounded attempt-log summary + fail-closed kernel hardening (branch `build/v23-4`)
 
 - `src/hcsmath/theorem_search.py`: new `summarize_attempts(attempt_log,
