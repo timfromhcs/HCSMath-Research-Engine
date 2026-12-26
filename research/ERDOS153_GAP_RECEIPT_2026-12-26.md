@@ -1,7 +1,7 @@
 # Research receipt — Erdős #153 finite gap-sum checks (2026-12-26)
 
 **Date:** 2026-12-26 (UTC)
-**Workstream:** theorems (branch `theorem/v23-7`, worktree `E:/HCSMath-theorem7`; v23-6 in `E:/HCSMath-theorem6`, v23-5 in `E:/HCSMath-theorem5`, v23-4 in `E:/HCSMath-theorem4`, v23-3 in `E:/HCSMath-theorem3`)
+**Workstream:** theorems (branch `theorem/v23-8`, worktree `E:/HCSMath-theorem8`; v23-7 in `E:/HCSMath-theorem7`, v23-6 in `E:/HCSMath-theorem6`, v23-5 in `E:/HCSMath-theorem5`, v23-4 in `E:/HCSMath-theorem4`, v23-3 in `E:/HCSMath-theorem3`)
 **Status:** finite computational checks **formally verified** (kernel-checked, zero axioms); Erdős #153 full conjecture remains **OPEN**.
 
 ## 1. Slice selected
@@ -10,8 +10,9 @@ Per `research/ERDOS153_SUBLEMMA_RECEIPT_2026-12-26.md` §5, the next sub-lemma
 is finite computational checks of the normalized gap sum
 (1/t) · Σ (s_{i+1} − s_i)² for small explicit Sidon sets.
 
-Twelve concrete Sidon sets were checked (two in v23-2, two added in v23-3,
-two added in v23-4, two added in v23-5, two added in v23-6, two added in v23-7):
+Fourteen concrete Sidon sets were checked (two in v23-2, two added in v23-3,
+two added in v23-4, two added in v23-5, two added in v23-6, two added in v23-7,
+two added in v23-8):
 - **A = {1, 2, 5, 10}** — |A+A| = 10, sorted A+A = [2,3,4,6,7,10,11,12,15,20],
   sum of squared gaps = 52, normalized value = 52/10 = 26/5 = 5.2
 - **A = {1, 2, 4, 8, 13}** — |A+A| = 15, sorted A+A =
@@ -43,6 +44,12 @@ two added in v23-4, two added in v23-5, two added in v23-6, two added in v23-7):
 - **A = {1, 3, 6, 10}** (new in v23-7) — |A+A| = 10, sorted A+A =
   [2,4,6,7,9,11,12,13,16,20],
   sum of squared gaps = 44, normalized value = 44/10 = 22/5 = 4.4
+- **A = {1, 2, 10, 13}** (new in v23-8) — |A+A| = 10, sorted A+A =
+  [2,3,4,11,12,14,15,20,23,26],
+  sum of squared gaps = 100, normalized value = 100/10 = 10.0
+- **A = {1, 4, 8, 13}** (new in v23-8) — |A+A| = 10, sorted A+A =
+  [2,5,8,9,12,14,16,17,21,26],
+  sum of squared gaps = 78, normalized value = 78/10 = 39/5 = 7.8
 
 ## 2. Statement fidelity
 
@@ -81,23 +88,25 @@ Theorems (all proved by `decide`, kernel-checked):
 - `sidon_1_5_6_8`, `sortedSumset_1_5_6_8`, `sumSqGaps_1_5_6_8`, `card_sumset_1_5_6_8` (new in v23-6)
 - `sidon_1_2_8_12`, `sortedSumset_1_2_8_12`, `sumSqGaps_1_2_8_12`, `card_sumset_1_2_8_12` (new in v23-7)
 - `sidon_1_3_6_10`, `sortedSumset_1_3_6_10`, `sumSqGaps_1_3_6_10`, `card_sumset_1_3_6_10` (new in v23-7)
+- `sidon_1_2_10_13`, `sortedSumset_1_2_10_13`, `sumSqGaps_1_2_10_13`, `card_sumset_1_2_10_13` (new in v23-8)
+- `sidon_1_4_8_13`, `sortedSumset_1_4_8_13`, `sumSqGaps_1_4_8_13`, `card_sumset_1_4_8_13` (new in v23-8)
 
-46 theorems in total. No existing theorem statements were changed; the two
-new sections only append finite checks for {1,2,8,12} and {1,3,6,10}.
+54 theorems in total. No existing theorem statements were changed; the two
+new sections only append finite checks for {1,2,10,13} and {1,4,8,13}.
 
 ## 4. Verification evidence
 
 - **Kernel check:** `lake build HCSMath.Erdos153Gap` exits 0 (Lean 4.36.0).
-  In the fresh worktree `E:/HCSMath-theorem7` (no `.lake`), lake fetched the
+  In the fresh worktree `E:/HCSMath-theorem8` (no `.lake`), lake fetched the
   declared dependencies and the module-targeted build succeeded: this module
   depends only on `HCSMath.Sidon` (core Lean, no Mathlib); a full mathlib
   build was not needed or attempted.
-- **Axiom audit:** `#print axioms` on all 46 theorems reports **zero axioms**
+- **Axiom audit:** `#print axioms` on all 54 theorems reports **zero axioms**
   (not even `propext`/`Quot.sound` — `decide` produces axiom-free proofs).
-  The 8 new theorems (`sidon_1_2_8_12`, `sortedSumset_1_2_8_12`,
-  `sumSqGaps_1_2_8_12`, `card_sumset_1_2_8_12`, `sidon_1_3_6_10`,
-  `sortedSumset_1_3_6_10`, `sumSqGaps_1_3_6_10`, `card_sumset_1_3_6_10`)
-  and all 38 pre-existing theorems were checked via `lake env lean` on a
+  The 8 new theorems (`sidon_1_2_10_13`, `sortedSumset_1_2_10_13`,
+  `sumSqGaps_1_2_10_13`, `card_sumset_1_2_10_13`, `sidon_1_4_8_13`,
+  `sortedSumset_1_4_8_13`, `sumSqGaps_1_4_8_13`, `card_sumset_1_4_8_13`)
+  and all 46 pre-existing theorems were checked via `lake env lean` on a
   temporary audit file; every one reports "does not depend on any axioms".
 - **No `sorry`/`admit`:** grep confirms zero occurrences.
 - **Standalone check:** the file imports only `HCSMath.Sidon` (core Lean,
@@ -105,23 +114,23 @@ new sections only append finite checks for {1,2,8,12} and {1,3,6,10}.
 
 ## 5. Gates
 
-- `scripts/self_audit.py`: **ok: true** (592 theorems, 991 tests, version 3.7.0)
+- `scripts/self_audit.py`: **ok: true** (600 theorems, 1018 tests, version 3.9.0)
 - `scripts/check_change.py`: **ok: true** (fidelity bridges: 5 records, 0 failures;
   readme-freshness: OK; freshness: OK; replay-exclusions gate unchanged —
   `Erdos153Gap` was already excluded and the exclusion entry in
   `lean/replay_exclusions.txt` was not modified)
 - `scripts/validate_workflows.py`: **OK**
-- README badge and corpus count updated (592 Lean declarations, +8 additions
-  with 46 Erdos153Gap); `web/data.json`, `docs/graphics/`,
+- README badge and corpus count updated (600 Lean declarations, +8 additions
+  with 54 Erdos153Gap); `web/data.json`, `docs/graphics/`,
   `web/observatory.html` regenerated via `make_readme_graphics.py` and
   `observatory.py`; `build_web_demo.py` run (37 modules copied to web/py).
 
 ## 6. Scope and non-claims
 
 - Erdős #153 full conjecture is **OPEN**. This slice proves only finite
-  computational facts about twelve specific Sidon sets.
+  computational facts about fourteen specific Sidon sets.
 - No novelty is claimed. The normalized gap sum values (26/5, 62/15, 33/5,
-  13/5, 18/5, 21/5, 23/5, 22/5, 6.0, 3.0, 37/5, 22/5) are elementary finite
+  13/5, 18/5, 21/5, 23/5, 22/5, 6.0, 3.0, 37/5, 22/5, 10.0, 39/5) are elementary finite
   computations, formalized as infrastructure for future work on #153.
 - `VERIFIED_RESULTS.md` was **not** edited — this slice is recorded in this
   receipt instead, per the subagent task instructions.

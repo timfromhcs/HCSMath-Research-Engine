@@ -8,9 +8,10 @@
     Is it true that (1/t) * sum_{1<=i<t} (s_{i+1}-s_i)^2 -> infinity as |A|->infinity?"
   - Status of full conjecture: OPEN (2026-12-26).
   - Scope of this file: finite computational checks of the normalized gap sum
-    (1/t) * Σ (s_{i+1} - s_i)^2 for twelve small explicit Sidon sets:
+    (1/t) * Σ (s_{i+1} - s_i)^2 for fourteen small explicit Sidon sets:
     {1,2,5,10}, {1,2,4,8,13}, {1,2,5,11}, {1,3,7,8}, {1,2,6,9}, {1,3,4,9},
-    {1,2,7,10}, {1,4,6,10}, {1,2,8,11}, {1,5,6,8}, {1,2,8,12} and {1,3,6,10}.
+    {1,2,7,10}, {1,4,6,10}, {1,2,8,11}, {1,5,6,8}, {1,2,8,12}, {1,3,6,10},
+    {1,2,10,13} and {1,4,8,13}.
     These are finite computations, not a proof
     of the asymptotic conjecture.
   - Translation choices:
@@ -266,6 +267,44 @@ theorem sumSqGaps_1_3_6_10 : sumSqGaps (sortedSumset [1,3,6,10]) = 44 := by
 
 /-- |A+A| = 10 = 4·5/2 for the Sidon set {1,3,6,10}. -/
 theorem card_sumset_1_3_6_10 : (sortedSumset [1,3,6,10]).length = 10 := by
+  decide
+
+/-! ### Sidon set {1, 2, 10, 13} -/
+
+/-- {1,2,10,13} is a Sidon set (all pair sums distinct). -/
+theorem sidon_1_2_10_13 : isSidonList [1,2,10,13] = true := by
+  decide
+
+/-- The sorted sumset of {1,2,10,13} is [2,3,4,11,12,14,15,20,23,26]. -/
+theorem sortedSumset_1_2_10_13 : sortedSumset [1,2,10,13] =
+    [2,3,4,11,12,14,15,20,23,26] := by
+  decide
+
+/-- Sum of squared gaps for {1,2,10,13}: 1²+1²+7²+1²+2²+1²+5²+3²+3² = 100. -/
+theorem sumSqGaps_1_2_10_13 : sumSqGaps (sortedSumset [1,2,10,13]) = 100 := by
+  decide
+
+/-- |A+A| = 10 = 4·5/2 for the Sidon set {1,2,10,13}. -/
+theorem card_sumset_1_2_10_13 : (sortedSumset [1,2,10,13]).length = 10 := by
+  decide
+
+/-! ### Sidon set {1, 4, 8, 13} -/
+
+/-- {1,4,8,13} is a Sidon set (all pair sums distinct). -/
+theorem sidon_1_4_8_13 : isSidonList [1,4,8,13] = true := by
+  decide
+
+/-- The sorted sumset of {1,4,8,13} is [2,5,8,9,12,14,16,17,21,26]. -/
+theorem sortedSumset_1_4_8_13 : sortedSumset [1,4,8,13] =
+    [2,5,8,9,12,14,16,17,21,26] := by
+  decide
+
+/-- Sum of squared gaps for {1,4,8,13}: 3²+3²+1²+3²+2²+2²+1²+4²+5² = 78. -/
+theorem sumSqGaps_1_4_8_13 : sumSqGaps (sortedSumset [1,4,8,13]) = 78 := by
+  decide
+
+/-- |A+A| = 10 = 4·5/2 for the Sidon set {1,4,8,13}. -/
+theorem card_sumset_1_4_8_13 : (sortedSumset [1,4,8,13]).length = 10 := by
   decide
 
 end HCSMath
