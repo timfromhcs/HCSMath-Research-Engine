@@ -10,6 +10,8 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.12.0 - 2026-12-26
+
 - Deterministic theorem searcher hardening (v23-10 slice): bounded
   kernel-check metrics on `SearchReport.kernel_metrics` — measurement
   counters `total` / `attempted` / `skipped_not_attempted` / `accepted` /
@@ -23,6 +25,11 @@ green; no release spam per commit.
   zeros. 18 new regression tests (budget boundaries, dedup-before-budget
   interaction, timeout vs rejection split, corrupt JSONL tolerance,
   metric invariants); test-method count 1038 -> 1056.
+- Erdős #153 finite checks extended: 8 additional zero-axiom declarations in
+  `lean/HCSMath/Erdos153Gap.lean` for Sidon sets {1,2,12,15} and {2,4,5,9}
+  (including Sidon-membership proofs). Corpus now 616 declarations; full
+  conjecture remains OPEN.
+- Release notes extended with the v3.11.0 section, live-verified via `gh`.
 
 ## v3.11.0 - 2026-12-26
 
