@@ -1,5 +1,27 @@
 # STATUS.md
 
+## 2026-12-26 — Q-V20-6 / Wave 4 Pyodide Web Worker bridge (branch `codex/v20-6-pyodide-worker`, stacked on WebGPU)
+
+- `web/pyodide_worker.js`: module Web Worker running Pyodide + the shared
+  `readonly_tools.py` dispatcher off the main thread (message protocol:
+  `init`/`ready`/`run`/`result`/`error`/`init_error`; no DOM access, no
+  SharedArrayBuffer/COEP dependency).
+- `web/demo.js`: prefers the worker (`new Worker("pyodide_worker.js",
+  {type: "module"})`), falls back to the unchanged main-thread Pyodide
+  path when Workers are unavailable or worker init fails; `runTool`
+  routes through the bridge in worker mode. `web/index.html` engine
+  status mentions the worker with main-thread fallback.
+- `web/check_dom.mjs`: static worker checks + a FakeWorker simulation in
+  the DOM shim proving ready → worker mode → tool call → result with
+  `formally_verified: false`; `tests/test_pyodide_worker.py` (5 tests)
+  locks the bridge, protocol, fallback and DOM-free properties.
+- Gates: `node web/check_dom.mjs` OK, `node web/smoke.mjs` OK,
+  `ruff` clean, `self_audit` 0/0 (535 declarations / 856 tests).
+  Real-browser Pyodide-in-worker execution was not exercised locally
+  (node smoke covers the committed module bundle; the DOM shim covers
+  the message bridge and fallback); COEP stays deferred (no measured
+  SAB need).
+
 ## 2026-12-26 — Q-V20-7 WebGPU probe (branch `codex/v20-7-webgpu-probe`, stacked on Wave 3)
 
 - `web/webgpu_probe.js`: feature-detects `navigator.gpu`; when an

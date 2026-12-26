@@ -228,5 +228,69 @@ check("WebGPU probe JSON keeps the honest demo-only note",
   webgpuResult !== null && /not a proof/.test(webgpuResult.note || "") &&
   /no performance claim/.test(webgpuResult.note || ""));
 
+// Q-V20-6 (Wave 4): Pyodide Web Worker bridge. The worker file must be
+// external (CSP-safe), touch no DOM, and demo.js must prefer a module Worker
+// with a main-thread fallback. Simulate a Worker in the DOM shim to verify
+// the message bridge without loading Pyodide.
+const workerJs = fs.readFileSync(path.join(webDir, "pyodide_worker.js"), "utf8");
+check("demo.js prefers a module Web Worker for Pyodide",
+  js.includes("pyodide_worker.js") && js.includes('type: "module"'));
+check("worker bridge touches no DOM (document/window absent)",
+  !/\bdocument\b/.test(workerJs) && !/\bwindow\b/.test(workerJs));
+check("worker bridge uses the shared readonly_tools dispatcher",
+  workerJs.includes("readonly_tools") && workerJs.includes("run_readonly_tool"));
+check("worker bridge protocol has init/ready/run/result/error messages",
+  ["init", "ready", "run", "result", "error", "init_error"].every(t => workerJs.includes(t)));
+
+class FakeWorker {
+  constructor(url, opts) {
+    this.url = url; this.opts = opts; this.onmessage = null; this.onerror = null; this.terminated = false;
+  }
+  postMessage(msg) {
+    if (this.terminated) return;
+    if (msg.type === "init") {
+      setTimeout(() => { if (this.onmessage) this.onmessage({ data: { type: "ready" } }); }, 5);
+    } else if (msg.type === "run") {
+      setTimeout(() => {
+        if (this.onmessage) this.onmessage({ data: { type: "result", id: msg.id,
+          result: { tool: msg.name, args: msg.args, formally_verified: false,
+                    note: "fake worker echo (test only)" } } });
+      }, 5);
+    }
+  }
+  terminate() { this.terminated = true; }
+}
+const registry2 = {};
+const documentShim2 = {
+  getElementById: id => registry2[id] || (registry2[id] = new El()),
+  createElement: tag => new El(tag),
+  documentElement: { dataset: {} },
+};
+for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) {
+  registry2[id] = new El("button"); registry2[id].disabled = true;
+}
+globalThis.Worker = FakeWorker;
+try {
+  new Function("document", "fetch", js)(documentShim2, fetchShim);
+  await new Promise(r => setTimeout(r, 120));
+} finally {
+  delete globalThis.Worker;
+}
+const $2 = id => registry2[id] || (registry2[id] = new El());
+check("worker bridge reaches ready and selects worker mode",
+  globalThis.__hcsmathDemoEngine.mode() === "worker" &&
+  $2("engine-status").textContent.includes("Web Worker"));
+check("worker bridge enables tool buttons on ready",
+  $2("fid-run").disabled === false && $2("tool-run").disabled === false);
+$2("tool").value = "check_fidelity";
+$2("tool-args").value = JSON.stringify({ statement: "for all natural n, n + 0 = n" });
+await $2("tool-run").dispatch("click");
+await new Promise(r => setTimeout(r, 60));
+let workerOut = null;
+try { workerOut = JSON.parse($2("tool-out").textContent); } catch (e) { /* stay null */ }
+check("worker bridge returns the dispatcher result with formally_verified false",
+  workerOut !== null && workerOut.tool === "check_fidelity" &&
+  workerOut.formally_verified === false, JSON.stringify(workerOut));
+
 console.log(failures === 0 ? "\nWEB DOM CHECK OK" : `\nWEB DOM CHECK FAILED (${failures})`);
 process.exit(failures === 0 ? 0 : 1);

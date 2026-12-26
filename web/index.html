@@ -24,7 +24,7 @@
   <code>python -m hcsmath serve|mcp</code>.</p>
   <p>Engine status:
   <span id="engine-status" class="badge b-info" role="status">… loading Pyodide v314.0.8
-  (first load about 9 MB of WebAssembly code, then cached); module list from <code>py/modules.json</code></span></p>
+  (runs in a Web Worker when available, main-thread fallback; first load about 9 MB of WebAssembly code, then cached); module list from <code>py/modules.json</code></span></p>
   <p><small><strong>Trust boundary:</strong> this demo loads Pyodide from
   <code>https://cdn.jsdelivr.net/pyodide/v314.0.8/full/</code> (no SRI pin — dynamic <code>import()</code> cannot carry
   an integrity attribute). If the CDN is unreachable or the script is tampered with,

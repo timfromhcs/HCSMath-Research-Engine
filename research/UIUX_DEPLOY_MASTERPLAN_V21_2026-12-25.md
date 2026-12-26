@@ -228,6 +228,12 @@ dispatch), then evaluate COEP `require-corp` + SAB only if a measured
 need exists (parallel compute); jsDelivr CORP audit first.
 Acceptance: main-thread never blocked during tool runs (smoke timing),
 fallback path tested with Worker disabled.
+**Status 2026-12-26 (branch `codex/v20-6-pyodide-worker`, stacked on
+WebGPU/Wave 3):** `web/pyodide_worker.js` module worker + worker-preferred
+`demo.js` with unchanged main-thread fallback; `check_dom.mjs` FakeWorker
+bridge simulation and `tests/test_pyodide_worker.py` green. COEP/SAB
+remain deferred (no measured need); live browser worker timing not
+measured locally.
 
 ### Wave 5 — Navigation upgrade
 Sidebar collapse + Cmd+K palette + grouped tool explorer in both

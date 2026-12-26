@@ -33,6 +33,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 let pyodide = null;
+let engineWorker = null;
+let workerReady = false;
+let workerSeq = 0;
+let engineMode = "none";
+const workerPending = new Map();
 
 /* ---------- Corpus explorer (data.json) ---------- */
 
@@ -149,56 +154,131 @@ const TOOL_ARG_TEMPLATES = {
   number_theory: { operation: "goldbach_pairs", n: 28 },
 };
 
-async function initEngine() {
-  try {
-    const { loadPyodide } = await import(PYODIDE_URL);
-    pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
-    const names = await (await fetch("py/modules.json")).json();
-    pyodide.FS.mkdir("/pkg");
-    pyodide.FS.mkdir("/pkg/hcsmath");
-    for (const name of names) {
-      const code = await (await fetch("py/hcsmath/" + name)).text();
-      pyodide.FS.writeFile("/pkg/hcsmath/" + name, code);
-    }
-    // Single source of truth for the read-only tools: same file as smoke.mjs.
-    const tools = await (await fetch("readonly_tools.py")).text();
-    pyodide.FS.writeFile("/pkg/readonly_tools.py", tools);
-    // Embed the static snapshot for the snapshot tools (list_theorems,
-    // search_problems). Fail-soft on purpose: if data.json cannot be fetched
-    // the corpus explorer already shows an error and the snapshot tools
-    // report "snapshot unavailable" honestly instead of killing the engine.
-    try {
-      const dataText = await (await fetch("data.json")).text();
-      pyodide.FS.writeFile("/pkg/data.json", dataText);
-    } catch { /* snapshot tools fail closed with an honest error */ }
-    await pyodide.runPythonAsync(
-      "import sys; sys.path.insert(0, '/pkg'); import readonly_tools");
-    $("engine-status").className = "badge b-ok";
-    $("engine-status").textContent = "engine ready (Pyodide, real hcsmath modules, read-only tools) — kein Lean-Kernel";
-    for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) $(id).disabled = false;
-    for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
-      $(id).textContent = "";
-      $(id).classList.remove("state-error");
-    }
-  } catch (e) {
-    $("engine-status").className = "badge b-bad";
-    $("engine-status").textContent = "engine failed to load: " + e.message;
-    for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
-      $(id).textContent = "Pyodide unavailable (CDN unreachable, offline, or script tampered — no SRI pin on dynamic import). " +
-        "The engine fails closed: no result is produced. The local EXE/source install runs the same engine without any CDN dependency.";
-      $(id).classList.add("state-error");
-    }
+function setEngineReady(label) {
+  $("engine-status").className = "badge b-ok";
+  $("engine-status").textContent =
+    "engine ready (Pyodide " + label + ", real hcsmath modules, read-only tools) — kein Lean-Kernel";
+  for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) $(id).disabled = false;
+  for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
+    $(id).textContent = "";
+    $(id).classList.remove("state-error");
   }
 }
 
-/* Run one read-only tool through the shared dispatcher (readonly_tools.py). */
+function setEngineFailed(message) {
+  $("engine-status").className = "badge b-bad";
+  $("engine-status").textContent = "engine failed to load: " + message;
+  for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
+    $(id).textContent = "Pyodide unavailable (CDN unreachable, offline, or script tampered — no SRI pin on dynamic import). " +
+      "The engine fails closed: no result is produced. The local EXE/source install runs the same engine without any CDN dependency.";
+    $(id).classList.add("state-error");
+  }
+}
+
+/* Q-V20-6 (Wave 4): preferred path runs Pyodide in a module Web Worker
+   (web/pyodide_worker.js) so synchronous Python never blocks the UI. The
+   worker only touches Pyodide/FS; DOM stays on the main thread. If Workers
+   are unavailable or the worker fails to initialise, the main-thread path
+   below is used unchanged. */
+function initEngineWorker() {
+  return new Promise((resolve, reject) => {
+    let worker;
+    try {
+      worker = new Worker("pyodide_worker.js", { type: "module" });
+    } catch (e) { reject(e); return; }
+    let settled = false;
+    worker.onmessage = (ev) => {
+      const msg = ev.data || {};
+      if (msg.type === "ready") {
+        engineWorker = worker; workerReady = true; engineMode = "worker";
+        if (!settled) { settled = true; resolve(); }
+        setEngineReady("Web Worker");
+      } else if (msg.type === "init_error") {
+        if (!settled) { settled = true; reject(new Error(msg.message || "worker init failed")); }
+      } else if (msg.type === "result") {
+        const p = workerPending.get(msg.id);
+        if (p) { workerPending.delete(msg.id); p.resolve(msg.result); }
+      } else if (msg.type === "error") {
+        const p = workerPending.get(msg.id);
+        if (p) { workerPending.delete(msg.id); p.reject(new Error(msg.message || "worker tool error")); }
+      }
+    };
+    worker.onerror = (ev) => {
+      if (!settled) {
+        settled = true;
+        reject(new Error("worker error: " + (ev && ev.message || "load failed")));
+      }
+    };
+    worker.postMessage({ type: "init", pyodideUrl: PYODIDE_URL, indexURL: PYODIDE_INDEX });
+  });
+}
+
+async function initEngineMainThread() {
+  const { loadPyodide } = await import(PYODIDE_URL);
+  pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
+  const names = await (await fetch("py/modules.json")).json();
+  pyodide.FS.mkdir("/pkg");
+  pyodide.FS.mkdir("/pkg/hcsmath");
+  for (const name of names) {
+    const code = await (await fetch("py/hcsmath/" + name)).text();
+    pyodide.FS.writeFile("/pkg/hcsmath/" + name, code);
+  }
+  // Single source of truth for the read-only tools: same file as smoke.mjs.
+  const tools = await (await fetch("readonly_tools.py")).text();
+  pyodide.FS.writeFile("/pkg/readonly_tools.py", tools);
+  // Embed the static snapshot for the snapshot tools (list_theorems,
+  // search_problems). Fail-soft on purpose: if data.json cannot be fetched
+  // the corpus explorer already shows an error and the snapshot tools
+  // report "snapshot unavailable" honestly instead of killing the engine.
+  try {
+    const dataText = await (await fetch("data.json")).text();
+    pyodide.FS.writeFile("/pkg/data.json", dataText);
+  } catch { /* snapshot tools fail closed with an honest error */ }
+  await pyodide.runPythonAsync(
+    "import sys; sys.path.insert(0, '/pkg'); import readonly_tools");
+  engineMode = "main_thread";
+  setEngineReady("main thread");
+}
+
+async function initEngine() {
+  if (typeof Worker === "function") {
+    try {
+      await initEngineWorker();
+      return;
+    } catch (e) {
+      engineWorker = null; workerReady = false;
+      /* worker unavailable/failed: fall back to the main-thread path */
+    }
+  }
+  try {
+    await initEngineMainThread();
+  } catch (e) {
+    setEngineFailed(e.message);
+  }
+}
+
+/* Run one read-only tool through the shared dispatcher (readonly_tools.py):
+   via the worker bridge when active, else main-thread Pyodide. */
 async function runTool(name, args) {
+  if (engineWorker && workerReady) {
+    const id = ++workerSeq;
+    return await new Promise((resolve, reject) => {
+      workerPending.set(id, { resolve, reject });
+      engineWorker.postMessage({ type: "run", id, name, args });
+    });
+  }
+  if (!pyodide) throw new Error("engine not ready");
   pyodide.globals.set("tool_name", name);
   pyodide.globals.set("tool_args", JSON.stringify(args));
   const out = await pyodide.runPythonAsync(
     "readonly_tools.run_readonly_tool(tool_name, tool_args)");
   return out.toJs({ dict_converter: Object.fromEntries });
 }
+globalThis.__hcsmathDemoEngine = {
+  mode: () => engineMode,
+  workerSupported: () => typeof Worker === "function",
+  runTool,
+};
 
 async function runAndShow(outId, name, args) {
   const out = $(outId);
