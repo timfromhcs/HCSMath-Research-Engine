@@ -70,7 +70,11 @@ def run_cli(argv: list[str] | None = None) -> int:
     if args.checkpoint:
         runner.checkpoint(args.checkpoint)
         print(f"checkpoint written: {args.checkpoint}")
-    return 1 if report.failures else 0
+    # Circuit-broken stages record "blocked" (no "failed" record in this
+    # run, e.g. after --resume from a checkpoint), so they must also yield a
+    # non-zero exit code instead of silently succeeding.
+    blocked = [r for r in report.records if r.status == "blocked"]
+    return 1 if report.failures or blocked else 0
 
 
 if __name__ == "__main__":

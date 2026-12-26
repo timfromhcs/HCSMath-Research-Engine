@@ -1,9 +1,11 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from hcsmath.agents import STAGES, LoopRunner, Role, Task, TaskQueue, TaskStatus
 from hcsmath.attempts import AttemptRecord, append_attempts
+from hcsmath.so_rsi import MAX_RECORDS
 
 
 class TestAgents(unittest.TestCase):
@@ -86,6 +88,24 @@ class TestAgents(unittest.TestCase):
         self.assertFalse(report.so_rsi[0]["log_present"])
         self.assertEqual(report.so_rsi[0]["records_scanned"], 0)
         self.assertEqual(report.failures, [])
+
+    def test_loop_so_rsi_snapshot_caps_records_at_max(self):
+        # RSI gap: the snapshot used to feed the uncapped ledger to
+        # detect_anomalies; it must bound detector input at MAX_RECORDS
+        # (the sanitize_records cap) and report how many records were dropped.
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "attempts.jsonl"
+            line = json.dumps({
+                "statement_hash": "0" * 64, "tactic": "simp", "outcome": "error",
+                "source": "ladder", "detail": "boom", "depth": 0,
+            })
+            p.write_text((line + "\n") * (MAX_RECORDS + 1), encoding="utf-8")
+            report = LoopRunner(attempt_log=p).loop_once()
+        snap = report.so_rsi[0]
+        self.assertEqual(snap["records_scanned"], MAX_RECORDS)
+        self.assertEqual(snap["records_dropped"], 1)
+        self.assertTrue(snap["log_present"])
+        self.assertFalse(snap["formally_verified"])
 
     def test_checkpoint_recovery_preserves_attempt_log(self):
         with tempfile.TemporaryDirectory() as d:

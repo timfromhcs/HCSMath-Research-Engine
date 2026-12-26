@@ -15,7 +15,7 @@ from enum import Enum
 from pathlib import Path
 
 from .attempts import read_attempts_tolerant
-from .so_rsi import detect_anomalies
+from .so_rsi import MAX_RECORDS, detect_anomalies, sanitize_records
 
 
 # UP042: keep the str, Enum mixin for stable str()/serialization behavior.
@@ -146,15 +146,25 @@ class LoopRunner:
         return report
 
     def _so_rsi_snapshot(self, iteration: int) -> dict:
-        """Read the configured ledger tolerantly and attach diagnostics only."""
+        """Read the configured ledger tolerantly and attach diagnostics only.
+
+        The attempt ledger is append-only and unbounded, so the detector input
+        is capped at the ``MAX_RECORDS`` most recent records (the same bound
+        ``sanitize_records`` enforces) before the pure detectors run; the
+        dropped count is reported as ``records_dropped``.
+        """
         if self.attempt_log is None:  # pragma: no cover - guarded by caller
             raise RuntimeError("attempt_log is not configured")
         records, corrupt, present = read_attempts_tolerant(self.attempt_log)
-        snapshot = detect_anomalies(records)
+        dropped = max(0, len(records) - MAX_RECORDS)
+        if dropped:
+            records = records[-MAX_RECORDS:]
+        snapshot = detect_anomalies(sanitize_records(records))
         snapshot.update({
             "iteration": iteration,
             "log_present": present,
             "corrupt_lines": corrupt,
+            "records_dropped": dropped,
             "source": str(self.attempt_log),
         })
         return snapshot

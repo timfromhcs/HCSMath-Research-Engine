@@ -28,23 +28,26 @@ import hashlib
 import re
 from collections import Counter, defaultdict
 
-__all__ = ["detect_anomalies", "error_signature", "sanitize_records", "summarize_records"]
+__all__ = ["MAX_RECORDS", "detect_anomalies", "error_signature", "sanitize_records", "summarize_records"]
 
-_MAX_RECORDS = 5000
+# Hard bound for detector input. sanitize_records raises beyond it; unbounded
+# readers (e.g. LoopRunner._so_rsi_snapshot) cap to the most recent MAX_RECORDS
+# records before calling the pure detectors.
+MAX_RECORDS = 5000
 _FIELDS = ("statement_hash", "tactic", "outcome", "detail")
 
 
 def sanitize_records(raw: object) -> list[dict]:
     """Validate/coerce untrusted record input from any transport.
 
-    Accepts only a list of dicts (≤5000); keeps the four detector fields
+    Accepts only a list of dicts (≤MAX_RECORDS); keeps the four detector fields
     coerced to bounded strings. Raises ValueError on shape violations —
     callers surface it as a clean invalid-input error (never a crash).
     """
     if not isinstance(raw, list):
         raise ValueError("records must be an array")
-    if len(raw) > _MAX_RECORDS:
-        raise ValueError(f"records exceeds maximum {_MAX_RECORDS}")
+    if len(raw) > MAX_RECORDS:
+        raise ValueError(f"records exceeds maximum {MAX_RECORDS}")
     cleaned: list[dict] = []
     for item in raw:
         if not isinstance(item, dict):
