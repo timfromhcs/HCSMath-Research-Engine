@@ -10,6 +10,28 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.15.0 - 2026-12-26
+
+- Deterministic theorem searcher hardening (v23-13 build slice):
+  `candidate_ladder(text, parser="lean")` — a pure introspection helper
+  that lists the canonical (ordered + deduplicated) candidate ladder of a
+  statement (dicts with exactly `rank`/`origin`/`tactic`/`detail`) WITHOUT
+  executing any kernel check, counterexample search or fidelity check.
+  Fail-closed by construction: no `kernel_check` parameter exists, unknown
+  origins get fallback rank 99, parse errors raise `ValueError`. Ladder
+  construction shared with `search_statement` via the new
+  `_canonical_ladder` helper (pure refactor, no semantic change). 14 new
+  regression tests; test-method count 1087 -> 1101. Kernel-only acceptance
+  and honest labels unchanged.
+- Erdős #153 finite checks extended (v23-13 theorem slice): 8 additional
+  zero-axiom declarations in `lean/HCSMath/Erdos153Gap.lean` for Sidon sets
+  {1,4,10,14} (sumSqGaps=82) and {2,3,10,13} (sumSqGaps=78), all proved by
+  `decide`, `#print axioms`: "does not depend on any axioms" on all 94
+  module theorems. Corpus now 640 declarations; full conjecture remains
+  OPEN.
+- Release notes: v3.14.0 section completed with live `gh` evidence after
+  publication (published 2026-12-26T15:12:36Z on `d7ce167…`).
+
 - Deterministic theorem searcher hardening (v23-13 build slice):
   `candidate_ladder` — a pure candidate-ladder introspection helper that
   lists the canonical (ordered + deduplicated) candidate ladder of a
