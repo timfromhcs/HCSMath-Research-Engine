@@ -1,7 +1,7 @@
 # Research receipt — Erdős #153 finite gap-sum checks (2026-12-26)
 
 **Date:** 2026-12-26 (UTC)
-**Workstream:** theorems (branch `theorem/v23-12`, worktree `E:/HCSMath-theorem12`; v23-11 in `E:/HCSMath-theorem11`, v23-10 in `E:/HCSMath-theorem10`, v23-9 in `E:/HCSMath-theorem9`, v23-8 in `E:/HCSMath-theorem8`, v23-7 in `E:/HCSMath-theorem7`, v23-6 in `E:/HCSMath-theorem6`, v23-5 in `E:/HCSMath-theorem5`, v23-4 in `E:/HCSMath-theorem4`, v23-3 in `E:/HCSMath-theorem3`)
+**Workstream:** theorems (branch `theorem/v23-13`, worktree `E:/HCSMath-theorem13`; v23-12 in `E:/HCSMath-theorem12`, v23-11 in `E:/HCSMath-theorem11`, v23-10 in `E:/HCSMath-theorem10`, v23-9 in `E:/HCSMath-theorem9`, v23-8 in `E:/HCSMath-theorem8`, v23-7 in `E:/HCSMath-theorem7`, v23-6 in `E:/HCSMath-theorem6`, v23-5 in `E:/HCSMath-theorem5`, v23-4 in `E:/HCSMath-theorem4`, v23-3 in `E:/HCSMath-theorem3`)
 **Status:** finite computational checks **formally verified** (kernel-checked, zero axioms); Erdős #153 full conjecture remains **OPEN**.
 
 ## 1. Slice selected
@@ -10,10 +10,10 @@ Per `research/ERDOS153_SUBLEMMA_RECEIPT_2026-12-26.md` §5, the next sub-lemma
 is finite computational checks of the normalized gap sum
 (1/t) · Σ (s_{i+1} − s_i)² for small explicit Sidon sets.
 
-Twenty-two concrete Sidon sets were checked (two in v23-2, two added in v23-3,
+Twenty-four concrete Sidon sets were checked (two in v23-2, two added in v23-3,
 two added in v23-4, two added in v23-5, two added in v23-6, two added in v23-7,
 two added in v23-8, two added in v23-9, two added in v23-10, two added in v23-11,
-and two added in v23-12) — twenty-two in total:
+two added in v23-12, and two added in v23-13) — twenty-four in total:
 - **A = {1, 2, 5, 10}** — |A+A| = 10, sorted A+A = [2,3,4,6,7,10,11,12,15,20],
   sum of squared gaps = 52, normalized value = 52/10 = 26/5 = 5.2
 - **A = {1, 2, 4, 8, 13}** — |A+A| = 15, sorted A+A =
@@ -73,6 +73,12 @@ and two added in v23-12) — twenty-two in total:
 - **A = {1, 2, 14, 17}** (new in v23-12) — |A+A| = 10, sorted A+A =
   [2,3,4,15,16,18,19,28,31,34],
   sum of squared gaps = 228, normalized value = 228/10 = 114/5 = 22.8
+- **A = {1, 4, 10, 14}** (new in v23-13) — |A+A| = 10, sorted A+A =
+  [2,5,8,11,14,15,18,20,24,28],
+  sum of squared gaps = 82, normalized value = 82/10 = 41/5 = 8.2
+- **A = {2, 3, 10, 13}** (new in v23-13) — |A+A| = 10, sorted A+A =
+  [4,5,6,12,13,15,16,20,23,26],
+  sum of squared gaps = 78, normalized value = 78/10 = 39/5 = 7.8
 
 Note: the originally proposed candidate {1,3,12,14} was rejected after Python
 verification showed it is **not** a Sidon set (1+14 = 3+12 = 15, a sum
@@ -125,23 +131,25 @@ Theorems (all proved by `decide`, kernel-checked):
 - `sidon_2_3_8_11`, `sortedSumset_2_3_8_11`, `sumSqGaps_2_3_8_11`, `card_sumset_2_3_8_11` (new in v23-11)
 - `sidon_2_5_6_12`, `sortedSumset_2_5_6_12`, `sumSqGaps_2_5_6_12`, `card_sumset_2_5_6_12` (new in v23-12)
 - `sidon_1_2_14_17`, `sortedSumset_1_2_14_17`, `sumSqGaps_1_2_14_17`, `card_sumset_1_2_14_17` (new in v23-12)
+- `sidon_1_4_10_14`, `sortedSumset_1_4_10_14`, `sumSqGaps_1_4_10_14`, `card_sumset_1_4_10_14` (new in v23-13)
+- `sidon_2_3_10_13`, `sortedSumset_2_3_10_13`, `sumSqGaps_2_3_10_13`, `card_sumset_2_3_10_13` (new in v23-13)
 
-86 theorems in total. No existing theorem statements were changed; the new
-sections only append finite checks for {2,5,6,12} and {1,2,14,17}.
+94 theorems in total. No existing theorem statements were changed; the new
+sections only append finite checks for {1,4,10,14} and {2,3,10,13}.
 
 ## 4. Verification evidence
 
 - **Kernel check:** `lake build HCSMath.Erdos153Gap` exits 0 (Lean 4.36.0).
-  In the fresh worktree `E:/HCSMath-theorem12` (no `.lake`), lake fetched the
+  In the fresh worktree `E:/HCSMath-theorem13` (no `.lake`), lake fetched the
   declared dependencies and the module-targeted build succeeded: this module
   depends only on `HCSMath.Sidon` (core Lean, no Mathlib); a full mathlib
   build was not needed or attempted.
-- **Axiom audit:** `#print axioms` on all 86 theorems reports **zero axioms**
+- **Axiom audit:** `#print axioms` on all 94 theorems reports **zero axioms**
   (not even `propext`/`Quot.sound` — `decide` produces axiom-free proofs).
-  The 8 new theorems (`sidon_2_5_6_12`, `sortedSumset_2_5_6_12`,
-  `sumSqGaps_2_5_6_12`, `card_sumset_2_5_6_12`, `sidon_1_2_14_17`,
-  `sortedSumset_1_2_14_17`, `sumSqGaps_1_2_14_17`, `card_sumset_1_2_14_17`)
-  and all 78 pre-existing theorems were checked via `lake env lean` on a
+  The 8 new theorems (`sidon_1_4_10_14`, `sortedSumset_1_4_10_14`,
+  `sumSqGaps_1_4_10_14`, `card_sumset_1_4_10_14`, `sidon_2_3_10_13`,
+  `sortedSumset_2_3_10_13`, `sumSqGaps_2_3_10_13`, `card_sumset_2_3_10_13`)
+  and all 86 pre-existing theorems were checked via `lake env lean` on a
   temporary audit file; every one reports "does not depend on any axioms".
   The temporary file was deleted after the audit.
 - **No `sorry`/`admit`:** grep confirms zero occurrences.
@@ -150,26 +158,26 @@ sections only append finite checks for {2,5,6,12} and {1,2,14,17}.
 
 ## 5. Gates
 
-- `scripts/self_audit.py`: **ok: true** (632 theorems, 1066 tests, version 3.13.0)
+- `scripts/self_audit.py`: **ok: true** (640 theorems, 1087 tests, version 3.14.0)
 - `scripts/check_change.py`: **ok: true** (fidelity bridges: 5 records, 0
   failures; readme-freshness: OK; replay-exclusions gate unchanged —
   `Erdos153Gap` was already excluded and the exclusion entry in
   `lean/replay_exclusions.txt` was not modified; "OK: 13 replayed + 57
   excluded modules account for the whole lean/HCSMath inventory")
 - `scripts/validate_workflows.py`: **OK**
-- README badge and corpus count updated (632 Lean declarations, +8 additions
-  with 86 Erdos153Gap); `web/data.json`, `docs/graphics/`,
+- README badge and corpus count updated (640 Lean declarations, +105 additions
+  with 94 Erdos153Gap); `web/data.json`, `docs/graphics/`,
   `web/observatory.html` regenerated via `make_readme_graphics.py`
-  (recount: theorems=632 tests=1066) and `observatory.py`;
+  (recount: theorems=640 tests=1087) and `observatory.py`;
   `build_web_demo.py` run (37 modules copied to web/py).
 
 ## 6. Scope and non-claims
 
 - Erdős #153 full conjecture is **OPEN**. This slice proves only finite
-  computational facts about twenty-two specific Sidon sets.
+  computational facts about twenty-four specific Sidon sets.
 - No novelty is claimed. The normalized gap sum values (26/5, 62/15, 33/5,
   13/5, 18/5, 21/5, 23/5, 22/5, 6.0, 3.0, 37/5, 22/5, 10.0, 39/5, 13/5, 26/5,
-  78/5, 3.0, 19.0, 23/5, 33/5, 114/5)
+  78/5, 3.0, 19.0, 23/5, 33/5, 114/5, 41/5, 39/5)
   are elementary finite computations, formalized as infrastructure for future
   work on #153.
 - `VERIFIED_RESULTS.md` was **not** edited — this slice is recorded in this
