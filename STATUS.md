@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-26 - Q-V21-7 cache bump v4→v6.1.0 (A07 key hygiene already in place)
+
+- F-H205 core already fixed in-tree: cache keys hash
+  `lean/lean-toolchain` + `lakefile.toml` + `lake-manifest.json`,
+  elan installer SHA-pinned + verified, toolchain identity checked
+  (`scripts/check_toolchain_pins.py`). Remaining was the pure version
+  bump: all `actions/cache/{restore,save}` pins v4 (`0057852b…`) →
+  v6.1.0 (`55cc8345…`, API-resolved) in ci.yml/packaging.yml.
+- YAML parses, self_audit 0/0. Main CI on this commit exercises
+  cache restore/save v6.1.0 in the Lean jobs (verifying evidence).
+
 ## 2026-12-26 - Lean 4.37.1 adoption VERIFIED by main CI (52009573138 success)
 
 - First adoption CI (`76314f3`) failed only on a pre-existing README
