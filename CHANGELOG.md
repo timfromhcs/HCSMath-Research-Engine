@@ -10,6 +10,26 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.17.0 - 2026-12-26
+
+- Deterministic theorem searcher hardening (v23-15 build slice):
+  `append_report_log(report, report_log)` — an append-only JSONL persistence
+  helper. Serializes via `report_to_dict` (schema v1), appends one JSONL
+  line in append mode (existing content never truncated/overwritten); each
+  line is exactly what `report_from_dict` accepts (lossless restore).
+  Fail-closed: schema violations raise `ValueError` before any write.
+  Purely additive: kernel-only acceptance and honest labels unchanged.
+  13 new regression tests; test-method count 1118 -> 1131.
+- Erdős #153 finite checks extended (v23-15 theorem slice): 8 additional
+  zero-axiom declarations in `lean/HCSMath/Erdos153Gap.lean` for Sidon sets
+  {1,3,8,14} (sumSqGaps=100) and {2,5,7,14} (sumSqGaps=88), all proved by
+  `decide`, `#print axioms`: "does not depend on any axioms" on all 110
+  module theorems. Corpus now 656 declarations; full conjecture remains
+  OPEN. (Candidate set {1,3,8,15} was rejected pre-verification: not
+  Sidon, 1+15 = 8+8.)
+- Release notes: v3.16.0 section completed with live `gh` evidence after
+  publication (published 2026-12-26T15:47:19Z on `0361080…`).
+
 - Deterministic theorem searcher hardening (v23-15 build slice):
   `append_report_log(report, report_log)` — an append-only JSONL persistence
   helper for `SearchReport`. Serializes via `report_to_dict` (schema v1) and
