@@ -1,5 +1,19 @@
 # STATUS.md
 
+## 2026-12-26 - Q-V21-4 Lean 4.37.1 CI-only spike workflow (branch `codex/v21-4-lean-4371-spike`)
+
+- Added `.github/workflows/lean-4371-spike.yml`: manual
+  (`workflow_dispatch`) read-only workflow that retargets the runner
+  copy of the Lean project to `v4.37.1` (toolchain + Mathlib tag,
+  manifest dropped), runs `lake update mathlib` + cache get + sequential
+  `lake build`, `scripts/axiom_sweep.py`, a freeze-v37 recount, and an
+  optional `paranoid` stage (`lake check --paranoid` with AppArmor
+  userns note). Repository pin on `main` stays 4.36.0.
+- `tests/test_lean_spike_workflow.py` (4 tests) locks manual-only,
+  read-only, no-secrets, full-SHA pins and the retarget/stage steps.
+  Run log: `research/LEAN_4371_SPIKE_CI_2026-12-26.md` (run ids filled
+  after dispatch). Counts synced to 892.
+
 ## 2026-12-26 - Integration branch `codex/v21-waves3-7-integration` (PR #12) onto v3.2.0
 
 - Rebased/merged the stacked wave branches onto `main` v3.2.0
