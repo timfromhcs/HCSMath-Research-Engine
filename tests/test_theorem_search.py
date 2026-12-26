@@ -22,9 +22,11 @@ from hcsmath.kernel_check import make_lean_checker
 from hcsmath.theorem_search import (
     DEFAULT_CANDIDATE_BUDGET,
     DEFAULT_COMPACTION_KEEP,
+    DEFAULT_FILTER_LIMIT,
     MAX_BOUND,
     MAX_CANDIDATE_BUDGET,
     MAX_COMPACTION_KEEP,
+    MAX_FILTER_LIMIT,
     REPORT_SCHEMA_VERSION,
     CandidateProof,
     SearchReport,
@@ -34,6 +36,7 @@ from hcsmath.theorem_search import (
     compact_attempt_log,
     deduplicate_candidates,
     deterministic_candidates,
+    filter_attempts,
     order_candidates,
     record_statement,
     report_from_dict,
@@ -442,6 +445,173 @@ class TestCompactAttemptLog(unittest.TestCase):
     def test_default_keep_constant_is_sane(self):
         self.assertGreaterEqual(DEFAULT_COMPACTION_KEEP, 1)
         self.assertGreaterEqual(MAX_COMPACTION_KEEP, DEFAULT_COMPACTION_KEEP)
+
+
+class TestFilterAttempts(unittest.TestCase):
+    """Regression tests for the bounded attempt-log filter helper
+    (``filter_attempts``, hardening slice).
+
+    The helper queries/filters a JSONL attempt log by optional
+    ``outcome``/``tactic``/``source`` criteria with ``limit``/``offset``
+    pagination. It is read-only measurement on logged data: corrupt lines
+    are skipped and counted, the source log is never modified, and a
+    ``closed`` record returned is still NOT kernel-verified.
+    ``none_within_bound`` is not a proof.
+    """
+
+    def test_filter_by_outcome(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            search_statement("2 + 2 = 5", bound=3, attempt_log=log)
+            # records: bounded_search(goals? no - counterexample), decide(closed),
+            # omega(closed), bounded_search(closed for refutation)
+            result = filter_attempts(log, outcome="closed")
+            self.assertEqual(result["total_matching"], 3)
+            self.assertEqual(result["records_returned"], 3)
+            self.assertEqual(result["corrupt_lines"], 0)
+            self.assertTrue(result["log_present"])
+            self.assertEqual(result["filters"]["outcome"], "closed")
+            self.assertIn("not kernel-verified", result["note"])
+
+    def test_filter_by_tactic(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            result = filter_attempts(log, tactic="omega")
+            self.assertEqual(result["total_matching"], 1)
+            self.assertEqual(result["records_returned"], 1)
+            self.assertEqual(result["records"][0]["tactic"], "omega")
+
+    def test_filter_by_source(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3, attempt_log=log)
+            result = filter_attempts(log, source="pipeline")
+            self.assertEqual(result["total_matching"], 1)
+            self.assertEqual(result["records"][0]["source"], "pipeline")
+
+    def test_combined_filters(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            result = filter_attempts(log, outcome="closed", tactic="decide")
+            self.assertEqual(result["total_matching"], 1)
+            self.assertEqual(result["records"][0]["tactic"], "decide")
+
+    def test_no_filters_returns_all(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            result = filter_attempts(log)
+            self.assertEqual(result["total_matching"], 3)
+            self.assertEqual(result["records_returned"], 3)
+            self.assertEqual(result["filters"],
+                             {"outcome": None, "tactic": None, "source": None})
+
+    def test_limit_bounds_returned_records(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            for _ in range(2):
+                search_statement("2 + 2 = 4", bound=3,
+                                 kernel_check=_accept, attempt_log=log)
+            # 6 records total; limit=2 returns only 2
+            result = filter_attempts(log, limit=2)
+            self.assertEqual(result["total_matching"], 6)
+            self.assertEqual(result["records_returned"], 2)
+            self.assertEqual(len(result["records"]), 2)
+
+    def test_offset_paginates(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            # 3 records; offset=1, limit=1 returns the second record
+            result = filter_attempts(log, limit=1, offset=1)
+            self.assertEqual(result["total_matching"], 3)
+            self.assertEqual(result["records_returned"], 1)
+            self.assertEqual(result["records"][0]["tactic"], "decide")
+
+    def test_offset_beyond_matching_returns_empty(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3, attempt_log=log)
+            result = filter_attempts(log, offset=100)
+            self.assertEqual(result["total_matching"], 1)
+            self.assertEqual(result["records_returned"], 0)
+            self.assertEqual(result["records"], [])
+
+    def test_corrupt_lines_tolerated(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3, attempt_log=log)
+            with log.open("ab") as f:
+                f.write(b"not json at all\n")
+                f.write(b"\xff\xfe bad bytes\n")
+            result = filter_attempts(log)
+            self.assertEqual(result["total_matching"], 1)
+            self.assertEqual(result["corrupt_lines"], 2)
+
+    def test_missing_log_reported_absent(self):
+        with tempfile.TemporaryDirectory() as td:
+            result = filter_attempts(Path(td) / "missing.jsonl")
+            self.assertEqual(result["total_matching"], 0)
+            self.assertEqual(result["records_returned"], 0)
+            self.assertFalse(result["log_present"])
+
+    def test_limit_validation_fail_closed(self):
+        for bad in (0, -1, True, 1.5, "10", None, MAX_FILTER_LIMIT + 1):
+            with self.assertRaises(ValueError):
+                filter_attempts("unused.jsonl", limit=bad)
+
+    def test_offset_validation_fail_closed(self):
+        for bad in (-1, True, 1.5, "0", None):
+            with self.assertRaises(ValueError):
+                filter_attempts("unused.jsonl", offset=bad)
+
+    def test_filter_criteria_validation_fail_closed(self):
+        for bad in (42, True, [], {}):
+            with self.assertRaises(ValueError):
+                filter_attempts("unused.jsonl", outcome=bad)
+            with self.assertRaises(ValueError):
+                filter_attempts("unused.jsonl", tactic=bad)
+            with self.assertRaises(ValueError):
+                filter_attempts("unused.jsonl", source=bad)
+
+    def test_limit_boundary_max_allowed(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3, attempt_log=log)
+            result = filter_attempts(log, limit=MAX_FILTER_LIMIT)
+            self.assertEqual(result["records_returned"], 1)
+
+    def test_source_log_never_modified(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            before = len(read_attempts(log))
+            filter_attempts(log, outcome="closed", limit=1)
+            after = len(read_attempts(log))
+            self.assertEqual(before, after)
+
+    def test_default_limit_constant_is_sane(self):
+        self.assertGreaterEqual(DEFAULT_FILTER_LIMIT, 1)
+        self.assertGreaterEqual(MAX_FILTER_LIMIT, DEFAULT_FILTER_LIMIT)
+
+    def test_honest_labels_in_note(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            result = filter_attempts(log, outcome="closed")
+            self.assertIn("not kernel-verified", result["note"])
+            self.assertIn("none_within_bound is not a proof", result["note"])
+            self.assertIn("never modified", result["note"])
 
 
 class TestCandidateDedup(unittest.TestCase):

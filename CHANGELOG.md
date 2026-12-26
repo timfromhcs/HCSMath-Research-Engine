@@ -10,6 +10,19 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Deterministic theorem searcher hardening (v23-14 build slice):
+  `filter_attempts(attempt_log, outcome=None, tactic=None, source=None,
+  limit=DEFAULT_FILTER_LIMIT, offset=0)` — a bounded read-only query/filter
+  over the JSONL attempt log by optional `outcome`/`tactic`/`source`
+  criteria with `limit`/`offset` pagination. Corrupt lines are skipped and
+  counted via the tolerant reader; `total_matching` reports the full match
+  count honestly before limiting; the source log is never modified.
+  Fail-closed parameter validation (`limit` in 1..`MAX_FILTER_LIMIT`,
+  `offset` non-negative int, criteria str-or-None). Purely additive:
+  kernel-only acceptance, `none_within_bound` labels and fail-closed
+  behavior unchanged. 17 new regression tests; test-method count
+  1101 -> 1118.
+
 ## v3.15.0 - 2026-12-26
 
 - Deterministic theorem searcher hardening (v23-13 build slice):
