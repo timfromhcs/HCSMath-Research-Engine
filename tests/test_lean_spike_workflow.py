@@ -44,7 +44,8 @@ class TestLeanSpikeWorkflow(unittest.TestCase):
     def test_paranoid_steps_gated_and_apparmor_note(self) -> None:
         self.assertIn("kernel.apparmor_restrict_unprivileged_userns=0", self.text)
         self.assertIn("inputs.stage == 'paranoid'", self.text)
-        self.assertIn("options: [build, paranoid]", self.text)
+        self.assertIn("options: [build, check, paranoid]", self.text)
+        self.assertIn("inputs.stage == 'check'", self.text)
 
 
 if __name__ == "__main__":

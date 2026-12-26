@@ -11,10 +11,10 @@ on:
   workflow_dispatch:
     inputs:
       stage:
-        description: "Spike stage: build or paranoid"
+        description: "Spike stage: build, check (own-kernel lake check) or paranoid"
         required: true
         type: choice
-        options: [build, paranoid]
+        options: [build, check, paranoid]
         default: build
 
 permissions:
@@ -115,5 +115,13 @@ jobs:
         working-directory: lean
         # Attempt 2 measured: 25 min default was hit mid-replay
         # (02:02-02:27Z, axioms clean, no rejection) -> 90 min budget.
+        # Attempt 3 (90 min budget) was canceled mid-replay at ~16 min
+        # (runner resource envelope, not a checker rejection) -> the
+        # lighter `check` stage below is the fallback evidence lane.
         timeout-minutes: 90
         run: lake check --paranoid
+      - name: Lake check (own kernel, sandbox replay)
+        if: inputs.stage == 'check'
+        working-directory: lean
+        timeout-minutes: 45
+        run: lake check
