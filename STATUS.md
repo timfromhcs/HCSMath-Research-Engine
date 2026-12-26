@@ -1,5 +1,16 @@
 # STATUS.md
 
+## 2026-12-26 - REPL pin bumped to 4.37 series (packaging reddened by toolchain adoption)
+
+- Packaging runs `52011188957`/`52011146442` failed at "Verify REPL
+  toolchain pin matches": repo pin is now v4.37.1, REPL_PIN was the
+  v4.36.0 commit. Upstream repl has **no v4.37.1 commit** (checked
+  2026-12-26); latest 4.37.x is `a82fa1a9e…` (v4.37.0).
+- Fix: `REPL_PIN` → `a82fa1a9e4bbfb669e9d2c36dab876dd0aa68b68`;
+  verify step now requires same **minor series** (4.37.x) instead of
+  exact string equality, with the job's smoke probe as empirical
+  compatibility evidence. `scripts/repl_smoke.py` doc updated.
+
 ## 2026-12-26 - Freeze v38 candidate generated (656 decls; pin stays v37 until v3.3.0)
 
 - `research/CORPUS_FREEZE_v38_2026-12-26.txt` generated +

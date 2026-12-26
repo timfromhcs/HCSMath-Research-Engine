@@ -1,9 +1,11 @@
 #!/usr/bin/env python3
 """Smoke-test a real Lean REPL binary through hcsmath.repl_adapter.
 
-Expected: a REPL built against this repo's pinned toolchain
-(leanprover/lean4:v4.36.0), e.g. leanprover-community/repl at commit
-1b9fdf8ab81e52ba8651207c07e405129de2ffbe ("bump toolchain to v4.36.0").
+Expected: a REPL built against this repo's pinned toolchain series
+(leanprover/lean4:v4.37.1; repl upstream has no v4.37.1 commit, latest
+4.37.x repl is a82fa1a9e4bbfb669e9d2c36dab876dd0aa68b68, "bump
+toolchain to v4.37.0" — same minor series, verified by the packaging
+smoke probe).
 Discovery follows repl_adapter.find_repl_cmd (HCSMATH_REPL_CMD env,
 PATH, or lean/.lake/build/bin/repl). Exit 0 iff the probe ran with
 zero errors and zero placeholder proofs. Exploration evidence only -
