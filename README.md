@@ -64,7 +64,7 @@ interval 1400..1500).
 
 See [verified results](VERIFIED_RESULTS.md) for exact statements,
 [status](STATUS.md) for evidence and blockers,
-[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) for the active `v3.3.0 → v6.0.0`
+[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) for the active `v3.4.0 → v6.0.0`
 masterplan (Gates `G1–G48`), [AGENT_PLAN_V23.md](AGENT_PLAN_V23.md) for the
 proposed V23 consolidation, and
 [SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md)
@@ -76,9 +76,9 @@ rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md)
 
 | Platform / Channel | Status | Notes |
 |---|---|---|
-| **CLI / Python API / MCP** | Released (`v3.3.0`) | Stdlib-only base; 24 local tools on working tree |
+| **CLI / Python API / MCP** | Released (`v3.4.0`) | Stdlib-only base; 24 local tools on working tree |
 | **Local Web Cockpit (GUI)** | Working | Offline HTML5/CSS/JS/SVG CAS workbench + presets |
-| **Windows EXE & Installer** | Released (`v3.3.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
+| **Windows EXE & Installer** | Released (`v3.4.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
 | **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 21 browser-safe read-only tools; Vercel deploy human-gated |
 | **WebGPU Acceleration** | Probe implemented locally (Q-V20-7) | Feature-detected `navigator.gpu` demo + CPU fallback; no performance claim |
 | **Android PWA / APK** | Not started | No implementation or release evidence; PWA first, then Capacitor/Flet APK (`gradle` needed) |
@@ -177,12 +177,12 @@ and [AGENTS.md](AGENTS.md).
 ## 📜 Roadmap
 
 Active plan: **[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md)** — research-fed
-consolidated masterplan (`v3.3.0 → v6.0.0`), HARD GATES G1–G48,
+consolidated masterplan (`v3.4.0 → v6.0.0`), HARD GATES G1–G48,
 queue Q-V21-0..9. **[AGENT_PLAN_V23.md](AGENT_PLAN_V23.md)** and its addenda
 are the **proposed** V23 consolidation (not active); V17/V19/V20/V22 remain
 historical evidence.
 
-Current release: **v3.3.0** (GitHub release with wheel, sdist, EXE,
+Current release: **v3.4.0** (GitHub release with wheel, sdist, EXE,
 installer, checksums and attestations; PyPI upload pending human-gated
 Trusted Publishing). See [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) for the
 active masterplan and [research/V2_ROADMAP.md](research/V2_ROADMAP.md)

@@ -10,6 +10,24 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.4.0 - 2026-12-26
+
+- Q-V23-13: machine-checkable Lean replay exclusions —
+  `lean/replay_exclusions.txt`, fail-closed
+  `scripts/check_lean_replay_exclusions.py` (every `lean/HCSMath/` module is
+  replayed XOR excluded with a factual reason), 24 regression tests, wired
+  into `check_change.py` shared checks. Test-method count 924 -> 948.
+  Replay-list drift (Wave16/17/18 and new core-only modules) is recorded as
+  excluded-pending-measurement; adding modules to the CI replay list remains
+  a separate CI decision.
+- Erdős #153 finite gap-sum checks: six kernel-checked declarations in
+  `lean/HCSMath/Erdos153Gap.lean`, proved by `decide` with **zero axioms**
+  (finite facts for Sidon sets {1,2,5,10} and {1,2,4,8,13}). Full conjecture
+  remains OPEN; corpus now 552 declarations.
+- Q-V23-9: plan-only coverage/type-check evaluation receipt with measured
+  local evidence (no coverage/type-check CI jobs exist; prioritized
+  recommendations P1-P3, no workflow changes).
+
 ## v3.3.0 - 2026-12-26
 
 - SO-RSI LoopRunner integration: optional `attempt_log`, per-iteration

@@ -83,6 +83,7 @@ AxiomAudit | CI axiom-audit driver, executed via lake env lean HCSMath/AxiomAudi
 CollatzAffine | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
 CollatzPrefix | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
 Erdos153 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
+Erdos153Gap | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13); kernel-checked locally 2026-12-26 (lake env lean exit 0, zero axioms)
 GoldbachExtended | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
 GoldbachExtended1000 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
 GoldbachExtended1100 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13)
