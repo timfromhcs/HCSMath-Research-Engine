@@ -10,6 +10,13 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Auto-release race guard (v3.2.0 incident): `workflow_run` events whose
+  CI-tested `head_sha` is older than the run's `github.sha` (main moved
+  while the event queued) are skipped cleanly; previously the OIDC provenance
+  source digest (run SHA) mismatched the checked-out commit and
+  `verify_release.py` refused to publish (the draft stayed private, and the
+  release succeeded on the next matching event). Next CI success on main
+  releases.
 - Q-V21-6: GitHub hardening verification receipt
   (`research/GITHUB_HARDENING_STATUS_2026-12-26.md`): secret scanning and
   push protection enabled; Dependabot alerts/security updates, CodeQL

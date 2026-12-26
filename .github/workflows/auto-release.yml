@@ -57,14 +57,26 @@ jobs:
           # dispatch keeps the ref that was dispatched.
           ref: ${{ github.event_name == 'workflow_run' && github.event.workflow_run.head_sha || github.ref }}
       - name: Verify checkout matches the validated commit
+        id: match
         run: |
           echo "checked-out: $(git rev-parse HEAD)"
           if [ "${{ github.event_name }}" = "workflow_run" ]; then
             test "$(git rev-parse HEAD)" = "${{ github.event.workflow_run.head_sha }}" \
               || { echo "::error::release checkout does not match the CI head_sha"; exit 1; }
+            # Race guard (v3.2.0 incident, 2026-12-26): OIDC build provenance
+            # binds the run's GITHUB_SHA (default-branch HEAD at event time),
+            # not the checked-out head_sha. If main moved between the CI run
+            # and this workflow_run event, the provenance source digest differs
+            # from the built commit and verify_release rejects the mismatch.
+            # Skip stale events cleanly; the next CI success on main releases.
+            if [ "${{ github.sha }}" != "${{ github.event.workflow_run.head_sha }}" ]; then
+              echo "::notice::main moved past the CI-tested commit; skipping stale workflow_run event (next CI success releases)."
+              echo "stale=true" >> "$GITHUB_OUTPUT"
+            fi
           fi
       - name: Read VERSION and check tag
         id: ver
+        if: steps.match.outputs.stale != 'true'
         run: |
           VERSION="$(tr -d ' \n' < VERSION)"
           echo "version=$VERSION" >> "$GITHUB_OUTPUT"

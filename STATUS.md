@@ -3660,3 +3660,16 @@ Current evidence is the checkpoint at the top of this file and the
   `sha_pinning_required: false`; only `github-pages` environment;
   Discussions disabled. Owner clicks listed honestly (no settings changed).
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-26 (v3.2.0 published+verified; auto-release stale-event guard) CURRENT
+
+- **v3.2.0 verified:** release published 2026-12-26T01:04:02Z (8 assets incl. EXE,
+  Setup, wheel/sdist SBOMs, EXE SBOM, SHA256SUMS*); local
+  `verify_release.py v3.2.0` exit 0 (both manifests --strict, all attestations
+  OK). Earlier auto-release failures were the missing contract (fixed ccc0225)
+  and a `workflow_run` race (main moved past the CI-tested commit; OIDC
+  provenance source digest != checked-out HEAD -> verify_release refused).
+- **Race guard added** to `auto-release.yml`: stale `workflow_run` events
+  (`github.sha != workflow_run.head_sha`) are skipped with a notice; next CI
+  success on main releases. No release content change.
+- Keine v1.0.0/v2.0.0/Preis-Claims.
