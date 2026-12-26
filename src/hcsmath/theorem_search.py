@@ -40,6 +40,13 @@ Invariants (AGENTS.md hard rules + addendum §3):
   ``formally_verified`` is true only via an injected kernel check,
   ``none_within_bound`` is not a proof, and ``kernel_metrics`` are
   measurements only.
+- ``candidate_ladder`` introspects the canonical (ordered + deduplicated)
+  candidate ladder of a statement — origins, ladder ranks, tactics and
+  details — WITHOUT executing any kernel check and without running the
+  bounded counterexample search. It is pure ladder introspection: no
+  candidate is checked, accepted or rejected through it, and acceptance
+  remains exclusively through the injected Lean kernel check in
+  ``search_statement``.
 - Exact statement records (source text, canonical form, proposition
   hash, Lean round-trip fidelity) are captured before any search.
 - Nothing here sets any database status; only a real kernel check can
@@ -413,6 +420,53 @@ def order_candidates(candidates: list[CandidateProof]) -> list[CandidateProof]:
     return sorted(candidates, key=_candidate_sort_key)
 
 
+def _canonical_ladder(node: Stmt) -> list[CandidateProof]:
+    """Canonical (ordered + deduplicated) candidate ladder of a statement.
+
+    Shared by ``search_statement`` (which kernel-checks the budgeted
+    prefix) and ``candidate_ladder`` (which only introspects it). Ladder
+    hygiene only — no verification semantics: acceptance still happens
+    exclusively through the injected Lean kernel check.
+    """
+    return deduplicate_candidates(order_candidates(
+        deterministic_candidates(node)
+        + closed_linear_nat_eq_candidates(node)
+        + closed_linear_nat_ineq_candidates(node)))
+
+
+def candidate_ladder(text: str, parser: str = "lean") -> list[dict]:
+    """Introspect the canonical candidate ladder of a statement WITHOUT
+    executing any kernel check (hardening slice).
+
+    Parses the statement fail-closed (``ValueError`` on an unknown parser
+    or invalid/empty text) and returns the canonical ordered +
+    deduplicated candidate ladder as a list of dicts with exactly the
+    keys ``rank`` (the deterministic ladder rank of the candidate's
+    origin; unknown origins get the fail-closed fallback rank),
+    ``origin``, ``tactic`` and ``detail``.
+
+    This is pure ladder introspection: no candidate is kernel-checked,
+    accepted or rejected here, and no bounded counterexample search or
+    fidelity check runs. The listing describes only what the deterministic
+    ladder generates for the parsed statement syntactically — whether the
+    statement is refuted within a bound is answered separately by
+    ``search_statement``, and acceptance remains exclusively through the
+    injected Lean kernel check there. Honest labels are unchanged: a
+    listed candidate is evidence only, and ``none_within_bound`` is not a
+    proof.
+    """
+    node = _parse(text, parser)
+    return [
+        {
+            "rank": _LADDER_RANK.get(cand.origin, _LADDER_RANK_FALLBACK),
+            "origin": cand.origin,
+            "tactic": cand.tactic,
+            "detail": cand.detail,
+        }
+        for cand in _canonical_ladder(node)
+    ]
+
+
 def search_statement(
     text: str,
     bound: int = 20,
@@ -512,11 +566,10 @@ def search_statement(
         # through the injected kernel check. The ladder is put into a
         # canonical deterministic order (generic decide-ladder before the
         # omega steps, stable sort by origin/tactic) and then deduplicated
-        # by (tactic, detail) so no candidate is checked or logged twice.
-        all_cands = deduplicate_candidates(order_candidates(
-            deterministic_candidates(node)
-            + closed_linear_nat_eq_candidates(node)
-            + closed_linear_nat_ineq_candidates(node)))
+        # by (tactic, detail) so no candidate is checked or logged twice
+        # (shared helper ``_canonical_ladder``, also used by the pure
+        # introspection helper ``candidate_ladder``).
+        all_cands = _canonical_ladder(node)
         # Bounded candidate budget: only the first ``candidate_budget``
         # candidates of the canonical (ordered + deduplicated) ladder are
         # kernel-checked. Further candidates are labeled ``not_attempted``

@@ -28,6 +28,7 @@ from hcsmath.theorem_search import (
     REPORT_SCHEMA_VERSION,
     CandidateProof,
     SearchReport,
+    candidate_ladder,
     closed_linear_nat_eq_candidates,
     closed_linear_nat_ineq_candidates,
     compact_attempt_log,
@@ -1618,6 +1619,127 @@ class TestReportSerialization(unittest.TestCase):
         self.assertIn("none_within_bound is not a proof", restored.note)
         self.assertFalse(restored.formally_verified)
         self.assertEqual(restored.kernel_metrics["not_checked"], 2)
+
+
+class TestCandidateLadderIntrospection(unittest.TestCase):
+    """Regression tests for the candidate-ladder introspection helper
+    (``candidate_ladder``, hardening slice).
+
+    The helper lists the canonical (ordered + deduplicated) candidate
+    ladder of a statement — origins, ladder ranks, tactics and details —
+    WITHOUT executing any kernel check and WITHOUT running the bounded
+    counterexample search. It is pure introspection: no candidate is
+    checked, accepted or rejected through it, and acceptance remains
+    exclusively through the injected Lean kernel check in
+    ``search_statement``. Kernel-only acceptance, the
+    ``none_within_bound`` label and fail-closed behavior are unchanged.
+    """
+
+    def test_closed_linear_nat_eq_ladder(self):
+        ladder = candidate_ladder("2 + 2 = 4")
+        self.assertEqual(ladder, [
+            {"rank": 0, "origin": "deterministic_ladder",
+             "tactic": "decide", "detail": "decide"},
+            {"rank": 1, "origin": "closed_linear_nat_eq",
+             "tactic": "omega", "detail": "omega"},
+        ])
+
+    def test_closed_linear_nat_ineq_ladder(self):
+        ladder = candidate_ladder("2 + 2 ≤ 4")
+        self.assertEqual([c["tactic"] for c in ladder], ["decide", "omega"])
+        self.assertEqual(ladder[0]["rank"], 0)
+        self.assertEqual(ladder[1]["origin"], "closed_linear_nat_ineq")
+        self.assertEqual(ladder[1]["rank"], 2)
+
+    def test_quantified_statement_empty_ladder(self):
+        self.assertEqual(candidate_ladder("∀ n : Nat, n ≤ n"), [])
+
+    def test_non_linear_statement_only_decide(self):
+        # 2 ^ 3 = 8 is not linear Presburger arithmetic: only decide.
+        ladder = candidate_ladder("2 ^ 3 = 8")
+        self.assertEqual(len(ladder), 1)
+        self.assertEqual(ladder[0]["tactic"], "decide")
+
+    def test_refuted_statement_still_lists_syntactic_ladder(self):
+        # Introspection is syntactic: it does not run the bounded
+        # counterexample search, so a refuted statement still lists the
+        # ladder its syntax generates. Refutation within a bound is
+        # search_statement's job, not this helper's.
+        ladder = candidate_ladder("2 + 2 = 5")
+        self.assertEqual([c["tactic"] for c in ladder], ["decide", "omega"])
+
+    def test_entries_have_exact_keys(self):
+        for entry in candidate_ladder("2 + 2 = 4"):
+            self.assertEqual(set(entry), {"rank", "origin", "tactic",
+                                          "detail"})
+
+    def test_matches_search_statement_canonical_ladder(self):
+        # The introspected ladder is exactly the ladder search_statement
+        # orders and deduplicates (before the candidate budget applies).
+        rep = search_statement("2 + 2 = 4", bound=3)
+        self.assertEqual(
+            [(c["origin"], c["tactic"], c["detail"])
+             for c in rep.candidates],
+            [(c["origin"], c["tactic"], c["detail"])
+             for c in candidate_ladder("2 + 2 = 4")])
+
+    def test_no_kernel_check_parameter(self):
+        # Fail closed by construction: the helper has no kernel_check
+        # parameter at all, so nothing can be checked, accepted or
+        # rejected through it.
+        import inspect
+        params = inspect.signature(candidate_ladder).parameters
+        self.assertNotIn("kernel_check", params)
+
+    def test_does_not_run_bounded_search_or_fidelity(self):
+        # Pure introspection: neither the bounded counterexample search
+        # nor the fidelity check runs inside the helper.
+        with mock.patch("hcsmath.theorem_search.search_counterexample",
+                        side_effect=AssertionError("must not run")), \
+                mock.patch("hcsmath.theorem_search.check_fidelity",
+                           side_effect=AssertionError("must not run")):
+            ladder = candidate_ladder("2 + 2 = 4")
+        self.assertEqual(len(ladder), 2)
+
+    def test_dedup_applied_in_introspection(self):
+        # The duplicate (omega, omega) pair collapses exactly as in
+        # search_statement; the lower-ranked origin wins.
+        dup = [
+            CandidateProof("omega", "omega",
+                           origin="closed_linear_nat_ineq"),
+            CandidateProof("omega", "omega",
+                           origin="closed_linear_nat_eq"),
+        ]
+        with mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_eq_candidates",
+                return_value=dup):
+            ladder = candidate_ladder("2 + 2 = 4")
+        self.assertEqual([c["tactic"] for c in ladder], ["decide", "omega"])
+        self.assertEqual(ladder[1]["origin"], "closed_linear_nat_eq")
+
+    def test_unknown_origin_rank_falls_back(self):
+        # Fail closed: an unknown origin gets the fallback rank (99) and
+        # can never jump ahead of a known ladder step.
+        with mock.patch(
+                "hcsmath.theorem_search.deterministic_candidates",
+                return_value=[CandidateProof("alpha", "a",
+                                             origin="mystery_step")]):
+            ladder = candidate_ladder("2 ^ 3 = 8")
+        self.assertEqual(ladder[0]["rank"], 99)
+        self.assertEqual(ladder[0]["origin"], "mystery_step")
+
+    def test_unknown_parser_rejected(self):
+        with self.assertRaises(ValueError):
+            candidate_ladder("2 + 2 = 4", parser="llm")
+
+    def test_empty_text_rejected(self):
+        with self.assertRaises(ValueError):
+            candidate_ladder("   ")
+
+    def test_natural_language_parser(self):
+        ladder = candidate_ladder("for all natural n, n ≤ n",
+                                  parser="natural_language")
+        self.assertEqual(ladder, [])  # quantified: no decidable candidates
 
 
 @unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")
