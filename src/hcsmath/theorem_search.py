@@ -13,6 +13,10 @@ Invariants (AGENTS.md hard rules + addendum §3):
   ladder and are accepted exclusively by the Lean kernel
   (``kernel_check.make_lean_checker``) or described by the deterministic
   bounded oracle. Model output never upgrades verification status.
+- The candidate ladder has a canonical deterministic order (generic
+  ``by decide`` before the omega steps, stable sort by
+  origin/tactic/detail) and is deduplicated by ``(tactic, detail)``;
+  both are ladder hygiene only and change no verification semantics.
 - ``none_within_bound`` is NOT a proof and keeps its label.
 - Exact statement records (source text, canonical form, proposition
   hash, Lean round-trip fidelity) are captured before any search.
@@ -296,6 +300,48 @@ def deduplicate_candidates(
     return unique
 
 
+# Deterministic ladder ranks for the candidate ordering (v23-8 slice).
+# The generic ``by decide`` ladder comes first, then the domain-specific
+# Presburger-arithmetic steps (omega for closed linear Nat equations and
+# inequalities). Unknown origins sort last (fail closed: they can never
+# jump ahead of a known ladder step).
+_LADDER_RANK = {
+    "deterministic_ladder": 0,
+    "closed_linear_nat_eq": 1,
+    "closed_linear_nat_ineq": 2,
+}
+_LADDER_RANK_FALLBACK = 99
+
+
+def _candidate_sort_key(cand: CandidateProof) -> tuple[int, str, str, str]:
+    """Total deterministic sort key for the candidate ladder.
+
+    Orders by ladder rank, then origin, tactic and detail so the
+    candidate sequence is fully deterministic regardless of the order
+    in which the individual ladder steps yield their candidates.
+    """
+    return (
+        _LADDER_RANK.get(cand.origin, _LADDER_RANK_FALLBACK),
+        cand.origin,
+        cand.tactic,
+        cand.detail,
+    )
+
+
+def order_candidates(candidates: list[CandidateProof]) -> list[CandidateProof]:
+    """Stable deterministic ordering of the candidate ladder (v23-8).
+
+    Sorts candidates by ``(ladder rank, origin, tactic, detail)`` with a
+    stable sort: candidates with equal keys keep their relative order.
+    The generic ``by decide`` ladder ranks before the omega steps, so the
+    final sequence is canonical and reproducible. This is ladder hygiene
+    only — no verification semantics change: acceptance still happens
+    exclusively through the injected Lean kernel check, and ordering a
+    candidate never upgrades its evidence status.
+    """
+    return sorted(candidates, key=_candidate_sort_key)
+
+
 def search_statement(
     text: str,
     bound: int = 20,
@@ -359,12 +405,14 @@ def search_statement(
         # Deterministic candidate ladder plus the closed-linear-Nat-equation
         # and closed-linear-Nat-inequality steps (omega for Presburger
         # arithmetic). All are evidence only: acceptance happens exclusively
-        # through the injected kernel check. The ladder is deduplicated by
-        # (tactic, detail) so no candidate is checked or logged twice.
-        all_cands = deduplicate_candidates(
+        # through the injected kernel check. The ladder is put into a
+        # canonical deterministic order (generic decide-ladder before the
+        # omega steps, stable sort by origin/tactic) and then deduplicated
+        # by (tactic, detail) so no candidate is checked or logged twice.
+        all_cands = deduplicate_candidates(order_candidates(
             deterministic_candidates(node)
             + closed_linear_nat_eq_candidates(node)
-            + closed_linear_nat_ineq_candidates(node))
+            + closed_linear_nat_ineq_candidates(node)))
         for cand in all_cands:
             entry = {"tactic": cand.tactic, "detail": cand.detail,
                      "origin": cand.origin, "kernel_checked": None}

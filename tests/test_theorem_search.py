@@ -25,6 +25,7 @@ from hcsmath.theorem_search import (
     closed_linear_nat_ineq_candidates,
     deduplicate_candidates,
     deterministic_candidates,
+    order_candidates,
     record_statement,
     search_statement,
     summarize_attempts,
@@ -413,6 +414,121 @@ class TestCandidateDedup(unittest.TestCase):
             # bounded_search -> goals; decide + omega -> error (fail closed)
             self.assertEqual(summary["by_outcome"],
                              {"goals": 1, "error": 2})
+
+
+class TestDeterministicOrdering(unittest.TestCase):
+    """Regression tests for the deterministic candidate ordering (v23-8).
+
+    The ladder has a canonical order: the generic ``by decide`` ladder
+    ranks before the omega steps, sorted stably by
+    ``(rank, origin, tactic, detail)``. Ordering and dedup are ladder
+    hygiene only — acceptance remains exclusively through the injected
+    Lean kernel check and ``none_within_bound`` keeps its label.
+    """
+
+    def test_decide_ladder_ranks_before_omega_steps(self):
+        cands = [
+            CandidateProof("omega", "omega", origin="closed_linear_nat_eq"),
+            CandidateProof("decide", "decide"),
+            CandidateProof("omega", "omega", origin="closed_linear_nat_ineq"),
+        ]
+        out = order_candidates(cands)
+        self.assertEqual([c.tactic for c in out], ["decide", "omega", "omega"])
+        self.assertEqual(out[0].origin, "deterministic_ladder")
+        self.assertEqual(out[1].origin, "closed_linear_nat_eq")
+        self.assertEqual(out[2].origin, "closed_linear_nat_ineq")
+
+    def test_stable_sort_keeps_relative_order_of_equal_keys(self):
+        # Same (tactic, detail) and same origin -> stable sort preserves
+        # the input relative order.
+        cands = [
+            CandidateProof("omega", "omega", origin="closed_linear_nat_eq"),
+            CandidateProof("omega", "omega", origin="closed_linear_nat_eq"),
+            CandidateProof("decide", "decide"),
+        ]
+        out = order_candidates(cands)
+        self.assertEqual([c.tactic for c in out], ["decide", "omega", "omega"])
+        # The two omega candidates are indistinguishable by value; stability
+        # is observable via identity.
+        self.assertIs(out[1], cands[0])
+        self.assertIs(out[2], cands[1])
+
+    def test_unknown_origin_sorts_last_fail_closed(self):
+        cands = [
+            CandidateProof("omega", "omega", origin="mystery_step"),
+            CandidateProof("decide", "decide"),
+            CandidateProof("omega", "omega", origin="closed_linear_nat_eq"),
+        ]
+        out = order_candidates(cands)
+        self.assertEqual([c.origin for c in out],
+                         ["deterministic_ladder", "closed_linear_nat_eq",
+                          "mystery_step"])
+
+    def test_empty_and_single_input(self):
+        self.assertEqual(order_candidates([]), [])
+        one = [CandidateProof("decide", "decide")]
+        self.assertEqual(order_candidates(one), one)
+
+    def test_search_order_independent_of_ladder_yield_order(self):
+        # Even if the individual ladder steps yield candidates in a
+        # shuffled order, search_statement produces the canonical order.
+        shuffled_eq = [
+            CandidateProof("omega", "omega", origin="closed_linear_nat_eq"),
+        ]
+        shuffled_ineq = [
+            CandidateProof("omega", "omega", origin="closed_linear_nat_ineq"),
+        ]
+        with mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_eq_candidates",
+                return_value=shuffled_eq), mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_ineq_candidates",
+                return_value=shuffled_ineq):
+            rep = search_statement("2 + 2 = 4", bound=3)
+        keys = [(c["tactic"], c["detail"], c["origin"])
+                for c in rep.candidates]
+        # decide (rank 0) first; the eq omega (rank 1) survives dedup over
+        # the ineq omega (rank 2) because both share (omega, omega).
+        self.assertEqual(keys, [("decide", "decide", "deterministic_ladder"),
+                                ("omega", "omega", "closed_linear_nat_eq")])
+
+    def test_dedup_after_order_keeps_lowest_rank_origin(self):
+        # Two candidates share (tactic, detail) but differ in origin; after
+        # ordering, dedup keeps the lower-ranked (canonical) origin.
+        dup = [
+            CandidateProof("omega", "omega", origin="closed_linear_nat_ineq"),
+            CandidateProof("omega", "omega", origin="closed_linear_nat_eq"),
+        ]
+        with mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_eq_candidates",
+                return_value=dup):
+            rep = search_statement("2 + 2 = 4", bound=3)
+        keys = [(c["tactic"], c["detail"], c["origin"])
+                for c in rep.candidates]
+        self.assertEqual(keys, [("decide", "decide", "deterministic_ladder"),
+                                ("omega", "omega", "closed_linear_nat_eq")])
+
+    def test_ordering_does_not_change_kernel_only_acceptance(self):
+        # Ordering is ladder hygiene: only the injected kernel check can
+        # set formally_verified, regardless of candidate order.
+        rep = search_statement("2 + 2 = 4", bound=3)
+        self.assertFalse(rep.formally_verified)
+        self.assertTrue(all(c["kernel_checked"] is None
+                            for c in rep.candidates))
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_reject)
+        self.assertFalse(rep.formally_verified)
+        self.assertTrue(all(c["kernel_checked"] is False
+                            for c in rep.candidates))
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+        self.assertTrue(rep.formally_verified)
+        # Canonical order is preserved under acceptance too.
+        self.assertEqual([c["tactic"] for c in rep.candidates],
+                         ["decide", "omega"])
+
+    def test_none_within_bound_label_unchanged_by_ordering(self):
+        rep = search_statement("∀ n : Nat, n ≤ n", bound=5)
+        self.assertEqual(rep.status, "none_within_bound")
+        self.assertIn("none_within_bound is not a proof", rep.note)
+        self.assertFalse(rep.formally_verified)
 
 
 class TestSearchEdgeCases(unittest.TestCase):
