@@ -28,6 +28,10 @@ Invariants (AGENTS.md hard rules + addendum §3):
   ``not_checked``) over the canonical ladder. They are measurements
   only, never proof, and change no verification semantics.
 - ``none_within_bound`` is NOT a proof and keeps its label.
+- ``compact_attempt_log`` bounds attempt-log size by keeping only the most
+  recent valid records (log hygiene only — dropped records are counted,
+  never silently discarded, and a closed attempt kept is still not
+  kernel-verified). Compaction never modifies the source log in place.
 - Exact statement records (source text, canonical form, proposition
   hash, Lean round-trip fidelity) are captured before any search.
 - Nothing here sets any database status; only a real kernel check can
@@ -35,6 +39,7 @@ Invariants (AGENTS.md hard rules + addendum §3):
 """
 from __future__ import annotations
 
+import json
 from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
@@ -88,6 +93,13 @@ MAX_CANDIDATE_BUDGET = 100
 # records are aggregated per ``summarize_attempts`` call; further valid
 # records are dropped and counted in ``records_dropped``.
 SUMMARY_RECORD_CAP = 500
+
+# Bounded attempt-log compaction (hardening slice): at most this many
+# most-recent valid records are kept per ``compact_attempt_log`` call;
+# ``MAX_COMPACTION_KEEP`` is the hard clamp validating the parameter at
+# the compaction boundary.
+DEFAULT_COMPACTION_KEEP = 200
+MAX_COMPACTION_KEEP = 10_000
 
 _PARSERS = {"lean": parse_lean, "natural_language": parse_natural_language}
 
@@ -585,4 +597,60 @@ def summarize_attempts(
                  "not kernel-verified; none_within_bound is not a proof. "
                  "Duplicate (tactic, detail) records are counted, not "
                  "merged."),
+    }
+
+
+def compact_attempt_log(
+    attempt_log: str | Path,
+    keep: int = DEFAULT_COMPACTION_KEEP,
+    out_path: str | Path | None = None,
+) -> dict:
+    """Bounded attempt-log compaction — log hygiene only, never proof.
+
+    Reads the JSONL attempt log with the tolerant reader
+    (``read_attempts_tolerant``) and keeps only the most recent ``keep``
+    valid records. Corrupt lines are skipped and counted in
+    ``corrupt_lines`` instead of crashing the compaction. When ``out_path``
+    is provided, the kept records are written as JSONL to that path (the
+    source log is never modified in place — compaction always writes to a
+    separate file, so a failure cannot destroy the original log).
+
+    Honest labels: this is log-size hygiene, not a verification step. A
+    ``closed`` attempt kept by compaction is NOT kernel-verified, and
+    ``none_within_bound`` is not a proof — the kept records are measurements
+    on logged data only. Dropped records are counted, never silently
+    discarded.
+
+    The ``keep`` parameter is validated fail-closed: it must be a positive
+    int no larger than ``MAX_COMPACTION_KEEP``; anything else raises
+    ``ValueError`` before any log is read or written.
+    """
+    if (isinstance(keep, bool) or not isinstance(keep, int)
+            or not 1 <= keep <= MAX_COMPACTION_KEEP):
+        raise ValueError(
+            f"keep must be an int in 1..{MAX_COMPACTION_KEEP}")
+    records, corrupt, present = read_attempts_tolerant(attempt_log)
+    kept = records[-keep:] if keep < len(records) else records
+    dropped = len(records) - len(kept)
+    out_written = False
+    if out_path is not None:
+        p = Path(out_path)
+        p.parent.mkdir(parents=True, exist_ok=True)
+        with p.open("w", encoding="utf-8") as f:
+            for r in kept:
+                f.write(json.dumps(r, sort_keys=True) + "\n")
+        out_written = True
+    return {
+        "records_read": len(records),
+        "records_kept": len(kept),
+        "records_dropped": dropped,
+        "corrupt_lines": corrupt,
+        "log_present": present,
+        "keep": keep,
+        "out_written": out_written,
+        "out_path": str(out_path) if out_path is not None else None,
+        "note": ("Log-size hygiene only: compaction bounds the kept records "
+                 "but drops nothing silently (dropped count is reported). "
+                 "A closed attempt is not kernel-verified; "
+                 "none_within_bound is not a proof."),
     }

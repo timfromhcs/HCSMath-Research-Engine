@@ -20,11 +20,14 @@ from hcsmath.fidelity import FidelityReport
 from hcsmath.kernel_check import make_lean_checker
 from hcsmath.theorem_search import (
     DEFAULT_CANDIDATE_BUDGET,
+    DEFAULT_COMPACTION_KEEP,
     MAX_BOUND,
     MAX_CANDIDATE_BUDGET,
+    MAX_COMPACTION_KEEP,
     CandidateProof,
     closed_linear_nat_eq_candidates,
     closed_linear_nat_ineq_candidates,
+    compact_attempt_log,
     deduplicate_candidates,
     deterministic_candidates,
     order_candidates,
@@ -315,6 +318,124 @@ class TestSummarizeAttempts(unittest.TestCase):
             self.assertEqual(summary["corrupt_lines"], 1)
             self.assertEqual(summary["unique_tactic_detail"], 1)
             self.assertEqual(summary["duplicate_records"], 1)
+
+
+class TestCompactAttemptLog(unittest.TestCase):
+    """Regression tests for the bounded attempt-log compaction helper.
+
+    Compaction is log-size hygiene only: it keeps the most recent valid
+    records, counts dropped records honestly, and never modifies the
+    source log in place. A closed attempt kept by compaction is still
+    NOT kernel-verified, and ``none_within_bound`` is not a proof.
+    """
+
+    def test_keeps_most_recent_records(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            # 3 records from one search (bounded_search + decide + omega)
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            # +1 record (refuted bounded search) = 4 total
+            search_statement("2 + 2 = 5", bound=3, attempt_log=log)
+            result = compact_attempt_log(log, keep=2)
+            self.assertEqual(result["records_read"], 4)
+            self.assertEqual(result["records_kept"], 2)
+            self.assertEqual(result["records_dropped"], 2)
+            self.assertEqual(result["corrupt_lines"], 0)
+            self.assertTrue(result["log_present"])
+            self.assertFalse(result["out_written"])
+            self.assertIsNone(result["out_path"])
+            self.assertIn("not kernel-verified", result["note"])
+
+    def test_keep_larger_than_log_keeps_everything(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3, attempt_log=log)  # 1 record
+            result = compact_attempt_log(log, keep=100)
+            self.assertEqual(result["records_read"], 1)
+            self.assertEqual(result["records_kept"], 1)
+            self.assertEqual(result["records_dropped"], 0)
+
+    def test_out_path_writes_compacted_jsonl(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            out = Path(td) / "compacted.jsonl"
+            for _ in range(2):
+                search_statement("2 + 2 = 4", bound=3,
+                                 kernel_check=_accept, attempt_log=log)
+            # 6 records total; keep the 3 most recent
+            result = compact_attempt_log(log, keep=3, out_path=out)
+            self.assertEqual(result["records_read"], 6)
+            self.assertEqual(result["records_kept"], 3)
+            self.assertEqual(result["records_dropped"], 3)
+            self.assertTrue(result["out_written"])
+            self.assertEqual(result["out_path"], str(out))
+            # The compacted file has exactly 3 valid records.
+            rows = read_attempts(out)
+            self.assertEqual(len(rows), 3)
+            # The source log is untouched (still 6 records).
+            self.assertEqual(len(read_attempts(log)), 6)
+
+    def test_corrupt_lines_skipped_and_counted(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3, attempt_log=log)  # 1 valid
+            with log.open("ab") as f:
+                f.write(b"not json at all\n")
+                f.write(b"\xff\xfe bad bytes\n")
+            result = compact_attempt_log(log, keep=10)
+            self.assertEqual(result["records_read"], 1)
+            self.assertEqual(result["records_kept"], 1)
+            self.assertEqual(result["corrupt_lines"], 2)
+
+    def test_missing_log_reported_absent(self):
+        with tempfile.TemporaryDirectory() as td:
+            result = compact_attempt_log(Path(td) / "missing.jsonl")
+            self.assertEqual(result["records_read"], 0)
+            self.assertEqual(result["records_kept"], 0)
+            self.assertEqual(result["records_dropped"], 0)
+            self.assertFalse(result["log_present"])
+            self.assertFalse(result["out_written"])
+
+    def test_keep_validation_fail_closed(self):
+        for bad in (0, -1, True, False, 1.5, "10", None,
+                    MAX_COMPACTION_KEEP + 1):
+            with self.assertRaises(ValueError):
+                compact_attempt_log("unused.jsonl", keep=bad)
+
+    def test_keep_boundary_max_allowed(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3, attempt_log=log)
+            result = compact_attempt_log(log, keep=MAX_COMPACTION_KEEP)
+            self.assertEqual(result["records_kept"], 1)
+            self.assertEqual(result["records_dropped"], 0)
+
+    def test_keep_one_keeps_only_last_record(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            # 3 records: bounded_search, decide, omega. Keep only the last.
+            result = compact_attempt_log(log, keep=1)
+            self.assertEqual(result["records_read"], 3)
+            self.assertEqual(result["records_kept"], 1)
+            self.assertEqual(result["records_dropped"], 2)
+
+    def test_compaction_preserves_honest_labels(self):
+        # Even after compaction, the note keeps the honesty contract.
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            search_statement("2 + 2 = 4", bound=3,
+                             kernel_check=_accept, attempt_log=log)
+            result = compact_attempt_log(log, keep=1)
+            self.assertIn("not kernel-verified", result["note"])
+            self.assertIn("none_within_bound is not a proof", result["note"])
+            self.assertIn("dropped count is reported", result["note"])
+
+    def test_default_keep_constant_is_sane(self):
+        self.assertGreaterEqual(DEFAULT_COMPACTION_KEEP, 1)
+        self.assertGreaterEqual(MAX_COMPACTION_KEEP, DEFAULT_COMPACTION_KEEP)
 
 
 class TestCandidateDedup(unittest.TestCase):
