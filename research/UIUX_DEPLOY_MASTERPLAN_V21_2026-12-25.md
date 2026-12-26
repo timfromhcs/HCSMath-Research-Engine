@@ -255,6 +255,13 @@ viewport, light+dark `<picture>`, optimized <200KB), structure per
 §3.5, quickstart verified from clean checkout, limits section.
 Acceptance: README renders (markdown lint), counts G42-consistent,
 links checked, alt texts present.
+**Status 2026-12-26 (branch `codex/v20-18-readme-hero`, stacked on Wave
+5):** `scripts/make_readme_hero.py` renders the real cockpit headless
+(light+dark JPEG, 67/66 KB < 200 KB), README gains the `<picture>` hero
+with `prefers-color-scheme` dark source + alt text and a "Limits &
+non-goals" section; plan/release pointers updated (V20 / v3.1.0);
+`tests/test_readme_hero.py` green. Clean-checkout quickstart rerun and
+markdown-link lint remain open.
 
 ### Wave 7 — WebGPU probe (Q-V20-7, optional last)
 `navigator.gpu` detect → tiny WGSL matmul demo panel, CPU fallback

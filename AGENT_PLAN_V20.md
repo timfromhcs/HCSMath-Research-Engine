@@ -148,6 +148,7 @@
 | Q-V20-10 | Timed finals Q-V17-50/57 when elapsed windows complete, per Q-V19-14 template | signed final reports | elapsed-time-bound |
 | Q-V20-11 | PGP signatures: Q-V17-53 bundle + SHWTY acceptance dispositions (key holders only) | signature blocks in issue #1/repo | key-holder-bound |
 | Q-V20-12 | Cherry-pick inspections from BRANCH_DISPOSITION_V19 (`lead-v10-20day-draft` first) | per-branch disposition receipt | pending (separate branch `codex/v20-12-cherrypick-inspect`) |
+| Q-V20-18 | Wave 6 README rebuild + hero visual (headless light/dark screenshots <200 KB, limits section, current pointers) | README renders, counts synced, alt texts present | **done 2026-12-26 (local branch `codex/v20-18-readme-hero`, stacked on Wave 5):** `scripts/make_readme_hero.py` + `docs/assets/cockpit-{light,dark}.jpg` (67/66 KB), `<picture>` hero, "Limits & non-goals", `tests/test_readme_hero.py` (5 tests); counts synced to 869 |
 | Q-V20-17 | Wave 5 navigation: collapsible sidebar + Cmd/Ctrl+K palette + domain-grouped tool explorer (cockpit + web demo) | keyboard/ARIA pattern tests + check_dom/smoke green | **done 2026-12-26 (local branch `codex/v20-17-navigation`, stacked on Q-V20-6/7/Wave 3):** cockpit `ui.py` + `web/demo.js`/`index.html`/`demo.css`, check_dom DOM-shim palette/nav tests, `tests/test_navigation_upgrade.py` (8 tests); counts synced to 864 |
 
 ## 5. Horizons (unchanged definitions, V19 §7 rows carry over)

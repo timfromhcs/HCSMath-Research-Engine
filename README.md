@@ -7,9 +7,14 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-864%20collected-success" alt="864 test methods">
+  <img src="https://img.shields.io/badge/Tests-869%20collected-success" alt="869 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-535-blueviolet" alt="535 Lean declarations">
 </div>
+
+<picture>
+  <source srcset="docs/assets/cockpit-dark.jpg" media="(prefers-color-scheme: dark)" type="image/jpeg">
+  <img src="docs/assets/cockpit-light.jpg" alt="Screenshot of the offline HCSMath local cockpit: header with section navigation and Commands button, dashboard health and status cards, theorem search, and the tool explorer (light theme; a dark theme variant is served via prefers-color-scheme)" width="1200">
+</picture>
 
 ---
 
@@ -47,7 +52,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 535 Lean declarations (freeze v37), 864 Python test methods.
+**Corpus:** 535 Lean declarations (freeze v37), 869 Python test methods.
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
 Cauchy-Schwarz + Sum of Squares).
@@ -68,9 +73,9 @@ rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md)
 
 | Platform / Channel | Status | Notes |
 |---|---|---|
-| **CLI / Python API / MCP** | Released (`v3.0.1`) | Stdlib-only base; 24 local tools on working tree |
+| **CLI / Python API / MCP** | Released (`v3.1.0`) | Stdlib-only base; 24 local tools on working tree |
 | **Local Web Cockpit (GUI)** | Working | Offline HTML5/CSS/JS/SVG CAS workbench + presets |
-| **Windows EXE & Installer** | Released (`v3.0.1`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
+| **Windows EXE & Installer** | Released (`v3.1.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
 | **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 21 browser-safe read-only tools; Vercel deploy human-gated |
 | **WebGPU Acceleration** | Planned (V18 Wave 2) | Feature-detected `navigator.gpu` + CPU fallback |
 | **Android PWA / APK** | Planned (V18 Wave 2–3) | PWA first, then Capacitor/Flet APK (`gradle` needed) |
@@ -168,12 +173,43 @@ and [AGENTS.md](AGENTS.md).
 
 ## 📜 Roadmap
 
-Active plan: **[AGENT_PLAN_V17.md](AGENT_PLAN_V17.md)** — 10-domain roadmap
-(`v0.7.11 → v6.0.0`), HARD GATES G1–G34, queue Q-V17-0..60.
+Active plan: **[AGENT_PLAN_V20.md](AGENT_PLAN_V20.md)** — gates G1–G46,
+queue Q-V20-0..12 (V19 and the V21-style UI/UX wave plan
+[research/UIUX_DEPLOY_MASTERPLAN_V21_2026-12-25.md](research/UIUX_DEPLOY_MASTERPLAN_V21_2026-12-25.md)
+carry the wave details).
 
-Current published release: **v2.1.1** (GitHub release published; PyPI upload
+Current published release: **v3.1.0** (GitHub release published; PyPI upload
 pending). See [research/V2_ROADMAP.md](research/V2_ROADMAP.md) for SOTA-aligned
 goals.
+
+---
+
+## ⚠️ Limits & non-goals
+
+- **No prize-problem solution claim:** 0 claimed solved prize problems. The
+  corpus contains finite, structural and partial results plus standard
+  theorems; see [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) for exact
+  statements and axiom footprints.
+- **No Lean kernel in the browser:** the web demo runs Pyodide (CPython in
+  WebAssembly) for statement translation, fidelity checks, textual audit and
+  CAS. `formally_verified` comes only from a local/CI Lean kernel check plus
+  an acceptable axiom audit — never from a browser page.
+- **Bounded search is not proof:** a counterexample search without a hit
+  within its bound is evidence only; absence within a bound never proves an
+  unbounded theorem.
+- **No benchmark or SOTA competitiveness claim:** no same-budget rerun
+  against external provers is claimed (gate G46); quoted external numbers
+  are source-reported at their stated compute budgets.
+- **No PyPI release yet:** a manual, gate-checked Trusted Publishing
+  workflow is prepared (`.github/workflows/pypi-release.yml`); publishing is
+  human-gated.
+- **No live Vercel deploy claimed:** the static `web/` config and a GitHub
+  Pages workflow exist; enabling either deploy target is human-gated.
+- **Local server only:** the cockpit/API binds loopback only, has no
+  authentication or TLS, and is an unsigned local build — never expose it as
+  a public service.
+- **No Vulkan/CUDA solver backend:** the base package is standard-library
+  only; Z3 is optional and its models are rechecked by the Python evaluator.
 
 ---
 

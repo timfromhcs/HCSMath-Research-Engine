@@ -1,5 +1,24 @@
 # STATUS.md
 
+## 2026-12-26 — Wave 6 README rebuild + hero visual (branch `codex/v20-18-readme-hero`, stacked on Wave 5)
+
+- `scripts/make_readme_hero.py`: Playwright/Chromium headless renders of
+  the real local cockpit (ephemeral loopback server + in-memory DB) at a
+  fixed 1200x760 viewport in light and dark colour schemes, JPEG
+  quality 82, hard 200 KB budget → `docs/assets/cockpit-light.jpg`
+  (67 KB) and `cockpit-dark.jpg` (66 KB). Fonts are host-dependent;
+  screenshots are illustrative, not reproducible artifacts.
+- `README.md`: `<picture>` hero with `prefers-color-scheme: dark`
+  source and descriptive alt text; new "Limits & non-goals" section
+  (no prize claim, no browser Lean kernel, bounded search ≠ proof, no
+  benchmark/SOTA claim, no PyPI release, no live Vercel claim, loopback
+  only, no Vulkan/CUDA backend); active plan pointer updated to
+  `AGENT_PLAN_V20.md`, release pointer to v3.1.0, platform matrix
+  versions updated.
+- `tests/test_readme_hero.py` (5 tests) locks hero markup, JPEG files
+  and size budget, limits section content, pointers and script.
+  Counts synced to 869; self_audit 0/0, ruff clean, README freshness OK.
+
 ## 2026-12-26 — Wave 5 navigation upgrade (branch `codex/v20-17-navigation`, stacked on Worker/WebGPU/Wave 3)
 
 - Cockpit (`src/hcsmath/ui.py`): collapsible section sidebar (visible
