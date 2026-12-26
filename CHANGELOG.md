@@ -10,6 +10,27 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.16.0 - 2026-12-26
+
+- Deterministic theorem searcher hardening (v23-14 build slice):
+  `filter_attempts(attempt_log, outcome=None, tactic=None, source=None,
+  limit=DEFAULT_FILTER_LIMIT, offset=0)` — a bounded read-only query/filter
+  over the JSONL attempt log. Corrupt lines skipped/counted via
+  `read_attempts_tolerant`; `total_matching` reports the full match count
+  before limiting; the source log is never modified; fail-closed parameter
+  validation (`limit` in 1..`MAX_FILTER_LIMIT`, `offset` non-negative,
+  criteria str-or-None). Purely additive: kernel-only acceptance, honest
+  labels and fail-closed behavior unchanged. 17 new regression tests;
+  test-method count 1101 -> 1118.
+- Erdős #153 finite checks extended (v23-14 theorem slice): 8 additional
+  zero-axiom declarations in `lean/HCSMath/Erdos153Gap.lean` for Sidon sets
+  {1,2,4,17} (sumSqGaps=282) and {2,4,9,13} (sumSqGaps=62), all proved by
+  `decide`, `#print axioms`: "does not depend on any axioms". Corpus now
+  648 declarations; full conjecture remains OPEN. (Candidate set
+  {1,5,9,14} was rejected pre-verification: not Sidon, 1+9 = 5+5.)
+- Release notes: v3.15.0 section completed with live `gh` evidence after
+  publication (published 2026-12-26T15:29:35Z on `1350ea3…`).
+
 - Deterministic theorem searcher hardening (v23-14 build slice):
   `filter_attempts(attempt_log, outcome=None, tactic=None, source=None,
   limit=DEFAULT_FILTER_LIMIT, offset=0)` — a bounded read-only query/filter
