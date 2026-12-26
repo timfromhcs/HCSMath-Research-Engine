@@ -17,6 +17,11 @@ Invariants (AGENTS.md hard rules + addendum §3):
   ``by decide`` before the omega steps, stable sort by
   origin/tactic/detail) and is deduplicated by ``(tactic, detail)``;
   both are ladder hygiene only and change no verification semantics.
+- A bounded candidate budget caps the kernel-checked candidates per
+  statement (``candidate_budget``); further candidates are labeled
+  ``not_attempted`` and are never kernel-checked, so the budgeted work
+  is bounded and fail closed. The budget applies after ordering and
+  deduplication, so the same canonical prefix is always checked.
 - ``none_within_bound`` is NOT a proof and keeps its label.
 - Exact statement records (source text, canonical form, proposition
   hash, Lean round-trip fidelity) are captured before any search.
@@ -66,6 +71,13 @@ from .translator import parse_lean, parse_natural_language, to_lean
 # Auditor-style clamp at the search boundary (same pattern as search.py
 # F-H31): work parameters are validated before any search work happens.
 MAX_BOUND = 10_000
+
+# Bounded candidate budget (hardening slice): at most ``candidate_budget``
+# candidates per statement are kernel-checked; the rest are labeled
+# ``not_attempted`` and never reach the kernel check. ``MAX_CANDIDATE_BUDGET``
+# is the hard clamp validating the parameter at the search boundary.
+DEFAULT_CANDIDATE_BUDGET = 8
+MAX_CANDIDATE_BUDGET = 100
 
 # Bounded attempt-log summary (hardening slice): at most this many valid
 # records are aggregated per ``summarize_attempts`` call; further valid
@@ -348,6 +360,7 @@ def search_statement(
     parser: str = "lean",
     kernel_check=None,
     attempt_log: str | Path | None = None,
+    candidate_budget: int = DEFAULT_CANDIDATE_BUDGET,
 ) -> SearchReport:
     """Run one bounded deterministic search slice over a Nat statement.
 
@@ -357,10 +370,25 @@ def search_statement(
     report stays unverified (fail closed). ``attempt_log`` receives
     JSONL attempt records (source ``pipeline``) for the bounded search
     and each kernel-checked candidate.
+
+    ``candidate_budget`` bounds the kernel-checked work per statement:
+    after the deterministic ordering and deduplication, at most the
+    first ``candidate_budget`` candidates are passed to ``kernel_check``;
+    further candidates are labeled ``kernel_checked: "not_attempted"``
+    and are neither checked nor logged as attempts. The budget changes
+    no verification semantics: only an injected kernel check can set
+    ``formally_verified``, and a candidate beyond the budget can never
+    be accepted (fail closed). Without an injected ``kernel_check`` the
+    budget has no effect — all candidates keep ``kernel_checked: None``.
     """
     if (isinstance(bound, bool) or not isinstance(bound, int)
             or not 0 <= bound <= MAX_BOUND):
         raise ValueError(f"bound must be an int in 0..{MAX_BOUND}")
+    if (isinstance(candidate_budget, bool)
+            or not isinstance(candidate_budget, int)
+            or not 0 <= candidate_budget <= MAX_CANDIDATE_BUDGET):
+        raise ValueError(
+            f"candidate_budget must be an int in 0..{MAX_CANDIDATE_BUDGET}")
     # Exact statement record BEFORE any search work (addendum §3).
     record = record_statement(text, parser)
     node = _parse(text, parser)
@@ -413,10 +441,18 @@ def search_statement(
             deterministic_candidates(node)
             + closed_linear_nat_eq_candidates(node)
             + closed_linear_nat_ineq_candidates(node)))
-        for cand in all_cands:
+        # Bounded candidate budget: only the first ``candidate_budget``
+        # candidates of the canonical (ordered + deduplicated) ladder are
+        # kernel-checked. Further candidates are labeled ``not_attempted``
+        # and are neither checked nor logged — bounded work, fail closed.
+        for idx, cand in enumerate(all_cands):
             entry = {"tactic": cand.tactic, "detail": cand.detail,
                      "origin": cand.origin, "kernel_checked": None}
             if kernel_check is not None:
+                if idx >= candidate_budget:
+                    entry["kernel_checked"] = "not_attempted"
+                    report.candidates.append(entry)
+                    continue
                 target = Target(
                     "hcsmath_bounded_search",
                     f"theorem hcsmath_bounded_search : {record.lean_statement}")
@@ -450,6 +486,11 @@ def search_statement(
                     report.formally_verified = True
                     report.note += " | Lean kernel accepted the candidate"
             report.candidates.append(entry)
+        if kernel_check is not None and len(all_cands) > candidate_budget:
+            report.note += (
+                f" | candidate budget {candidate_budget} exhausted: "
+                f"{len(all_cands) - candidate_budget} candidate(s) labeled "
+                "not_attempted and not kernel-checked (fail closed)")
     if attempt_log is not None:
         report.attempts_logged = append_attempts(attempt_log, logs)
     return report

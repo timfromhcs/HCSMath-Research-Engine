@@ -19,7 +19,9 @@ from hcsmath.attempts import read_attempts
 from hcsmath.fidelity import FidelityReport
 from hcsmath.kernel_check import make_lean_checker
 from hcsmath.theorem_search import (
+    DEFAULT_CANDIDATE_BUDGET,
     MAX_BOUND,
+    MAX_CANDIDATE_BUDGET,
     CandidateProof,
     closed_linear_nat_eq_candidates,
     closed_linear_nat_ineq_candidates,
@@ -793,6 +795,201 @@ class TestClosedLinearNatIneqStep(unittest.TestCase):
         self.assertIn("decide", tactics)
         self.assertIn("omega", tactics)
         self.assertEqual(len(rep.candidates), 2)
+
+
+class TestCandidateBudget(unittest.TestCase):
+    """Regression tests for the bounded candidate budget (v23-9 slice).
+
+    At most ``candidate_budget`` candidates per statement are
+    kernel-checked; the rest are labeled ``not_attempted`` and are
+    neither checked nor logged as attempts. The budget applies after
+    the canonical ordering and deduplication, so the checked prefix is
+    deterministic. Kernel-only acceptance and the ``none_within_bound``
+    label are unchanged: a candidate beyond the budget can never be
+    accepted (fail closed).
+    """
+
+    @staticmethod
+    def _ladder(n):
+        # n candidates with distinct (tactic, detail) pairs so dedup
+        # keeps all of them; origin defaults to the rank-0 ladder.
+        return [CandidateProof(tactic=f"t{i}", detail=f"d{i}")
+                for i in range(n)]
+
+    def test_budget_bounds_kernel_check_calls(self):
+        calls = []
+
+        def spy(target, result):
+            calls.append(result.tactic)
+            return False
+
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(5)):
+            rep = search_statement("2 ^ 3 = 8", bound=3,
+                                   kernel_check=spy, candidate_budget=2)
+        self.assertEqual(calls, ["t0", "t1"])  # bounded work: exactly 2
+        self.assertEqual(len(rep.candidates), 5)
+        self.assertTrue(
+            all(c["kernel_checked"] is False for c in rep.candidates[:2]))
+        self.assertTrue(
+            all(c["kernel_checked"] == "not_attempted"
+                for c in rep.candidates[2:]))
+        self.assertFalse(rep.formally_verified)
+
+    def test_budget_zero_checks_nothing(self):
+        calls = []
+
+        def spy(target, result):
+            calls.append(result.tactic)
+            return True
+
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(5)):
+            rep = search_statement("2 ^ 3 = 8", bound=3,
+                                   kernel_check=spy, candidate_budget=0)
+        self.assertEqual(calls, [])
+        self.assertTrue(
+            all(c["kernel_checked"] == "not_attempted"
+                for c in rep.candidates))
+        self.assertFalse(rep.formally_verified)
+
+    def test_skipped_candidate_can_never_be_accepted(self):
+        # Fail closed: a candidate beyond the budget is never checked,
+        # so even a checker that would accept it cannot verify it.
+        def selective(target, result):
+            return result.tactic == "t4"
+
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(5)):
+            rep = search_statement("2 ^ 3 = 8", bound=3,
+                                   kernel_check=selective, candidate_budget=2)
+        self.assertFalse(rep.formally_verified)
+        self.assertEqual(rep.candidates[4]["kernel_checked"], "not_attempted")
+        # With a budget covering the whole ladder the same checker
+        # accepts t4: kernel-only acceptance is unchanged.
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(5)):
+            rep = search_statement("2 ^ 3 = 8", bound=3,
+                                   kernel_check=selective, candidate_budget=5)
+        self.assertTrue(rep.formally_verified)
+        self.assertTrue(rep.candidates[4]["kernel_checked"])
+
+    def test_dedup_happens_before_budget(self):
+        # The duplicate (omega, omega) pair must collapse before the
+        # budget is applied, so the third distinct candidate still
+        # reaches the kernel check.
+        with mock.patch(
+                "hcsmath.theorem_search.deterministic_candidates",
+                return_value=[CandidateProof("decide", "decide")]), mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_eq_candidates",
+                return_value=[CandidateProof(
+                    "omega", "omega", origin="closed_linear_nat_eq")]), \
+                mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_ineq_candidates",
+                return_value=[
+                    CandidateProof("omega", "omega",
+                                   origin="closed_linear_nat_ineq"),
+                    CandidateProof("alpha", "a", origin="mystery_step"),
+                ]):
+            calls = []
+
+            def spy(target, result):
+                calls.append(result.tactic)
+                return False
+
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=spy, candidate_budget=3)
+        # Canonical ladder after order+dedup: decide, omega(eq), alpha.
+        self.assertEqual(calls, ["decide", "omega", "alpha"])
+        self.assertEqual([c["origin"] for c in rep.candidates],
+                         ["deterministic_ladder", "closed_linear_nat_eq",
+                          "mystery_step"])
+        self.assertTrue(
+            all(c["kernel_checked"] is False for c in rep.candidates))
+
+    def test_checked_prefix_is_canonical_despite_shuffled_yield(self):
+        # Regardless of the order the ladder steps yield candidates,
+        # the budget checks the same canonical prefix.
+        def run(yielded):
+            calls = []
+
+            def spy(target, result):
+                calls.append(result.tactic)
+                return False
+
+            with mock.patch(
+                    "hcsmath.theorem_search.deterministic_candidates",
+                    return_value=yielded):
+                search_statement("2 ^ 3 = 8", bound=3,
+                                 kernel_check=spy, candidate_budget=2)
+            return calls
+
+        ladder = self._ladder(3)
+        self.assertEqual(run([ladder[2], ladder[0], ladder[1]]),
+                         ["t0", "t1"])
+        self.assertEqual(run([ladder[1], ladder[2], ladder[0]]),
+                         ["t0", "t1"])
+
+    def test_budget_validation(self):
+        for bad in (True, -1, 1.5, MAX_CANDIDATE_BUDGET + 1):
+            with self.assertRaises(ValueError):
+                search_statement("2 + 2 = 4", candidate_budget=bad)
+
+    def test_budget_constants_are_sane(self):
+        self.assertGreaterEqual(DEFAULT_CANDIDATE_BUDGET, 2)
+        self.assertGreaterEqual(MAX_CANDIDATE_BUDGET,
+                                DEFAULT_CANDIDATE_BUDGET)
+
+    def test_default_budget_covers_standard_ladder(self):
+        # The default budget does not bind the standard two-candidate
+        # ladder (decide + omega): both are kernel-checked.
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+        self.assertEqual(len(rep.candidates), 2)
+        self.assertTrue(
+            all(c["kernel_checked"] is True for c in rep.candidates))
+        self.assertTrue(rep.formally_verified)
+
+    def test_no_checker_budget_has_no_effect(self):
+        # Without an injected kernel check there is nothing to bound:
+        # all candidates keep kernel_checked None, even with budget 0.
+        rep = search_statement("2 + 2 = 4", bound=3, candidate_budget=0)
+        self.assertEqual(len(rep.candidates), 2)
+        self.assertTrue(
+            all(c["kernel_checked"] is None for c in rep.candidates))
+        self.assertFalse(rep.formally_verified)
+
+    def test_skipped_candidates_not_logged_as_attempts(self):
+        # Only actual kernel checks are logged; not-attempted
+        # candidates stay out of the attempt log.
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            with mock.patch(
+                    "hcsmath.theorem_search.deterministic_candidates",
+                    return_value=self._ladder(3)):
+                rep = search_statement("2 ^ 3 = 8", bound=3,
+                                       kernel_check=_reject,
+                                       candidate_budget=1, attempt_log=log)
+            self.assertEqual(rep.attempts_logged, 2)  # bounded_search + t0
+            rows = read_attempts(log)
+            self.assertEqual([r["tactic"] for r in rows],
+                             ["bounded_search", "t0"])
+
+    def test_note_reports_budget_exhaustion(self):
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(3)):
+            rep = search_statement("2 ^ 3 = 8", bound=3,
+                                   kernel_check=_reject, candidate_budget=1)
+        self.assertIn("candidate budget 1 exhausted", rep.note)
+        self.assertIn("not_attempted", rep.note)
+        self.assertIn("fail closed", rep.note)
+
+    def test_none_within_bound_label_unchanged_with_budget(self):
+        rep = search_statement("∀ n : Nat, n ≤ n", bound=5,
+                               kernel_check=_accept, candidate_budget=0)
+        self.assertEqual(rep.status, "none_within_bound")
+        self.assertIn("none_within_bound is not a proof", rep.note)
+        self.assertEqual(rep.candidates, [])
+        self.assertFalse(rep.formally_verified)
 
 
 @unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")
