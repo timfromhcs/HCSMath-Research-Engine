@@ -1,11 +1,11 @@
-# Release Notes V23 — v3.3.0 / v3.4.0 / v3.5.0 / v3.6.0 / v3.7.0 / v3.8.0 (2026-12-26)
+# Release Notes V23 — v3.3.0 / v3.4.0 / v3.5.0 / v3.6.0 / v3.7.0 / v3.8.0 / v3.9.0 (2026-12-26)
 
-Evidence-based release notes for the six V23 consolidation releases of
+Evidence-based release notes for the seven V23 consolidation releases of
 HCSMath-Research-Engine. Every row below is either **verified live** during
 the creation of this document (2026-12-26, via `git`, `gh`, and
 `scripts/verify_release.py` against `timfromhcs/HCSMath-Research-Engine`)
 or **contract-stated** from the post-merge receipts in
-`research/contracts/v3.3.0.md` … `v3.8.0.md`. Anything not in
+`research/contracts/v3.3.0.md` … `v3.9.0.md`. Anything not in
 the repo or not re-verified is marked **unverified**.
 
 ## v3.3.0 — consolidated V23 release
@@ -159,31 +159,58 @@ corpus now 584 declarations.
 | self_audit | 0 failures / 0 warnings (584 declarations / 1007 test methods / 3.8.0) | verified live 2026-12-26 + contract-stated |
 | unittest suite | 1004 run, OK (17 skipped) | contract-stated |
 
+## v3.9.0 — candidate deduplication + extended finite checks
+
+**Slide summary** (from `CHANGELOG.md` / contract v3.9.0):
+Deterministic theorem searcher hardening (v23-7 slice) — candidate
+deduplication (`deduplicate_candidates`: same `(tactic, detail)` appears at
+most once in the ladder, first occurrence wins) plus dedup measurement
+fields (`unique_tactic_detail`, `duplicate_records`) in the bounded
+`summarize_attempts` helper; duplicates are counted, never merged, and
+kernel-only acceptance / `none_within_bound` labels unchanged; 11 new
+regression tests, test-method count 1007 → 1018; 8 additional zero-axiom
+Erdős #153 finite checks in `lean/HCSMath/Erdos153Gap.lean` for Sidon sets
+{1,2,8,12} and {1,3,6,10} (including Sidon-membership proofs) — all 46
+`Erdos153Gap` theorems axiom-free, full conjecture remains **OPEN**; corpus
+now 592 declarations; release notes extended with the v3.8.0 section.
+
+| Item | Value | Evidence |
+|---|---|---|
+| Release commit | `179509331898bd20a48a4f5264c664f288eab0ae` | verified: commit in local history, ancestor of HEAD |
+| Tag `v3.9.0` | published, not draft | verified via `gh release view` (created 2026-12-26T13:40:38Z; published 2026-12-26T13:47:38Z, matches contract receipt) |
+| CI run | `51955811803` — success on `1795093…` | verified via `gh run view` |
+| Auto Release run | `51956332622` — success | verified via `gh run view` |
+| `verify_release.py v3.9.0` | exit 0, `failures: []`, `skipped: []`, all 8 assets ok, checksums OK, attestations OK | re-verified live 2026-12-26 |
+| Assets (8) | wheel, sdist (`tar.gz`), `HCSMath.exe`, `HCSMath-Setup.exe`, `SHA256SUMS.txt`, `SHA256SUMS-windows.txt`, 2× SBOM (`cdx.json`) | verified via `gh release view` |
+| self_audit | 0 failures / 0 warnings (592 declarations / 1018 test methods / 3.9.0) | contract-stated |
+| unittest suite | 1015 run, OK (17 skipped) | contract-stated |
+
 ## Platform matrix (honest)
 
-| Platform / channel | v3.3.0 | v3.4.0 | v3.5.0 | v3.6.0 | v3.7.0 | v3.8.0 | Evidence |
-|---|---|---|---|---|---|---|---|
-| GitHub Release (wheel) | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (sdist) | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (Windows EXE) | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (installer `HCSMath-Setup.exe`) | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
-| Checksums (`SHA256SUMS*.txt`) | yes, `--strict` verified | yes, `--strict` verified | yes, `--strict` verified | yes, verified | yes, verified | yes, verified | `verify_release.py` exit 0, re-run live |
-| SBOMs (CycloneDX) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | verified via `gh release view` |
-| Attestations | verified | verified | verified | verified | verified | verified | `gh attestation verify` via `verify_release.py`, re-run live |
-| Android / PWA | not started | not started | not started | not started | not started | not started | contract non-goals (repo-stated) |
-| PyPI | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals; no `pypi-release.yml` run evidence in repo — unverified beyond contracts |
-| Vercel / Pages live | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals |
-| arXiv / Zenodo / prize submissions | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | contract non-goals |
+| Platform / channel | v3.3.0 | v3.4.0 | v3.5.0 | v3.6.0 | v3.7.0 | v3.8.0 | v3.9.0 | Evidence |
+|---|---|---|---|---|---|---|---|---|
+| GitHub Release (wheel) | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (sdist) | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (Windows EXE) | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (installer `HCSMath-Setup.exe`) | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| Checksums (`SHA256SUMS*.txt`) | yes, `--strict` verified | yes, `--strict` verified | yes, `--strict` verified | yes, verified | yes, verified | yes, verified | yes, verified | `verify_release.py` exit 0, re-run live |
+| SBOMs (CycloneDX) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | verified via `gh release view` |
+| Attestations | verified | verified | verified | verified | verified | verified | verified | `gh attestation verify` via `verify_release.py`, re-run live |
+| Android / PWA | not started | not started | not started | not started | not started | not started | not started | contract non-goals (repo-stated) |
+| PyPI | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals; no `pypi-release.yml` run evidence in repo — unverified beyond contracts |
+| Vercel / Pages live | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals |
+| arXiv / Zenodo / prize submissions | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | contract non-goals |
 
 ## Mathematical status (unchanged by these releases)
 
-- Erdős #153 full conjecture: **OPEN** in all six releases (contract
+- Erdős #153 full conjecture: **OPEN** in all seven releases (contract
   non-goals, repo-stated).
 - Kernel-checked additions only: v3.3.0 Erdős #153 sub-lemma (3 decls,
   `propext` + `Quot.sound`); v3.4.0 six `Erdos153Gap` finite checks (zero
   axioms); v3.5.0 eight more `Erdos153Gap` finite checks (zero axioms,
   14 total); v3.6.0 eight more (zero axioms, 22 total); v3.7.0 eight
-  more (zero axioms, 30 total); v3.8.0 eight more (zero axioms, 38 total).
+  more (zero axioms, 30 total); v3.8.0 eight more (zero axioms, 38 total);
+  v3.9.0 eight more (zero axioms, 46 total).
   No `sorry`/`admit` under `lean/` (contract-stated invariants).
 - No diffusion or Jev training; LoRA smoke result toy-scale, not promoted
   (contract-stated).
@@ -193,8 +220,8 @@ corpus now 584 declarations.
 - Local re-execution of the full unittest suites at the exact release
   commits was **not** performed for this document; those numbers are
   contract-stated post-merge receipt values. (`self_audit` was re-run live
-  for v3.8.0: 0 failures / 0 warnings at 584/1007/3.8.0; earlier versions
-  remain contract-stated.)
+  for v3.8.0: 0 failures / 0 warnings at 584/1007/3.8.0; for v3.9.0 and
+  earlier versions the self_audit/unittest numbers remain contract-stated.)
 - PyPI/Vercel publication state is taken from the contract non-goals; no
   independent live check was performed (no publication was attempted or
   found in repo evidence).
