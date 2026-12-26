@@ -10,6 +10,20 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Deterministic theorem searcher hardening (v23-15 build slice):
+  `append_report_log(report, report_log)` — an append-only JSONL persistence
+  helper for `SearchReport`. Serializes via `report_to_dict` (schema v1) and
+  appends one JSONL line; the file is opened in append mode only, so existing
+  content is never truncated or overwritten. Each line is exactly what
+  `report_from_dict` accepts (lossless restore). Honest labels preserved
+  verbatim: `formally_verified` true only via an injected Lean kernel check,
+  `none_within_bound` is not a proof, `kernel_metrics` are measurements only.
+  Fail-closed: a report violating the schema invariants raises `ValueError`
+  before anything is written — the log is never modified on validation
+  failure. Purely additive: kernel-only acceptance, honest labels and
+  fail-closed behavior unchanged. 13 new regression tests;
+  test-method count 1118 -> 1131.
+
 ## v3.16.0 - 2026-12-26
 
 - Deterministic theorem searcher hardening (v23-14 build slice):

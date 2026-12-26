@@ -30,6 +30,7 @@ from hcsmath.theorem_search import (
     REPORT_SCHEMA_VERSION,
     CandidateProof,
     SearchReport,
+    append_report_log,
     candidate_ladder,
     closed_linear_nat_eq_candidates,
     closed_linear_nat_ineq_candidates,
@@ -1910,6 +1911,178 @@ class TestCandidateLadderIntrospection(unittest.TestCase):
         ladder = candidate_ladder("for all natural n, n ≤ n",
                                   parser="natural_language")
         self.assertEqual(ladder, [])  # quantified: no decidable candidates
+
+
+class TestAppendReportLog(unittest.TestCase):
+    """Regression tests for the append-only JSONL report writer
+    (``append_report_log``, hardening slice).
+
+    The helper persists a ``SearchReport`` as one schema-v1 JSONL line in
+    an append-only log: existing content is never truncated or
+    overwritten, each line is exactly what ``report_from_dict`` accepts,
+    and honest labels (``formally_verified`` only via an injected kernel
+    check, ``none_within_bound`` is not a proof, metrics are measurements)
+    are preserved verbatim. Validation is fail-closed: an invalid report
+    is rejected before anything is written.
+    """
+
+    def test_appends_one_report_creates_file(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3)
+            receipt = append_report_log(rep, log)
+            self.assertTrue(log.exists())
+            self.assertTrue(receipt["appended"])
+            self.assertEqual(receipt["schema"], REPORT_SCHEMA_VERSION)
+            self.assertEqual(receipt["report_log"], str(log))
+            self.assertEqual(receipt["status"], rep.status)
+            self.assertEqual(receipt["formally_verified"],
+                             rep.formally_verified)
+            self.assertEqual(receipt["proposition_hash"],
+                             rep.record.proposition_hash)
+            self.assertIn("never overwritten", receipt["note"])
+            self.assertIn("not a proof", receipt["note"])
+
+    def test_appends_multiple_reports_never_overwrites(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            rep1 = search_statement("2 + 2 = 4", bound=3)
+            rep2 = search_statement("2 + 2 ≤ 4", bound=3)
+            rep3 = search_statement("∀ n : Nat, n ≤ n", bound=5)
+            append_report_log(rep1, log)
+            append_report_log(rep2, log)
+            append_report_log(rep3, log)
+            lines = log.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 3)  # all three appended, none lost
+            payloads = [json.loads(line) for line in lines]
+            self.assertEqual([p["record"]["source_text"] for p in payloads],
+                             ["2 + 2 = 4", "2 + 2 ≤ 4", "∀ n : Nat, n ≤ n"])
+
+    def test_existing_content_preserved(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            log.write_text('{"pre": "existing"}\n', encoding="utf-8")
+            rep = search_statement("2 + 2 = 4", bound=3)
+            append_report_log(rep, log)
+            lines = log.read_text(encoding="utf-8").splitlines()
+            self.assertEqual(len(lines), 2)
+            self.assertEqual(json.loads(lines[0]), {"pre": "existing"})
+            self.assertEqual(json.loads(lines[1])["schema"],
+                             REPORT_SCHEMA_VERSION)
+
+    def test_each_line_is_schema_v1_payload(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+            append_report_log(rep, log)
+            payload = json.loads(log.read_text(encoding="utf-8").strip())
+            self.assertEqual(payload["schema"], REPORT_SCHEMA_VERSION)
+            self.assertEqual(set(payload), {
+                "schema", "record", "bound", "status", "counterexample",
+                "warned", "warning", "candidates", "formally_verified",
+                "attempts_logged", "note", "kernel_metrics"})
+
+    def test_each_line_restores_via_report_from_dict(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+            append_report_log(rep, log)
+            payload = json.loads(log.read_text(encoding="utf-8").strip())
+            restored = report_from_dict(payload)
+            self.assertEqual(restored, rep)
+            self.assertTrue(restored.formally_verified)
+
+    def test_round_trip_preserves_honest_labels(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            rep = search_statement("∀ n : Nat, n ≤ n", bound=5)
+            append_report_log(rep, log)
+            payload = json.loads(log.read_text(encoding="utf-8").strip())
+            self.assertEqual(payload["status"], "none_within_bound")
+            self.assertIn("none_within_bound is not a proof",
+                          payload["note"])
+            self.assertFalse(payload["formally_verified"])
+            restored = report_from_dict(payload)
+            self.assertEqual(restored.status, "none_within_bound")
+            self.assertFalse(restored.formally_verified)
+
+    def test_kernel_accepted_report_logged_honestly(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+            self.assertTrue(rep.formally_verified)
+            append_report_log(rep, log)
+            payload = json.loads(log.read_text(encoding="utf-8").strip())
+            self.assertTrue(payload["formally_verified"])
+            self.assertEqual(payload["kernel_metrics"]["accepted"], 2)
+
+    def test_malformed_report_fails_closed_no_write(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            # Hand-built report with uninitialised kernel_metrics violates
+            # the schema invariants; append must fail closed before writing.
+            bad = SearchReport(
+                record=record_statement("2 + 2 = 4"),
+                bound=3,
+                status="none_within_bound",
+                counterexample=None,
+                warned=False,
+                warning=None,
+            )
+            with self.assertRaises(ValueError):
+                append_report_log(bad, log)
+            self.assertFalse(log.exists())  # nothing was written
+
+    def test_malformed_report_preserves_existing_log(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3)
+            append_report_log(rep, log)
+            before = log.read_text(encoding="utf-8")
+            bad = SearchReport(
+                record=record_statement("2 + 2 = 4"),
+                bound=3,
+                status="none_within_bound",
+                counterexample=None,
+                warned=False,
+                warning=None,
+            )
+            with self.assertRaises(ValueError):
+                append_report_log(bad, log)
+            self.assertEqual(log.read_text(encoding="utf-8"), before)
+
+    def test_parent_directory_created(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "nested" / "dir" / "reports.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3)
+            append_report_log(rep, log)
+            self.assertTrue(log.exists())
+
+    def test_log_is_pure_jsonl(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            for text in ("2 + 2 = 4", "2 + 2 ≤ 4", "∀ n : Nat, n ≤ n"):
+                append_report_log(search_statement(text, bound=3), log)
+            content = log.read_text(encoding="utf-8")
+            self.assertTrue(content.endswith("\n"))
+            for line in content.splitlines():
+                json.loads(line)  # each line is valid JSON, no exceptions
+
+    def test_receipt_note_honesty_contract(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3)
+            receipt = append_report_log(rep, log)
+            self.assertIn("kernel check", receipt["note"])
+            self.assertIn("not a proof", receipt["note"])
+            self.assertIn("measurements only", receipt["note"])
+
+    def test_non_searchreport_rejected(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "reports.jsonl"
+            with self.assertRaises(ValueError):
+                append_report_log({"not": "a report"}, log)
+            self.assertFalse(log.exists())
 
 
 @unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")
