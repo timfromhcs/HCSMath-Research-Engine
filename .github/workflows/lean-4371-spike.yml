@@ -1,0 +1,117 @@
+name: Lean 4.37.1 spike (CI-only, manual)
+
+# Q-V21-4 / Q-V20-1: CI-only toolchain spike. This workflow does NOT
+# change the repository pin: the runner retargets lean/lean-toolchain and
+# lake/lakefile.toml to v4.37.1 and drops the stale manifest so Lake
+# resolves Mathlib v4.37.1. Stages: build (lake build + axiom sweep +
+# freeze recount) then paranoid (adds `lake check --paranoid` with the
+# AppArmor userns relaxation noted in the spike decision).
+# Manual dispatch only; read-only permissions; full-SHA action pins.
+on:
+  workflow_dispatch:
+    inputs:
+      stage:
+        description: "Spike stage: build or paranoid"
+        required: true
+        type: choice
+        options: [build, paranoid]
+        default: build
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-4371-spike
+  cancel-in-progress: false
+
+jobs:
+  spike:
+    name: Lean 4.37.1 spike (${{ inputs.stage }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 110
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Retarget toolchain and Mathlib to v4.37.1 (ephemeral, CI-only)
+        run: |
+          printf 'leanprover/lean4:v4.37.1\n' > lean/lean-toolchain
+          sed -i 's/^rev = "v4\.36\.0"/rev = "v4.37.1"/' lean/lakefile.toml
+          grep -n 'v4.37.1' lean/lean-toolchain lean/lakefile.toml
+          rm -f lean/lake-manifest.json
+      - name: Install elan (SHA-pinned installer) and 4.37.1 toolchain
+        run: |
+          TOOLCHAIN="$(cat lean/lean-toolchain)"
+          echo "Spike toolchain: $TOOLCHAIN"
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o /tmp/elan-init.sh
+          echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
+          for i in 1 2 3; do
+            if sh /tmp/elan-init.sh -y --default-toolchain "$TOOLCHAIN"; then break; fi
+            echo "elan install failed (attempt $i); retrying in $((i * 10))s"
+            sleep $((i * 10))
+          done
+          test -x "$HOME/.elan/bin/lean" || { echo "::error::elan install failed after 3 attempts"; exit 1; }
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify 4.37.1 toolchain identity
+        run: |
+          lean --version
+          lake --version
+          lean --version | grep -q 'version 4.37.1' || { echo "::error::unexpected Lean version"; exit 1; }
+      - name: Resolve Mathlib v4.37.1 dependencies
+        working-directory: lean
+        timeout-minutes: 15
+        run: |
+          lake update mathlib
+          grep -n '"name": "mathlib"' -A 3 lake-manifest.json || true
+      - name: Fetch Mathlib oleans
+        working-directory: lean
+        timeout-minutes: 20
+        run: |
+          free -m
+          lake exe cache get
+          free -m
+      - name: Build corpus sequentially (memory-bounded)
+        working-directory: lean
+        timeout-minutes: 45
+        run: |
+          set -euo pipefail
+          MODULES=$(sed -n 's/^import HCSMath\.\([A-Za-z0-9_.]*\)$/\1/p' HCSMath.lean)
+          if [ -z "$MODULES" ]; then
+            echo "::error::no HCSMath imports parsed from HCSMath.lean"; exit 1
+          fi
+          echo "modules from root imports ($(echo "$MODULES" | wc -l)):"
+          echo "$MODULES" | tr '\n' ' '; echo
+          START=$SECONDS
+          for m in $MODULES; do
+            echo "== build HCSMath.$m (t+$((SECONDS-START))s, free before:)"; free -m | sed -n '2p'
+            lake build "HCSMath.$m"
+          done
+          echo "== default target (must be a no-op if the list above is complete)"
+          lake build
+          echo "== free after build:"; free -m | sed -n '2p'
+      - name: Verify root olean exists (needed by axiom sweep)
+        working-directory: lean
+        run: |
+          lake build HCSMath
+          test -f .lake/build/lib/lean/HCSMath.olean || {
+            echo "::error::HCSMath.olean missing after lake build HCSMath";
+            exit 1;
+          }
+      - name: Axiom sweep (all declarations, no sorryAx)
+        env:
+          PYTHONPATH: src
+        run: python3 scripts/axiom_sweep.py
+      - name: Corpus freeze recount (informational drift report)
+        run: python3 scripts/freeze_inventory.py --check research/CORPUS_FREEZE_v37_2026-12-25.txt || true
+      - name: Relax AppArmor userns restriction for paranoid checkers
+        if: inputs.stage == 'paranoid'
+        run: |
+          sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0 || echo "note: sysctl unavailable"
+      - name: Lake check --paranoid (bundled second-kernel checkers)
+        if: inputs.stage == 'paranoid'
+        working-directory: lean
+        timeout-minutes: 25
+        run: lake check --paranoid
