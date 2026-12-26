@@ -72,7 +72,7 @@ research-ethics guardrails (APA/IRB: consent, debrief, dual-use review).
 | Q-V21-3 | Wave 6: README hero visual (light/dark `<picture>`, <200KB) + quickstart clean-room verification | rendered README + run log | pending |
 | Q-V21-4 | Q-V20-1 execution: CI-only Lean 4.37.1 spike branch (build → lake-check true → paranoid w/ AppArmor note) | spike decision record updated with run ids | pending |
 | Q-V21-5 | Freeze re-hash decision for ≥543 corpus (v38) at next minor | G9 receipt or defer-with-reason | pending |
-| Q-V21-6 | GitHub hardening verification pass: secret scanning/push protection/Dependabot/code-scanning/rulesets status recorded via API (owner clicks listed honestly) | settings receipt in STATUS | pending |
+| Q-V21-6 | GitHub hardening verification pass: secret scanning/push protection/Dependabot/code-scanning/rulesets status recorded via API (owner clicks listed honestly) | settings receipt in STATUS | **done 2026-12-26:** `research/GITHUB_HARDENING_STATUS_2026-12-26.md` — secret scanning + push protection ON; dependabot alerts/security updates + code scanning OFF; rulesets/branch protection none; actions `all`/`sha_pinning_required: false`; owner clicks listed |
 | Q-V21-7 | cache v6.1.0 bump after A07 audit (carried Q-V20-9) | workflow diff + CI | audit-blocked |
 | Q-V21-8 | PGP signatures (Q-V17-53 bundle, SHWTY acceptances) — key holders | signature blocks | key-holder-bound |
 | Q-V21-9 | Timed finals Q-V17-50/57 when elapsed windows complete | signed reports per template | elapsed-time-bound |

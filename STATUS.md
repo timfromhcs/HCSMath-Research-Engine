@@ -3459,3 +3459,16 @@ Current evidence is the checkpoint at the top of this file and the
   no termination/descent claim; status built_kernel_checked, no novelty.
 - Freeze v37 pins the prior 535; +8 additions stay unpinned (G9) -> 543.
   Test count unchanged 855. Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## Addendum 2026-12-26 (Q-V21-6 done: GitHub hardening API receipt; v3.2.0 landed) CURRENT
+
+- **v3.2.0 landed** (`38df438`, other session): my Q-V20-5/8/12, F-H31 and
+  P06 CollatzAffine work absorbed with Wave-3 CSP + V21 plan/README upgrade.
+- **Q-V21-6 done:** `research/GITHUB_HARDENING_STATUS_2026-12-26.md` —
+  API facts: secret scanning + push protection enabled; open secret-scanning
+  alerts 0; Dependabot alerts / security updates disabled (404/403);
+  CodeQL default setup `not-configured`; rulesets + branch rules empty
+  (branch protection 404); Actions `allowed_actions: all`,
+  `sha_pinning_required: false`; only `github-pages` environment;
+  Discussions disabled. Owner clicks listed honestly (no settings changed).
+- Keine v1.0.0/v2.0.0/Preis-Claims.

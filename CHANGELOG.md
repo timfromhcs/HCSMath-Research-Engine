@@ -10,7 +10,12 @@ green; no release spam per commit.
 
 ## Unreleased
 
-- _None yet._
+- Q-V21-6: GitHub hardening verification receipt
+  (`research/GITHUB_HARDENING_STATUS_2026-12-26.md`): secret scanning and
+  push protection enabled; Dependabot alerts/security updates, CodeQL
+  default setup, rulesets/branch protection and Actions allow-list/SHA
+  pinning not configured (owner clicks documented); open secret-scanning
+  alerts = 0.
 
 ## v3.2.0 - 2026-12-26
 
