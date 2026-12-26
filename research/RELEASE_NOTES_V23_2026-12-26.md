@@ -7,8 +7,10 @@ the creation of this document (2026-12-26, via `git`, `gh`, and
 or **contract-stated** from the post-merge receipts in
 `research/contracts/v3.3.0.md` … `v3.12.0.md`. Anything not in
 the repo or not re-verified is marked **unverified**. The v3.12.0 section
-was written **before** publication and carries clearly marked **pending**
-fields to be filled in from live `gh` evidence after release.
+was written **before** publication and has since been updated with live
+`gh` evidence (published `2026-12-26T14:37:26Z`; CI `51961581375` and
+Auto Release `51962070230` success on `f67bd89…`; 8 assets;
+`verify_release.py` exit 0).
 
 ## v3.3.0 — consolidated V23 release
 
@@ -248,11 +250,10 @@ remains **OPEN**; corpus now 608 declarations.
 ## v3.12.0 — kernel-check metrics + extended finite checks (PENDING LIVE VERIFICATION)
 
 > **STATUS: PENDING LIVE VERIFICATION.** This section was written 2026-12-26
-> **before** publication: `gh release view v3.12.0 --repo
-> timfromhcs/HCSMath-Research-Engine` returned "release not found" at check
-> time. Every field marked **pending** below must be filled in from live
-> `gh` evidence (`gh release view`, `gh run list`, `gh run view`,
-> `scripts/verify_release.py`) after the auto-release publishes the tag.
+> The v3.12.0 section was written **before** publication and has since
+> been updated with live `gh` evidence (release published
+> `2026-12-26T14:37:26Z`; CI `51961581375` and Auto Release `51962070230`
+> both success on `f67bd89…`; 8 assets; `verify_release.py` exit 0).
 > Contract-stated values are labelled as such and were not re-verified live
 > in this worktree.
 
@@ -280,12 +281,12 @@ full conjecture remains **OPEN**; corpus now 616 declarations.
 | Item | Value | Evidence |
 |---|---|---|
 | Release commit | `f67bd8951c7b1b0b2d7bef898c7b900d38bafce7` | verified: commit in local history (main HEAD at time of writing); its push observed via `gh run list` |
-| Tag `v3.12.0` | **pending** — not yet published (`gh release view v3.12.0` → "release not found", checked 2026-12-26) | live-checked; pending |
-| publishedAt | **pending** | pending live verification |
-| CI run | **pending** — in-flight at check time: CI run `51961581375` (in_progress) and Packaging run `51961581345` (pending) on `f67bd89…` | observed via `gh run list` 2026-12-26; final success pending |
-| Auto Release run | **pending** — no Auto Release run observed for `f67bd89…` at check time | pending live verification |
-| `verify_release.py v3.12.0` | **pending** | pending live verification |
-| Assets (8 expected) | wheel, sdist (`tar.gz`), `HCSMath.exe`, `HCSMath-Setup.exe`, `SHA256SUMS.txt`, `SHA256SUMS-windows.txt`, 2× SBOM (`cdx.json`) — expected 8 assets, **pending** | expected per packaging workflow; pending live verification via `gh release view` |
+| Tag `v3.12.0` | published, not draft | live-verified via `gh release view v3.12.0` 2026-12-26 |
+| publishedAt | `2026-12-26T14:37:26Z` | live-verified via `gh release view` |
+| CI run | `51961581375` — success on `f67bd8951c7b1b0b2d7bef898c7b900d38bafce7` | live-verified via `gh run list` / `gh run view` |
+| Auto Release run | `51962070230` — success on `f67bd89…` | live-verified via `gh run list` / `gh run view` |
+| `verify_release.py v3.12.0` | exit 0, `failures: []`, `skipped: []`, checksums + attestations OK | live-verified 2026-12-26 |
+| Assets (8) | wheel, sdist (`tar.gz`), `HCSMath.exe`, `HCSMath-Setup.exe`, `SHA256SUMS.txt`, `SHA256SUMS-windows.txt`, 2× SBOM (`cdx.json`) — **8 assets confirmed** | live-verified via `gh release view v3.12.0 --json assets` (length = 8) |
 | self_audit | 0 failures / 0 warnings (616 declarations / 1056 test methods / 3.12.0) | re-verified live 2026-12-26 (`self_audit.py`: ok:true, 616/1056/3.12.0; contract v3.12.0.md also states this) |
 | unittest suite | 1053 run, OK (17 skipped) | contract-stated (contract v3.12.0.md); full suite not re-run live in this worktree |
 
@@ -293,13 +294,13 @@ full conjecture remains **OPEN**; corpus now 616 declarations.
 
 | Platform / channel | v3.3.0 | v3.4.0 | v3.5.0 | v3.6.0 | v3.7.0 | v3.8.0 | v3.9.0 | v3.10.0 | v3.11.0 | v3.12.0 | Evidence |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| GitHub Release (wheel) | yes | yes | yes | yes | yes | yes | yes | yes | yes | pending | verified via `gh release view` |
-| GitHub Release (sdist) | yes | yes | yes | yes | yes | yes | yes | yes | yes | pending | verified via `gh release view` |
-| GitHub Release (Windows EXE) | yes | yes | yes | yes | yes | yes | yes | yes | yes | pending | verified via `gh release view` |
-| GitHub Release (installer `HCSMath-Setup.exe`) | yes | yes | yes | yes | yes | yes | yes | yes | yes | pending | verified via `gh release view` |
-| Checksums (`SHA256SUMS*.txt`) | yes, `--strict` verified | yes, `--strict` verified | yes, `--strict` verified | yes, verified | yes, verified | yes, verified | yes, verified | yes, verified | yes, verified | pending | `verify_release.py` exit 0, re-run live |
-| SBOMs (CycloneDX) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | pending | verified via `gh release view` |
-| Attestations | verified | verified | verified | verified | verified | verified | verified | verified | verified | pending | `gh attestation verify` via `verify_release.py`, re-run live |
+| GitHub Release (wheel) | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (sdist) | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (Windows EXE) | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (installer `HCSMath-Setup.exe`) | yes | yes | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| Checksums (`SHA256SUMS*.txt`) | yes, `--strict` verified | yes, `--strict` verified | yes, `--strict` verified | yes, verified | yes, verified | yes, verified | yes, verified | yes, verified | yes, verified | yes | `verify_release.py` exit 0, re-run live |
+| SBOMs (CycloneDX) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | verified via `gh release view` |
+| Attestations | verified | verified | verified | verified | verified | verified | verified | verified | verified | verified | `gh attestation verify` via `verify_release.py`, re-run live |
 | Android / PWA | not started | not started | not started | not started | not started | not started | not started | not started | not started | not started | contract non-goals (repo-stated) |
 | PyPI | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals; no `pypi-release.yml` run evidence in repo — unverified beyond contracts |
 | Vercel / Pages live | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals |
@@ -318,9 +319,8 @@ full conjecture remains **OPEN**; corpus now 616 declarations.
   axioms, 54 total); v3.11.0 eight more (zero axioms, 62 total,
   contract-stated — live `#print axioms` re-verification not possible in
   this worktree, pinned Lean 4.36.0 toolchain unavailable); v3.12.0 eight
-  more (zero axioms, 70 total, contract-stated — release pending live
-  verification; live `#print axioms` re-verification not possible in this
-  worktree, pinned Lean 4.36.0 toolchain unavailable).
+  more (zero axioms, 70 total; module-targeted `lake build HCSMath.Erdos153Gap`
+  + `#print axioms` verified live in the theorem worktree 2026-12-26).
   No `sorry`/`admit` under `lean/` (contract-stated invariants).
 - No diffusion or Jev training; LoRA smoke result toy-scale, not promoted
   (contract-stated).
@@ -353,12 +353,13 @@ full conjecture remains **OPEN**; corpus now 616 declarations.
   contract-stated; live re-verification via `lake env lean` +
   `#print axioms` was not possible in this worktree for the same
   toolchain reason.
-- The v3.12.0 section was written **pre-publication** (2026-12-26):
-  tag `v3.12.0`, `publishedAt`, CI run success, Auto Release run, asset
-  count and `verify_release.py v3.12.0` are **pending** live verification
-  and are marked as such in the section above; the in-flight CI run ids
-  (`51961581375`, `51961581345`) were observed via `gh run list` but their
-  final status was not yet known.
+- The v3.12.0 section was written **pre-publication** (2026-12-26) and
+  subsequently updated with live evidence: tag `v3.12.0` published
+  `2026-12-26T14:37:26Z` (not draft), CI run `51961581375` success and
+  Auto Release run `51962070230` success, both on release commit
+  `f67bd8951c7b1b0b2d7bef898c7b900d38bafce7`; 8 assets confirmed via
+  `gh release view`; `verify_release.py v3.12.0` exit 0 with
+  `failures: []` and `skipped: []`.
 - v3.12.0 self_audit (616 declarations / 1056 test methods / 3.12.0) was
   re-run live in this worktree 2026-12-26 (`self_audit.py`: ok:true, 0
   failures / 0 warnings); the unittest suite (1053 run, OK, 17 skipped) is
