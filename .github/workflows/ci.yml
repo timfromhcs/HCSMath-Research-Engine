@@ -325,7 +325,7 @@ jobs:
       # activates self_audit's real YAML parse of every workflow (without PyYAML
       # it silently falls back to a regex scan).
       - name: Install pinned ruff and PyYAML
-        run: python -m pip install ruff==0.16.9 "PyYAML>=6.0"
+        run: python -m pip install ruff==0.16.9 "PyYAML==6.0.3"
       - name: ruff check (rules configured in pyproject.toml)
         run: python -m ruff check src scripts tests
       - name: Shared repository checks
@@ -350,9 +350,9 @@ jobs:
           python-version: "3.12"
       - name: Install Playwright + axe-core + pytest
         run: |
-          python -m pip install playwright pytest
+          python -m pip install playwright==1.66.1 pytest==9.2.0
           python -m playwright install chromium --with-deps
-          npm install axe-core
+          npm ci
       - name: Run WCAG 2.2 AA audit
         run: |
           export PYTHONPATH=src
