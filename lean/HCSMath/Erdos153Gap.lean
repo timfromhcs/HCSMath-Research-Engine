@@ -1,0 +1,89 @@
+/-
+  HCSMath.Erdos153Gap — Finite computational checks of the normalized gap sum
+  for small explicit Sidon sets (context: Erdős Problem #153).
+
+  Statement fidelity record (per AGENTS.md rule 8):
+  - Source: https://erdosproblems.com/153 (checked 2026-12-26)
+  - Verbatim conjecture: "Let A be a finite Sidon set and A+A={s_1<...<s_t}.
+    Is it true that (1/t) * sum_{1<=i<t} (s_{i+1}-s_i)^2 -> infinity as |A|->infinity?"
+  - Status of full conjecture: OPEN (2026-12-26).
+  - Scope of this file: finite computational checks of the normalized gap sum
+    (1/t) * Σ (s_{i+1} - s_i)^2 for two small explicit Sidon sets:
+    {1,2,5,10} and {1,2,4,8,13}. These are finite computations, not a proof
+    of the asymptotic conjecture.
+  - Translation choices:
+    * A+A is computed via `pairSums` (from HCSMath.Sidon), which enumerates
+      all sums a+b with a ≤ b by index. For a Sidon set all these sums are
+      distinct (by `isSidonList`), so |pairSums l| = |A+A| and no
+      deduplication is needed.
+    * The sumset is sorted ascending via `sortNat` (custom insertion sort,
+      chosen over `List.mergeSort` because `decide` can reduce structural
+      recursion but not `mergeSort`'s well-founded recursion).
+    * The normalized gap sum is split into two Nat computations to avoid
+      rational arithmetic: `sumSqGaps` (sum of squared consecutive gaps)
+      and the cardinality t. The normalized value is sumSqGaps / t.
+  - Erdős #153 is NOT solved here.
+  - Check standalone: lean lean/HCSMath/Erdos153Gap.lean
+-/
+
+import HCSMath.Sidon
+
+namespace HCSMath
+
+/-- Insert a natural number into a sorted list, keeping it sorted. -/
+def insertNat (x : Nat) : List Nat → List Nat
+  | [] => [x]
+  | y :: ys => if x ≤ y then x :: y :: ys else y :: insertNat x ys
+
+/-- Sort a list of Nats ascending (insertion sort, structurally recursive
+    so that `decide` can reduce it). -/
+def sortNat : List Nat → List Nat
+  | [] => []
+  | x :: xs => insertNat x (sortNat xs)
+
+/-- Consecutive gaps of a sorted list: [s₁,…,s_t] ↦ [s₂-s₁, …, s_t-s_{t-1}]. -/
+def consecutiveGaps : List Nat → List Nat
+  | [] => []
+  | [_] => []
+  | x :: y :: xs => (y - x) :: consecutiveGaps (y :: xs)
+
+/-- Sum of squared consecutive gaps of a sorted list: Σ (s_{i+1} - s_i)². -/
+def sumSqGaps (sortedSumset : List Nat) : Nat :=
+  ((consecutiveGaps sortedSumset).map (fun g => g * g)).sum
+
+/-- The sorted sumset A+A of a list. For a Sidon set, `pairSums` already
+    produces distinct values (by `isSidonList`), so no deduplication is needed. -/
+def sortedSumset (l : List Nat) : List Nat :=
+  sortNat (pairSums l)
+
+/-! ### Sidon set {1, 2, 5, 10} -/
+
+/-- The sorted sumset of {1,2,5,10} is [2,3,4,6,7,10,11,12,15,20]. -/
+theorem sortedSumset_1_2_5_10 : sortedSumset [1,2,5,10] = [2,3,4,6,7,10,11,12,15,20] := by
+  decide
+
+/-- Sum of squared gaps for {1,2,5,10}: 1²+1²+2²+1²+3²+1²+1²+3²+5² = 52. -/
+theorem sumSqGaps_1_2_5_10 : sumSqGaps (sortedSumset [1,2,5,10]) = 52 := by
+  decide
+
+/-- |A+A| = 10 = 4·5/2 for the Sidon set {1,2,5,10}. -/
+theorem card_sumset_1_2_5_10 : (sortedSumset [1,2,5,10]).length = 10 := by
+  decide
+
+/-! ### Sidon set {1, 2, 4, 8, 13} -/
+
+/-- The sorted sumset of {1,2,4,8,13} is
+    [2,3,4,5,6,8,9,10,12,14,15,16,17,21,26]. -/
+theorem sortedSumset_1_2_4_8_13 : sortedSumset [1,2,4,8,13] =
+    [2,3,4,5,6,8,9,10,12,14,15,16,17,21,26] := by
+  decide
+
+/-- Sum of squared gaps for {1,2,4,8,13}: 1²+1²+1²+1²+2²+1²+1²+2²+2²+1²+1²+1²+4²+5² = 62. -/
+theorem sumSqGaps_1_2_4_8_13 : sumSqGaps (sortedSumset [1,2,4,8,13]) = 62 := by
+  decide
+
+/-- |A+A| = 15 = 5·6/2 for the Sidon set {1,2,4,8,13}. -/
+theorem card_sumset_1_2_4_8_13 : (sortedSumset [1,2,4,8,13]).length = 15 := by
+  decide
+
+end HCSMath

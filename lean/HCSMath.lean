@@ -53,6 +53,7 @@ import HCSMath.Erdos373
 import HCSMath.Erdos1004
 import HCSMath.Sidon
 import HCSMath.Erdos153
+import HCSMath.Erdos153Gap
 import HCSMath.GreenAdditive
 import HCSMath.BealBounds
 import HCSMath.CollatzPrefix
