@@ -1,5 +1,20 @@
 # STATUS.md
 
+## 2026-12-26 — Q-V20-12 cherry-pick inspections complete (branch `codex/v20-12-cherrypick-inspect`)
+
+- Receipt: `research/Q-V20-12_CHERRY_PICK_INSPECTION_2026-12-26.md`
+  covering every candidate from `BRANCH_DISPOSITION_V19`: docs-only
+  `lead-v10-20day-draft` (archive-as-ref), `shwty2/p06-collatz-affine-rebased`
+  (compatible with main's CollatzPrefix API, no sorry/admit; adopt via
+  SHWTY PR with kernel build, local olean check not possible here),
+  `agent/lead-hunt26-fh31` (F-H31 superseded by registry schema bounds;
+  translator hunks superseded by F-H652/F-H653, but two residual bugs
+  reproduced on main: `n^10` LaTeX exponent braces and uncaught
+  `RecursionError` on `"not " * 1000 + "n = n"`), `rec109`/`rec110`
+  (superseded by current ci.yml), and the old
+  `codex/v17-q32-port-fallback` branch (superseded by main's V17
+  slices). No branch merged, rewritten, or deleted.
+
 ## 2026-12-25 — Wave 2 (tokens): shared tokens.css, theme toggles, contrast-verified all surfaces
 
 - New `web/tokens.css`: canonical semantic tokens (light/dark via media
