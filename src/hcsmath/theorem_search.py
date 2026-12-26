@@ -21,6 +21,7 @@ Invariants (AGENTS.md hard rules + addendum §3):
 """
 from __future__ import annotations
 
+from collections import Counter
 from dataclasses import dataclass, field
 from datetime import UTC, datetime
 from pathlib import Path
@@ -44,7 +45,12 @@ from .ast_nodes import (
     free_variables,
     proposition_hash,
 )
-from .attempts import AttemptRecord, append_attempts, statement_hash
+from .attempts import (
+    AttemptRecord,
+    append_attempts,
+    read_attempts_tolerant,
+    statement_hash,
+)
 from .counterexample import search_counterexample
 from .fidelity import check_fidelity
 from .runner import StrategyResult, Target
@@ -53,6 +59,11 @@ from .translator import parse_lean, parse_natural_language, to_lean
 # Auditor-style clamp at the search boundary (same pattern as search.py
 # F-H31): work parameters are validated before any search work happens.
 MAX_BOUND = 10_000
+
+# Bounded attempt-log summary (hardening slice): at most this many valid
+# records are aggregated per ``summarize_attempts`` call; further valid
+# records are dropped and counted in ``records_dropped``.
+SUMMARY_RECORD_CAP = 500
 
 _PARSERS = {"lean": parse_lean, "natural_language": parse_natural_language}
 
@@ -242,15 +253,30 @@ def search_statement(
                     "hcsmath_bounded_search",
                     f"theorem hcsmath_bounded_search : {record.lean_statement}")
                 result = StrategyResult(True, cand.tactic, detail=cand.detail)
-                accepted = bool(kernel_check(target, result))
+                try:
+                    accepted = bool(kernel_check(target, result))
+                    outcome = "closed" if accepted else "goals"
+                    detail = (
+                        f"kernel_check:{'accepted' if accepted else 'rejected'}")
+                except Exception as exc:
+                    # Fail closed (hardening, no new verification semantics):
+                    # a crashing or timing-out checker can never accept, so
+                    # the candidate stays unverified and the attempt is logged
+                    # as an error instead of propagating the exception.
+                    accepted = False
+                    outcome = "error"
+                    detail = f"kernel_check:error:{type(exc).__name__}"
+                    report.note += (
+                        f" | kernel check raised {type(exc).__name__}: "
+                        "treated as rejection (fail closed)")
                 entry["kernel_checked"] = accepted
                 logs.append(AttemptRecord(
                     statement_hash=statement_hash(record.lean_statement),
                     tactic=cand.tactic,
-                    outcome="closed" if accepted else "goals",
+                    outcome=outcome,
                     depth=1,
                     source="pipeline",
-                    detail=f"kernel_check:{'accepted' if accepted else 'rejected'}",
+                    detail=detail,
                 ))
                 if accepted:
                     report.formally_verified = True
@@ -259,3 +285,36 @@ def search_statement(
     if attempt_log is not None:
         report.attempts_logged = append_attempts(attempt_log, logs)
     return report
+
+
+def summarize_attempts(
+    attempt_log: str | Path,
+    cap: int = SUMMARY_RECORD_CAP,
+) -> dict:
+    """Bounded summary of a JSONL attempt log — measurement only, never proof.
+
+    The log is read with the tolerant reader (``read_attempts_tolerant``):
+    corrupt lines are skipped and counted in ``corrupt_lines`` instead of
+    crashing the summary. At most ``cap`` valid records are aggregated into
+    ``by_outcome``/``by_tactic``; further valid records are dropped and
+    counted in ``records_dropped``. Honest labels: a ``closed`` attempt is
+    NOT kernel-verified, and ``none_within_bound`` is not a proof — these
+    counts are measurements on logged data only.
+    """
+    if isinstance(cap, bool) or not isinstance(cap, int) or cap < 1:
+        raise ValueError("cap must be a positive int")
+    records, corrupt, present = read_attempts_tolerant(attempt_log)
+    kept = records[:cap]
+    by_outcome = Counter(r.get("outcome", "?") for r in kept)
+    by_tactic = Counter(r.get("tactic", "?") for r in kept)
+    return {
+        "total": len(kept),
+        "by_outcome": dict(by_outcome),
+        "by_tactic": dict(by_tactic),
+        "records_dropped": len(records) - len(kept),
+        "corrupt_lines": corrupt,
+        "log_present": present,
+        "cap": cap,
+        "note": ("Measurement on logged attempts only: a closed attempt is "
+                 "not kernel-verified; none_within_bound is not a proof."),
+    }
