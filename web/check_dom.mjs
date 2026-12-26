@@ -57,6 +57,12 @@ check("fallback.js has fails-closed fallback for missing demo.js",
 check("index.html has no inline <script> body or <style> block",
   !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/.test(html) &&
   !/<style[\s>]/.test(html));
+check("index.html references external WebGPU probe script (Q-V20-7)",
+  /<script src="webgpu_probe\.js"/.test(html));
+for (const s of ["id=\"webgpu-status\"", "id=\"webgpu-run\"", "id=\"webgpu-out\"",
+                 "not a proof", "no performance claim", "CPU fallback"]) {
+  check(`WebGPU probe markup/honesty present: ${s}`, html.includes(s));
+}
 
 /* ---------- 1b. Read-only tool parity guards (Q-V17-53) ---------- */
 
@@ -197,6 +203,30 @@ check("engine fails closed when Pyodide cannot load",
   $("engine-status").className.includes("b-bad") &&
   $("fid-out").textContent.includes("no SRI pin") &&
   $("fid-run").disabled === true && $("tool-run").disabled === true);
+
+// WebGPU probe (Q-V20-7): in Node there is no navigator.gpu, so the probe
+// must take the honest CPU-fallback path and still produce the 4x4 result.
+const webgpuJs = fs.readFileSync(path.join(webDir, "webgpu_probe.js"), "utf8");
+new Function("document", webgpuJs)(documentShim);
+await new Promise(r => setTimeout(r, 20));
+check("WebGPU probe reports CPU fallback when navigator.gpu is absent",
+  $("webgpu-status").textContent.includes("CPU fallback"));
+await $("webgpu-run").dispatch("click");
+await new Promise(r => setTimeout(r, 50));
+let webgpuResult = null;
+try { webgpuResult = JSON.parse($("webgpu-out").textContent); } catch (e) { /* stay null */ }
+const probeApi = globalThis.__hcsmathWebGpuProbe;
+check("WebGPU probe click produces cpu_fallback JSON with a 16-cell result",
+  webgpuResult !== null && webgpuResult.backend === "cpu_fallback" &&
+  Array.isArray(webgpuResult.cpu_result) && webgpuResult.cpu_result.length === 16,
+  JSON.stringify(webgpuResult));
+check("WebGPU probe CPU result matches the independent reference matmul",
+  webgpuResult !== null && probeApi &&
+  JSON.stringify(webgpuResult.cpu_result) ===
+    JSON.stringify(probeApi.cpuMatmul(probeApi.A, probeApi.B, probeApi.SIZE)));
+check("WebGPU probe JSON keeps the honest demo-only note",
+  webgpuResult !== null && /not a proof/.test(webgpuResult.note || "") &&
+  /no performance claim/.test(webgpuResult.note || ""));
 
 console.log(failures === 0 ? "\nWEB DOM CHECK OK" : `\nWEB DOM CHECK FAILED (${failures})`);
 process.exit(failures === 0 ? 0 : 1);

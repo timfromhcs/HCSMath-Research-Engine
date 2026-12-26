@@ -142,7 +142,7 @@
 | Q-V20-4 | Register SO-RSI report as tool (cascade: registry/schema/tests/web counts) or record defer-with-reason | tool count change synced via G42, or decision note | **done 2026-12-25:** 24th local / 21st browser tool, hash re-pinned, counts synced to 842 |
 | Q-V20-5 | MCP 2026-07-28 compat refresh: `server/discover` + `_meta` fixture suite against stdio server; document stateless deltas | fixture tests green | pending |
 | Q-V20-6 | Pyodide into Web Worker (`web/`): message bridge, DOM stays main-thread; `check_dom.mjs`+smoke green | browser smoke evidence | pending |
-| Q-V20-7 | WebGPU probe (`navigator.gpu` detect + tiny WGSL matmul, CPU fallback label, no SAB dependency initially) | fallback test + honest UI label | pending |
+| Q-V20-7 | WebGPU probe (`navigator.gpu` detect + tiny WGSL matmul, CPU fallback label, no SAB dependency initially) | fallback test + honest UI label | **done 2026-12-26 (local branch `codex/v20-7-webgpu-probe`, stacked on Wave 3):** `web/webgpu_probe.js` + probe section in `index.html`, check_dom CPU-fallback simulation, `tests/test_webgpu_probe.py`; no SAB/COEP; live GPU run not exercised locally |
 | Q-V20-8 | SPEC-8 PyPI prep checklist doc (environment reviewers = human config; build/publish separation review of `pypi-release.yml`) | checklist in `docs/`, twine check | pending (publish human-gated) |
 | Q-V20-9 | actions/cache v4→v6.1.0 bump slice **after** A07 audit (Q-V17-9) closes | workflow diff + green CI | pending (audit-blocked) |
 | Q-V20-10 | Timed finals Q-V17-50/57 when elapsed windows complete, per Q-V19-14 template | signed final reports | elapsed-time-bound |

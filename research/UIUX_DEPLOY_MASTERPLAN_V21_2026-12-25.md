@@ -245,6 +245,12 @@ links checked, alt texts present.
 `navigator.gpu` detect → tiny WGSL matmul demo panel, CPU fallback
 labelled honestly; never gates anything. Acceptance: fallback test in
 GPU-less headless browser, no perf claims without measured numbers.
+**Status 2026-12-26 (branch `codex/v20-7-webgpu-probe`, stacked on Wave
+3):** `web/webgpu_probe.js` + probe section in `index.html` (status
+badge, run button, JSON output, honest "not a proof; no performance
+claim" note); CPU-fallback path exercised by `web/check_dom.mjs` in the
+DOM shim; `tests/test_webgpu_probe.py` static gates. Live GPU path is
+feature-detected but was not exercised locally (no browser/GPU).
 
 ## 5. Accessibility acceptance checklist (every wave, GOV.UK/USWDS-derived)
 - [ ] Keyboard-only completion of every flow; visible focus always.

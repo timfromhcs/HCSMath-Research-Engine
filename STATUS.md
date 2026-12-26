@@ -1,5 +1,25 @@
 # STATUS.md
 
+## 2026-12-26 — Q-V20-7 WebGPU probe (branch `codex/v20-7-webgpu-probe`, stacked on Wave 3)
+
+- `web/webgpu_probe.js`: feature-detects `navigator.gpu`; when an
+  adapter/device is available runs a tiny 4x4 integer matmul on the GPU
+  (WGSL compute shader, storage buffers, read-back) and compares with
+  the always-computed CPU reference; without WebGPU (or on adapter /
+  mismatch / error) shows the honest CPU fallback. No
+  SharedArrayBuffer/COEP dependency; result note states "computational
+  demo only; not a proof; no performance claim".
+- `web/index.html`: new "WebGPU probe (optional compute — not a proof)"
+  section (status badge, run button, output pre, honest note) + external
+  `webgpu_probe.js` script (CSP-safe, no inline code). `web/check_dom.mjs`
+  exercises the CPU-fallback path in the DOM shim (result matches the
+  reference matmul); `tests/test_webgpu_probe.py` (3 tests) locks the
+  markup, honesty strings and no-SharedArrayBuffer property.
+- Gates: `node web/check_dom.mjs` OK, `node web/smoke.mjs` OK,
+  `ruff` clean, `self_audit` 0/0 (535 declarations / 851 tests),
+  targeted suites green. Live WebGPU execution was not exercised in
+  this environment (no browser/GPU); the CPU fallback path is tested.
+
 ## 2026-12-26 — Wave 3 (CSP tightening): no 'unsafe-inline' in deployed CSP (branch `codex/v21-wave3-csp`)
 
 - `web/vercel.json` CSP: `script-src 'self' https://cdn.jsdelivr.net

@@ -39,6 +39,7 @@
     <li><a href="#tracker-h">Attempts tracker</a></li>
     <li><a href="#fid-h">Engine tools</a></li>
     <li><a href="#agent-h">Agent read-only tools</a></li>
+    <li><a href="#webgpu-h">WebGPU probe</a></li>
     <li><a href="#next-h">Roadmap</a></li>
   </ul>
 </nav>
@@ -166,6 +167,18 @@
     <pre id="tool-out" aria-live="polite">Engine loading…</pre>
   </section>
 
+  <section aria-labelledby="webgpu-h">
+    <h2 id="webgpu-h">WebGPU probe (optional compute — not a proof)</h2>
+    <p>Feature-detected <code>navigator.gpu</code> demo: a 4x4 integer matrix
+    multiplication runs on the GPU only when an adapter is available; the CPU
+    reference is always computed and shown as CPU fallback. No SharedArrayBuffer
+    or COEP requirement. Computational demo only — not a proof, not
+    kernel-checked, and no performance claim.</p>
+    <p>Probe status: <span id="webgpu-status" class="badge b-info" role="status">Checking WebGPU availability…</span></p>
+    <button id="webgpu-run" type="button">Run 4x4 matmul probe</button>
+    <pre id="webgpu-out" aria-live="polite">Not run.</pre>
+  </section>
+
   <section aria-labelledby="next-h">
     <h2 id="next-h">Roadmap links</h2>
     <p>Full GUI/API/MCP and kernel checks: local EXE or
@@ -178,6 +191,7 @@
 clean axiom audit are <em>formally verified</em> — never on this demo page.
 Made with love by HCSMEDIA and TimFromHCS.</p></footer>
 <script src="demo.js" defer></script>
+<script src="webgpu_probe.js" defer></script>
 <script src="fallback.js"></script>
 </body>
 </html>
