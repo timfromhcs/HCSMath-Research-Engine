@@ -10,6 +10,22 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.8.0 - 2026-12-26
+
+- Deterministic theorem searcher: new candidate step for closed linear Nat
+  inequalities (`closed_linear_nat_ineq_candidates` emits an `omega`
+  candidate for closed `Le` statements over linear Nat expressions; `≥` is
+  canonicalized by swapping sides, strict `<` is excluded fail-closed).
+  Acceptance remains exclusively via the injected Lean-kernel check;
+  `none_within_bound` stays labelled "not a proof". 16 new regression tests;
+  test-method count 991 -> 1007.
+- Erdős #153 finite checks extended: 8 additional zero-axiom declarations in
+  `lean/HCSMath/Erdos153Gap.lean` for Sidon sets {1,2,8,11} and {1,5,6,8}
+  (including Sidon-membership proofs). Corpus now 584 declarations; full
+  conjecture remains OPEN.
+- Release notes extended with v3.6.0/v3.7.0 sections, live-verified via
+  `gh` (run ids, releases, 8 assets each).
+
 ## v3.7.0 - 2026-12-26
 
 - Deterministic theorem searcher: new candidate step for closed linear Nat
