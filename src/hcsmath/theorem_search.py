@@ -46,6 +46,14 @@ Invariants (AGENTS.md hard rules + addendum §3):
   ``formally_verified`` is true only via an injected kernel check,
   ``none_within_bound`` is not a proof, and ``kernel_metrics`` are
   measurements only.
+- ``append_report_log`` persists a ``SearchReport`` as one schema-v1
+  JSONL line in an append-only report log: the file is opened in
+  append mode only, so existing content is never truncated or
+  overwritten, each line is exactly what ``report_from_dict`` accepts,
+  and honest labels are preserved verbatim. Validation is fail-closed:
+  a report that violates the schema invariants is rejected with
+  ``ValueError`` before anything is written, so the log is never
+  modified on a validation failure.
 - ``candidate_ladder`` introspects the canonical (ordered + deduplicated)
   candidate ladder of a statement — origins, ladder ranks, tactics and
   details — WITHOUT executing any kernel check and without running the
@@ -1037,3 +1045,49 @@ def report_from_dict(data: dict) -> SearchReport:
         note=data["note"],
         kernel_metrics=dict(data["kernel_metrics"]),
     )
+
+
+def append_report_log(
+    report: SearchReport,
+    report_log: str | Path,
+) -> dict:
+    """Append-only JSONL persistence of a ``SearchReport`` (hardening slice).
+
+    Serializes the report with ``report_to_dict`` (schema v1) and appends
+    one JSONL line to ``report_log``. The file is opened in append mode
+    only: existing content is never truncated or overwritten, so the log
+    is a pure append-only history of search reports. Each line is exactly
+    the payload ``report_from_dict`` accepts, so a logged line can be
+    restored losslessly.
+
+    Honest labels are preserved verbatim in each line:
+    ``formally_verified`` is true only when an injected Lean kernel check
+    accepted a candidate, ``status``/``note`` keep their honest labels
+    (``none_within_bound`` is not a proof), and ``kernel_metrics`` are
+    measurements only, never proof.
+
+    Validation is fail-closed: ``report_to_dict`` raises ``ValueError``
+    if the report does not satisfy the schema invariants, and this happens
+    BEFORE anything is written — the log is never modified on a validation
+    failure. Returns a small receipt dict (measurements only, never proof).
+    """
+    payload = report_to_dict(report)  # fail-closed: raises before any write
+    p = Path(report_log)
+    p.parent.mkdir(parents=True, exist_ok=True)
+    with p.open("a", encoding="utf-8") as f:
+        f.write(json.dumps(payload, sort_keys=True) + "\n")
+    return {
+        "report_log": str(report_log),
+        "schema": REPORT_SCHEMA_VERSION,
+        "appended": True,
+        "proposition_hash": report.record.proposition_hash,
+        "status": report.status,
+        "formally_verified": report.formally_verified,
+        "note": (
+            "Append-only persistence of a search report (schema v1): "
+            "existing content is never overwritten. formally_verified is "
+            "true only via an injected Lean kernel check; "
+            "none_within_bound is not a proof; kernel_metrics are "
+            "measurements only, never proof."),
+    }
+
