@@ -8,11 +8,9 @@ name: Deploy web demo (GitHub Pages)
 # human-gated one-time action; this workflow deploys nothing until then.
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - "web/**"
-      - ".github/workflows/pages.yml"
+  workflow_run:
+    workflows: ["CI"]
+    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -27,6 +25,11 @@ jobs:
     name: Deploy web/ to GitHub Pages
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event.workflow_run.conclusion == 'success' &&
+       github.event.workflow_run.event == 'push' &&
+       github.event.workflow_run.head_branch == 'main')
     permissions:
       contents: read
       pages: write
@@ -37,6 +40,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
           persist-credentials: false
       # Pages enablement is a human-gated one-time setting (404 until
       # Settings -> Pages -> Source: GitHub Actions). Skip cleanly with a

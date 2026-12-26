@@ -52,6 +52,30 @@ def validate(root: Path) -> list[str]:
         jobs = doc.get("jobs")
         if not isinstance(jobs, dict) or not jobs:
             problems.append(f"{f.name}: missing or empty 'jobs' mapping")
+    pages = wf_dir / "pages.yml"
+    if pages.is_file():
+        try:
+            pages_doc = yaml.safe_load(pages.read_text(encoding="utf-8"))
+        except (OSError, UnicodeDecodeError, yaml.YAMLError) as exc:
+            problems.append(f"pages.yml: unreadable/invalid: {exc}")
+        else:
+            triggers = (pages_doc.get("on", pages_doc.get(True))
+                        if isinstance(pages_doc, dict) else None)
+            if not isinstance(triggers, dict) or "workflow_run" not in triggers:
+                problems.append("pages.yml: deploys must be gated by workflow_run on CI")
+            else:
+                run = triggers["workflow_run"]
+                if not isinstance(run, dict) or "CI" not in run.get("workflows", []):
+                    problems.append("pages.yml: workflow_run must watch the CI workflow")
+            jobs = pages_doc.get("jobs", {}) if isinstance(pages_doc, dict) else {}
+            deploy = jobs.get("deploy", {}) if isinstance(jobs, dict) else {}
+            condition = str(deploy.get("if", ""))
+            for required in ("conclusion == 'success'", "event == 'push'",
+                             "head_branch == 'main'"):
+                if required not in condition:
+                    problems.append(f"pages.yml: deploy condition missing {required}")
+            if "github.event.workflow_run.head_sha" not in pages.read_text(encoding="utf-8"):
+                problems.append("pages.yml: checkout must use the CI head_sha")
     return problems
 
 

@@ -159,6 +159,14 @@ class TestPackaging(unittest.TestCase):
         self.assertIn('unittest discover -s tests -p "test_kernel_check.py"', ci)
         # Q-V23-5: the lint job must YAML-validate all workflows in CI.
         self.assertIn("scripts/validate_workflows.py", ci)
+        # Q-V23-7: Pages must deploy only after successful CI on main and
+        # check out the exact CI head_sha, never an unvalidated moving ref.
+        pages = (ROOT / ".github/workflows/pages.yml").read_text(encoding="utf-8")
+        self.assertIn("workflow_run:", pages)
+        self.assertIn("github.event.workflow_run.conclusion == 'success'", pages)
+        self.assertIn("github.event.workflow_run.event == 'push'", pages)
+        self.assertIn("github.event.workflow_run.head_branch == 'main'", pages)
+        self.assertIn("github.event.workflow_run.head_sha", pages)
 
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")
