@@ -8,11 +8,11 @@
     Is it true that (1/t) * sum_{1<=i<t} (s_{i+1}-s_i)^2 -> infinity as |A|->infinity?"
   - Status of full conjecture: OPEN (2026-12-26).
   - Scope of this file: finite computational checks of the normalized gap sum
-    (1/t) * Σ (s_{i+1} - s_i)^2 for twenty small explicit Sidon sets:
+    (1/t) * Σ (s_{i+1} - s_i)^2 for twenty-two small explicit Sidon sets:
     {1,2,5,10}, {1,2,4,8,13}, {1,2,5,11}, {1,3,7,8}, {1,2,6,9}, {1,3,4,9},
     {1,2,7,10}, {1,4,6,10}, {1,2,8,11}, {1,5,6,8}, {1,2,8,12}, {1,3,6,10},
     {1,2,10,13}, {1,4,8,13}, {2,3,7,9}, {1,6,7,10}, {1,2,12,15}, {2,4,5,9},
-    {1,2,13,16} and {2,3,8,11}.
+    {1,2,13,16}, {2,3,8,11}, {2,5,6,12} and {1,2,14,17}.
     These are finite computations, not a proof
     of the asymptotic conjecture.
   - Translation choices:
@@ -420,6 +420,44 @@ theorem sumSqGaps_2_3_8_11 : sumSqGaps (sortedSumset [2,3,8,11]) = 46 := by
 
 /-- |A+A| = 10 = 4·5/2 for the Sidon set {2,3,8,11}. -/
 theorem card_sumset_2_3_8_11 : (sortedSumset [2,3,8,11]).length = 10 := by
+  decide
+
+/-! ### Sidon set {2, 5, 6, 12} -/
+
+/-- {2,5,6,12} is a Sidon set (all pair sums distinct). -/
+theorem sidon_2_5_6_12 : isSidonList [2,5,6,12] = true := by
+  decide
+
+/-- The sorted sumset of {2,5,6,12} is [4,7,8,10,11,12,14,17,18,24]. -/
+theorem sortedSumset_2_5_6_12 : sortedSumset [2,5,6,12] =
+    [4,7,8,10,11,12,14,17,18,24] := by
+  decide
+
+/-- Sum of squared gaps for {2,5,6,12}: 3²+1²+2²+1²+1²+2²+3²+1²+6² = 66. -/
+theorem sumSqGaps_2_5_6_12 : sumSqGaps (sortedSumset [2,5,6,12]) = 66 := by
+  decide
+
+/-- |A+A| = 10 = 4·5/2 for the Sidon set {2,5,6,12}. -/
+theorem card_sumset_2_5_6_12 : (sortedSumset [2,5,6,12]).length = 10 := by
+  decide
+
+/-! ### Sidon set {1, 2, 14, 17} -/
+
+/-- {1,2,14,17} is a Sidon set (all pair sums distinct). -/
+theorem sidon_1_2_14_17 : isSidonList [1,2,14,17] = true := by
+  decide
+
+/-- The sorted sumset of {1,2,14,17} is [2,3,4,15,16,18,19,28,31,34]. -/
+theorem sortedSumset_1_2_14_17 : sortedSumset [1,2,14,17] =
+    [2,3,4,15,16,18,19,28,31,34] := by
+  decide
+
+/-- Sum of squared gaps for {1,2,14,17}: 1²+1²+11²+1²+2²+1²+9²+3²+3² = 228. -/
+theorem sumSqGaps_1_2_14_17 : sumSqGaps (sortedSumset [1,2,14,17]) = 228 := by
+  decide
+
+/-- |A+A| = 10 = 4·5/2 for the Sidon set {1,2,14,17}. -/
+theorem card_sumset_1_2_14_17 : (sortedSumset [1,2,14,17]).length = 10 := by
   decide
 
 end HCSMath
