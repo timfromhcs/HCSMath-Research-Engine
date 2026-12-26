@@ -10,6 +10,25 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.13.0 - 2026-12-26
+
+- Deterministic theorem searcher hardening (v23-11 build slice):
+  `compact_attempt_log` — a bounded attempt-log compaction helper that keeps
+  only the most recent N valid JSONL records, counts dropped records honestly,
+  skips corrupt lines tolerantly and never modifies the source log in place
+  (writes to a separate `out_path`). Fail-closed `keep` validation
+  (positive int in 1..`MAX_COMPACTION_KEEP`). Honest labels preserved:
+  closed != kernel-verified, `none_within_bound` != proof. 10 new regression
+  tests; test-method count 1056 -> 1066. Kernel-only acceptance unchanged.
+- Erdős #153 finite checks extended (v23-11 theorem slice): 8 additional
+  zero-axiom declarations in `lean/HCSMath/Erdos153Gap.lean` for Sidon sets
+  {1,2,13,16} (sumSqGaps=190) and {2,3,8,11} (sumSqGaps=46), all proved by
+  `decide`, `#print axioms`: "does not depend on any axioms" on all 78
+  module theorems. Corpus now 624 declarations; full conjecture remains OPEN.
+- Release notes: v3.12.0 section completed with live `gh` evidence after
+  publication (publishedAt, CI/Auto Release run ids, 8 assets,
+  `verify_release.py` exit 0).
+
 ## v3.12.0 - 2026-12-26
 
 - Deterministic theorem searcher hardening (v23-10 slice): bounded
