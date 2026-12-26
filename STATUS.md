@@ -1,5 +1,12 @@
 # STATUS.md
 
+## 2026-12-26 - Freeze v38 candidate generated (656 decls; pin stays v37 until v3.3.0)
+
+- `research/CORPUS_FREEZE_v38_2026-12-26.txt` generated +
+  `--check` OK (656 declarations). Per PR #13 decision the ACTIVE pin
+  remains v37 (535) with additions unpinned under G9 until the v3.3.0
+  re-hash slice; this candidate file is preparation only, no pin change.
+
 ## 2026-12-26 - Q-V21-7 cache bump v4→v6.1.0 (A07 key hygiene already in place)
 
 - F-H205 core already fixed in-tree: cache keys hash
