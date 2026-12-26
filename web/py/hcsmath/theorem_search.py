@@ -22,6 +22,11 @@ Invariants (AGENTS.md hard rules + addendum §3):
   ``not_attempted`` and are never kernel-checked, so the budgeted work
   is bounded and fail closed. The budget applies after ordering and
   deduplication, so the same canonical prefix is always checked.
+- ``SearchReport.kernel_metrics`` carries bounded kernel-check
+  measurement counters (``total`` / ``attempted`` /
+  ``skipped_not_attempted`` / ``accepted`` / ``rejected`` / ``error`` /
+  ``not_checked``) over the canonical ladder. They are measurements
+  only, never proof, and change no verification semantics.
 - ``none_within_bound`` is NOT a proof and keeps its label.
 - Exact statement records (source text, canonical form, proposition
   hash, Lean round-trip fidelity) are captured before any search.
@@ -128,6 +133,19 @@ class SearchReport:
 
     ``formally_verified`` is True only when an injected Lean kernel
     check accepted a candidate for the exact recorded statement.
+
+    ``kernel_metrics`` are bounded measurement counters over the
+    canonical (ordered + deduplicated) candidate ladder. They are
+    measurements only, never proof: the keys are ``total`` (candidates
+    in the ladder), ``attempted`` (passed to the injected kernel
+    check), ``skipped_not_attempted`` (beyond the candidate budget,
+    never checked), ``accepted`` / ``rejected`` / ``error`` (kernel
+    check outcomes; ``error`` means the check raised and failed
+    closed), and ``not_checked`` (no kernel check injected at all).
+    Invariants: with a kernel check, ``total == attempted +
+    skipped_not_attempted`` and ``attempted == accepted + rejected +
+    error``; without one, ``total == not_checked`` and all other
+    counters are 0.
     """
 
     record: StatementRecord
@@ -140,6 +158,7 @@ class SearchReport:
     formally_verified: bool = False
     attempts_logged: int = 0
     note: str = ""
+    kernel_metrics: dict = field(default_factory=dict)
 
 
 def _parse(text: str, parser: str) -> Stmt:
@@ -380,6 +399,11 @@ def search_statement(
     ``formally_verified``, and a candidate beyond the budget can never
     be accepted (fail closed). Without an injected ``kernel_check`` the
     budget has no effect — all candidates keep ``kernel_checked: None``.
+
+    The report's ``kernel_metrics`` dict records bounded measurement
+    counters over the canonical ladder (``total``, ``attempted``,
+    ``skipped_not_attempted``, ``accepted``, ``rejected``, ``error``,
+    ``not_checked``); they are measurements only, never proof.
     """
     if (isinstance(bound, bool) or not isinstance(bound, int)
             or not 0 <= bound <= MAX_BOUND):
@@ -401,6 +425,18 @@ def search_statement(
         counterexample=res.counterexample,
         warned=warned,
         warning=res.bound_coupling_warning,
+        # Bounded kernel-check metrics start at zero; the candidate loop
+        # below fills them. They stay all-zero (total 0) when no candidates
+        # are generated (refuted within bound or fidelity failure).
+        kernel_metrics={
+            "total": 0,
+            "attempted": 0,
+            "skipped_not_attempted": 0,
+            "accepted": 0,
+            "rejected": 0,
+            "error": 0,
+            "not_checked": 0,
+        },
     )
     logs: list[AttemptRecord] = []
     refuted = res.status == "counterexample_found" and not warned
@@ -445,14 +481,21 @@ def search_statement(
         # candidates of the canonical (ordered + deduplicated) ladder are
         # kernel-checked. Further candidates are labeled ``not_attempted``
         # and are neither checked nor logged — bounded work, fail closed.
+        # The loop also fills the bounded kernel-check metrics: pure
+        # measurements over the canonical ladder, never proof.
+        report.kernel_metrics["total"] = len(all_cands)
         for idx, cand in enumerate(all_cands):
             entry = {"tactic": cand.tactic, "detail": cand.detail,
                      "origin": cand.origin, "kernel_checked": None}
-            if kernel_check is not None:
-                if idx >= candidate_budget:
-                    entry["kernel_checked"] = "not_attempted"
-                    report.candidates.append(entry)
-                    continue
+            if kernel_check is None:
+                report.kernel_metrics["not_checked"] += 1
+            elif idx >= candidate_budget:
+                entry["kernel_checked"] = "not_attempted"
+                report.kernel_metrics["skipped_not_attempted"] += 1
+                report.candidates.append(entry)
+                continue
+            else:
+                report.kernel_metrics["attempted"] += 1
                 target = Target(
                     "hcsmath_bounded_search",
                     f"theorem hcsmath_bounded_search : {record.lean_statement}")
@@ -473,6 +516,12 @@ def search_statement(
                     report.note += (
                         f" | kernel check raised {type(exc).__name__}: "
                         "treated as rejection (fail closed)")
+                if accepted:
+                    report.kernel_metrics["accepted"] += 1
+                elif outcome == "error":
+                    report.kernel_metrics["error"] += 1
+                else:
+                    report.kernel_metrics["rejected"] += 1
                 entry["kernel_checked"] = accepted
                 logs.append(AttemptRecord(
                     statement_hash=statement_hash(record.lean_statement),
