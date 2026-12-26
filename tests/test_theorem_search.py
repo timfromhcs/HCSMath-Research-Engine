@@ -20,8 +20,10 @@ from hcsmath.fidelity import FidelityReport
 from hcsmath.kernel_check import make_lean_checker
 from hcsmath.theorem_search import (
     MAX_BOUND,
+    CandidateProof,
     closed_linear_nat_eq_candidates,
     closed_linear_nat_ineq_candidates,
+    deduplicate_candidates,
     deterministic_candidates,
     record_statement,
     search_statement,
@@ -265,6 +267,152 @@ class TestSummarizeAttempts(unittest.TestCase):
         for bad in (0, -1, True, 1.5):
             with self.assertRaises(ValueError):
                 summarize_attempts("unused.jsonl", cap=bad)
+
+    def test_duplicate_records_counted_not_merged(self):
+        # Same statement searched twice -> identical (tactic, detail) rows.
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            for _ in range(2):
+                search_statement("2 + 2 = 4", bound=3,
+                                 kernel_check=_accept, attempt_log=log)
+            summary = summarize_attempts(log)
+            self.assertEqual(summary["total"], 6)
+            self.assertEqual(summary["unique_tactic_detail"], 3)
+            self.assertEqual(summary["duplicate_records"], 3)
+            # Raw counts stay honest: nothing is merged away.
+            self.assertEqual(summary["by_tactic"],
+                             {"bounded_search": 2, "decide": 2, "omega": 2})
+            self.assertIn("not kernel-verified", summary["note"])
+            self.assertIn("counted, not", summary["note"])
+
+    def test_cap_applies_before_dedup_measurement(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            for _ in range(2):
+                search_statement("2 + 2 = 4", bound=3,
+                                 kernel_check=_accept, attempt_log=log)
+            # kept: bounded_search, decide, omega, bounded_search
+            capped = summarize_attempts(log, cap=4)
+            self.assertEqual(capped["total"], 4)
+            self.assertEqual(capped["records_dropped"], 2)
+            self.assertEqual(capped["unique_tactic_detail"], 3)
+            self.assertEqual(capped["duplicate_records"], 1)
+
+    def test_corrupt_lines_and_duplicates_both_reported(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            # Without a kernel checker only the bounded_search row is logged;
+            # searching the same statement twice yields duplicate rows.
+            for _ in range(2):
+                search_statement("2 + 2 = 4", bound=3, attempt_log=log)
+            with log.open("ab") as f:
+                f.write(b"not json at all\n")
+            summary = summarize_attempts(log)
+            self.assertEqual(summary["total"], 2)
+            self.assertEqual(summary["corrupt_lines"], 1)
+            self.assertEqual(summary["unique_tactic_detail"], 1)
+            self.assertEqual(summary["duplicate_records"], 1)
+
+
+class TestCandidateDedup(unittest.TestCase):
+    """Candidate deduplication hardening (v23-7 slice).
+
+    Same ``(tactic, detail)`` never appears twice in the ladder; dedup is
+    ladder hygiene only — kernel-only acceptance and the
+    ``none_within_bound`` label are unchanged.
+    """
+
+    def test_same_tactic_detail_collapses_to_first(self):
+        cands = [
+            CandidateProof(tactic="omega", detail="omega", origin="a"),
+            CandidateProof(tactic="omega", detail="omega", origin="b"),
+            CandidateProof(tactic="decide", detail="decide"),
+        ]
+        out = deduplicate_candidates(cands)
+        self.assertEqual(len(out), 2)
+        self.assertEqual(out[0].origin, "a")  # first occurrence wins
+        self.assertEqual([c.tactic for c in out], ["omega", "decide"])
+
+    def test_distinct_pairs_kept(self):
+        cands = [CandidateProof("decide", "decide"),
+                 CandidateProof("omega", "omega")]
+        self.assertEqual(len(deduplicate_candidates(cands)), 2)
+
+    def test_same_tactic_different_detail_kept(self):
+        cands = [CandidateProof("omega", "omega"),
+                 CandidateProof("omega", "omega (focused)")]
+        self.assertEqual(len(deduplicate_candidates(cands)), 2)
+
+    def test_empty_and_single_input(self):
+        self.assertEqual(deduplicate_candidates([]), [])
+        one = [CandidateProof("decide", "decide")]
+        self.assertEqual(deduplicate_candidates(one), one)
+
+    def test_ladder_never_repeats_tactic_detail(self):
+        dup = [
+            CandidateProof(tactic="omega", detail="omega",
+                           origin="closed_linear_nat_eq"),
+            CandidateProof(tactic="omega", detail="omega",
+                           origin="injected_duplicate"),
+        ]
+        with mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_eq_candidates",
+                return_value=dup):
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=_accept)
+        keys = [(c["tactic"], c["detail"]) for c in rep.candidates]
+        self.assertEqual(keys, [("decide", "decide"), ("omega", "omega")])
+        self.assertTrue(rep.formally_verified)
+
+    def test_dedup_ladder_logs_each_candidate_once(self):
+        dup = [
+            CandidateProof(tactic="omega", detail="omega", origin="a"),
+            CandidateProof(tactic="omega", detail="omega", origin="b"),
+        ]
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            with mock.patch(
+                    "hcsmath.theorem_search.closed_linear_nat_eq_candidates",
+                    return_value=dup):
+                search_statement("2 + 2 = 4", bound=3,
+                                 kernel_check=_accept, attempt_log=log)
+            rows = read_attempts(log)
+            self.assertEqual([r["tactic"] for r in rows],
+                             ["bounded_search", "decide", "omega"])
+
+    def test_kernel_refusal_fails_closed_and_is_summarized(self):
+        def refusing_checker(target, result):
+            return False  # kernel refuses every candidate
+
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=refusing_checker,
+                                   attempt_log=log)
+            self.assertFalse(rep.formally_verified)
+            self.assertTrue(
+                all(c["kernel_checked"] is False for c in rep.candidates))
+            rows = read_attempts(log)
+            self.assertEqual([r["outcome"] for r in rows],
+                             ["goals", "goals", "goals"])
+            summary = summarize_attempts(log)
+            self.assertEqual(summary["by_outcome"], {"goals": 3})
+            self.assertIn("not kernel-verified", summary["note"])
+
+    def test_kernel_timeout_logged_as_error_and_summarized(self):
+        def timeout_checker(target, result):
+            raise subprocess.TimeoutExpired(cmd=["lean"], timeout=1)
+
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=timeout_checker,
+                                   attempt_log=log)
+            self.assertFalse(rep.formally_verified)
+            summary = summarize_attempts(log)
+            # bounded_search -> goals; decide + omega -> error (fail closed)
+            self.assertEqual(summary["by_outcome"],
+                             {"goals": 1, "error": 2})
 
 
 class TestSearchEdgeCases(unittest.TestCase):

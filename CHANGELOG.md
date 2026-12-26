@@ -10,6 +10,15 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Deterministic theorem searcher hardening (v23-7 slice): candidate
+  deduplication (`deduplicate_candidates` — same `(tactic, detail)` appears
+  at most once in the ladder, first occurrence wins) plus dedup measurement
+  fields (`unique_tactic_detail`, `duplicate_records`) in the bounded
+  `summarize_attempts` helper; duplicates are counted, never merged, and
+  kernel-only acceptance / `none_within_bound` labels are unchanged.
+  11 new regression tests (dedup, cap, corrupt JSONL, kernel
+  timeout/refusal); test-method count 1007 -> 1018.
+
 ## v3.8.0 - 2026-12-26
 
 - Deterministic theorem searcher: new candidate step for closed linear Nat
