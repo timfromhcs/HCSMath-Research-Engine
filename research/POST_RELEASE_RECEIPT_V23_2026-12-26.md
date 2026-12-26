@@ -49,3 +49,55 @@
 - No diffusion/Jev training; LoRA smoke test toy-scale, not promoted.
 - The pre-existing environmental RealLean lake-toolchain failure did not
   occur in this run (toolchain materialized in the main checkout).
+
+---
+
+# Addendum — v3.13.0 + Round 12 consolidation (2026-12-26)
+
+## Release v3.13.0 (live-verified)
+
+- **Release commit:** `85bd62dedd197ffbe25cce7981ebd658fbb99e3c`
+- **Tag:** `v3.13.0`, published `2026-12-26T14:55:16Z`, not draft
+- **CI run:** `51963290737` — success on `85bd62d…`
+- **Auto Release run:** `51964051837` — success on `85bd62d…`
+  (an earlier push-triggered run `51963295481` skipped cleanly while CI was
+  still in flight; the workflow_run trigger then published correctly)
+- **Assets:** 8 confirmed via `gh release view`
+- **`release_gate.py` (online):** exit 0, OK
+- **`verify_release.py v3.13.0`:** exit 0, `failures: []`, `skipped: []`,
+  checksums + attestations OK
+- **Content:** `compact_attempt_log` bounded helper + 10 tests (1056→1066),
+  8 new zero-axiom Erdos153Gap theorems for Sidon {1,2,13,16} and {2,3,8,11}
+  (78 module theorems), v3.12.0 release notes completed with live evidence.
+
+## Round 12 subagent results (all committed, merged into main)
+
+| Subagent | Branch | Commit | Result |
+|---|---|---|---|
+| Build | `build/v23-12` | `a10533a` | Schema-versioned `SearchReport` export (`REPORT_SCHEMA_VERSION=1`, `report_to_dict`/`report_from_dict`, strict fail-closed validation both sides) + 21 regression tests; tests 1066→1087; kernel-only acceptance unchanged |
+| Text | `text/v23-12` | `f85780e` + live-evidence fill | v3.13.0 release notes section; pending fields filled after publication; v3.12.0 status block cleaned |
+| Theorem | `theorem/v23-12` | `ef2f589` | 8 new zero-axiom Erdos153Gap theorems for Sidon {2,5,6,12} (sumSqGaps=66) and {1,2,14,17} (sumSqGaps=228); 86 module theorems total; candidate {1,3,12,14} rejected pre-verification (not Sidon) |
+
+## Merge into main (coordinator)
+
+- `theorem/v23-12` merged cleanly (corpus 624→632 declarations)
+- `build/v23-12` merged with README corpus-line conflict resolved by
+  combining counts (632 declarations from theorem side + 1087 tests from
+  build side), then regenerated via the standard generators
+- `text/v23-12` merged cleanly (release notes only)
+
+## Post-merge verification on main (pre-v3.14.0-candidate)
+
+- `PYTHONPATH=src python -m unittest discover -s tests`: **Ran 1084 tests, OK (skipped=17)**
+- `ruff check src scripts tests`: All checks passed
+- `self_audit.py`: ok:true, 0 failures, 0 warnings (632 theorems / 1087 tests)
+- `check_change.py`: exit 0 (13 replayed + 57 excluded modules)
+- `validate_workflows.py`: OK · `check_readme_freshness.py`: OK
+- `lake build HCSMath.Erdos153Gap`: exit 0
+
+## Honest status
+
+- Erdős #153 full conjecture: **OPEN**. All Erdos153Gap theorems are finite
+  computational facts (zero axioms), not a proof of the conjecture.
+- Android/PWA: not started. PyPI/Vercel: not published (contract non-goals).
+- No diffusion/Jev training; LoRA smoke test toy-scale, not promoted.
