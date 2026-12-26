@@ -22,7 +22,7 @@ classifiers = [
 hcsmath = "hcsmath.__main__:main"
 
 [project.optional-dependencies]
-z3 = ["z3-solver==4.16.0.0"]
+z3 = ["z3-solver==5.5.0.0"]
 
 [tool.setuptools.packages.find]
 where = ["src"]
