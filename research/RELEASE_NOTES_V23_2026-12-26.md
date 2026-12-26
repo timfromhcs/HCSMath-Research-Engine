@@ -1,6 +1,6 @@
-# Release Notes V23 — v3.3.0 / v3.4.0 / v3.5.0 / v3.6.0 / v3.7.0 / v3.8.0 / v3.9.0 / v3.10.0 (2026-12-26)
+# Release Notes V23 — v3.3.0 / v3.4.0 / v3.5.0 / v3.6.0 / v3.7.0 / v3.8.0 / v3.9.0 / v3.10.0 / v3.11.0 (2026-12-26)
 
-Evidence-based release notes for the eight V23 consolidation releases of
+Evidence-based release notes for the nine V23 consolidation releases of
 HCSMath-Research-Engine. Every row below is either **verified live** during
 the creation of this document (2026-12-26, via `git`, `gh`, and
 `scripts/verify_release.py` against `timfromhcs/HCSMath-Research-Engine`)
@@ -212,25 +212,56 @@ section.
 | self_audit | 0 failures / 0 warnings (600 declarations / 1026 test methods / 3.10.0) | re-verified live 2026-12-26 (`self_audit.py`: ok:true) |
 | unittest suite | 1023 run, OK (17 skipped) | contract-stated |
 
+## v3.11.0 — bounded candidate budget + extended finite checks
+
+**Slide summary** (from `CHANGELOG.md` / contract v3.11.0):
+Bounded candidate budget per statement in the deterministic theorem
+searcher (`search_statement` gains `candidate_budget`, default
+`DEFAULT_CANDIDATE_BUDGET = 8`, hard clamp `MAX_CANDIDATE_BUDGET = 100`).
+After the canonical ordering and deduplication, at most the first
+`candidate_budget` candidates are kernel-checked; further candidates are
+labeled `kernel_checked: "not_attempted"` and are neither checked nor
+logged as attempts. The budget changes no verification semantics:
+kernel-only acceptance, fail-closed behavior and the `none_within_bound`
+label are unchanged; a candidate beyond the budget can never be accepted;
+12 new regression tests, test-method count 1026 → 1038; 8 additional
+zero-axiom Erdős #153 finite checks in `lean/HCSMath/Erdos153Gap.lean`
+for Sidon sets {2,3,7,9} and {1,6,7,10} (including Sidon-membership
+proofs) — all 62 `Erdos153Gap` theorems axiom-free (contract-stated; live
+re-verification via `lake env lean` + `#print axioms` not possible in this
+worktree, pinned Lean 4.36.0 toolchain unavailable), full conjecture
+remains **OPEN**; corpus now 608 declarations.
+
+| Item | Value | Evidence |
+|---|---|---|
+| Release commit | `24b37c472bc1610587706cca4ac7ab947fab6f6f` | verified: commit in local history, ancestor of HEAD |
+| Tag `v3.11.0` | published, not draft | verified via `gh release view` (created 2026-12-26T14:13:58Z; published 2026-12-26T14:21:07Z, matches contract receipt) |
+| CI run | `51959599987` — success on `24b37c4…` | verified via `gh run view` |
+| Auto Release run | `51960150755` — success on `24b37c4…` | verified via `gh run view` |
+| `verify_release.py v3.11.0` | exit 0, `failures: []`, `skipped: []`, all 8 assets ok, checksums OK, attestations OK | re-verified live 2026-12-26 |
+| Assets (8) | wheel, sdist (`tar.gz`), `HCSMath.exe`, `HCSMath-Setup.exe`, `SHA256SUMS.txt`, `SHA256SUMS-windows.txt`, 2× SBOM (`cdx.json`) | verified via `gh release view` |
+| self_audit | 0 failures / 0 warnings (608 declarations / 1038 test methods / 3.11.0) | re-verified live 2026-12-26 (`self_audit.py`: ok:true) |
+| unittest suite | 1035 run, OK (17 skipped) | contract-stated; live re-run in this worktree: 1035 run, 17 skipped, 1 failure (`test_kernel_check.RealLean.test_lake_project_path_uses_pinned_toolchain` — live pinned Lean 4.36.0 toolchain unavailable in this environment; pre-existing, unrelated to docs) |
+
 ## Platform matrix (honest)
 
-| Platform / channel | v3.3.0 | v3.4.0 | v3.5.0 | v3.6.0 | v3.7.0 | v3.8.0 | v3.9.0 | v3.10.0 | Evidence |
-|---|---|---|---|---|---|---|---|---|---|
-| GitHub Release (wheel) | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (sdist) | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (Windows EXE) | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
-| GitHub Release (installer `HCSMath-Setup.exe`) | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
-| Checksums (`SHA256SUMS*.txt`) | yes, `--strict` verified | yes, `--strict` verified | yes, `--strict` verified | yes, verified | yes, verified | yes, verified | yes, verified | yes, verified | `verify_release.py` exit 0, re-run live |
-| SBOMs (CycloneDX) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | verified via `gh release view` |
-| Attestations | verified | verified | verified | verified | verified | verified | verified | verified | `gh attestation verify` via `verify_release.py`, re-run live |
-| Android / PWA | not started | not started | not started | not started | not started | not started | not started | not started | contract non-goals (repo-stated) |
-| PyPI | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals; no `pypi-release.yml` run evidence in repo — unverified beyond contracts |
-| Vercel / Pages live | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals |
-| arXiv / Zenodo / prize submissions | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | contract non-goals |
+| Platform / channel | v3.3.0 | v3.4.0 | v3.5.0 | v3.6.0 | v3.7.0 | v3.8.0 | v3.9.0 | v3.10.0 | v3.11.0 | Evidence |
+|---|---|---|---|---|---|---|---|---|---|---|
+| GitHub Release (wheel) | yes | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (sdist) | yes | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (Windows EXE) | yes | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| GitHub Release (installer `HCSMath-Setup.exe`) | yes | yes | yes | yes | yes | yes | yes | yes | yes | verified via `gh release view` |
+| Checksums (`SHA256SUMS*.txt`) | yes, `--strict` verified | yes, `--strict` verified | yes, `--strict` verified | yes, verified | yes, verified | yes, verified | yes, verified | yes, verified | yes, verified | `verify_release.py` exit 0, re-run live |
+| SBOMs (CycloneDX) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | yes (2×) | verified via `gh release view` |
+| Attestations | verified | verified | verified | verified | verified | verified | verified | verified | verified | `gh attestation verify` via `verify_release.py`, re-run live |
+| Android / PWA | not started | not started | not started | not started | not started | not started | not started | not started | not started | contract non-goals (repo-stated) |
+| PyPI | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals; no `pypi-release.yml` run evidence in repo — unverified beyond contracts |
+| Vercel / Pages live | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | not published (human-gated) | contract non-goals |
+| arXiv / Zenodo / prize submissions | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | not submitted | contract non-goals |
 
 ## Mathematical status (unchanged by these releases)
 
-- Erdős #153 full conjecture: **OPEN** in all eight releases (contract
+- Erdős #153 full conjecture: **OPEN** in all nine releases (contract
   non-goals, repo-stated).
 - Kernel-checked additions only: v3.3.0 Erdős #153 sub-lemma (3 decls,
   `propext` + `Quot.sound`); v3.4.0 six `Erdos153Gap` finite checks (zero
@@ -238,7 +269,9 @@ section.
   14 total); v3.6.0 eight more (zero axioms, 22 total); v3.7.0 eight
   more (zero axioms, 30 total); v3.8.0 eight more (zero axioms, 38 total);
   v3.9.0 eight more (zero axioms, 46 total); v3.10.0 eight more (zero
-  axioms, 54 total).
+  axioms, 54 total); v3.11.0 eight more (zero axioms, 62 total,
+  contract-stated — live `#print axioms` re-verification not possible in
+  this worktree, pinned Lean 4.36.0 toolchain unavailable).
   No `sorry`/`admit` under `lean/` (contract-stated invariants).
 - No diffusion or Jev training; LoRA smoke result toy-scale, not promoted
   (contract-stated).
@@ -258,4 +291,16 @@ section.
   `createdAt` and the contract receipt "published" times (draft→publish
   delay); both are reported above. For v3.6.0, v3.7.0 and v3.8.0 the
   `gh release view` `publishedAt` matches the contract receipt exactly
-  (also for v3.9.0 and v3.10.0).
+  (also for v3.9.0, v3.10.0 and v3.11.0).
+- v3.11.0 live re-run of the full unittest suite in this text worktree
+  (2026-12-26): 1035 run, 17 skipped, **1 failure** in
+  `test_kernel_check.RealLean.test_lake_project_path_uses_pinned_toolchain`
+  because the pinned Lean toolchain `leanprover/lean4:v4.36.0`
+  (`lean/lean-toolchain`) is not installed/usable in this environment
+  (only Lean 4.33.1 on PATH). This is a pre-existing environmental
+  failure unrelated to the documentation change; the contract-stated
+  green run (1035 run, OK, 17 skipped) was **not** reproduced live here.
+- v3.11.0 Erdos153Gap axiom-freedom (62 theorems, zero axioms) is
+  contract-stated; live re-verification via `lake env lean` +
+  `#print axioms` was not possible in this worktree for the same
+  toolchain reason.
