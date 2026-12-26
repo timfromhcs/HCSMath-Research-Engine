@@ -10,6 +10,8 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.9.0 - 2026-12-26
+
 - Deterministic theorem searcher hardening (v23-7 slice): candidate
   deduplication (`deduplicate_candidates` — same `(tactic, detail)` appears
   at most once in the ladder, first occurrence wins) plus dedup measurement
@@ -18,6 +20,11 @@ green; no release spam per commit.
   kernel-only acceptance / `none_within_bound` labels are unchanged.
   11 new regression tests (dedup, cap, corrupt JSONL, kernel
   timeout/refusal); test-method count 1007 -> 1018.
+- Erdős #153 finite checks extended: 8 additional zero-axiom declarations in
+  `lean/HCSMath/Erdos153Gap.lean` for Sidon sets {1,2,8,12} and {1,3,6,10}
+  (including Sidon-membership proofs). Corpus now 592 declarations; full
+  conjecture remains OPEN.
+- Release notes extended with the v3.8.0 section, live-verified via `gh`.
 
 ## v3.8.0 - 2026-12-26
 
