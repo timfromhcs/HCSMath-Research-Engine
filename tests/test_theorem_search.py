@@ -7,6 +7,7 @@ statement records are captured before any search.
 """
 from __future__ import annotations
 
+import json
 import shutil
 import subprocess
 import tempfile
@@ -24,7 +25,9 @@ from hcsmath.theorem_search import (
     MAX_BOUND,
     MAX_CANDIDATE_BUDGET,
     MAX_COMPACTION_KEEP,
+    REPORT_SCHEMA_VERSION,
     CandidateProof,
+    SearchReport,
     closed_linear_nat_eq_candidates,
     closed_linear_nat_ineq_candidates,
     compact_attempt_log,
@@ -32,6 +35,8 @@ from hcsmath.theorem_search import (
     deterministic_candidates,
     order_candidates,
     record_statement,
+    report_from_dict,
+    report_to_dict,
     search_statement,
     summarize_attempts,
 )
@@ -1384,6 +1389,235 @@ class TestKernelMetrics(unittest.TestCase):
         rep = search_statement("2 + 2 = 4", bound=3)
         self.assertFalse(rep.formally_verified)
         self.assertEqual(rep.kernel_metrics["not_checked"], 2)
+
+
+class TestReportSerialization(unittest.TestCase):
+    """Regression tests for the bounded SearchReport export helper
+    (``report_to_dict``/``report_from_dict``, schema v1).
+
+    Honesty contract under test: the round-trip preserves the honest
+    labels verbatim (``formally_verified`` only via an injected kernel
+    check, ``none_within_bound`` is not a proof, metrics are
+    measurements), and validation is fail-closed on both sides.
+    """
+
+    def _payload(self, **kwargs):
+        return report_to_dict(search_statement("2 + 2 = 4", bound=3, **kwargs))
+
+    def test_round_trip_none_within_bound_no_checker(self):
+        rep = search_statement("∀ n : Nat, n ≤ n", bound=5)
+        restored = report_from_dict(report_to_dict(rep))
+        self.assertEqual(restored, rep)
+        self.assertEqual(restored.status, "none_within_bound")
+        self.assertIn("none_within_bound is not a proof", restored.note)
+        self.assertFalse(restored.formally_verified)
+
+    def test_round_trip_kernel_accept(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+        self.assertTrue(rep.formally_verified)
+        restored = report_from_dict(report_to_dict(rep))
+        self.assertEqual(restored, rep)
+        self.assertTrue(restored.formally_verified)
+        self.assertEqual(restored.kernel_metrics["accepted"], 2)
+
+    def test_round_trip_kernel_reject(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_reject)
+        restored = report_from_dict(report_to_dict(rep))
+        self.assertEqual(restored, rep)
+        self.assertFalse(restored.formally_verified)
+        self.assertEqual(restored.kernel_metrics["rejected"], 2)
+
+    def test_round_trip_budget_not_attempted(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_reject,
+                               candidate_budget=1)
+        restored = report_from_dict(report_to_dict(rep))
+        self.assertEqual(restored, rep)
+        labels = [c["kernel_checked"] for c in restored.candidates]
+        self.assertIn("not_attempted", labels)
+        self.assertEqual(restored.kernel_metrics["skipped_not_attempted"], 1)
+
+    def test_round_trip_error_outcome(self):
+        def crash(target, result):
+            raise RuntimeError("boom")
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=crash)
+        restored = report_from_dict(report_to_dict(rep))
+        self.assertEqual(restored, rep)
+        # Errored checks are recorded as kernel_checked False but counted
+        # under "error", not "rejected" — the round-trip keeps that.
+        self.assertEqual(restored.kernel_metrics["error"], 2)
+        self.assertEqual(restored.kernel_metrics["rejected"], 0)
+        self.assertTrue(all(c["kernel_checked"] is False
+                            for c in restored.candidates))
+
+    def test_round_trip_refuted_counterexample(self):
+        rep = search_statement("2 + 2 = 5", bound=3)
+        self.assertEqual(rep.status, "counterexample_found")
+        restored = report_from_dict(report_to_dict(rep))
+        self.assertEqual(restored, rep)
+        self.assertEqual(restored.counterexample, rep.counterexample)
+
+    def test_to_dict_is_json_safe(self):
+        payload = self._payload(kernel_check=_accept)
+        restored = report_from_dict(json.loads(json.dumps(payload)))
+        self.assertEqual(restored.formally_verified, True)
+        self.assertEqual(restored.kernel_metrics["accepted"], 2)
+
+    def test_schema_version_constant(self):
+        self.assertEqual(REPORT_SCHEMA_VERSION, 1)
+        self.assertEqual(self._payload()["schema"], REPORT_SCHEMA_VERSION)
+
+    def test_from_dict_rejects_non_dict(self):
+        for bad in (None, [], "payload", 42):
+            with self.assertRaises(ValueError):
+                report_from_dict(bad)
+
+    def test_from_dict_rejects_wrong_schema(self):
+        for bad_schema in (2, 0, "1", True, None):
+            payload = self._payload()
+            payload["schema"] = bad_schema
+            with self.assertRaises(ValueError):
+                report_from_dict(payload)
+
+    def test_from_dict_rejects_wrong_keys(self):
+        payload = self._payload()
+        del payload["note"]
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["surprise"] = 1
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+
+    def test_from_dict_rejects_bad_record(self):
+        payload = self._payload()
+        payload["record"] = dict(payload["record"])
+        del payload["record"]["parser"]
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["record"] = dict(payload["record"])
+        payload["record"]["fidelity_ok"] = "yes"
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["record"] = "not a dict"
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+
+    def test_from_dict_rejects_bad_bound(self):
+        for bad_bound in (True, -1, MAX_BOUND + 1, "3", 3.0):
+            payload = self._payload()
+            payload["bound"] = bad_bound
+            with self.assertRaises(ValueError):
+                report_from_dict(payload)
+
+    def test_from_dict_rejects_bad_status(self):
+        for bad_status in ("proved", "", None, 1):
+            payload = self._payload()
+            payload["status"] = bad_status
+            with self.assertRaises(ValueError):
+                report_from_dict(payload)
+
+    def test_from_dict_rejects_bad_metrics_structure(self):
+        payload = self._payload()
+        payload["kernel_metrics"] = dict(payload["kernel_metrics"])
+        del payload["kernel_metrics"]["error"]
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["kernel_metrics"] = dict(payload["kernel_metrics"])
+        payload["kernel_metrics"]["total"] = -1
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["kernel_metrics"] = dict(payload["kernel_metrics"])
+        payload["kernel_metrics"]["total"] = True
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+
+    def test_from_dict_rejects_metrics_invariant_violation(self):
+        # total != attempted + skipped_not_attempted
+        payload = self._payload(kernel_check=_reject)
+        payload["kernel_metrics"] = dict(payload["kernel_metrics"])
+        payload["kernel_metrics"]["total"] += 1
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        # without a checker, not_checked must equal total and the rest 0
+        payload = self._payload()
+        payload["kernel_metrics"] = dict(payload["kernel_metrics"])
+        payload["kernel_metrics"]["accepted"] = 1
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+
+    def test_from_dict_rejects_candidate_label_mismatch(self):
+        # candidates length must equal kernel_metrics.total
+        payload = self._payload(kernel_check=_reject)
+        payload["candidates"] = payload["candidates"][:1]
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        # label counts must match the metrics (accepted vs rejected)
+        payload = self._payload(kernel_check=_reject)
+        payload["candidates"] = [dict(c) for c in payload["candidates"]]
+        payload["candidates"][0]["kernel_checked"] = True
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+
+    def test_from_dict_rejects_bad_kernel_checked_label(self):
+        for bad_label in (1, 0, "yes", "not_attempted "):
+            payload = self._payload(kernel_check=_reject)
+            payload["candidates"] = [dict(c) for c in payload["candidates"]]
+            payload["candidates"][0]["kernel_checked"] = bad_label
+            with self.assertRaises(ValueError):
+                report_from_dict(payload)
+
+    def test_from_dict_rejects_bad_scalar_fields(self):
+        payload = self._payload()
+        payload["formally_verified"] = "true"
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["attempts_logged"] = -1
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["warned"] = 1
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["warning"] = 42
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+        payload = self._payload()
+        payload["counterexample"] = "not a dict"
+        with self.assertRaises(ValueError):
+            report_from_dict(payload)
+
+    def test_to_dict_rejects_malformed_report(self):
+        # A hand-built report with uninitialised kernel_metrics violates
+        # the schema invariants; to_dict fails closed instead of emitting
+        # a payload from_dict would reject.
+        rep = SearchReport(
+            record=record_statement("2 + 2 = 4"),
+            bound=3,
+            status="none_within_bound",
+            counterexample=None,
+            warned=False,
+            warning=None,
+        )
+        with self.assertRaises(ValueError):
+            report_to_dict(rep)
+        with self.assertRaises(ValueError):
+            report_to_dict({"not": "a SearchReport"})
+
+    def test_honest_labels_survive_json_round_trip(self):
+        rep = search_statement("2 + 2 = 4", bound=5)
+        self.assertEqual(rep.status, "none_within_bound")
+        restored = report_from_dict(json.loads(json.dumps(
+            report_to_dict(rep))))
+        self.assertEqual(restored.status, "none_within_bound")
+        self.assertIn("none_within_bound is not a proof", restored.note)
+        self.assertFalse(restored.formally_verified)
+        self.assertEqual(restored.kernel_metrics["not_checked"], 2)
 
 
 @unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")

@@ -10,6 +10,18 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Deterministic theorem searcher hardening (v23-12 build slice):
+  `report_to_dict`/`report_from_dict` — a bounded, schema-versioned
+  (`REPORT_SCHEMA_VERSION = 1`) JSON-safe export/restore helper for
+  `SearchReport` with strict fail-closed validation on both sides
+  (structure, types, ranges, `kernel_metrics` counter invariants and
+  candidate-label consistency; any violation raises `ValueError`,
+  never guessed). Honest labels preserved verbatim: `formally_verified`
+  only via an injected kernel check, `none_within_bound` != proof,
+  metrics are measurements only. Kernel-only acceptance, the
+  `none_within_bound` label and fail-closed behavior unchanged.
+  21 new regression tests; test-method count 1066 -> 1087.
+
 ## v3.13.0 - 2026-12-26
 
 - Deterministic theorem searcher hardening (v23-11 build slice):
