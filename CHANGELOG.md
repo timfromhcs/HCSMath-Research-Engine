@@ -10,6 +10,21 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.10.0 - 2026-12-26
+
+- Deterministic theorem searcher: stable candidate ordering
+  (`order_candidates` sorts the ladder by ladder rank, origin, tactic and
+  detail; generic `decide` rank 0 before the omega equation/inequality
+  steps, unknown origins sort last fail-closed). Sorting happens before
+  deduplication so the lowest-origin candidate wins. Kernel-only acceptance
+  and `none_within_bound` labels unchanged; 8 new regression tests;
+  test-method count 1018 -> 1026.
+- Erdős #153 finite checks extended: 8 additional zero-axiom declarations in
+  `lean/HCSMath/Erdos153Gap.lean` for Sidon sets {1,2,10,13} and {1,4,8,13}
+  (including Sidon-membership proofs). Corpus now 600 declarations; full
+  conjecture remains OPEN.
+- Release notes extended with the v3.9.0 section, live-verified via `gh`.
+
 ## v3.9.0 - 2026-12-26
 
 - Deterministic theorem searcher hardening (v23-7 slice): candidate
