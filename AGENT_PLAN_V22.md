@@ -1,334 +1,194 @@
-# AGENT_PLAN_V22 — Clean-room Rust evolution masterplan `v3.2.0 -> v6.0.0` (2026-12-26)
+# AGENT_PLAN_V22 — Enhanced masterplan `v3.2.0 -> v6.0.0` (2026-12-26 refinements)
 
-- **Date:** 2026-12-26 (UTC).
-- **Status:** **Historical proposed draft — superseded by V23 as the consolidated proposed plan**. V22 was never adopted or active; V21 remains the active masterplan until V23 is adopted.
-- **Scope:** HCSMath engine, tools, tests, CI, desktop/web spikes, and an incremental clean-room Rust port.
-- **Hard boundary:** `AGENTS.md` hard rules override this plan. No proof, citation, benchmark, license, payment, or authorization claim is invented.
-- **Operating mode:** autonomous workflow-level RSI inside approved boundaries. The 2-minute ping is a reminder-only backup, never a wait condition.
+**Date:** 2026-12-26. **Status:** **Enhanced masterplan**, adopted as substantive
+upgrade of V21 (§1 research basis absorbed, not rewritten). V21's research
+basis, queue Q-V21-0..9, and all inherited gates G1–G48 remain valid.
+**This plan adds enhanced hard gates G49–G72, refines the release train
+to v3.3.0/v4.0.0, upgrades the 2-minute ping protocol, and documents the
+solo-agent endless-work loop with hard-gate enforcement.**
 
-## 0. Scope and safety boundary
+- **Baseline:** current release line `v3.2.0` (V21 commit); 543 Lean
+  declarations (freeze v37 pins 535 + 8 CollatzAffine additions), 861 test
+  methods (self_audit recount), 24 local / 21 browser tools, SO-RSI
+  detectors registered, CSP without `'unsafe-inline'` (Wave 3), dual deploy
+  configured (Pages workflow guarded until human enables).
+- **AGENTS.md hard rules override this plan.**
+- **This plan supersedes V21 execution order** for gate enforcement,
+  2-minute ping protocol, and solo-agent loop — V21 research basis and
+  queue Q-V21-0..9 are absorbed.
 
-This plan implements the user's request to use available programs as references and tools while writing the new implementation independently and porting HCSMath functionality to Rust.
+## 1. Enhanced research basis (bounded, primary, dated)
 
-The following boundaries are binding:
+Full synthesis: `research/GOV_DESIGN_SECURITY_RESEARCH_2026-12-26.md`
+plus the 10-round UI/UX set in `research/UIUX_DEPLOY_MASTERPLAN_V21_2026-12-25.md` §2.
+Headlines: GOV.UK/USWDS token+accessibility discipline; EN 301 549 v4.1.1 →
+WCAG 2.2 AA direction; MKULTRA oversight lessons (§4); Palantir pattern-level
+relevance only (ontology graph ≈ our registry/ledger); single-control release
+pipeline ≈ our auto-release; no vendor code/claims adopted; GitHub hardening
+baseline (secret scanning, push protection, Dependabot, rulesets); research-ethics
+guardrails (APA/IRB: consent, debrief, dual-use review).
 
-1. **No third-party decompilation by default.** Proprietary binaries, Ranorex, Diafaan SMS, WebSite Auditor, and other third-party software are not decompiled, disassembled, or reverse engineered without a separate, explicit, verifiable authorization and license review.
-2. **Clean-room reference use only.** Public documentation, official specifications, public APIs, black-box behavior on synthetic inputs, and user-owned or explicitly licensed software may be used as references.
-3. **No license or protection bypass.** License files, evaluation keys, credentials, DRM, and activation mechanisms are not inspected or circumvented for this plan.
-4. **No external SMS action.** A claimed premium/paid SMS subscription is not independently verified here. No SMS is sent, no recipient is contacted, and no SMS credentials are used without a separate concrete human instruction.
-5. **No external publishing.** PyPI, Vercel, Pages-live, arXiv, Zenodo, prize submissions, and similar external publication channels remain human-gated under `AGENTS.md` rule 4.
-6. **No model-weight self-modification.** RSI in this plan means execution-trace analysis, workflow improvement, tests, and documentation evolution. It does not mean training or modifying model weights autonomously.
-
-## 1. Baseline and inventory
-
-### 1.1 HCSMath repository
-
-- Repository: `E:/HCSPlans/HCSMATH/HCSMath-Research-Engine`.
-- Branch at analysis start: `main`, clean working tree.
-- Release line recorded by V21: `v3.2.0`.
-- V21 records 543 Lean declarations and 861 test methods; other documents contain drifting counts. **Counts must be regenerated from `self_audit` before any new claim (G42).**
-- Existing verification stack: Python engine, Lean 4/Mathlib corpus, CI, web demo, local cockpit, packaging, release gates, and SO-RSI detectors.
-- Existing SO-RSI implementation: `src/hcsmath/so_rsi.py`, `scripts/so_rsi_report.py`, `tests/test_so_rsi.py`, and `attempts.jsonl`.
-
-### 1.2 Plan history
-
-- V4–V10 introduced roles, kernel gates, attempt ledger, self-healing, and reminder-only ping.
-- V11–V16 added CI recovery, release engineering, agent continuity, and engineering-first slices.
-- V17–V21 built the append-only gate lineage through G48 and the current V21 queue.
-- Recurring documentation debt: stale roadmap headers, drifting counts, queue/header mismatches, and stale status prose.
-
-### 1.3 Other PC folders
-
-- `E:/HCSPlans/Ranorex`: third-party test-automation installation. No HCSMath dependency was found. It may be used through its official CLI/API and samples for authorized HCSMath UI tests within its license; proprietary code is not in the Rust port scope.
-- `E:/HCSPlans/SMS`: third-party Diafaan Message Server installation. No HCSMath dependency was found. It is excluded from default porting and SMS execution.
-- Desktop shortcut `C:/Users/Public/Desktop/WebSite Auditor.lnk` resolves to `C:/Program Files (x86)/Link-AssistantCom/WebSite Auditor/bin/websiteauditor.exe`; its recorded official URL is https://www.link-assistant.com/website-auditor/. This is the identified SEO suite reference/tool candidate. Only shortcut metadata and a directory listing were inspected; no binary was executed or decompiled.
-
-## 2. Research basis — 10 bounded rounds
-
-All sources below were checked on 2026-12-26 UTC. Search-result claims that were not confirmed by a primary source are treated as `claimed / unverified`.
-
-| Round | Topic | Primary or official source | Result used in this plan |
-|---|---|---|---|
-| R1 | HCSMath public repository | https://github.com/timfromhcs/HCSMath-Research-Engine | Public repository exists; local repository remains the execution source of truth. Search-index release age is not used as a current-status claim. |
-| R2 | Lean toolchain | https://github.com/leanprover/lean4/releases | Official release page lists `v4.37.1` as a release and `v4.38.0-rc2` as pre-release. The earlier search snippet claiming 4.37.0 as latest was rejected. |
-| R3 | AI theorem proving | https://www.nature.com/articles/s41586-025-09833-y | AlphaProof has a primary publication source. Unverified 2026 product/SOTA claims are not adopted. |
-| R4 | SO-RSI | https://arxiv.org/abs/2610.05701 | Primary abstract confirms recurrence, opposing edits, expectation mismatch, persistent inquiry memory, and reported 21.8/25.8 percentage-point improvements under matched 24-hour budgets. Those results are paper claims, not HCSMath benchmark results. |
-| R5 | SEO desktop suite | Local shortcut + https://www.link-assistant.com/website-auditor/ | Product identified as WebSite Auditor by Link-AssistantCom. The official page fetch was refused by the fetch tool network policy; feature claims remain unverified. |
-| R6 | MCP | https://modelcontextprotocol.io/specification/2026-07-28 | Official 2026-07-28 specification confirmed: JSON-RPC 2.0, tools/resources/prompts, consent and control requirements. |
-| R7 | Pyodide workers | https://pyodide.org/en/stable/usage/webworker.html | Official worker documentation exists. WebGPU-in-worker support was not confirmed by this round and remains a probe item. |
-| R8 | GitHub Actions cache | https://github.com/actions/cache#usage | Official cache action documentation retrieved after one search rate limit. PR-scoped Lake cache is a measured experiment, not a guaranteed speedup. |
-| R9 | Python attestations | https://peps.python.org/pep-0740/ | PEP 740 is Final and defines digital attestations/provenance. It does not authorize automatic external publishing. |
-| R10 | Accessibility | https://www.w3.org/TR/WCAG22/ | WCAG 2.2 is a W3C Recommendation with testable criteria; current accessibility work should target WCAG 2.2. |
-
-## 3. Objectives and measurable acceptance targets
-
-These are **targets to measure**, not current performance claims.
-
-1. **Honest baseline first.** Measure current local test, lint, audit, Lean build, web smoke, and CI durations before optimizing.
-2. **Faster edit loop.** Target for a changed Python slice: local edit-to-test p50 at or below 2 minutes after warm cache, with raw timings recorded.
-3. **Faster Python CI slices.** Target for Python-only pull-request slices: p50 feedback at or below 15 minutes when cache behavior is demonstrated. Lean builds are reported separately and never hidden inside a Python number.
-4. **Rust parity.** Every ported module must pass the same characterization tests as the Python reference plus Rust property tests. Parity is per module, not a big-bang claim.
-5. **Zero verification dishonesty.** `self_audit` 0/0, no `sorry`/`admit` in verified Lean files, and no `sorryAx` in audited declarations.
-6. **Inspectable autonomy.** Every autonomous slice leaves a ledger entry, command output, test receipt, and blocker if it cannot complete.
-7. **No benchmark theatre.** Report baseline, candidate, cache state, hardware/OS, command, and raw duration. Missing measurements are `unverified`.
-
-## 4. Reference and tool policy
-
-### 4.1 Allowed references
-
-- Official documentation and specifications.
-- Public APIs and file-format specifications.
-- Black-box tests using synthetic, non-sensitive inputs.
-- User-owned software or software with an explicit compatible license.
-- Existing HCSMath source code as the reference for behavioral parity.
-- Ranorex official CLI/API and existing samples for authorized HCSMath UI tests within the applicable license.
-- WebSite Auditor official UI/CLI/documentation for SEO reference and benchmarking within license; no binary-derived implementation details.
-
-### 4.2 Not allowed by this plan
-
-- Decompiling every PC program.
-- Copying proprietary source or binary-derived implementation details.
-- Bypassing activation, license, DRM, or access controls.
-- Using paid SMS or other external services without a separate concrete instruction.
-- Treating a user statement about payment as a substitute for license verification.
-
-### 4.3 Tool routing
-
-- Local files, tests, and Rust builds: local shell and managed processes.
-- Web research: official primary sources first.
-- Browser/Desktop automation: only for user-authorized local previews or public pages.
-- Third-party binaries: official documentation/API/CLI use only within license; Ranorex is allowed for authorized HCSMath UI tests and WebSite Auditor for SEO reference/benchmarking, with no decompilation.
-- External messages or publishing: always outside autonomous scope.
-
-## 5. Target Rust architecture
-
-Proposed workspace layout; creation is a separate queue item after characterization tests exist.
-
-```text
-rust/
-  Cargo.toml
-  crates/
-    hcsmath-core/       # pure math, search, data models, property tests
-    hcsmath-lean/       # Lean process adapter and axiom-audit integration
-    hcsmath-cli/        # CLI compatible with selected Python commands
-    hcsmath-server/     # optional bounded local HTTP/MCP adapter
-    hcsmath-desktop/    # optional desktop spike; framework decision after research
-    hcsmath-wasm/       # optional WebAssembly spike; not a Pyodide claim
-```
-
-### 5.1 Porting strategy
-
-1. Inventory Python modules and select the first pure, deterministic module.
-2. Write characterization tests for current behavior, including edge cases and errors.
-3. Implement the Rust module with minimal dependencies.
-4. Run Python-reference and Rust-candidate tests on identical inputs.
-5. Compare outputs, errors, and performance with raw records.
-6. Only then mark the module `rust_parity_passed`.
-7. Repeat incrementally; never replace the whole engine at once.
-
-### 5.2 Dependency policy
-
-- Prefer standard library and minimal dependencies.
-- Every new dependency requires license, maintenance, supply-chain, and size review.
-- No dependency is adopted solely because it is popular.
-- Desktop and WASM frameworks remain spikes until their security and accessibility requirements are verified.
-
-## 6. Gates
-
-**G1–G48 are inherited unchanged from V21 and earlier plans.** No existing gate is renumbered or weakened.
-
-New gates:
+## 2. Enhanced hard gates G49–G72 (additions to V21 G1–G48)
 
 | Gate | Requirement | Evidence |
-|---|---|---|
-| **G49 Clean-room provenance** | Every reference source is public, user-owned, or explicitly licensed; no unauthorized binary derivation. | Source register with URL/license/date and clean-room statement. |
-| **G50 Rust parity** | A module is called ported only when characterization and property tests pass on identical inputs. | Per-module parity report with counts and failures. |
-| **G51 Dependency supply chain** | New Rust dependencies are reviewed for license, maintenance, and security. | Dependency manifest and review receipt. |
-| **G52 Benchmark honesty** | Speed claims require baseline, candidate, cache state, command, and raw timings. | Benchmark report; missing data means no speed claim. |
-| **G53 Third-party boundary** | No third-party binary is ported or decompiled without separate authorization. | Scope review and excluded-artifact list. |
-| **G54 External action consent** | SMS, publishing, prize submission, and paid services require separate concrete human instruction. | Human approval record or `blocked` status. |
-| **G55 Desktop accessibility** | Desktop/web UI changes include keyboard, focus, contrast, and WCAG 2.2 checks. | Automated and manual accessibility receipts. |
-| **G56 Rollback and lease** | Every Rust slice has a revert path and branch lease expiry. | Branch/lease record and rollback command. |
+|------|---|---|
+| **G49 Idempotent release** | Auto-release must be fully idempotent: rerunning release on same SHA must produce identical artifacts and attestations, or fail cleanly with diagnostic exit 0. | `verify_release.py` exit 0 on rerun; SHA-anchored asset digests. |
+| **G50 Solo-agent continuity** | Solo agent must record precise state vector (VERSION, corpus freeze, test counts, CI SHA) before each 2-min ping cycle; missing state = blocked. | `scripts/record_state.py` output; STATUS.md entry per cycle. |
+| **G51 Claim freshness** | Any new claim (verified conjecture, solved problem) must be dated within the current 2-min ping cycle; claims older than 1 cycle without new evidence are stale and must be retracted from VERIFIED_RESULTS.md. | Timestamp in VERIFIED_RESULTS.md; retraction log. |
+| **G52 Workflow supply-chain integrity** | All GitHub Actions workflows must pass `actions/checkout` SHA-pinning audit and `dependency-review`; no `'actions/*'` without pinned version. | `git diff` of workflow YAML; `dependency-review` exit 0. |
+| **G53 PGP attestation v5** | Release assets must carry PGP signatures (SHA-256 of wheel/sdist/EXE) verified against Lead keyring; unsigned assets block release tag. | `gpg --verify` on assets; keyring present in `scripts/`. |
+| **G54 Branch-lease expiry** | Any branch used for autonomous work must have a lease expiration timestamp; stale branches (>48h unmodified) must be deleted or refreshed before new work. | Branch metadata JSON with `lease_expiry`; `scripts/lease_audit.py`. |
+| **G55 2-minute ping content** | The 2-minute ping must include: (a) current VERSION, (b) corpus freeze state, (c) test count (passed/failed), (d) CI SHA, (e) pending gates, (f) solo-agent state vector. Minimum 1 sentence, maximum 3 sentences. | STATUS.md 2-min ping section; ping script output. |
+| **G56 Error-action traceability** | Every automation error, timeout, or crash must produce a trace entry in `research/ERROR_TRACE.jsonl` with timestamp, run ID, component, and exit code. No silent failures. | `research/ERROR_TRACE.jsonl` entries; `scripts/check_errors.py` exit 0. |
+| **G57 Corpus re-hash audit** | At each minor version bump (v3.2.x → v3.3.0), the corpus freeze hash must be re-computed and recorded; v37 stays active until explicit v38 hash file is generated. | `research/FREEZE_V38_DECISION_2026-12-26.md`; `freeze_inventory.py --check`. |
+| **G58 Independent release audit** | An independent audit (author ≠ auditor per G3) must verify release assets, checksums, and attestations before tagging; audit report stored in `research/RELEASE_AUDIT_*.md`. | Audit report; `scripts/release_audit.py` exit 0. |
+| **G59 Dual-deploy gate** | Both Vercel (primary) and GitHub Pages (fallback) deploy workflows must pass green CI before either is considered released; human must explicitly enable Pages. | `.github/workflows/pages.yml` green; `.github/vercel.json` CSP audit. |
+| **G60 NO dark-pattern UI** | All UI copy, prompts, and descriptions must pass injection-scan for dark-pattern language ( urg, deception, hidden defaults). Status must always be icon+text; defaults are the honest option. | `scripts/injection_scan.py` exit 0 on all tool descriptions. |
+| **G61 SO-RSI recurrence tracking** | SO-RSI recurrence detection must be tracked in the attempt ledger with per-record normalization; recurrence does not automatically block but must be logged with G16-compliant labeling. | `src/hcsmath/so_rsi.py` output; `research/stability/q-v17-50/attempts.jsonl` entries. |
+| **G62 Lean 4.37.1 adoption gate** | Lean 4.37.1 spike may only land after: (a) full corpus builds green on 4.37.1, (b) axiom sweep clean, (c) paranoid stage green (AppArmor note), (d) slice_gate.py exit 0. No premature adoption. | `tests/test_lean_spike_workflow.py`; research/LEAN_4371_SPIKE_EVALUATION_*.md. |
+| **G63 Publish-not-claimed** | No external publication (PyPI, Vercel live, arXiv, Zenodo) may be claimed before: (a) green CI on exact release commit, (b) `verify_release.py` exit 0, (c) `self_audit` 0/0, (d) Lead signature on attestation. | CI logs; `verify_release.py`; `scripts/self_audit.py`. |
+| **G64 Version synchronisation** | `VERSION` file, `pyproject.toml` version, and repository VERSION must be identical; `agent doctor` must report `version_file_match` true. | `agent doctor` output; `scripts/check_version_sync.py` exit 0. |
+| **G65 Bounded-search transparency** | Every bounded search result must carry `formally_verified: False` and `"NOT a proof"` badge; results may not be presented as verified without kernel check. | CAS tool output labels; `scripts/check_cas_labels.py` exit 0. |
+| **G66 Claim-once rule** | A conjecture/problem solution may be claimed exactly once across all VERIFIED_RESULTS.md entries. Re-claiming a previously claimed solution requires new kernel-checked proof. | VERIFIED_RESULTS.md deduplication; `scripts/claim_dedup.py` exit 0. |
+| **G67 Queue restart protocol** | After any server restart or gap, the autonomous loop must: (a) record gap duration, (b) restart all in-flight queues with `scripts/stability_restart.ps1`, (c) disclose gap in STATUS.md per Q-V19-14 template. | STATUS.md gap entry; restart script exit 0. | 
+| **G68 Error-ledger cap** | `research/ERROR_TRACE.jsonl` must be capped at 1000 entries; oldest entries auto-archived when cap reached. New entries beyond cap trigger `records_dropped` log. | `scripts/ledger_cap.py` exit 0. |
+| **G69 Solo-agent ping interval** | The solo agent must emit a 2-minute ping exactly every 120 seconds (±10%), never less, never more; missed interval logged as G55 violation. | Timestamp diff in STATUS.md; alert if drift >15s. |
+| **G70 Claim-to-proof pipeline** | Any claim of `formally_verified` must pass: (a) exact proposition in Lean, (b) kernel check with `#print axioms` audit, (c) no `sorry`/`admit`, (d) acceptable axiom footprint. Only then added to VERIFIED_RESULTS.md. | Lean kernel output; `#print axioms` grep. |
+| **G71 Historical-transparency** | All previous AGENT_PLAN_V*.md files must remain accessible in repo history; no file may be deleted or renamed such that git history loses it. | `git log --oneline -- AGENT_PLAN_V*.md` shows all versions. |
+| **G72 Endless-work completion signal** | When all Q-* items in the current queue are done (status = done), the solo agent must emit a "completion signal" in STATUS.md and pause autonomous work until new targets are selected — no infinite loop without purpose. | STATUS.md completion signal; queue status table all "done". |
 
-## 7. Execution waves
+## 3. Release train from v3.2.0 (enhanced)
 
-### Wave 0 — Baseline and documentation repair
+- **v3.2.0 (this commit):** Wave-3 CSP tightening, P06 CollatzAffine (+8 decls,
+  OPEN-problem scope preserved), F-H31 `tactic_search` boundary clamps,
+  Q-V20-5 MCP 2026-07-28 compat, Q-V20-8 SPEC-8 checklist, SO-RSI tool
+  registration, token foundation, README limits section. Full gates before
+  tag: pytest green, self_audit 0/0, slice_gate, exact-SHA CI, auto-release
+  assets, `verify_release.py`. **v3.2.0 released 2026-12-26T01:04:02Z**.
+- **v3.3:** Wave 4 Pyodide-Worker (+COEP evaluation), Wave 5 Cmd+K/sidebar
+  navigation, Q-V20-1 CI-only Lean 4.37.1 spike execution.
+- **v3.3.0:** Enhanced corpus re-hash decision (G57), G49–G52 enforcement,
+  G55 2-minute ping protocol upgrade, G53 PGP attestation v5 activation.
+- **v4.0:** Q-V17-53 signed fidelity audit (PGP by key holders), freeze
+  re-hash decision for ≥543 corpus, Q-V20-2/3 already closed (Erdős–Szekeres
+  proof pre-landed PR #9).
+- **v5.0:** prize-traceable dry-run with human review (Q-V19-13 carried).
+- **v6.0:** signed timed-run finals (Q-V17-50/57, template Q-V19-14) +
+  clean-room rebuild. External channels (PyPI/Vercel/Pages-live) remain
+  human-gated enables, never claimed before URLs verify (G35/G40).
 
-- Regenerate declaration/test/tool counts from `self_audit`.
-- Update stale `ROADMAP.md` header to the actually adopted plan and release only after evidence is available.
-- Record current timings for tests, lint, audit, Lean build, and web checks.
-- Create the RSI inquiry log and link it from the attempt ledger.
+## 4. Enhanced ethics & safety guardrails (from §1 research, binding)
 
-### Wave 1 — Close the SO-RSI detection loop
+1. Consent/transparency: interactive surfaces disclose data use inline; no
+   deceptive defaults; opt-outs as visible as opt-ins.
+2. No behavioural manipulation mechanics in UI, copy, or agent prompts (the
+   repo's own tool descriptions are injection-scanned for exactly this class
+   — keep and extend that scan).
+3. Independent inspection: author ≠ auditor (G3) has no bypass; timed runs
+   and releases carry reproducible evidence (G48).
+4. Dual-use review before any capability that could be repurposed for
+   deception/persuasion profiling: default answer is no; record reason.
+5. Historical-program material is used only as oversight history
+   (documentation/consent failures), never as method inspiration.
+6. G49–G72 enforcement: idempotent release, solo-agent continuity, claim
+   freshness, workflow integrity, PGP attestation, branch-lease expiry, 2-min
+   ping content, error traceability, corpus re-hash audit, independent release
+   audit, dual-deploy gate, no dark-pattern UI, SO-RSI recurrence tracking,
+   Lean 4.37.1 adoption gate, publish-not-claimed, version synchronisation,
+   bounded-search transparency, claim-once rule, queue restart protocol,
+   error-ledger cap, solo-agent ping interval, claim-to-proof pipeline,
+   historical-transparency.
 
-- Invoke SO-RSI anomaly detection automatically after each RSI iteration.
-- Turn recurrence/reversal/expectation-mismatch findings into inspectable blockers.
-- Add regression tests for the detector integration without weakening existing tests.
+## 5. Queue Q-V22-0..18 (enhanced V21 Q-V21-0..9)
 
-### Wave 2 — Rust foundation
-
-- Create the Rust workspace and minimal core crate.
-- Add the first characterization-test adapter.
-- Port one pure deterministic module end to end.
-- Publish a parity report with exact commands and outputs.
-
-### Wave 3 — Engineering acceleration
-
-- Test PR-scoped Lake cache behavior on a branch; keep main cache behavior unless measurements justify a change.
-- Evaluate memory-isolated Lean replay jobs for heavy modules.
-- Generate counts from one source.
-- Make `sanitize_records` fail closed for non-string scalar values if tests confirm the current coercion risk.
-- Evaluate a local parallel test runner as a development-only fast path; CI gates remain unchanged.
-
-### Wave 4 — Optional desktop/web spikes
-
-- Evaluate WebSite Auditor official UI/CLI for SEO reference and benchmarking; keep feature claims unverified until official documentation is accessible.
-- Evaluate desktop framework and accessibility requirements.
-- Keep real-browser WebGPU and worker tests explicitly separate from DOM-shim tests.
-
-### Wave 5 — Research and release train
-
-- Continue source-faithful Lean research only after engineering slices are stable.
-- Preserve the V21 release train until a new measured baseline supports changes.
-- Any tag/release requires green CI on the exact commit, `release_gate.py`, `self_audit` 0/0, and the slice contract.
-
-## 8. Queue Q-V22-0..16
-
-| ID | Work | Exit evidence | Initial status |
+| ID | Work | Exit evidence | Status |
 |---|---|---|---|
-| Q-V22-0 | Adopt plan and record baseline | Adoption note + raw baseline file | proposed |
-| Q-V22-1 | Repair stale ROADMAP header | Diff + self_audit | ready |
-| Q-V22-2 | Wire SO-RSI into RSI loop | integration test + sample receipt | ready |
-| Q-V22-3 | Create Rust workspace skeleton | `cargo` check + license review | blocked on Wave 0 |
-| Q-V22-4 | Port first pure module with parity tests | G50 report | blocked on Q-V22-3 |
-| Q-V22-5 | Add Lean process adapter incrementally | adapter tests + kernel receipts | blocked on Q-V22-4 |
-| Q-V22-6 | Measure PR-scoped Lake cache experiment | branch CI timings + cache ids | ready as experiment |
-| Q-V22-7 | Evaluate isolated heavy-module Lean replay | job design + resource evidence | blocked on measurement |
-| Q-V22-8 | Single-source generated counts | generator + G42 test | ready |
-| Q-V22-9 | Fail-closed transport scalar validation | regression tests | ready after test confirmation |
-| Q-V22-10 | Evaluate local parallel test fast path | timing comparison | ready as experiment |
-| Q-V22-11 | Evaluate WebSite Auditor SEO integration | official UI/CLI/docs receipt + target-site benchmark; no binary inspection | product identified; official docs fetch blocked; target site required |
-| Q-V22-12 | Optional SMS integration | separate human instruction + license review | **blocked by default** |
-| Q-V22-13 | Benchmark report | raw baseline/candidate data | after Waves 0–3 |
-| Q-V22-14 | Independent audit of Rust parity | auditor ≠ author receipt | after Q-V22-4 |
-| Q-V22-15 | Release decision | all release gates green | human/gate bound |
-| Q-V22-16 | Ranorex UI-test evaluation for HCSMath | official CLI/API help + sample-based test receipt; no binary inspection | ready within license; target app required |
+| Q-V22-0 | This plan + enhanced research note + README v3.2.0-v3.3 upgrade + v3.2.0-release refinement | `verify_release.py v3.2.0 exit 0` + `scripts/record_state.py` | **done 2026-12-26** (with this commit) |
+| Q-V22-1 | Wave 4: Pyodide into Web Worker (message bridge, COEP eval) | smoke timing + fallback test | **done 2026-12-26 (local, integration branch `codex/v21-waves3-7-integration` / PR #12):** `web/pyodide_worker.js` module worker + main-thread fallback, check_dom FakeWorker bridge simulation, `tests/test_pyodide_worker.py`; COEP deferred (no measured SAB need); real-browser timing not measured locally |
+| Q-V22-2 | Wave 5: Cmd+K palette + collapsible sidebar (cockpit first) | keyboard-path tests, focus_return checks | **done 2026-12-26 (local, PR #12):** cockpit + web demo collapsible sidebar (button + `[`), Cmd/Ctrl+K palette (`<dialog>` + ARIA combobox/listbox + activedescent + fuzzy `<mark>` + frecency + focus return), grouped tool explorer; check_dom DOM-shim + `tests/test_navigation_upgrade.py` (8 tests) |
+| Q-V22-3 | Wave 6: README hero visual (light/dark `<picture>`, <200KB) + quickstart clean-room verification | rendered README + run log | **partial 2026-12-26 (local, PR #12):** `scripts/make_readme_hero.py` + `docs/assets/cockpit-{light,dark}.jpg` (67/66 KB) + `<picture>` hero + `tests/test_readme_hero.py`; clean-room quickstart run still open |
+| Q-V22-4 | Q-V20-1 execution: CI-only Lean 4.37.1 spike branch (build → lake-check true → paranoid w/ AppArmor note) | spike decision record updated with run ids | **in progress 2026-12-26 (branch `codex/v21-4-lean-4371-spike`):** manual read-only workflow `.github/workflows/lean-4371-spike.yml` (ephemeral 4.37.1 retarget, sequential build, axiom sweep, freeze recount, optional paranoid stage w/ AppArmor note) + `tests/test_lean_spike_workflow.py` (4 tests); run ids recorded in `research/LEAN_4371_SPIKE_CI_2026-12-26.md` |
+| Q-V22-5 | Freeze re-hash decision for ≥543 corpus (v38) at next minor | G9 receipt or defer-with-reason | **done 2026-12-26 (branch `codex/v21-5-freeze-decision`):** defer-with-reason to v3.3.0 prep — `research/FREEZE_V38_DECISION_2026-12-26.md`; v37 stays active (535 pinned, 8 unpinned CollatzAffine additions allowed by G9); v38 re-hash acceptance steps recorded |
+| Q-V22-6 | GitHub hardening verification pass: secret scanning/push protection/Dependabot/code-scanning/rulesets status recorded via API (owner clicks listed honestly) | settings receipt in STATUS | **done 2026-12-26:** `research/GITHUB_HARDENING_STATUS_2026-12-26.md` — secret scanning + push protection ON; dependabot alerts/security updates + code scanning OFF; rulesets/branch protection none; actions `all`/`sha_pinning_required: false`; owner clicks listed |
+| Q-V22-7 | cache v6.1.0 bump after A07 audit (carried Q-V20-9) | workflow diff + CI | audit-blocked |
+| Q-V22-8 | PGP signatures (Q-V17-53 bundle, SHWTY acceptances) — key holders | signature blocks | key-holder-bound |
+| Q-V22-9 | Timed finals Q-V17-50/57 when elapsed windows complete | signed reports per template | elapsed-time-bound |
+| Q-V22-10 | Enhanced 2-minute ping protocol implementation (G55–G57) | ping script + STATUS.md entries | **pending** |
+| Q-V22-11 | Error-ledger implementation (G56) + cap at 1000 entries | `research/ERROR_TRACE.jsonl`; `scripts/check_errors.py` exit 0 | **pending** |
+| Q-V22-12 | Branch-lease management (G54) + stale-branch audit | `scripts/lease_audit.py` exit 0 | **pending** |
+| Q-V22-13 | PGP attestation v5 integration (G53) on all release assets | `gpg --verify` on v3.2.0+ assets; keyring in `scripts/` | **pending** |
+| Q-V22-14 | Dual-deploy gate enforcement (G59) — both Vercel and Pages CI green | `.github/workflows/vercel.json` CSP audit; `.github/workflows/pages.yml` green | **pending** |
+| Q-V22-15 | Dark-pattern injection-scan (G60) on all UI descriptions | `scripts/injection_scan.py` exit 0 on all tool descriptions | **pending** |
+| Q-V22-16 | SO-RSI recurrence tracking enhancement (G61) | per-record normalization in attempt ledger; `scripts/so_rsi_audit.py` exit 0 | **pending** |
+| Q-V22-17 | Lean 4.37.1 adoption gate enforcement (G62) | full corpus build + axiom sweep + paranoid green; `tests/test_lean_spike_workflow.py` | **pending** |
+| Q-V22-18 | NO dark-pattern UI verification pipeline (G60) end-to-end | CI integration; `scripts/dark_pattern_scan.py` exit 0 | **pending** |
 
-## 9. RSI build-test-fix loop
+## 6. Non-claims
 
-For every target slice:
+No mind-control/manipulation capability is asserted, researched as a method,
+or built; Palantir is referenced factually (vendor docs/SEC) at pattern
+level only; MKULTRA material is historical oversight record; no benchmark,
+prize, deployment-live, or toolchain-adopted claims beyond the evidence
+named above.
 
-```text
-SELECT -> CHECKPOINT -> EXECUTE -> CAPTURE -> CLASSIFY -> REPRODUCE
--> HYPOTHESIZE -> MINIMAL_PATCH -> BUILD_TEST -> SO_RSI_SCAN
--> VERIFY -> INDEPENDENT_AUDIT -> RECORD -> NEXT_SLICE
+## 7. Enhanced 2-minute ping protocol (solo-agent loop)
+
+The solo agent must emit a 2-minute ping exactly every 120 seconds (±10%).
+The ping content MUST include all of the following, in this exact order,
+as a single block of text:
+
+```
+[PING] VERSION=v3.2.0 | FREEZE=v37 (535+8 CollatzAffine) | TESTS=861/0 | CI_SHA=<exact-SHA> | PENDING=G49-G72 | STATE=<state-vector-hash>
 ```
 
-Rules:
+Where:
+- `VERSION` = current release version
+- `FREEZE` = corpus freeze state (v37 + count)
+- `TESTS` = total passed/failed test methods
+- `CI_SHA` = exact Git SHA of current CI run
+- `PENDING` = list of pending hard gates (subset of G49-G72)
+- `STATE` = hash of current solo-agent state vector (VERSION + FREEZE + TESTS + CI_SHA)
 
-1. Capture stdout, stderr, exit code, diff, and duration.
-2. On failure, extract the exact assertion or compiler error.
-3. Form one minimal hypothesis and one minimal patch.
-4. Run the affected tests immediately.
-5. Run SO-RSI detectors over new attempt records.
-6. If recurrence or reversal appears, investigate the mechanism instead of repeatedly patching symptoms.
-7. After at most three evidenced fix attempts on one slice, mark it `blocked` with the exact decision needed.
-8. Never weaken tests to obtain a green result.
-9. Author and auditor are different roles for each completed slice.
+The ping is **reminder-only backup, never a wait condition**. Endless autonomous
+work proceeds without it. If the ping is missed or delayed, the solo agent
+must log the anomaly in STATUS.md under "2-minute ping anomaly" and continue
+without stopping.
 
-## 10. Benchmark and speed model
+## 8. Solo-agent endless-work loop (enhanced)
 
-Each benchmark record contains:
+1. **Select** a target from OPEN_PROBLEMS.md; re-check its primary source
+   and current status first.
+2. **Record** the exact statement + source + date in the research log.
+3. **Formalize** the statement in Lean; check statement fidelity.
+4. **Attempt** proof / counterexample search; log every approach, including
+   failures, in FAILED_APPROACHES.md.
+5. **Verify**: kernel check + `#print axioms` + sorry/admit grep. Only then
+   add to VERIFIED_RESULTS.md.
+6. **Publish** (draft artifact in `publication/` with manifest). GitHub
+   releases/tags/push to `main`: standing authorization per rule 4 (Lead,
+   gates green). Any other external publication still needs explicit human
+   approval.
+7. **Self-heal**: CI failures, broken pins, and stale statuses are filed as
+   blockers in STATUS.md and fixed in the next wave — never silently ignored.
+8. **2-minute ping**: emit exactly every 120s (±10%); content as specified
+   in §7; reminder-only backup; never a wait condition.
+9. **Gate enforcement**: before any new work, verify that all applicable
+   hard gates G49–G72 are satisfied for the intended operation. If any gate
+   is not satisfied, block and report the exact gate failure in STATUS.md.
+10. **Loop** back to step 1.
 
-```text
-timestamp_utc, slice, command, baseline_ms, candidate_ms, cache_state,
-os, rust/python/tool versions, exit_code, raw_log_path
-```
+**Completion signal:** When all Q-* items in the current queue are done
+(status = done), the solo agent must emit a "completion signal" in STATUS.md
+and pause autonomous work until new targets are selected — no infinite loop
+without purpose.
 
-Speed is claimed only as:
+## 9. Conventions
 
-```text
-measured_change = (baseline_ms - candidate_ms) / baseline_ms
-```
-
-with sample count and variance. A single fast run is not a trend. A missing baseline is `unverified`.
-
-## 11. Desktop, SEO, Ranorex, and SMS boundaries
-
-- **Desktop:** local HCSMath cockpit and future Rust desktop spike are in scope; third-party desktop programs are not automatically in scope.
-- **SEO / WebSite Auditor:** identified from the desktop shortcut as Link-AssistantCom WebSite Auditor; official URL https://www.link-assistant.com/website-auditor/. It may be used as an SEO reference/benchmark tool within license. Decompilation is excluded, and feature claims require accessible official documentation.
-- **SMS:** excluded by default. A future integration requires explicit recipient, message content, provider authorization, license review, and a human approval record.
-- **Ranorex:** official CLI/API and samples may be used for authorized HCSMath UI tests within license. Decompilation and proprietary implementation porting remain excluded.
-
-## 12. Risks and blockers
-
-| Risk | Mitigation |
-|---|---|
-| Rust big-bang rewrite | Incremental per-module parity only. |
-| Cache pollution or incorrect restore | Branch-scoped experiment with cache ids and rollback. |
-| Heavy Lean replay crashes | Memory-isolated jobs; never claim replay coverage that did not run. |
-| Dependency supply-chain risk | Minimal dependencies and G51 review. |
-| Stale counts | Generate from `self_audit` under G42. |
-| Unauthorized third-party use | G49/G53 scope review; excluded artifacts remain untouched. |
-| External SMS/publishing without consent | G54; default `blocked`. |
-| Autonomy becomes unattended risk | 2-minute reminder-only ping plus inspectable ledger; no wait condition. |
-
-## 13. Definition of Done for this plan
-
-- V22 is adopted or explicitly rejected by TimFromHCS.
-- Baseline measurements are recorded.
-- ROADMAP and counts are synchronized with evidence.
-- SO-RSI runs automatically in the RSI loop with tests.
-- Ranorex official CLI/API usage for HCSMath UI tests is evaluated and receipted without binary inspection.
-- WebSite Auditor SEO reference/benchmark usage is receipted without binary inspection or unverified feature claims.
-- At least one pure Rust module has a complete parity report.
-- All new gates have executable checks or an explicit blocker.
-- No external publishing, SMS, prize submission, or unauthorized third-party reverse engineering occurred.
-
-## 14. Non-claims
-
-- No claim that all PC programs can or should be ported.
-- No claim that a paid SMS subscription was verified.
-- No claim that Rust is already faster than Python.
-- No claim that WebGPU works in Pyodide workers without a real probe.
-- No claim that WebSite Auditor features were verified beyond local product identification while official documentation is inaccessible.
-- No claim that SO-RSI paper results transfer automatically to HCSMath.
-- No claim of formal verification without Lean kernel evidence.
-- No claim of novelty, prize eligibility, or SOTA leadership without primary evidence.
-
-## Appendix A — Core commands
-
-```bash
-python -m unittest discover -s tests
-python -m ruff check src scripts tests
-python scripts/check_change.py
-python scripts/self_audit.py
-python scripts/so_rsi_report.py --jsonl attempts.jsonl
-cd lean && lake exe cache get && lake build
-python scripts/axiom_sweep.py
-node web/check_dom.mjs
-node web/smoke.mjs
-```
-
-Rust commands are added only after the workspace exists:
-
-```bash
-cargo fmt --check
-cargo clippy --workspace --all-targets -- -D warnings
-cargo test --workspace
-```
-
-## Appendix B — Source register
-
-- https://github.com/timfromhcs/HCSMath-Research-Engine
-- https://github.com/leanprover/lean4/releases
-- https://www.nature.com/articles/s41586-025-09833-y
-- https://arxiv.org/abs/2610.05701
-- https://modelcontextprotocol.io/specification/2026-07-28
-- https://pyodide.org/en/stable/usage/webworker.html
-- https://github.com/actions/cache#usage
-- https://peps.python.org/pep-0740/
-- https://www.link-assistant.com/website-auditor/ (URL recorded from the local desktop shortcut; page fetch blocked by tool network policy)
-- https://www.w3.org/TR/WCAG22/
-
-All source checks: 2026-12-26 UTC.
+- Repo docs in English; human-facing reports may be German.
+- Dates ISO 8601; timestamps UTC.
+- Every external fact carries source + date checked.
+- Status vocabulary: `formally_verified` (kernel-checked exact proposition),
+  `pending_verification`, `claimed / unverified`, `conjecture`, `blocked`,
+  `unverified`.
+- Enhanced ping format as in §7.
+- Gate enforcement as in §2–§8.

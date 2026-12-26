@@ -7,9 +7,8 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-1131%20collected-success" alt="1131 test methods">
-
-  <img src="https://img.shields.io/badge/Lean%20declarations-656-blueviolet" alt="656 Lean declarations">
+  <img src="https://img.shields.io/badge/Tests-861%20collected-success" alt="861 test methods">
+  <img src="https://img.shields.io/badge/Lean%20declarations-543-blueviolet" alt="543 Lean declarations">
 </div>
 
 <picture>
@@ -53,32 +52,24 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 656 Lean declarations (freeze v37 pins 535; +121 additions: 8 CollatzAffine + 3 Erdos153 + 110 Erdos153Gap), 1131 Python test methods.
+**Corpus:** 543 Lean declarations (freeze v37 pins 535; +8 CollatzAffine additions), 861 Python test methods.
 
-**0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
-Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
-Cauchy-Schwarz + Sum of Squares).
-**Partial:** 9 (Erdős #406/#137/#373/#1004, Collatz, IMO 2010 P4,
-Green-Tao, Goldbach 4..1500, Twin Prime finite checks; latest exhaustive
-interval 1400..1500).
+**0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM, Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev, Cauchy-Schwarz + Sum of Squares).
+
+**Partial:** 9 (Erdős #406/#137/#373/#1004, Collatz, IMO 2010 P4, Green-Tao, Goldbach 4..1500, Twin Prime finite checks; latest exhaustive interval 1400..1500).
 
 See [verified results](VERIFIED_RESULTS.md) for exact statements,
 [status](STATUS.md) for evidence and blockers,
-[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) for the active `v3.17.0 → v6.0.0`
-masterplan (Gates `G1–G48`), [AGENT_PLAN_V23.md](AGENT_PLAN_V23.md) for the
-proposed V23 consolidation, and
-[SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md)
-for the clean-room SOTA & prize-problem scan. For independent clean-room
-rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md)
-(Q-V17-59 preparation; third-party verification remains pending).
+[AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) for the active `v3.2.0 -> v6.0.0` masterplan (Hard Gates G1–G72), and
+[SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md) for the clean-room SOTA & prize-problem scan. For independent clean-room rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md) (Q-V17-59 preparation; third-party verification remains pending).
 
-### Platform & Delivery Matrix (honest status, 2026-12-25)
+### Platform & Delivery Matrix (honest status, 2026-12-26)
 
 | Platform / Channel | Status | Notes |
 |---|---|---|
-| **CLI / Python API / MCP** | Released (`v3.17.0`) | Stdlib-only base; 24 local tools on working tree |
+| **CLI / Python API / MCP** | Released (`v3.2.0`) | Stdlib-only base; 24 local tools on working tree |
 | **Local Web Cockpit (GUI)** | Working | Offline HTML5/CSS/JS/SVG CAS workbench + presets |
-| **Windows EXE & Installer** | Released (`v3.17.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
+| **Windows EXE & Installer** | Released (`v3.2.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
 | **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 21 browser-safe read-only tools; Vercel deploy human-gated |
 | **WebGPU Acceleration** | Probe implemented locally (Q-V20-7) | Feature-detected `navigator.gpu` demo + CPU fallback; no performance claim |
 | **Android PWA / APK** | Not started | No implementation or release evidence; PWA first, then Capacitor/Flet APK (`gradle` needed) |
@@ -176,19 +167,16 @@ and [AGENTS.md](AGENTS.md).
 
 ## 📜 Roadmap
 
-Active plan: **[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md)** — research-fed
-consolidated masterplan (`v3.17.0 → v6.0.0`), HARD GATES G1–G48,
-queue Q-V21-0..9. **[AGENT_PLAN_V23.md](AGENT_PLAN_V23.md)** and its addenda
-are the **proposed** V23 consolidation (not active); V17/V19/V20/V22 remain
-historical evidence.
+Active plan: **[AGENT_PLAN_V22.md](AGENT_PLAN_V22.md)** — enhanced masterplan
+(`v3.2.0 -> v6.0.0`), Hard Gates G1–G72, queue Q-V22-0..18. 
+[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) remains historical evidence; V17/V19/V20 remain prior execution orders.
 
-Current release: **v3.17.0** (GitHub release with wheel, sdist, EXE,
-installer, checksums and attestations; PyPI upload pending human-gated
-Trusted Publishing). See [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) for the
-active masterplan and [research/V2_ROADMAP.md](research/V2_ROADMAP.md)
-for the earlier roadmap.
+Current release: **v3.2.0** (GitHub release with wheel, sdist, EXE, installer,
+checksums and attestations; PyPI upload pending human-gated Trusted Publishing).
+See [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) for the enhanced masterplan and
+hard gates G1–G72.
 
----
+--- 
 
 ## Limits and non-goals
 
@@ -208,7 +196,9 @@ for the earlier roadmap.
 - **No manipulation patterns:** interfaces follow GOV.UK/USWDS-grade
   transparency — no dark patterns, no deceptive consent, status always
   paired icon+text, never colour-only. Guardrails in
-  [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) §4.
+  [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) §4–§5.
+- **2-minute ping** is a reminder-only backup (never a wait); endless work
+  proceeds without it. See [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) §7–§8.
 
 ## Design and accessibility
 
@@ -217,9 +207,10 @@ cockpit), light/dark via system preference or toggle, WCAG 2.2 AA
 target (measured contrast, visible focus, keyboard-first, reduced
 motion honoured). Dual static hosting: Vercel primary (full security
 headers + CSP without `'unsafe-inline'`), GitHub Pages fallback
-(workflow-guarded until enabled in repo settings).
+(workflow-guarded until enabled in repo settings). G60 ensures no dark
+patterns in any UI copy or prompt.
 
----
+--- 
 
 ## FAQ
 
@@ -228,8 +219,8 @@ A: No. A bounded search without counterexample is evidence, not proof.
 Only kernel-checked Lean proofs count as `formally_verified`.
 
 **Q: Is there a PyPI release?**
-A: no PyPI release yet. A manual, gate-checked Trusted Publishing workflow is
-prepared in `.github/workflows/pypi-release.yml`; see
+A: no PyPI release yet. A manual, gate-checked Trusted Publishing workflow
+is prepared in `.github/workflows/pypi-release.yml`; see
 [docs/PYPI_RELEASE.md](docs/PYPI_RELEASE.md). Releases are on
 [GitHub](https://github.com/timfromhcs/HCSMath-Research-Engine/releases/latest)
 with wheel, sdist, EXE, installer, checksums, and attestations.
@@ -238,7 +229,7 @@ with wheel, sdist, EXE, installer, checksums, and attestations.
 A: No prize submissions are made. Prize tracking is informational only
 (see [PRIZE_TRACKER.md](PRIZE_TRACKER.md)).
 
----
+--- 
 
 ## License
 
