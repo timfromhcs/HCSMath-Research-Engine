@@ -28,13 +28,16 @@ from pathlib import Path
 
 from .ast_nodes import (
     And,
+    BinOp,
     Divides,
     Eq,
     Exists,
+    Expr,
     ForAll,
     Implies,
     Le,
     Lt,
+    NatLit,
     Node,
     Not,
     Or,
@@ -172,6 +175,58 @@ def _closed_decidable(node: Node) -> bool:
     return True
 
 
+def _is_linear_nat_expr(expr: Expr) -> bool:
+    """True iff ``expr`` is a linear Nat expression over literals only.
+
+    A linear Nat expression is built exclusively from ``NatLit`` and
+    ``BinOp`` with ``+`` or ``*`` — no variables, no ``^``, no truncated
+    ``-``, no ``Sum``, no ``IntLit``. Iterative scan (no recursion on
+    untrusted ASTs); used to recognise closed linear Nat equations for
+    the deterministic ``omega`` candidate step.
+    """
+    stack = [expr]
+    while stack:
+        cur = stack.pop()
+        if isinstance(cur, NatLit):
+            continue
+        if isinstance(cur, BinOp) and cur.op in ("+", "*"):
+            stack.append(cur.left)
+            stack.append(cur.right)
+            continue
+        return False
+    return True
+
+
+def _is_closed_linear_nat_eq(node: Node) -> bool:
+    """True iff ``node`` is a closed linear Nat equation.
+
+    An ``Eq`` statement whose both sides are linear Nat expressions
+    (``NatLit``/``+``/``*`` only) with no free variables. This is the
+    deterministic Preburger-arithmetic subset recognised by the new
+    candidate step; acceptance still happens exclusively through the
+    injected Lean kernel check.
+    """
+    if not isinstance(node, Eq) or free_variables(node):
+        return False
+    return _is_linear_nat_expr(node.left) and _is_linear_nat_expr(node.right)
+
+
+def closed_linear_nat_eq_candidates(node: Stmt) -> list[CandidateProof]:
+    """Deterministic candidate step for closed linear Nat equations.
+
+    For a closed ``Eq`` of linear Nat expressions (literals with ``+``/``*``
+    only), returns an ``omega`` candidate — the Lean tactic for Presburger
+    arithmetic. The candidate is evidence only: acceptance happens
+    exclusively through the injected Lean kernel check, and if ``omega``
+    is unavailable in the checked environment the check rejects it
+    (fail closed). Every other statement yields no candidates here.
+    """
+    if not _is_closed_linear_nat_eq(node):
+        return []
+    return [CandidateProof(tactic="omega", detail="omega",
+                           origin="closed_linear_nat_eq")]
+
+
 def deterministic_candidates(node: Stmt) -> list[CandidateProof]:
     """Fixed deterministic candidate ladder.
 
@@ -245,7 +300,12 @@ def search_statement(
     elif refuted:
         report.note += " | refuted within bound: no proof candidates generated"
     else:
-        for cand in deterministic_candidates(node):
+        # Deterministic candidate ladder plus the closed-linear-Nat-equation
+        # step (omega for Presburger arithmetic). Both are evidence only:
+        # acceptance happens exclusively through the injected kernel check.
+        all_cands = (deterministic_candidates(node)
+                     + closed_linear_nat_eq_candidates(node))
+        for cand in all_cands:
             entry = {"tactic": cand.tactic, "detail": cand.detail,
                      "origin": cand.origin, "kernel_checked": None}
             if kernel_check is not None:

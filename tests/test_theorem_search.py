@@ -20,6 +20,7 @@ from hcsmath.fidelity import FidelityReport
 from hcsmath.kernel_check import make_lean_checker
 from hcsmath.theorem_search import (
     MAX_BOUND,
+    closed_linear_nat_eq_candidates,
     deterministic_candidates,
     record_statement,
     search_statement,
@@ -107,8 +108,12 @@ class TestBoundedSearch(unittest.TestCase):
     def test_closed_true_statement_candidate_unverified_without_checker(self):
         rep = search_statement("2 + 2 = 4", bound=3)
         self.assertEqual(rep.status, "none_within_bound")
-        self.assertEqual(len(rep.candidates), 1)
+        # decide (generic ladder) + omega (closed linear Nat eq step)
+        self.assertEqual(len(rep.candidates), 2)
+        self.assertEqual(rep.candidates[0]["tactic"], "decide")
+        self.assertEqual(rep.candidates[1]["tactic"], "omega")
         self.assertIsNone(rep.candidates[0]["kernel_checked"])
+        self.assertIsNone(rep.candidates[1]["kernel_checked"])
         self.assertFalse(rep.formally_verified)
 
     def test_closed_false_statement_refuted_no_candidates(self):
@@ -174,12 +179,15 @@ class TestAttemptLog(unittest.TestCase):
             log = Path(td) / "attempts.jsonl"
             rep = search_statement("2 + 2 = 4", bound=3,
                                    kernel_check=_accept, attempt_log=log)
-            self.assertEqual(rep.attempts_logged, 2)
+            # bounded_search + decide + omega (closed linear Nat eq step)
+            self.assertEqual(rep.attempts_logged, 3)
             rows = read_attempts(log)
             self.assertEqual([r["tactic"] for r in rows],
-                             ["bounded_search", "decide"])
+                             ["bounded_search", "decide", "omega"])
             self.assertEqual(rows[1]["outcome"], "closed")
             self.assertEqual(rows[1]["detail"], "kernel_check:accepted")
+            self.assertEqual(rows[2]["outcome"], "closed")
+            self.assertEqual(rows[2]["detail"], "kernel_check:accepted")
 
     def test_rejected_candidate_recorded_as_goals(self):
         with tempfile.TemporaryDirectory() as td:
@@ -205,10 +213,12 @@ class TestSummarizeAttempts(unittest.TestCase):
                              kernel_check=_accept, attempt_log=log)
             search_statement("∀ n : Nat, n + 1 = n", bound=10, attempt_log=log)
             summary = summarize_attempts(log)
-            self.assertEqual(summary["total"], 3)
+            # 2 + 2 = 4 logs bounded_search + decide + omega = 3 records;
+            # forall refutation logs 1 bounded_search record.
+            self.assertEqual(summary["total"], 4)
             self.assertEqual(summary["by_tactic"],
-                             {"bounded_search": 2, "decide": 1})
-            self.assertEqual(summary["by_outcome"], {"closed": 2, "goals": 1})
+                             {"bounded_search": 2, "decide": 1, "omega": 1})
+            self.assertEqual(summary["by_outcome"], {"closed": 3, "goals": 1})
             self.assertEqual(summary["records_dropped"], 0)
             self.assertEqual(summary["corrupt_lines"], 0)
             self.assertTrue(summary["log_present"])
@@ -217,16 +227,16 @@ class TestSummarizeAttempts(unittest.TestCase):
     def test_cap_drops_records_and_counts_dropped(self):
         with tempfile.TemporaryDirectory() as td:
             log = Path(td) / "attempts.jsonl"
-            # 2 records (bounded_search + kernel-checked decide)
+            # 3 records (bounded_search + kernel-checked decide + omega)
             search_statement("2 + 2 = 4", bound=3,
                              kernel_check=_accept, attempt_log=log)
-            # +1 record (refuted bounded search)
+            # +1 record (refuted bounded search) = 4 total
             search_statement("2 + 2 = 5", bound=3, attempt_log=log)
             capped = summarize_attempts(log, cap=2)
             self.assertEqual(capped["total"], 2)
-            self.assertEqual(capped["records_dropped"], 1)
+            self.assertEqual(capped["records_dropped"], 2)
             full = summarize_attempts(log)
-            self.assertEqual(full["total"], 3)
+            self.assertEqual(full["total"], 4)
             self.assertEqual(full["records_dropped"], 0)
 
     def test_corrupt_jsonl_lines_tolerated(self):
@@ -296,6 +306,105 @@ class TestSearchEdgeCases(unittest.TestCase):
             self.assertEqual(rows[1]["outcome"], "error")
             self.assertTrue(
                 rows[1]["detail"].startswith("kernel_check:error:"))
+
+
+class TestClosedLinearNatEqStep(unittest.TestCase):
+    """Regression tests for the closed-linear-Nat-equation candidate step.
+
+    The step recognises closed ``Eq`` statements of linear Nat expressions
+    (literals with ``+``/``*`` only) and emits an ``omega`` candidate.
+    Acceptance remains exclusively through the injected Lean kernel check;
+    ``none_within_bound`` stays "not a proof". No new verification semantics.
+    """
+
+    def test_closed_linear_nat_eq_gets_omega_candidate(self):
+        cands = closed_linear_nat_eq_candidates(parse_lean("2 + 2 = 4"))
+        self.assertEqual(len(cands), 1)
+        self.assertEqual(cands[0].tactic, "omega")
+        self.assertEqual(cands[0].detail, "omega")
+        self.assertEqual(cands[0].origin, "closed_linear_nat_eq")
+
+    def test_multiplication_gets_omega_candidate(self):
+        cands = closed_linear_nat_eq_candidates(parse_lean("2 * 3 = 6"))
+        self.assertEqual(len(cands), 1)
+        self.assertEqual(cands[0].tactic, "omega")
+
+    def test_non_eq_statement_gets_no_candidates(self):
+        self.assertEqual(
+            closed_linear_nat_eq_candidates(parse_lean("2 + 2 ≤ 4")), [])
+
+    def test_free_variable_gets_no_candidates(self):
+        self.assertEqual(
+            closed_linear_nat_eq_candidates(parse_lean("n + 1 = n + 1")), [])
+
+    def test_power_operator_gets_no_candidates(self):
+        # ^ is not linear arithmetic.
+        self.assertEqual(
+            closed_linear_nat_eq_candidates(parse_lean("2 ^ 3 = 8")), [])
+
+    def test_truncated_subtraction_gets_no_candidates(self):
+        # - is truncated Nat subtraction, not linear Presburger arithmetic.
+        self.assertEqual(
+            closed_linear_nat_eq_candidates(parse_lean("5 - 2 = 3")), [])
+
+    def test_quantified_gets_no_candidates(self):
+        self.assertEqual(
+            closed_linear_nat_eq_candidates(parse_lean("∀ n : Nat, n = n")), [])
+
+    def test_search_statement_omega_candidate_accept(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+        omega_entries = [c for c in rep.candidates if c["tactic"] == "omega"]
+        self.assertEqual(len(omega_entries), 1)
+        self.assertTrue(omega_entries[0]["kernel_checked"])
+        self.assertTrue(rep.formally_verified)
+
+    def test_search_statement_omega_candidate_reject(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_reject)
+        omega_entries = [c for c in rep.candidates if c["tactic"] == "omega"]
+        self.assertEqual(len(omega_entries), 1)
+        self.assertFalse(omega_entries[0]["kernel_checked"])
+        self.assertFalse(rep.formally_verified)
+
+    def test_search_statement_omega_candidate_timeout_fails_closed(self):
+        def timeout_checker(target, result):
+            raise subprocess.TimeoutExpired(cmd=["lean"], timeout=1)
+
+        rep = search_statement("2 + 2 = 4", bound=3,
+                               kernel_check=timeout_checker)
+        omega_entries = [c for c in rep.candidates if c["tactic"] == "omega"]
+        self.assertEqual(len(omega_entries), 1)
+        self.assertFalse(omega_entries[0]["kernel_checked"])
+        self.assertFalse(rep.formally_verified)
+        self.assertIn("fail closed", rep.note)
+
+    def test_fidelity_mismatch_generates_no_omega_candidate(self):
+        bad = FidelityReport(False, "0" * 64, None,
+                             ["canonical form differs"], "boom")
+        with mock.patch("hcsmath.theorem_search.check_fidelity",
+                        return_value=bad):
+            rep = search_statement("2 + 2 = 4", bound=3)
+        self.assertFalse(rep.record.fidelity_ok)
+        self.assertEqual(rep.candidates, [])
+        self.assertFalse(rep.formally_verified)
+        self.assertIn("fidelity check failed", rep.note)
+
+    def test_omega_candidate_logged_in_attempt_log(self):
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=_accept, attempt_log=log)
+            rows = read_attempts(log)
+            omega_rows = [r for r in rows if r["tactic"] == "omega"]
+            self.assertEqual(len(omega_rows), 1)
+            self.assertEqual(omega_rows[0]["outcome"], "closed")
+            self.assertEqual(omega_rows[0]["detail"], "kernel_check:accepted")
+
+    def test_non_linear_equation_gets_no_omega_candidate(self):
+        # 2 ^ 3 = 8 uses ^, not a linear Nat expression: only decide.
+        rep = search_statement("2 ^ 3 = 8", bound=3, kernel_check=_accept)
+        tactics = [c["tactic"] for c in rep.candidates]
+        self.assertNotIn("omega", tactics)
+        self.assertIn("decide", tactics)
 
 
 @unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")
