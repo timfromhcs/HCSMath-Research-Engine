@@ -32,6 +32,12 @@ Invariants (AGENTS.md hard rules + addendum §3):
   recent valid records (log hygiene only — dropped records are counted,
   never silently discarded, and a closed attempt kept is still not
   kernel-verified). Compaction never modifies the source log in place.
+- ``filter_attempts`` provides a bounded query/filter over the JSONL
+  attempt log by optional ``outcome``/``tactic``/``source`` criteria with
+  ``limit``/``offset`` pagination (read-only measurement on logged data —
+  corrupt lines are skipped and counted, the source log is never
+  modified, and a ``closed`` record returned is still not
+  kernel-verified).
 - ``report_to_dict``/``report_from_dict`` export and restore a
   ``SearchReport`` as a JSON-safe, schema-versioned dict with strict
   fail-closed validation on both sides (a payload that violates the
@@ -115,6 +121,14 @@ SUMMARY_RECORD_CAP = 500
 # the compaction boundary.
 DEFAULT_COMPACTION_KEEP = 200
 MAX_COMPACTION_KEEP = 10_000
+
+# Bounded attempt-log filter (hardening slice): at most this many records
+# are returned per ``filter_attempts`` call by default; further matching
+# records are counted in ``total_matching`` but not returned.
+# ``MAX_FILTER_LIMIT`` is the hard clamp validating the parameter at the
+# filter boundary.
+DEFAULT_FILTER_LIMIT = 100
+MAX_FILTER_LIMIT = 1_000
 
 # Bounded SearchReport serialization (hardening slice): schema version of
 # the JSON-safe export format produced by ``report_to_dict`` and accepted
@@ -734,6 +748,70 @@ def compact_attempt_log(
                  "but drops nothing silently (dropped count is reported). "
                  "A closed attempt is not kernel-verified; "
                  "none_within_bound is not a proof."),
+    }
+
+
+def filter_attempts(
+    attempt_log: str | Path,
+    outcome: str | None = None,
+    tactic: str | None = None,
+    source: str | None = None,
+    limit: int = DEFAULT_FILTER_LIMIT,
+    offset: int = 0,
+) -> dict:
+    """Bounded query/filter over a JSONL attempt log — measurement only, never proof.
+
+    Reads the JSONL attempt log with the tolerant reader
+    (``read_attempts_tolerant``): corrupt lines are skipped and counted in
+    ``corrupt_lines`` instead of crashing the query. Records are filtered
+    by the optional ``outcome`` / ``tactic`` / ``source`` criteria (all
+    must match when several are given); at most ``limit`` matching records
+    are returned starting at ``offset``. The total number of matching
+    records before limiting is reported honestly in ``total_matching`` —
+    nothing is silently dropped.
+
+    Honest labels: this is a read-only query on logged data, not a
+    verification step. A ``closed`` record returned by the filter is NOT
+    kernel-verified, and ``none_within_bound`` is not a proof — the
+    returned records are measurements on logged data only. The source log
+    is never modified.
+
+    Parameters are validated fail-closed: ``limit`` must be an int in
+    ``1..MAX_FILTER_LIMIT``, ``offset`` must be a non-negative int, and
+    each filter criterion must be a string or ``None``; anything else
+    raises ``ValueError`` before any log is read.
+    """
+    if (isinstance(limit, bool) or not isinstance(limit, int)
+            or not 1 <= limit <= MAX_FILTER_LIMIT):
+        raise ValueError(f"limit must be an int in 1..{MAX_FILTER_LIMIT}")
+    if isinstance(offset, bool) or not isinstance(offset, int) or offset < 0:
+        raise ValueError("offset must be a non-negative int")
+    for name, value in (("outcome", outcome), ("tactic", tactic),
+                        ("source", source)):
+        if value is not None and not isinstance(value, str):
+            raise ValueError(f"{name} must be a str or None")
+    records, corrupt, present = read_attempts_tolerant(attempt_log)
+    matching = [
+        r for r in records
+        if (outcome is None or r.get("outcome") == outcome)
+        and (tactic is None or r.get("tactic") == tactic)
+        and (source is None or r.get("source") == source)
+    ]
+    total_matching = len(matching)
+    page = matching[offset:offset + limit]
+    filters = {"outcome": outcome, "tactic": tactic, "source": source}
+    return {
+        "records": page,
+        "records_returned": len(page),
+        "total_matching": total_matching,
+        "corrupt_lines": corrupt,
+        "log_present": present,
+        "filters": filters,
+        "limit": limit,
+        "offset": offset,
+        "note": ("Measurement on logged attempts only: a closed record is "
+                 "not kernel-verified; none_within_bound is not a proof. "
+                 "The source log is never modified."),
     }
 
 
