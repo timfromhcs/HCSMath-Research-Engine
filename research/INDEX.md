@@ -36,6 +36,7 @@ Generated for Q-V23-2 on 2026-12-26 UTC. This index is a navigation aid, not a v
 - `COMPFILES_TARGETS.md`: stale draft. Supersede with the live compfiles finding recorded in `ERDOS153_TARGET_RECEIPT_2026-12-26.md`.
 - `OPEN_PROBLEMS_DATA.md` and `PRIZE_TRACKER_DATA.md`: last checked 2026-12-15; refresh from primary sources before new target claims.
 - `research/contracts/v6.0.0.md`: reconcile with the V21/V23 release train before using it as a release contract.
+- `research/DOC_RECONCILIATION_V23_2026-12-26.md` + `research/DOC_RECONCILIATION_UPDATE_2026-12-26.md`: 5 remaining blockers (Erdős–Szekeres, IMO 2010 P4, solved-count 7 vs 6, stale check dates, v6.0.0 contract drift) each carry exact file:line evidence, a recommended auditor decision, and a next action. Proposal receipt only — no status changes made; auditor sign-off required before any edit.
 
 ## File inventory
 
@@ -127,6 +128,8 @@ Generated for Q-V23-2 on 2026-12-26 UTC. This index is a navigation aid, not a v
 | `research/DELTA45_A18_DISPOSITION_2026-12-17.md` | 4954 |
 | `research/DELTA46_REPORT_DISPOSITION_2026-12-17.md` | 2285 |
 | `research/DISCOVERY_AUDIT.md` | 17001 |
+| `research/DOC_RECONCILIATION_UPDATE_2026-12-26.md` | 12358 |
+| `research/DOC_RECONCILIATION_V23_2026-12-26.md` | 4570 |
 | `research/ENGINEERING_PRACTICES_2026-12-18.md` | 5451 |
 | `research/ENGINEERING_REVIEW_V16.md` | 4130 |
 | `research/ERDOS153_TARGET_RECEIPT_2026-12-26.md` | 7107 |
