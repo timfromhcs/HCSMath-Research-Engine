@@ -41,3 +41,35 @@ PING -> DISPATCH_3_RESEARCH_ROLES -> COLLECT_RECEIPTS_IN_SHARED_SPACE
 - Stable pushes/releases require clean tree, green full tests,
   `self_audit` 0/0, `check_change.py`, workflow validation, exact-commit CI,
   and release gates.
+
+## Ping cycle 1 — subagent receipts (2026-12-26)
+
+- **Compute (`compute_research_v23`):** Q-V23-12 can be prepared as a
+  plan-only receipt. PR runs can restore but never save caches (save is
+  main-push-only, `ci.yml:278,284`); keys derive from toolchain/manifest
+  hashes (`check_toolchain_pins.py`). Execution needs separate push
+  authorization.
+- **Privacy (`privacy_research_v23`):** 0 secret findings across 203
+  research/docs files; OS/GitHub usernames appear in 30+ files, so the exact
+  upload-manifest gate is not yet satisfiable without an allowlist policy or
+  redaction pass.
+- **RSI (`rsi_research_v23`):** checkpoint persists queue/context/attempt_log
+  but not circuit-breaker state (`stage_failures`, `blocked_stages`,
+  `max_stage_failures`); `recover` is not tolerant of corrupt files;
+  `scripts/loop_once.py` checkpoint argument is write-only despite its
+  docstring; the checkpoint→recover→SO-RSI-snapshot round-trip lacks a
+  regression test. Recommended slice: Q-V23-10 persistence.
+
+## Role model update (owner, 2026-12-26)
+
+- **Reader:** collects attempt logs and finished session results into the
+  shared space.
+- **Builder:** builds, tests, and fixes the next V23 slice.
+- **Theorem:** bounded theorem search with receipts; Lean kernel remains the
+  only verification authority.
+- **Coordinator (this session):** live logs in the session chat, consolidation
+  into `v23-consolidated`, and gate enforcement.
+- **Training:** owner authorized diffusion + Jev self-evolution in principle;
+  execution is blocked on the concrete decisions listed in
+  `research/TRAINING_AUTHORIZATION_V23_2026-12-26.md`. No training, downloads,
+  or weight changes have occurred.
