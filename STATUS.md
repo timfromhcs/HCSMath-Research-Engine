@@ -1,6 +1,22 @@
 # STATUS.md
 
-## 2026-12-26 — Wave 6 README rebuild + hero visual (branch `codex/v20-18-readme-hero`, stacked on Wave 5)
+## 2026-12-26 - Integration branch `codex/v21-waves3-7-integration` (PR #12) onto v3.2.0
+
+- Rebased/merged the stacked wave branches onto `main` v3.2.0
+  (`38df438`): Wave 7 WebGPU probe, Wave 4 Pyodide Worker, Wave 5
+  navigation (sidebar + Cmd/Ctrl+K + grouped tools), Wave 6 README hero
+  + hero screenshots, plus translator residuals (LaTeX exponent braces +
+  deep bracket-free chain guard as ValueError+RecursionError).
+- Conflict resolution: Wave 3 CSP files taken from the integration
+  branch (identical to v3.2.0 content), README keeps v3.2.0/V21
+  Roadmap + Limits/Design block with hero picture and 543/888 counts,
+  STATUS keeps both session entries; generated files regenerated
+  (`make_readme_graphics`, `observatory`, `build_web_demo`).
+- Local gates: `self_audit` 0/0 (543 declarations / 888 tests), ruff
+  clean, `node web/check_dom.mjs` OK, `node web/smoke.mjs` OK, targeted
+  wave suites green. CI + Packaging dispatched on this branch.
+
+## 2026-12-26 - Wave 6 README rebuild + hero visual (branch `codex/v20-18-readme-hero`, stacked on Wave 5)
 
 - `scripts/make_readme_hero.py`: Playwright/Chromium headless renders of
   the real local cockpit (ephemeral loopback server + in-memory DB) at a
@@ -122,6 +138,23 @@
   (`make_readme_graphics.py`, `observatory.py`); self_audit 0/0, ruff
   clean, translator suites green. Origin: Q-V20-12 inspection receipt
   (`research/Q-V20-12_CHERRY_PICK_INSPECTION_2026-12-26.md`).
+## 2026-12-26 — V21 adopted; v3.2.0 release cut (Wave 3 CSP + P06 + F-H31 + Q-V20-5/8 integrated)
+
+- Integrated parallel-session work verified in-tree: Q-V20-5 MCP
+  2026-07-28 compat, Q-V20-8 SPEC-8 checklist, Q-V20-12 disposition,
+  F-H31 `tactic_search` clamps (all committed 2026-12-26), plus this
+  slice: Wave-3 CSP (fallback.js/observatory.css externalized,
+  `'unsafe-inline'` removed, `tests/test_csp_tightening.py` gates) and
+  P06 CollatzAffine adoption (+8 decls, Collatz still OPEN).
+- Research: `research/GOV_DESIGN_SECURITY_RESEARCH_2026-12-26.md`
+  (GOV.UK/USWDS, MKULTRA oversight lessons from FOIA/IG/Church records,
+  Palantir factual platforms, GitHub hardening, APA/IRB ethics) —
+  bounded primary-source set, honestly scoped (not 100 rounds).
+- [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) adopted (G1–G48, Q-V21-0..9);
+  README upgraded (limits/non-goals, design+a11y, honest release line).
+- Counts synced by generators: 543 declarations / 861 tests / 3.2.0,
+  self_audit 0/0. Release evidence for v3.2.0 appended after
+  auto-release + `verify_release.py` (see git history for this commit).
 
 ## 2026-12-25 — Wave 2 (tokens): shared tokens.css, theme toggles, contrast-verified all surfaces
 

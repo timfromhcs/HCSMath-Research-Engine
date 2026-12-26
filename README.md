@@ -8,6 +8,7 @@
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
   <img src="https://img.shields.io/badge/Tests-888%20collected-success" alt="888 test methods">
+
   <img src="https://img.shields.io/badge/Lean%20declarations-543-blueviolet" alt="543 Lean declarations">
 </div>
 
@@ -53,6 +54,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **Release Verification** | Download, checksum, attestation audit |
 
 **Corpus:** 543 Lean declarations (freeze v37 pins 535; +8 CollatzAffine additions), 888 Python test methods.
+
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
 Cauchy-Schwarz + Sum of Squares).
@@ -173,47 +175,50 @@ and [AGENTS.md](AGENTS.md).
 
 ## 📜 Roadmap
 
-Active plan: **[AGENT_PLAN_V20.md](AGENT_PLAN_V20.md)** — gates G1–G46,
-queue Q-V20-0..12 (V19 and the V21-style UI/UX wave plan
-[research/UIUX_DEPLOY_MASTERPLAN_V21_2026-12-25.md](research/UIUX_DEPLOY_MASTERPLAN_V21_2026-12-25.md)
-carry the wave details).
+Active plan: **[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md)** — research-fed
+consolidated masterplan (`v3.2.0 → v6.0.0`), HARD GATES G1–G46 inherited,
+queue Q-V21-0..9. (V17/V19/V20 remain historical evidence.)
 
-Current published release: **v3.1.0** (GitHub release published; PyPI upload
-pending). See [research/V2_ROADMAP.md](research/V2_ROADMAP.md) for SOTA-aligned
-goals.
-
----
-
-## ⚠️ Limits & non-goals
-
-- **No prize-problem solution claim:** 0 claimed solved prize problems. The
-  corpus contains finite, structural and partial results plus standard
-  theorems; see [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) for exact
-  statements and axiom footprints.
-- **No Lean kernel in the browser:** the web demo runs Pyodide (CPython in
-  WebAssembly) for statement translation, fidelity checks, textual audit and
-  CAS. `formally_verified` comes only from a local/CI Lean kernel check plus
-  an acceptable axiom audit — never from a browser page.
-- **Bounded search is not proof:** a counterexample search without a hit
-  within its bound is evidence only; absence within a bound never proves an
-  unbounded theorem.
-- **No benchmark or SOTA competitiveness claim:** no same-budget rerun
-  against external provers is claimed (gate G46); quoted external numbers
-  are source-reported at their stated compute budgets.
-- **No PyPI release yet:** a manual, gate-checked Trusted Publishing
-  workflow is prepared (`.github/workflows/pypi-release.yml`); publishing is
-  human-gated.
-- **No live Vercel deploy claimed:** the static `web/` config and a GitHub
-  Pages workflow exist; enabling either deploy target is human-gated.
-- **Local server only:** the cockpit/API binds loopback only, has no
-  authentication or TLS, and is an unsigned local build — never expose it as
-  a public service.
-- **No Vulkan/CUDA solver backend:** the base package is standard-library
-  only; Z3 is optional and its models are rechecked by the Python evaluator.
+Current release: **v3.2.0** (GitHub release with wheel, sdist, EXE,
+installer, checksums and attestations; PyPI upload pending human-gated
+Trusted Publishing). See [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) for the
+active masterplan and [research/V2_ROADMAP.md](research/V2_ROADMAP.md)
+for the earlier roadmap.
 
 ---
 
-## ❓ FAQ
+## Limits and non-goals
+
+- **Not a proof oracle:** bounded searches, CAS computation, and SO-RSI
+  diagnostics are evidence only (`formally_verified: False`); only
+  Lean-kernel-checked exact propositions count as verified.
+- **No open-problem solution claims:** Collatz, Goldbach, twin primes and
+  all prize-tracked problems remain OPEN unless a kernel-checked proof
+  says otherwise (currently: none of the open ones are solved).
+- **No benchmark-competitiveness claim:** frontier provers (AlphaProof,
+  Seed-Prover class systems) operate at compute budgets this project
+  does not have and does not imitate; our value is an auditable,
+  kernel-gated corpus at zero marginal cost.
+- **No external publication by default:** PyPI/Vercel/arXiv uploads and
+  prize submissions are human-gated; GitHub releases are the only
+  automated channel, and only with green gates.
+- **No manipulation patterns:** interfaces follow GOV.UK/USWDS-grade
+  transparency — no dark patterns, no deceptive consent, status always
+  paired icon+text, never colour-only. Guardrails in
+  [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) §4.
+
+## Design and accessibility
+
+Semantic design tokens (`web/tokens.css`, mirrored in the offline
+cockpit), light/dark via system preference or toggle, WCAG 2.2 AA
+target (measured contrast, visible focus, keyboard-first, reduced
+motion honoured). Dual static hosting: Vercel primary (full security
+headers + CSP without `'unsafe-inline'`), GitHub Pages fallback
+(workflow-guarded until enabled in repo settings).
+
+---
+
+## FAQ
 
 **Q: Does a bounded search prove an unbounded theorem?**
 A: No. A bounded search without counterexample is evidence, not proof.
@@ -232,7 +237,7 @@ A: No prize submissions are made. Prize tracking is informational only
 
 ---
 
-## 📜 License
+## License
 
 [MIT](LICENSE). Citation metadata in [CITATION.cff](CITATION.cff).
 Community expectations in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

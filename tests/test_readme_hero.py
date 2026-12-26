@@ -29,17 +29,17 @@ class TestReadmeHero(unittest.TestCase):
             self.assertLessEqual(len(data), 200 * 1024, f"{name}: {len(data)} bytes")
 
     def test_limits_and_non_goals_section_is_honest(self) -> None:
-        self.assertIn("Limits & non-goals", self.readme)
-        section = self.readme.split("Limits & non-goals", 1)[1].split("## ", 1)[0]
-        for needle in ("0 claimed solved", "No Lean kernel in the browser",
-                       "Bounded search is not proof", "No benchmark",
-                       "No PyPI release yet", "loopback only",
-                       "No Vulkan/CUDA solver backend"):
+        self.assertIn("Limits and non-goals", self.readme)
+        section = self.readme.split("Limits and non-goals", 1)[1].split("## ", 1)[0]
+        for needle in ("Not a proof oracle", "No open-problem solution claims",
+                       "No benchmark-competitiveness claim",
+                       "No external publication by default",
+                       "No manipulation patterns"):
             self.assertIn(needle, section)
 
     def test_plan_and_release_pointers_current(self) -> None:
-        self.assertIn("AGENT_PLAN_V20.md", self.readme)
-        self.assertIn("Current published release: **v3.1.0**", self.readme)
+        self.assertIn("AGENT_PLAN_V21.md", self.readme)
+        self.assertIn("Current release: **v3.2.0**", self.readme)
 
     def test_hero_script_exists_and_enforces_size_budget(self) -> None:
         script = (ROOT / "scripts" / "make_readme_hero.py").read_text(encoding="utf-8")

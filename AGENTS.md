@@ -107,7 +107,11 @@ roadmap (`v0.7.11 -> v6.0.0`), HARD GATES v6 (G1-G34), 36 open questions,
 cloud/branch inventory, and autonomous execution queue (`Q-V17-0..60`).
 Shared checks and optional hooks are documented in [docs/AGENT_CHECKS.md](docs/AGENT_CHECKS.md).
 
-**V20 (2026-12-25) is the active masterplan**, adopted by TimFromHCS on
+**V21 (2026-12-26) is the active masterplan**, adopted by TimFromHCS on
+2026-12-26 (government-design/security research synthesis, README
+upgrade, ethics guardrails G47/G48). See [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md).
+
+**V20 (2026-12-25) was the previous active masterplan**, adopted by TimFromHCS on
 2026-12-25 after five primary-source web research rounds (Lean 4.37.1
 stable, AI-prover SOTA positioning, Erdős–Szekeres derivation routes,
 SPEC 8/PEP 740 release security, MCP 2026-07-28 + Pyodide/WebGPU). See
