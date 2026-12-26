@@ -168,3 +168,63 @@ Report median and dispersion. A single fast run is not a trend. Missing baseline
 - Local read-only reference: `D:/HCSUDA/AGENTS.md` and `D:/HCSUDA/MODEL_TO_DIFFUSION.md` (including B-007 OOM halt)
 
 All source checks: 2026-12-26 UTC.
+
+## 11. Unified HCSUDA kernel — cloud + math as one plan (proposed, 2026-12-26)
+
+- **Status:** Proposed V23 plan content only. It does not create V24, does not
+  modify any other repository, and does not authorize uploads, training, or
+  releases. V21 remains active until V23 is adopted.
+- **Reference:** `timfromhcs/HCSUDA` — local-first Vulkan/CPU compute runtime
+  with HCSIR, CUDA-source migration, Studio cockpit, and Android companion
+  (https://github.com/timfromhcs/HCSUDA). `D:/HCSUDA` stays **read-only
+  reference only**; its **B-007 OOM halt** remains binding.
+
+### Goal
+
+Plan one coordinated **HCSUDA kernel** that combines:
+
+1. **Local compute plane (HCSUDA reference):** Vulkan/CPU runtime, HCSIR,
+   CUDA-source migration, Studio cockpit, Android companion. Integration into
+   HCSMath is a separate gated slice; today only tiny bounded kernel tests are
+   conceivable, and only with a bounded memory plan plus explicit owner
+   approval (B-007).
+2. **Math plane (HCSMath):** deterministic local theorem searcher with Lean
+   4/Mathlib kernel verification as the only source of `formally_verified`.
+3. **Cloud plane (optional, gated):** cloud teacher and cloud research
+   subagents as candidate generators/learners, used only on explicitly
+   approved HCSMath theorem research data after secret/PII scanning and an
+   exact upload manifest. No upload or training has been performed.
+
+### Planned data flow
+
+```text
+LOCAL_STATEMENT_AND_SOURCE
+-> LOCAL_DETERMINISTIC_SEARCH
+-> CANDIDATE_GENERATION (local models and/or approved cloud teacher)
+-> SECRET_PII_SCAN_AND_UPLOAD_MANIFEST (only if cloud is used)
+-> LEAN_KERNEL_OR_DETERMINISTIC_ORACLE_VERIFY (local, authoritative)
+-> RSI_LOOP_AND_RESULT_RECEIPT
+-> STABLE_RELEASE_ONLY_IF_ALL_GATES_GREEN
+```
+
+### Binding rules for the unified kernel
+
+- The Lean kernel remains the single verification authority; cloud or GPU
+  output never upgrades verification status.
+- No diffusion training; the active path stays local theorem searcher plus
+  gated Qwen 0.9B base self-training in the RSI loop.
+- No full-model Vulkan run without a bounded memory plan and explicit owner
+  approval (B-007); no assumed ROCm/CUDA support on this AMD Windows host.
+- No modification of `D:/HCSUDA` or any other repository from this plan.
+- No third-party decompilation, DRM/license bypass, credential inspection, or
+  unauthorized crawling/uploading.
+- The Android companion remains **not started** in HCSMath until an
+  implementation and release evidence exist.
+
+### Definition of Done for section 11
+
+- A separate, explicitly authorized integration slice records the HCSUDA
+  kernel boundary, memory plan, and oracle-parity tests before any code.
+- Cloud usage remains manifest-gated; local verification remains authoritative.
+- All existing release, honesty, and anti-churn rules still apply.
+
