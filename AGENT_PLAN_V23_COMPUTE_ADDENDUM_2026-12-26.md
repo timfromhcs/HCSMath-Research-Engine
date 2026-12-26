@@ -1,7 +1,7 @@
 # AGENT_PLAN_V23 Compute Addendum — Efficient Theorem Search and Self-Training (2026-12-26)
 
 - **Status:** Proposed addendum to V23. It does not create V24 and does not change the anti-churn rule.
-- **Scope correction:** **No diffusion training.** The active path is a local theorem searcher plus online Qwen 0.9B base self-training in the RSI loop.
+- **Scope correction / dLLM gate (fixed after deep research 2026-12-26):** local dLLM/diffusion **training remains blocked on this host** — published dLLM provers need datacenter-class training (Diffusion-Proof: 4× H100, ~1 day/model), no text dLLM base weights exist locally, and the HCSMath Python environment has no torch/diffusers stack. Without a further owner decision only read-only research and receipts are allowed. Small dLLM inference or fine-tune spikes require an explicit owner decision naming the exact base model, download/install approval, and a bounded memory plan. The active path remains a local theorem searcher plus gated autoregressive (Qwen-class) base self-training in the RSI loop.
 - **Hard boundary:** `AGENTS.md` hard rules override this addendum. V21 remains active until V23 is adopted.
 - **Cloud/data boundary:** the cloud teacher may learn only explicitly approved local HCSMath theorem research data after secret/PII scanning and an exact upload manifest. No personal chats, credentials, private logs, or unrelated folders. Actual upload/training is a separate gated slice and is not performed by this plan.
 
@@ -211,8 +211,10 @@ LOCAL_STATEMENT_AND_SOURCE
 
 - The Lean kernel remains the single verification authority; cloud or GPU
   output never upgrades verification status.
-- No diffusion training; the active path stays local theorem searcher plus
-  gated Qwen 0.9B base self-training in the RSI loop.
+- The dLLM/diffusion gate above applies: no local dLLM training; inference or
+  fine-tune spikes only with an owner-named base model, download/install
+  approval, and a bounded memory plan. The active path stays the local theorem
+  searcher plus gated autoregressive base self-training in the RSI loop.
 - No full-model Vulkan run without a bounded memory plan and explicit owner
   approval (B-007); no assumed ROCm/CUDA support on this AMD Windows host.
 - No modification of `D:/HCSUDA` or any other repository from this plan.

@@ -3,8 +3,11 @@
 - **Source:** local read-only subagent research; all URLs accessed
   2026-12-26. No files in project repos were edited by the subagent, no
   models were downloaded, no weights trained, no paid compute used.
-- **Plan constraint:** **No diffusion training.** This receipt is research
-  input only; it does not authorize downloads, training, or uploads.
+- **Plan constraint (gate fixed after this deep research):** local
+  dLLM/diffusion **training remains blocked on this host**; read-only research
+  is allowed, and inference/fine-tune spikes need an owner-named base model,
+  download/install approval, and a bounded memory plan. This receipt does not
+  authorize downloads, training, or uploads.
 - **Honesty:** all performance numbers below are author-reported claims from
   the cited papers, not locally reproduced or kernel-verified results.
 
@@ -53,7 +56,9 @@ verification**, with symbolic/CAS/SMT provers as exact oracles.
 
 ## Decision for HCSMath V23
 
-- Do **not** start diffusion training or dLLM inference.
+- Do **not** start local dLLM/diffusion training; inference/fine-tune spikes
+  only under the fixed gate (owner-named base model + download/install
+  approval + bounded memory plan).
 - Continue the deterministic local theorem searcher + Lean kernel verification.
 - Optional future spikes (require separate authorization and already-present
   models): kernel-verified corrector loop using the installed Lean + local
