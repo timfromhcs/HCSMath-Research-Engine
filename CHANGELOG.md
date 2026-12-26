@@ -10,6 +10,20 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Deterministic theorem searcher hardening (v23-10 slice): bounded
+  kernel-check metrics on `SearchReport.kernel_metrics` — measurement
+  counters `total` / `attempted` / `skipped_not_attempted` / `accepted` /
+  `rejected` / `error` / `not_checked` over the canonical (ordered +
+  deduplicated) candidate ladder. Pure measurements, never proof:
+  kernel-only acceptance, the `none_within_bound` label and fail-closed
+  behavior (budget, timeout/error, no-checker) are unchanged.
+  Invariants: with a kernel check `total == attempted +
+  skipped_not_attempted` and `attempted == accepted + rejected + error`;
+  without one `total == not_checked`; no candidates generated means all
+  zeros. 18 new regression tests (budget boundaries, dedup-before-budget
+  interaction, timeout vs rejection split, corrupt JSONL tolerance,
+  metric invariants); test-method count 1038 -> 1056.
+
 ## v3.11.0 - 2026-12-26
 
 - Deterministic theorem searcher hardening (v23-9 slice): bounded

@@ -992,6 +992,279 @@ class TestCandidateBudget(unittest.TestCase):
         self.assertFalse(rep.formally_verified)
 
 
+class TestKernelMetrics(unittest.TestCase):
+    """Regression tests for the bounded kernel-check metrics (v23-10 slice).
+
+    ``SearchReport.kernel_metrics`` carries measurement counters over the
+    canonical (ordered + deduplicated) candidate ladder: ``total``,
+    ``attempted``, ``skipped_not_attempted``, ``accepted``, ``rejected``,
+    ``error`` and ``not_checked``. They are measurements only, never
+    proof: kernel-only acceptance, the ``none_within_bound`` label and
+    fail-closed behavior are unchanged.
+
+    Invariants under test:
+    - with a kernel check: ``total == attempted + skipped_not_attempted``
+      and ``attempted == accepted + rejected + error``;
+    - without a kernel check: ``total == not_checked`` and all other
+      counters are 0 (the budget has no effect without a checker);
+    - no candidates generated (refuted / fidelity failure / quantified
+      statement): all counters are 0.
+    """
+
+    ZERO = {"total": 0, "attempted": 0, "skipped_not_attempted": 0,
+            "accepted": 0, "rejected": 0, "error": 0, "not_checked": 0}
+
+    @staticmethod
+    def _ladder(n):
+        # n candidates with distinct (tactic, detail) pairs so dedup
+        # keeps all of them; origin defaults to the rank-0 ladder.
+        return [CandidateProof(tactic=f"t{i}", detail=f"d{i}")
+                for i in range(n)]
+
+    def assert_invariants(self, rep, has_checker):
+        m = rep.kernel_metrics
+        if has_checker:
+            self.assertEqual(m["total"],
+                             m["attempted"] + m["skipped_not_attempted"])
+            self.assertEqual(m["attempted"],
+                             m["accepted"] + m["rejected"] + m["error"])
+            self.assertEqual(m["not_checked"], 0)
+        else:
+            self.assertEqual(m["total"], m["not_checked"])
+            for key in ("attempted", "skipped_not_attempted", "accepted",
+                        "rejected", "error"):
+                self.assertEqual(m[key], 0)
+
+    def test_metrics_keys_complete(self):
+        rep = search_statement("2 + 2 = 4", bound=3)
+        self.assertEqual(set(rep.kernel_metrics),
+                         {"total", "attempted", "skipped_not_attempted",
+                          "accepted", "rejected", "error", "not_checked"})
+
+    def test_no_checker_not_checked_equals_total(self):
+        rep = search_statement("2 + 2 = 4", bound=3)
+        # decide + omega (closed linear Nat eq step)
+        self.assertEqual(rep.kernel_metrics["total"], 2)
+        self.assertEqual(rep.kernel_metrics["not_checked"], 2)
+        self.assert_invariants(rep, has_checker=False)
+        self.assertFalse(rep.formally_verified)
+
+    def test_no_checker_budget_has_no_effect_on_metrics(self):
+        # Without an injected kernel check the budget does not skip
+        # anything: all candidates are not_checked, none skipped.
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(5)):
+            rep = search_statement("2 ^ 3 = 8", bound=3, candidate_budget=0)
+        self.assertEqual(rep.kernel_metrics["total"], 5)
+        self.assertEqual(rep.kernel_metrics["not_checked"], 5)
+        self.assertEqual(rep.kernel_metrics["skipped_not_attempted"], 0)
+        self.assert_invariants(rep, has_checker=False)
+
+    def test_accepting_checker_metrics(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+        self.assertEqual(rep.kernel_metrics["total"], 2)
+        self.assertEqual(rep.kernel_metrics["attempted"], 2)
+        self.assertEqual(rep.kernel_metrics["accepted"], 2)
+        self.assertEqual(rep.kernel_metrics["rejected"], 0)
+        self.assertEqual(rep.kernel_metrics["error"], 0)
+        self.assert_invariants(rep, has_checker=True)
+        self.assertTrue(rep.formally_verified)
+
+    def test_rejecting_checker_metrics(self):
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_reject)
+        self.assertEqual(rep.kernel_metrics["attempted"], 2)
+        self.assertEqual(rep.kernel_metrics["rejected"], 2)
+        self.assertEqual(rep.kernel_metrics["accepted"], 0)
+        self.assert_invariants(rep, has_checker=True)
+        self.assertFalse(rep.formally_verified)
+
+    def test_timeout_checker_metrics_error_not_rejected(self):
+        def timeout_checker(target, result):
+            raise subprocess.TimeoutExpired(cmd=["lean"], timeout=1)
+
+        rep = search_statement("2 + 2 = 4", bound=3,
+                               kernel_check=timeout_checker)
+        # Fail closed: a timeout is an error, counted separately from
+        # a clean kernel rejection.
+        self.assertEqual(rep.kernel_metrics["attempted"], 2)
+        self.assertEqual(rep.kernel_metrics["error"], 2)
+        self.assertEqual(rep.kernel_metrics["rejected"], 0)
+        self.assertEqual(rep.kernel_metrics["accepted"], 0)
+        self.assert_invariants(rep, has_checker=True)
+        self.assertFalse(rep.formally_verified)
+
+    def test_mixed_outcomes_metrics(self):
+        # First candidate accepted, second raises: metrics split between
+        # accepted and error, invariants still hold.
+        def flaky_checker(target, result):
+            if result.tactic == "decide":
+                return True
+            raise RuntimeError("boom")
+
+        rep = search_statement("2 + 2 = 4", bound=3,
+                               kernel_check=flaky_checker)
+        self.assertEqual(rep.kernel_metrics["attempted"], 2)
+        self.assertEqual(rep.kernel_metrics["accepted"], 1)
+        self.assertEqual(rep.kernel_metrics["error"], 1)
+        self.assertEqual(rep.kernel_metrics["rejected"], 0)
+        self.assert_invariants(rep, has_checker=True)
+        self.assertTrue(rep.formally_verified)
+
+    def test_budget_metrics_attempted_and_skipped(self):
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(5)):
+            rep = search_statement("2 ^ 3 = 8", bound=3,
+                                   kernel_check=_reject, candidate_budget=2)
+        self.assertEqual(rep.kernel_metrics["total"], 5)
+        self.assertEqual(rep.kernel_metrics["attempted"], 2)
+        self.assertEqual(rep.kernel_metrics["skipped_not_attempted"], 3)
+        self.assertEqual(rep.kernel_metrics["rejected"], 2)
+        self.assert_invariants(rep, has_checker=True)
+
+    def test_budget_zero_metrics_all_skipped(self):
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(5)):
+            rep = search_statement("2 ^ 3 = 8", bound=3,
+                                   kernel_check=_accept, candidate_budget=0)
+        self.assertEqual(rep.kernel_metrics["total"], 5)
+        self.assertEqual(rep.kernel_metrics["attempted"], 0)
+        self.assertEqual(rep.kernel_metrics["skipped_not_attempted"], 5)
+        self.assertEqual(rep.kernel_metrics["accepted"], 0)
+        self.assert_invariants(rep, has_checker=True)
+        # Fail closed: even an accepting checker cannot verify anything.
+        self.assertFalse(rep.formally_verified)
+
+    def test_budget_covering_ladder_skips_nothing(self):
+        with mock.patch("hcsmath.theorem_search.deterministic_candidates",
+                        return_value=self._ladder(3)):
+            rep = search_statement("2 ^ 3 = 8", bound=3,
+                                   kernel_check=_accept, candidate_budget=3)
+        self.assertEqual(rep.kernel_metrics["total"], 3)
+        self.assertEqual(rep.kernel_metrics["attempted"], 3)
+        self.assertEqual(rep.kernel_metrics["skipped_not_attempted"], 0)
+        self.assert_invariants(rep, has_checker=True)
+        self.assertTrue(rep.formally_verified)
+
+    def test_dedup_metrics_count_canonical_ladder_not_raw_yields(self):
+        # The raw ladder yields a duplicate (omega, omega) pair; after
+        # ordering + dedup the canonical ladder has 2 candidates, and
+        # the metrics count 2, not the raw 3.
+        dup = [
+            CandidateProof(tactic="omega", detail="omega",
+                           origin="closed_linear_nat_eq"),
+            CandidateProof(tactic="omega", detail="omega",
+                           origin="closed_linear_nat_ineq"),
+        ]
+        with mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_eq_candidates",
+                return_value=dup):
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=_accept)
+        self.assertEqual(rep.kernel_metrics["total"], 2)  # decide + omega
+        self.assertEqual(rep.kernel_metrics["attempted"], 2)
+        self.assertEqual(len(rep.candidates), 2)
+        self.assert_invariants(rep, has_checker=True)
+
+    def test_refuted_statement_metrics_all_zero(self):
+        rep = search_statement("2 + 2 = 5", bound=3, kernel_check=_accept)
+        self.assertEqual(rep.kernel_metrics, self.ZERO)
+        self.assertEqual(rep.candidates, [])
+        self.assertFalse(rep.formally_verified)
+
+    def test_quantified_statement_metrics_all_zero(self):
+        rep = search_statement("∀ n : Nat, n ≤ n", bound=5,
+                               kernel_check=_accept)
+        self.assertEqual(rep.kernel_metrics, self.ZERO)
+        self.assertEqual(rep.status, "none_within_bound")
+        self.assertIn("none_within_bound is not a proof", rep.note)
+        self.assertFalse(rep.formally_verified)
+
+    def test_fidelity_failure_metrics_all_zero(self):
+        bad = FidelityReport(False, "0" * 64, None,
+                             ["canonical form differs"], "boom")
+        with mock.patch("hcsmath.theorem_search.check_fidelity",
+                        return_value=bad):
+            rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+        self.assertEqual(rep.kernel_metrics, self.ZERO)
+        self.assertEqual(rep.candidates, [])
+        self.assertFalse(rep.formally_verified)
+
+    def test_metrics_with_attempt_log_and_corrupt_jsonl(self):
+        # The metrics are computed in-memory from the canonical ladder,
+        # never from the JSONL log: corrupt log lines cannot distort
+        # them, and the log summary stays consistent with the metrics.
+        with tempfile.TemporaryDirectory() as td:
+            log = Path(td) / "attempts.jsonl"
+            with mock.patch(
+                    "hcsmath.theorem_search.deterministic_candidates",
+                    return_value=self._ladder(3)):
+                rep = search_statement("2 ^ 3 = 8", bound=3,
+                                       kernel_check=_reject,
+                                       candidate_budget=1, attempt_log=log)
+            with log.open("ab") as f:
+                f.write(b"not json at all\n")
+                f.write(b"\xff\xfe bad bytes\n")
+            # Metrics: bounded_search is not a candidate; the ladder has
+            # 3 candidates, 1 attempted (rejected), 2 skipped.
+            self.assertEqual(rep.kernel_metrics["total"], 3)
+            self.assertEqual(rep.kernel_metrics["attempted"], 1)
+            self.assertEqual(rep.kernel_metrics["skipped_not_attempted"], 2)
+            self.assertEqual(rep.kernel_metrics["rejected"], 1)
+            self.assert_invariants(rep, has_checker=True)
+            # The log summary sees only real attempts (bounded_search +
+            # t0), plus 2 corrupt lines tolerated.
+            summary = summarize_attempts(log)
+            self.assertEqual(summary["total"], 2)
+            self.assertEqual(summary["corrupt_lines"], 2)
+            self.assertEqual(summary["by_outcome"], {"goals": 2})
+
+    def test_metrics_dedup_with_budget_interaction(self):
+        # Dedup happens before the budget: the duplicate collapses, so
+        # the budget applies to the canonical 3-candidate ladder.
+        with mock.patch(
+                "hcsmath.theorem_search.deterministic_candidates",
+                return_value=[CandidateProof("decide", "decide")]), mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_eq_candidates",
+                return_value=[CandidateProof(
+                    "omega", "omega", origin="closed_linear_nat_eq")]), \
+                mock.patch(
+                "hcsmath.theorem_search.closed_linear_nat_ineq_candidates",
+                return_value=[
+                    CandidateProof("omega", "omega",
+                                   origin="closed_linear_nat_ineq"),
+                    CandidateProof("alpha", "a", origin="mystery_step"),
+                ]):
+            rep = search_statement("2 + 2 = 4", bound=3,
+                                   kernel_check=_reject, candidate_budget=2)
+        # Canonical ladder: decide, omega(eq), alpha -> 3 total.
+        self.assertEqual(rep.kernel_metrics["total"], 3)
+        self.assertEqual(rep.kernel_metrics["attempted"], 2)
+        self.assertEqual(rep.kernel_metrics["skipped_not_attempted"], 1)
+        self.assertEqual(rep.kernel_metrics["rejected"], 2)
+        self.assert_invariants(rep, has_checker=True)
+
+    def test_none_within_bound_label_unchanged_with_metrics(self):
+        rep = search_statement("∀ n : Nat, n ≤ n", bound=5,
+                               kernel_check=_accept, candidate_budget=0)
+        self.assertEqual(rep.status, "none_within_bound")
+        self.assertIn("none_within_bound is not a proof", rep.note)
+        self.assertEqual(rep.kernel_metrics, self.ZERO)
+        self.assertFalse(rep.formally_verified)
+
+    def test_metrics_are_measurements_not_proof(self):
+        # Even with accepted candidates, the metrics note stays honest:
+        # formally_verified comes only from the kernel check, and the
+        # metrics themselves carry no verification semantics.
+        rep = search_statement("2 + 2 = 4", bound=3, kernel_check=_accept)
+        self.assertTrue(rep.formally_verified)
+        self.assertEqual(rep.kernel_metrics["accepted"], 2)
+        # Without a checker the same statement stays unverified even
+        # though the ladder is identical.
+        rep = search_statement("2 + 2 = 4", bound=3)
+        self.assertFalse(rep.formally_verified)
+        self.assertEqual(rep.kernel_metrics["not_checked"], 2)
+
+
 @unittest.skipUnless(HAVE_LEAN, "lean binary not on PATH")
 class TestRealLeanKernel(unittest.TestCase):
     def test_decide_candidate_accepted_by_real_kernel(self):
