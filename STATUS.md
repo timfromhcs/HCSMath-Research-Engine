@@ -3427,3 +3427,17 @@ Current evidence is the checkpoint at the top of this file and the
   535/855/3.1.0 ok; counts synced (855).
 - Keine v1.0.0/v2.0.0/Preis-Claims. Next candidate slice: P06 CollatzAffine
   (kernel check + freeze re-hash).
+
+## Addendum 2026-12-26 (P06 CollatzAffine adopted: +8 kernel-checked declarations, corpus 543) CURRENT
+
+- **P06 CollatzAffine** (SHWTY 2, Q-V20-12 candidate 1) adopted from
+  `origin/shwty2/p06-collatz-affine`: `lean/HCSMath/CollatzAffine.lean`
+  (+113 lines, 8 declarations), imported from `lean/HCSMath.lean`; fidelity
+  record `research/P06_collatz_affine_record.md`. VERIFIED_RESULTS updated.
+- **Kernel check (local, pinned):** `cd lean && lake build HCSMath.CollatzAffine`
+  exit 0, 33.8 s (Lean 4.36.0); `#print axioms` output: none / propext /
+  propext+Quot.sound only; no sorry/admit. CI runs full build + axiom sweep.
+- **Scope (G14):** parity-prefix affine identity only; Collatz remains OPEN,
+  no termination/descent claim; status built_kernel_checked, no novelty.
+- Freeze v37 pins the prior 535; +8 additions stay unpinned (G9) -> 543.
+  Test count unchanged 855. Keine v1.0.0/v2.0.0/Preis-Claims.

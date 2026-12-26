@@ -10,6 +10,7 @@
     "CauchySchwarz4": 1,
     "CauchySchwarz5": 1,
     "Chebyshev": 3,
+    "CollatzAffine": 8,
     "CollatzPrefix": 3,
     "Erdos1004": 13,
     "Erdos137": 44,
@@ -68,6 +69,6 @@
     "Wave8": 12,
     "Wave9": 12
   },
-  "theorems_total": 535,
+  "theorems_total": 543,
   "version": "3.1.0"
 }

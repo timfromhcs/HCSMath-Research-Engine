@@ -1,5 +1,36 @@
 # VERIFIED_RESULTS.md
 
+## P06 Collatz parity/affine package (kernel-checked, 2026-12-26)
+
+`HCSMath.CollatzAffine` (`lean/HCSMath/CollatzAffine.lean`, imported from
+`HCSMath.lean`; SHWTY 2 P06, fidelity record
+`research/P06_collatz_affine_record.md`, adopted via Q-V20-12 candidate 1):
+extends `HCSMath.Collatz.halfStep` / `parityPrefix` with the exact affine
+structure of a fixed-length parity prefix.
+
+| Declaration | Exact proposition (informal) | Axioms |
+|---|---|---|
+| `HCSMath.Collatz.halfStep_of_even` | even `n` → `halfStep n = n / 2` | none |
+| `HCSMath.Collatz.halfStep_of_odd` | odd `n` → `halfStep n = (3n+1)/2` | [propext, Quot.sound] |
+| `HCSMath.Collatz.halfStep_pos` | `0 < n` → `0 < halfStep n` | [propext, Quot.sound] |
+| `HCSMath.Collatz.iter_pos` | `0 < n` → `0 < iter k n` | [propext, Quot.sound] |
+| `HCSMath.Collatz.parityPrefix_length` | `(parityPrefix k n).length = k` | [propext] |
+| `HCSMath.Collatz.halfStep_shift_pow` | one-step affine shift by `2^(k+1)·m` | [propext, Quot.sound] |
+| `HCSMath.Collatz.iter_affine_shift` | `iter k (n + 2^k·m) = iter k n + 3^(oddCount (parityPrefix k n))·m` | [propext, Quot.sound] |
+| `HCSMath.Collatz.iter_27_example` | `iter 5 27 = 71` | none |
+
+- Kernel check 2026-12-26: `cd lean && lake build HCSMath.CollatzAffine`
+  → exit 0, 33.8 s, pinned Lean 4.36.0; file has no `sorry`/`admit`; the
+  `#print axioms` lines in the file show only allowed axioms (or none).
+  CI runs the full build + axiom sweep on the commit.
+- Freeze: freeze v37 pins the 535 pre-existing declarations; these 8 are
+  additions (allowed unpinned under the G9 rule until the next explicit
+  re-hash) → corpus count 543.
+- Scope / non-claims (G14): this is an affine identity for Collatz parity
+  prefixes; it proves **no** orbit termination or descent. The Collatz
+  conjecture remains **OPEN**; status `built_kernel_checked` sub-lemma, not
+  `refereed`, not `prize_eligible`. Novelty: none claimed.
+
 ## P25 Goldbach 1402..1500 + exhaustive Twin Primes 1400..1500 (kernel-checked, 2026-12-24)
 
 `HCSMath.GoldbachExtended1500`: 50 even numbers 1402..1500 verified;

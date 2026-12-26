@@ -10,6 +10,15 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- P06 `CollatzAffine` adopted (SHWTY 2, Q-V20-12 candidate):
+  `lean/HCSMath/CollatzAffine.lean` (+8 kernel-checked declarations on
+  `CollatzPrefix`: halfStep parity/positivity, `iter_pos`,
+  `parityPrefix_length`, `halfStep_shift_pow`, `iter_affine_shift`,
+  `iter_27_example`), imported from `HCSMath.lean`; fidelity record
+  `research/P06_collatz_affine_record.md`; local `lake build
+  HCSMath.CollatzAffine` exit 0 (33.8 s, Lean 4.36.0), axioms only
+  propext/Quot.sound or none; corpus 535 -> 543. Scope: affine identity
+  only — Collatz remains OPEN, no termination/descent claim.
 - F-H31 port (hunt26 follow-up from Q-V20-12 receipt): `tactic_search`
   validates its work parameters at the search boundary (`max_depth` 1–2,
   `budget` 1–256, `ladder` ≤ 32 entries, `timeout_s` (0, 600], bool
