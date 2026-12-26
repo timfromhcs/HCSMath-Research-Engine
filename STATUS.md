@@ -1,5 +1,20 @@
 # STATUS.md
 
+## 2026-12-26 - Workbench coverage 89% measured (+24 tests); Lean 4.37.1 spike build green, paranoid dispatched
+
+- `tests/test_workbench_coverage.py` (24 tests): coverage of
+  cas/linalg/numtheory rose 83% → **89%** combined (cas 85%, linalg
+  92%, numtheory 97%; coverage run over the 6 workbench test files).
+  Remaining CAS misses are scattered validation lines plus the numeric
+  probe agree/counterexample block, documented in-test as unreachable
+  via the public parser+fractional sample grid (pinned behaviour, no
+  fake exclusions per G37). Counts synced to 916.
+- Lean spike run `51874096097` **completed success**: full corpus
+  builds on 4.37.1, axiom sweep clean, freeze recount step green;
+  paranoid stage was skipped on that dispatch. Paranoid dispatches
+  `51876186895`/`51876267731` now in flight; evaluation in
+  `research/LEAN_4371_SPIKE_EVALUATION_2026-12-26.md`. No adoption yet.
+
 ## 2026-12-26 - Timed runs restarted after disclosed gap; Lean spike in flight
 
 - Q-V17-50/57 processes had stopped at 2026-12-25T20:10:08Z (last
