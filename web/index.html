@@ -24,7 +24,7 @@
   <code>python -m hcsmath serve|mcp</code>.</p>
   <p>Engine status:
   <span id="engine-status" class="badge b-info" role="status">… loading Pyodide v314.0.8
-  (first load about 9 MB of WebAssembly code, then cached); module list from <code>py/modules.json</code></span></p>
+  (runs in a Web Worker when available, main-thread fallback; first load about 9 MB of WebAssembly code, then cached); module list from <code>py/modules.json</code></span></p>
   <p><small><strong>Trust boundary:</strong> this demo loads Pyodide from
   <code>https://cdn.jsdelivr.net/pyodide/v314.0.8/full/</code> (no SRI pin — dynamic <code>import()</code> cannot carry
   an integrity attribute). If the CDN is unreachable or the script is tampered with,
@@ -32,14 +32,20 @@
   use the local EXE (<code>HCSMath.exe</code>) or <code>python -m hcsmath serve</code>.
   See <code>research/PYODIDE_SPIKE_2026-12-15.md</code> for the offline alternative.</small></p>
 </header>
-<nav aria-label="Page sections">
+<div class="nav-actions">
+  <button id="nav-toggle" type="button" aria-expanded="true" aria-controls="page-nav"
+          title="Collapse or expand section navigation (keyboard: [)">☰ Collapse sections</button>
+  <button id="cmdk-open" type="button" title="Open the command palette (Ctrl/⌘ K)">Commands <kbd>Ctrl K</kbd></button>
+</div>
+<nav id="page-nav" class="sidebar" aria-label="Page sections">
   <ul>
-    <li><a href="#corpus-h">Corpus explorer</a></li>
-    <li><a href="#trust-h">Trust boundary</a></li>
-    <li><a href="#tracker-h">Attempts tracker</a></li>
-    <li><a href="#fid-h">Engine tools</a></li>
-    <li><a href="#agent-h">Agent read-only tools</a></li>
-    <li><a href="#next-h">Roadmap</a></li>
+    <li><a href="#corpus-h" title="Corpus explorer"><span class="nav-icon" aria-hidden="true">≡</span><span class="nav-label">Corpus explorer</span></a></li>
+    <li><a href="#trust-h" title="Trust boundary"><span class="nav-icon" aria-hidden="true">✓</span><span class="nav-label">Trust boundary</span></a></li>
+    <li><a href="#tracker-h" title="Attempts tracker"><span class="nav-icon" aria-hidden="true">◔</span><span class="nav-label">Attempts tracker</span></a></li>
+    <li><a href="#fid-h" title="Engine tools"><span class="nav-icon" aria-hidden="true">∑</span><span class="nav-label">Engine tools</span></a></li>
+    <li><a href="#agent-h" title="Agent read-only tools"><span class="nav-icon" aria-hidden="true">⚙</span><span class="nav-label">Agent read-only tools</span></a></li>
+    <li><a href="#webgpu-h" title="WebGPU probe"><span class="nav-icon" aria-hidden="true">◈</span><span class="nav-label">WebGPU probe</span></a></li>
+    <li><a href="#next-h" title="Roadmap"><span class="nav-icon" aria-hidden="true">→</span><span class="nav-label">Roadmap</span></a></li>
   </ul>
 </nav>
 <main id="main" tabindex="-1">
@@ -166,6 +172,18 @@
     <pre id="tool-out" aria-live="polite">Engine loading…</pre>
   </section>
 
+  <section aria-labelledby="webgpu-h">
+    <h2 id="webgpu-h">WebGPU probe (optional compute — not a proof)</h2>
+    <p>Feature-detected <code>navigator.gpu</code> demo: a 4x4 integer matrix
+    multiplication runs on the GPU only when an adapter is available; the CPU
+    reference is always computed and shown as CPU fallback. No SharedArrayBuffer
+    or COEP requirement. Computational demo only — not a proof, not
+    kernel-checked, and no performance claim.</p>
+    <p>Probe status: <span id="webgpu-status" class="badge b-info" role="status">Checking WebGPU availability…</span></p>
+    <button id="webgpu-run" type="button">Run 4x4 matmul probe</button>
+    <pre id="webgpu-out" aria-live="polite">Not run.</pre>
+  </section>
+
   <section aria-labelledby="next-h">
     <h2 id="next-h">Roadmap links</h2>
     <p>Full GUI/API/MCP and kernel checks: local EXE or
@@ -177,7 +195,22 @@
 <footer><p>Verification rule: only Lean kernel-checked exact propositions with a
 clean axiom audit are <em>formally verified</em> — never on this demo page.
 Made with love by HCSMEDIA and TimFromHCS.</p></footer>
+<dialog id="cmdk" aria-labelledby="cmdk-title">
+  <div class="cmdk-head">
+    <h2 id="cmdk-title">Command palette</h2>
+    <label for="cmdk-input">Jump to a section or action</label>
+    <input id="cmdk-input" type="text" role="combobox" aria-controls="cmdk-list"
+           aria-expanded="true" aria-autocomplete="list" aria-activedescendant=""
+           autocomplete="off" placeholder="Type to filter sections and actions…">
+  </div>
+  <ul id="cmdk-list" role="listbox" aria-label="Commands"></ul>
+  <div class="cmdk-foot">
+    <span id="cmdk-help">Enter runs · Esc closes · ↑/↓ move</span>
+    <button id="cmdk-close" type="button">Close</button>
+  </div>
+</dialog>
 <script src="demo.js" defer></script>
+<script src="webgpu_probe.js" defer></script>
 <script src="fallback.js"></script>
 </body>
 </html>

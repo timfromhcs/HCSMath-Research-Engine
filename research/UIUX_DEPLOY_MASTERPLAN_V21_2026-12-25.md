@@ -214,6 +214,13 @@ Remove `'unsafe-inline'` (script/style hashes or externalize inline
 assets to hashed files), Report-Only soak on preview, then enforce.
 Acceptance: CSP report-only clean over full smoke flow, then enforced;
 fallback documented if a directive must stay (recorded exception).
+**Status 2026-12-26 (branch `codex/v21-wave3-csp`):** inline code
+externalized (`fallback.js`, `observatory.css`), CSP in `vercel.json`
+tightened to `script-src 'self' https://cdn.jsdelivr.net
+'wasm-unsafe-eval'` + `style-src 'self'`, guarded by
+`tests/test_csp_tightening.py` + updated `web/check_dom.mjs`; smoke and
+DOM checks green locally. Human-gated remainder: preview header check +
+Report-Only soak before enforcing on the live Vercel project (G40).
 
 ### Wave 4 — Worker + COEP (with Q-V20-6)
 Pyodide into Web Worker (message bridge to `readonly_tools.py`
@@ -221,11 +228,26 @@ dispatch), then evaluate COEP `require-corp` + SAB only if a measured
 need exists (parallel compute); jsDelivr CORP audit first.
 Acceptance: main-thread never blocked during tool runs (smoke timing),
 fallback path tested with Worker disabled.
+**Status 2026-12-26 (branch `codex/v20-6-pyodide-worker`, stacked on
+WebGPU/Wave 3):** `web/pyodide_worker.js` module worker + worker-preferred
+`demo.js` with unchanged main-thread fallback; `check_dom.mjs` FakeWorker
+bridge simulation and `tests/test_pyodide_worker.py` green. COEP/SAB
+remain deferred (no measured need); live browser worker timing not
+measured locally.
 
 ### Wave 5 — Navigation upgrade
 Sidebar collapse + Cmd+K palette + grouped tool explorer in both
 surfaces (cockpit first). Acceptance: full keyboard-only path test,
 focus-return tests, palette a11y pattern checks, smoke green.
+**Status 2026-12-26 (branch `codex/v20-17-navigation`, stacked on
+Worker/WebGPU/Wave 3):** cockpit (`ui.py`) and web demo (`index.html`,
+`demo.js`, `demo.css`) ship the collapsible sidebar (visible button +
+keyboard `[`), the Cmd/Ctrl+K palette (`<dialog>` + ARIA
+combobox/listbox + `aria-activedescendant`, fuzzy `<mark>` filter,
+frecency, focus return, visible mirror button) and the grouped tool
+explorer (`<optgroup>` by domain). check_dom simulates palette
+open/filter/Escape and nav toggle; `tests/test_navigation_upgrade.py`
+locks the pattern. Real-browser keyboard walkthrough still to run.
 
 ### Wave 6 — README rebuild + hero visual
 Screenshot pipeline (headless render of cockpit/demo at fixed
@@ -233,11 +255,24 @@ viewport, light+dark `<picture>`, optimized <200KB), structure per
 §3.5, quickstart verified from clean checkout, limits section.
 Acceptance: README renders (markdown lint), counts G42-consistent,
 links checked, alt texts present.
+**Status 2026-12-26 (branch `codex/v20-18-readme-hero`, stacked on Wave
+5):** `scripts/make_readme_hero.py` renders the real cockpit headless
+(light+dark JPEG, 67/66 KB < 200 KB), README gains the `<picture>` hero
+with `prefers-color-scheme` dark source + alt text and a "Limits &
+non-goals" section; plan/release pointers updated (V20 / v3.1.0);
+`tests/test_readme_hero.py` green. Clean-checkout quickstart rerun and
+markdown-link lint remain open.
 
 ### Wave 7 — WebGPU probe (Q-V20-7, optional last)
 `navigator.gpu` detect → tiny WGSL matmul demo panel, CPU fallback
 labelled honestly; never gates anything. Acceptance: fallback test in
 GPU-less headless browser, no perf claims without measured numbers.
+**Status 2026-12-26 (branch `codex/v20-7-webgpu-probe`, stacked on Wave
+3):** `web/webgpu_probe.js` + probe section in `index.html` (status
+badge, run button, JSON output, honest "not a proof; no performance
+claim" note); CPU-fallback path exercised by `web/check_dom.mjs` in the
+DOM shim; `tests/test_webgpu_probe.py` static gates. Live GPU path is
+feature-detected but was not exercised locally (no browser/GPU).
 
 ## 5. Accessibility acceptance checklist (every wave, GOV.UK/USWDS-derived)
 - [ ] Keyboard-only completion of every flow; visible focus always.

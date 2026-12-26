@@ -169,3 +169,26 @@ td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; }
     scroll-behavior: auto !important;
   }
 }
+
+/* Wave 5 navigation: collapsible section sidebar + Cmd/Ctrl+K palette */
+.nav-actions { display: flex; flex-wrap: wrap; gap: var(--space-2); margin: var(--space-2) 0; }
+nav.sidebar ul { display: flex; flex-wrap: wrap; gap: var(--space-2) var(--space-4); list-style: none; margin: 0; padding: 0; }
+nav.sidebar.collapsed .nav-label { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+nav.sidebar a .nav-icon { display: inline-block; min-width: 1.2em; text-align: center; }
+nav.sidebar a .nav-label { margin-left: .3rem; }
+kbd { font-family: ui-monospace, monospace; font-size: .8em; border: 1px solid var(--line);
+  border-radius: .25rem; padding: 0 .3rem; background: var(--bg); }
+dialog#cmdk { width: min(36rem, 92vw); padding: 0; border: 1px solid var(--line); border-radius: var(--radius);
+  background: var(--card); color: var(--fg); }
+dialog#cmdk::backdrop { background: rgba(0,0,0,.45); }
+.cmdk-head { padding: var(--space-3) var(--space-4) var(--space-1); }
+.cmdk-head h2 { margin: 0 0 var(--space-2); font-size: 1rem; }
+#cmdk-input { margin: var(--space-1) 0 var(--space-2); }
+#cmdk-list { list-style: none; margin: 0; padding: 0 var(--space-2); max-height: 18rem; overflow-y: auto; }
+#cmdk-list li { display: flex; justify-content: space-between; gap: var(--space-3); padding: .45rem .6rem;
+  border-radius: var(--radius-sm); cursor: pointer; }
+#cmdk-list li[aria-selected="true"] { outline: 2px solid var(--ring); background: var(--bg); }
+#cmdk-list li small { color: var(--muted-fg); }
+#cmdk-list mark { background: var(--info); color: var(--card); border-radius: .15rem; }
+.cmdk-foot { display: flex; justify-content: space-between; align-items: center; gap: var(--space-2);
+  padding: var(--space-2) var(--space-4) var(--space-3); color: var(--muted-fg); font-size: .85rem; }

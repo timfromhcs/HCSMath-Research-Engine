@@ -1,5 +1,143 @@
 # STATUS.md
 
+## 2026-12-26 - Integration branch `codex/v21-waves3-7-integration` (PR #12) onto v3.2.0
+
+- Rebased/merged the stacked wave branches onto `main` v3.2.0
+  (`38df438`): Wave 7 WebGPU probe, Wave 4 Pyodide Worker, Wave 5
+  navigation (sidebar + Cmd/Ctrl+K + grouped tools), Wave 6 README hero
+  + hero screenshots, plus translator residuals (LaTeX exponent braces +
+  deep bracket-free chain guard as ValueError+RecursionError).
+- Conflict resolution: Wave 3 CSP files taken from the integration
+  branch (identical to v3.2.0 content), README keeps v3.2.0/V21
+  Roadmap + Limits/Design block with hero picture and 543/888 counts,
+  STATUS keeps both session entries; generated files regenerated
+  (`make_readme_graphics`, `observatory`, `build_web_demo`).
+- Local gates: `self_audit` 0/0 (543 declarations / 888 tests), ruff
+  clean, `node web/check_dom.mjs` OK, `node web/smoke.mjs` OK, targeted
+  wave suites green. CI + Packaging dispatched on this branch.
+
+## 2026-12-26 - Wave 6 README rebuild + hero visual (branch `codex/v20-18-readme-hero`, stacked on Wave 5)
+
+- `scripts/make_readme_hero.py`: Playwright/Chromium headless renders of
+  the real local cockpit (ephemeral loopback server + in-memory DB) at a
+  fixed 1200x760 viewport in light and dark colour schemes, JPEG
+  quality 82, hard 200 KB budget → `docs/assets/cockpit-light.jpg`
+  (67 KB) and `cockpit-dark.jpg` (66 KB). Fonts are host-dependent;
+  screenshots are illustrative, not reproducible artifacts.
+- `README.md`: `<picture>` hero with `prefers-color-scheme: dark`
+  source and descriptive alt text; new "Limits & non-goals" section
+  (no prize claim, no browser Lean kernel, bounded search ≠ proof, no
+  benchmark/SOTA claim, no PyPI release, no live Vercel claim, loopback
+  only, no Vulkan/CUDA backend); active plan pointer updated to
+  `AGENT_PLAN_V20.md`, release pointer to v3.1.0, platform matrix
+  versions updated.
+- `tests/test_readme_hero.py` (5 tests) locks hero markup, JPEG files
+  and size budget, limits section content, pointers and script.
+  Counts synced to 869; self_audit 0/0, ruff clean, README freshness OK.
+
+## 2026-12-26 — Wave 5 navigation upgrade (branch `codex/v20-17-navigation`, stacked on Worker/WebGPU/Wave 3)
+
+- Cockpit (`src/hcsmath/ui.py`): collapsible section sidebar (visible
+  `nav-toggle` button, `aria-expanded`/`aria-controls`, icon+label
+  links, keyboard `[`, session-only state), Cmd/Ctrl+K command palette
+  (`<dialog>` + ARIA combobox/listbox, `aria-activedescendant`, fuzzy
+  subsequence filter with `<mark>` highlights, frecency ordering in
+  localStorage, Esc/arrow/Enter handling, focus return to invoker,
+  every action mirrors a visible button/section link), and a
+  domain-grouped tool explorer (native `<optgroup>`: core evidence,
+  CAS workbench, number theory, agent/diagnostics).
+- Web demo (`web/index.html`, `web/demo.js`, `web/demo.css`): same
+  palette + nav collapse pattern, CSP-safe (external JS/CSS only, no
+  inline styles/handlers); `web/check_dom.mjs` simulates open/filter/
+  Escape and nav toggle in the DOM shim.
+- `tests/test_navigation_upgrade.py` (8 tests) locks markup, ARIA
+  pattern, behaviour hooks, tool grouping (all 18 read-only tools
+  covered) and self-contained cockpit. Counts synced to 864;
+  `node web/check_dom.mjs` OK, `node web/smoke.mjs` OK, ruff clean,
+  self_audit 0/0. Real-browser keyboard walkthrough not run locally
+  (DOM-shim + static gates only).
+
+## 2026-12-26 — Q-V20-6 / Wave 4 Pyodide Web Worker bridge (branch `codex/v20-6-pyodide-worker`, stacked on WebGPU)
+
+- `web/pyodide_worker.js`: module Web Worker running Pyodide + the shared
+  `readonly_tools.py` dispatcher off the main thread (message protocol:
+  `init`/`ready`/`run`/`result`/`error`/`init_error`; no DOM access, no
+  SharedArrayBuffer/COEP dependency).
+- `web/demo.js`: prefers the worker (`new Worker("pyodide_worker.js",
+  {type: "module"})`), falls back to the unchanged main-thread Pyodide
+  path when Workers are unavailable or worker init fails; `runTool`
+  routes through the bridge in worker mode. `web/index.html` engine
+  status mentions the worker with main-thread fallback.
+- `web/check_dom.mjs`: static worker checks + a FakeWorker simulation in
+  the DOM shim proving ready → worker mode → tool call → result with
+  `formally_verified: false`; `tests/test_pyodide_worker.py` (5 tests)
+  locks the bridge, protocol, fallback and DOM-free properties.
+- Gates: `node web/check_dom.mjs` OK, `node web/smoke.mjs` OK,
+  `ruff` clean, `self_audit` 0/0 (535 declarations / 856 tests).
+  Real-browser Pyodide-in-worker execution was not exercised locally
+  (node smoke covers the committed module bundle; the DOM shim covers
+  the message bridge and fallback); COEP stays deferred (no measured
+  SAB need).
+
+## 2026-12-26 — Q-V20-7 WebGPU probe (branch `codex/v20-7-webgpu-probe`, stacked on Wave 3)
+
+- `web/webgpu_probe.js`: feature-detects `navigator.gpu`; when an
+  adapter/device is available runs a tiny 4x4 integer matmul on the GPU
+  (WGSL compute shader, storage buffers, read-back) and compares with
+  the always-computed CPU reference; without WebGPU (or on adapter /
+  mismatch / error) shows the honest CPU fallback. No
+  SharedArrayBuffer/COEP dependency; result note states "computational
+  demo only; not a proof; no performance claim".
+- `web/index.html`: new "WebGPU probe (optional compute — not a proof)"
+  section (status badge, run button, output pre, honest note) + external
+  `webgpu_probe.js` script (CSP-safe, no inline code). `web/check_dom.mjs`
+  exercises the CPU-fallback path in the DOM shim (result matches the
+  reference matmul); `tests/test_webgpu_probe.py` (3 tests) locks the
+  markup, honesty strings and no-SharedArrayBuffer property.
+- Gates: `node web/check_dom.mjs` OK, `node web/smoke.mjs` OK,
+  `ruff` clean, `self_audit` 0/0 (535 declarations / 851 tests),
+  targeted suites green. Live WebGPU execution was not exercised in
+  this environment (no browser/GPU); the CPU fallback path is tested.
+
+## 2026-12-26 — Wave 3 (CSP tightening): no 'unsafe-inline' in deployed CSP (branch `codex/v21-wave3-csp`)
+
+- `web/vercel.json` CSP: `script-src 'self' https://cdn.jsdelivr.net
+  'wasm-unsafe-eval'` and `style-src 'self'` (no `'unsafe-inline'`).
+- Inline code externalized: `index.html` fallback timer moved to
+  `web/fallback.js` (referenced via `<script src="fallback.js">`);
+  Observatory template (`scripts/observatory.py`) now links
+  `observatory.css` instead of an inline `<style>` block and
+  `web/observatory.html` regenerated. `web/observatory.css` holds the
+  page-local layout rules on top of `tokens.css`.
+- `web/check_dom.mjs` updated: checks `index.html` references
+  `fallback.js`, `fallback.js` keeps the `__hcsmathDemoLoaded`
+  fail-closed guard, and no inline `<script>`/`<style>` remains.
+- New `tests/test_csp_tightening.py` (6 tests): CSP has no
+  `'unsafe-inline'`, security headers intact, no inline script/style/
+  `style=`/`on*=` in `index.html` + `observatory.html`, local CSS
+  links present, generator emits no inline style.
+- Gates (branch worktree): `node web/check_dom.mjs` OK,
+  `node web/smoke.mjs` OK, `ruff` clean, `self_audit.py` 0/0
+  (535 declarations / 848 tests), targeted suites green; full local
+  suite 847/848 with the single `test_lake_project_path_uses_pinned_toolchain`
+  RealLean failure caused by the fresh worktree lacking materialized
+  `lean/.lake` packages (unrelated; CI builds the pinned toolchain).
+  Human-gated remainder: Vercel preview header verification +
+  Report-Only soak before enforce (G40).
+## 2026-12-26 — Q-V20-12 residuals: LaTeX exponent braces + deep-chain RecursionError guard (branch `codex/v20-translator-residuals`)
+
+- `src/hcsmath/translator.py`: `to_latex` now braces exponents
+  (`n^{10}` instead of `n^10`, which LaTeX renders as x¹0);
+  `parse_latex` folds braced superscripts innermost-first back to
+  parenthesised exponents so the round-trip stays closed (incl. nested
+  `(n^{2})^{10}`). `_parse_symbolic` catches `RecursionError` from
+  bracket-free deep chains (`"not " * 1000 + "n = n"`, `"¬ " * 1000`)
+  and surfaces the same clean `ValueError` as the post-parse depth cap.
+- `tests/test_translator_residuals.py` (6 tests) covers both residuals
+  and round-trips; `web/py` mirror resynced; counts synced to 848
+  (`make_readme_graphics.py`, `observatory.py`); self_audit 0/0, ruff
+  clean, translator suites green. Origin: Q-V20-12 inspection receipt
+  (`research/Q-V20-12_CHERRY_PICK_INSPECTION_2026-12-26.md`).
 ## 2026-12-26 — V21 adopted; v3.2.0 release cut (Wave 3 CSP + P06 + F-H31 + Q-V20-5/8 integrated)
 
 - Integrated parallel-session work verified in-tree: Q-V20-5 MCP

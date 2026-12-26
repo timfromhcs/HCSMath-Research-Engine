@@ -57,6 +57,20 @@ check("fallback.js has fails-closed fallback for missing demo.js",
 check("index.html has no inline <script> body or <style> block",
   !/<script(?![^>]*\bsrc=)[^>]*>[\s\S]*?<\/script>/.test(html) &&
   !/<style[\s>]/.test(html));
+check("index.html references external WebGPU probe script (Q-V20-7)",
+  /<script src="webgpu_probe\.js"/.test(html));
+for (const s of ["id=\"webgpu-status\"", "id=\"webgpu-run\"", "id=\"webgpu-out\"",
+                 "not a proof", "no performance claim", "CPU fallback"]) {
+  check(`WebGPU probe markup/honesty present: ${s}`, html.includes(s));
+}
+for (const s of ["id=\"nav-toggle\"", "id=\"cmdk-open\"", "id=\"cmdk\"",
+                 "id=\"cmdk-input\"", "id=\"cmdk-list\"", "role=\"combobox\"",
+                 "role=\"listbox\"", "aria-activedescendant"]) {
+  check(`Wave 5 navigation markup present: ${s}`, html.includes(s));
+}
+check("demo.js implements the Wave 5 command palette and nav collapse",
+  js.includes("initCommandPalette") && js.includes("fuzzyMatch") &&
+  js.includes("initNavCollapse") && js.includes("aria-activedescendant"));
 
 /* ---------- 1b. Read-only tool parity guards (Q-V17-53) ---------- */
 
@@ -102,8 +116,9 @@ check("readonly_tools.py alias responses carry the local note strings",
 class El {
   constructor(tag = "div") {
     this.tagName = tag; this.children = []; this._listeners = {};
-    this.classList = { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); } };
-    this.attributes = {}; this.value = ""; this.textContent = ""; this.innerHTML = "";
+    this.classList = { _s: new Set(), add(c) { this._s.add(c); }, remove(c) { this._s.delete(c); }, contains(c) { return this._s.has(c); },
+      toggle(c, force) { const on = force === undefined ? !this._s.has(c) : !!force; if (on) this._s.add(c); else this._s.delete(c); return on; } };
+    this.attributes = {}; this.dataset = {}; this.value = ""; this.textContent = ""; this.innerHTML = "";
     this.disabled = false; this.className = ""; this.scope = ""; this.colSpan = 0;
   }
   addEventListener(t, f) { (this._listeners[t] ||= []).push(f); }
@@ -112,7 +127,9 @@ class El {
   append(...cs) { this.children.push(...cs); }
   replaceChildren(...cs) { this.children = [...cs]; }
   setAttribute(k, v) { this.attributes[k] = v; }
+  getAttribute(k) { return k in this.attributes ? this.attributes[k] : null; }
   removeAttribute(k) { delete this.attributes[k]; }
+  hasAttribute(k) { return k in this.attributes; }
 }
 const registry = {};
 // Mimic the HTML `disabled` attributes so the fails-closed assertion is real.
@@ -122,6 +139,9 @@ for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) {
 const documentShim = {
   getElementById: id => registry[id] || (registry[id] = new El()),
   createElement: tag => new El(tag),
+  createTextNode: text => ({ nodeType: 3, textContent: String(text) }),
+  documentElement: { dataset: {}, attributes: {}, setAttribute() {}, removeAttribute() {}, hasAttribute() { return false; } },
+  addEventListener() {},
 };
 const fetchShim = async url => {
   const p = path.join(webDir, url.replace(/^\//, ""));
@@ -197,6 +217,117 @@ check("engine fails closed when Pyodide cannot load",
   $("engine-status").className.includes("b-bad") &&
   $("fid-out").textContent.includes("no SRI pin") &&
   $("fid-run").disabled === true && $("tool-run").disabled === true);
+
+// Wave 5 navigation: command palette open/filter/Escape + nav collapse toggle.
+await $("cmdk-open").dispatch("click");
+check("command palette opens via the visible Commands button",
+  $("cmdk").hasAttribute("open"));
+$("cmdk-input").value = "gold";
+await $("cmdk-input").dispatch("input");
+check("command palette filters with fuzzy match and sets aria-activedescendant",
+  $("cmdk-list").children.length >= 1 &&
+  String($("cmdk-input").getAttribute("aria-activedescendant")).startsWith("cmdk-opt-"));
+await $("cmdk-input").dispatch("keydown", { key: "Escape", preventDefault() {} });
+check("command palette closes on Escape", !$("cmdk").hasAttribute("open"));
+const navBefore = $("page-nav").classList.contains("collapsed");
+await $("nav-toggle").dispatch("click");
+check("nav toggle collapses the section sidebar and updates aria-expanded",
+  $("page-nav").classList.contains("collapsed") !== navBefore &&
+  $("nav-toggle").getAttribute("aria-expanded") === "false");
+await $("nav-toggle").dispatch("click");
+check("nav toggle expands the section sidebar again",
+  $("page-nav").classList.contains("collapsed") === navBefore &&
+  $("nav-toggle").getAttribute("aria-expanded") === "true");
+
+// WebGPU probe (Q-V20-7): in Node there is no navigator.gpu, so the probe
+// must take the honest CPU-fallback path and still produce the 4x4 result.
+const webgpuJs = fs.readFileSync(path.join(webDir, "webgpu_probe.js"), "utf8");
+new Function("document", webgpuJs)(documentShim);
+await new Promise(r => setTimeout(r, 20));
+check("WebGPU probe reports CPU fallback when navigator.gpu is absent",
+  $("webgpu-status").textContent.includes("CPU fallback"));
+await $("webgpu-run").dispatch("click");
+await new Promise(r => setTimeout(r, 50));
+let webgpuResult = null;
+try { webgpuResult = JSON.parse($("webgpu-out").textContent); } catch (e) { /* stay null */ }
+const probeApi = globalThis.__hcsmathWebGpuProbe;
+check("WebGPU probe click produces cpu_fallback JSON with a 16-cell result",
+  webgpuResult !== null && webgpuResult.backend === "cpu_fallback" &&
+  Array.isArray(webgpuResult.cpu_result) && webgpuResult.cpu_result.length === 16,
+  JSON.stringify(webgpuResult));
+check("WebGPU probe CPU result matches the independent reference matmul",
+  webgpuResult !== null && probeApi &&
+  JSON.stringify(webgpuResult.cpu_result) ===
+    JSON.stringify(probeApi.cpuMatmul(probeApi.A, probeApi.B, probeApi.SIZE)));
+check("WebGPU probe JSON keeps the honest demo-only note",
+  webgpuResult !== null && /not a proof/.test(webgpuResult.note || "") &&
+  /no performance claim/.test(webgpuResult.note || ""));
+
+// Q-V20-6 (Wave 4): Pyodide Web Worker bridge. The worker file must be
+// external (CSP-safe), touch no DOM, and demo.js must prefer a module Worker
+// with a main-thread fallback. Simulate a Worker in the DOM shim to verify
+// the message bridge without loading Pyodide.
+const workerJs = fs.readFileSync(path.join(webDir, "pyodide_worker.js"), "utf8");
+check("demo.js prefers a module Web Worker for Pyodide",
+  js.includes("pyodide_worker.js") && js.includes('type: "module"'));
+check("worker bridge touches no DOM (document/window absent)",
+  !/\bdocument\b/.test(workerJs) && !/\bwindow\b/.test(workerJs));
+check("worker bridge uses the shared readonly_tools dispatcher",
+  workerJs.includes("readonly_tools") && workerJs.includes("run_readonly_tool"));
+check("worker bridge protocol has init/ready/run/result/error messages",
+  ["init", "ready", "run", "result", "error", "init_error"].every(t => workerJs.includes(t)));
+
+class FakeWorker {
+  constructor(url, opts) {
+    this.url = url; this.opts = opts; this.onmessage = null; this.onerror = null; this.terminated = false;
+  }
+  postMessage(msg) {
+    if (this.terminated) return;
+    if (msg.type === "init") {
+      setTimeout(() => { if (this.onmessage) this.onmessage({ data: { type: "ready" } }); }, 5);
+    } else if (msg.type === "run") {
+      setTimeout(() => {
+        if (this.onmessage) this.onmessage({ data: { type: "result", id: msg.id,
+          result: { tool: msg.name, args: msg.args, formally_verified: false,
+                    note: "fake worker echo (test only)" } } });
+      }, 5);
+    }
+  }
+  terminate() { this.terminated = true; }
+}
+const registry2 = {};
+const documentShim2 = {
+  getElementById: id => registry2[id] || (registry2[id] = new El()),
+  createElement: tag => new El(tag),
+  createTextNode: text => ({ nodeType: 3, textContent: String(text) }),
+  documentElement: { dataset: {}, attributes: {}, setAttribute() {}, removeAttribute() {}, hasAttribute() { return false; } },
+  addEventListener() {},
+};
+for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) {
+  registry2[id] = new El("button"); registry2[id].disabled = true;
+}
+globalThis.Worker = FakeWorker;
+try {
+  new Function("document", "fetch", js)(documentShim2, fetchShim);
+  await new Promise(r => setTimeout(r, 120));
+} finally {
+  delete globalThis.Worker;
+}
+const $2 = id => registry2[id] || (registry2[id] = new El());
+check("worker bridge reaches ready and selects worker mode",
+  globalThis.__hcsmathDemoEngine.mode() === "worker" &&
+  $2("engine-status").textContent.includes("Web Worker"));
+check("worker bridge enables tool buttons on ready",
+  $2("fid-run").disabled === false && $2("tool-run").disabled === false);
+$2("tool").value = "check_fidelity";
+$2("tool-args").value = JSON.stringify({ statement: "for all natural n, n + 0 = n" });
+await $2("tool-run").dispatch("click");
+await new Promise(r => setTimeout(r, 60));
+let workerOut = null;
+try { workerOut = JSON.parse($2("tool-out").textContent); } catch (e) { /* stay null */ }
+check("worker bridge returns the dispatcher result with formally_verified false",
+  workerOut !== null && workerOut.tool === "check_fidelity" &&
+  workerOut.formally_verified === false, JSON.stringify(workerOut));
 
 console.log(failures === 0 ? "\nWEB DOM CHECK OK" : `\nWEB DOM CHECK FAILED (${failures})`);
 process.exit(failures === 0 ? 0 : 1);

@@ -7,9 +7,15 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-861%20collected-success" alt="861 test methods">
+  <img src="https://img.shields.io/badge/Tests-888%20collected-success" alt="888 test methods">
+
   <img src="https://img.shields.io/badge/Lean%20declarations-543-blueviolet" alt="543 Lean declarations">
 </div>
+
+<picture>
+  <source srcset="docs/assets/cockpit-dark.jpg" media="(prefers-color-scheme: dark)" type="image/jpeg">
+  <img src="docs/assets/cockpit-light.jpg" alt="Screenshot of the offline HCSMath local cockpit: header with section navigation and Commands button, dashboard health and status cards, theorem search, and the tool explorer (light theme; a dark theme variant is served via prefers-color-scheme)" width="1200">
+</picture>
 
 ---
 
@@ -47,7 +53,8 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 543 Lean declarations (freeze v37 pins 535; +8 CollatzAffine additions), 861 Python test methods.
+**Corpus:** 543 Lean declarations (freeze v37 pins 535; +8 CollatzAffine additions), 888 Python test methods.
+
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
 Cauchy-Schwarz + Sum of Squares).
@@ -68,9 +75,9 @@ rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md)
 
 | Platform / Channel | Status | Notes |
 |---|---|---|
-| **CLI / Python API / MCP** | Released (`v3.0.1`) | Stdlib-only base; 24 local tools on working tree |
+| **CLI / Python API / MCP** | Released (`v3.1.0`) | Stdlib-only base; 24 local tools on working tree |
 | **Local Web Cockpit (GUI)** | Working | Offline HTML5/CSS/JS/SVG CAS workbench + presets |
-| **Windows EXE & Installer** | Released (`v3.0.1`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
+| **Windows EXE & Installer** | Released (`v3.1.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
 | **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 21 browser-safe read-only tools; Vercel deploy human-gated |
 | **WebGPU Acceleration** | Planned (V18 Wave 2) | Feature-detected `navigator.gpu` + CPU fallback |
 | **Android PWA / APK** | Planned (V18 Wave 2–3) | PWA first, then Capacitor/Flet APK (`gradle` needed) |

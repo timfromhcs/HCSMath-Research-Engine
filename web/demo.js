@@ -33,6 +33,11 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">"
 const PYODIDE_URL = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/pyodide.mjs";
 const PYODIDE_INDEX = "https://cdn.jsdelivr.net/pyodide/v314.0.8/full/";
 let pyodide = null;
+let engineWorker = null;
+let workerReady = false;
+let workerSeq = 0;
+let engineMode = "none";
+const workerPending = new Map();
 
 /* ---------- Corpus explorer (data.json) ---------- */
 
@@ -149,56 +154,131 @@ const TOOL_ARG_TEMPLATES = {
   number_theory: { operation: "goldbach_pairs", n: 28 },
 };
 
-async function initEngine() {
-  try {
-    const { loadPyodide } = await import(PYODIDE_URL);
-    pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
-    const names = await (await fetch("py/modules.json")).json();
-    pyodide.FS.mkdir("/pkg");
-    pyodide.FS.mkdir("/pkg/hcsmath");
-    for (const name of names) {
-      const code = await (await fetch("py/hcsmath/" + name)).text();
-      pyodide.FS.writeFile("/pkg/hcsmath/" + name, code);
-    }
-    // Single source of truth for the read-only tools: same file as smoke.mjs.
-    const tools = await (await fetch("readonly_tools.py")).text();
-    pyodide.FS.writeFile("/pkg/readonly_tools.py", tools);
-    // Embed the static snapshot for the snapshot tools (list_theorems,
-    // search_problems). Fail-soft on purpose: if data.json cannot be fetched
-    // the corpus explorer already shows an error and the snapshot tools
-    // report "snapshot unavailable" honestly instead of killing the engine.
-    try {
-      const dataText = await (await fetch("data.json")).text();
-      pyodide.FS.writeFile("/pkg/data.json", dataText);
-    } catch { /* snapshot tools fail closed with an honest error */ }
-    await pyodide.runPythonAsync(
-      "import sys; sys.path.insert(0, '/pkg'); import readonly_tools");
-    $("engine-status").className = "badge b-ok";
-    $("engine-status").textContent = "engine ready (Pyodide, real hcsmath modules, read-only tools) — kein Lean-Kernel";
-    for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) $(id).disabled = false;
-    for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
-      $(id).textContent = "";
-      $(id).classList.remove("state-error");
-    }
-  } catch (e) {
-    $("engine-status").className = "badge b-bad";
-    $("engine-status").textContent = "engine failed to load: " + e.message;
-    for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
-      $(id).textContent = "Pyodide unavailable (CDN unreachable, offline, or script tampered — no SRI pin on dynamic import). " +
-        "The engine fails closed: no result is produced. The local EXE/source install runs the same engine without any CDN dependency.";
-      $(id).classList.add("state-error");
-    }
+function setEngineReady(label) {
+  $("engine-status").className = "badge b-ok";
+  $("engine-status").textContent =
+    "engine ready (Pyodide " + label + ", real hcsmath modules, read-only tools) — kein Lean-Kernel";
+  for (const id of ["fid-run", "counter-run", "audit-run", "tool-run"]) $(id).disabled = false;
+  for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
+    $(id).textContent = "";
+    $(id).classList.remove("state-error");
   }
 }
 
-/* Run one read-only tool through the shared dispatcher (readonly_tools.py). */
+function setEngineFailed(message) {
+  $("engine-status").className = "badge b-bad";
+  $("engine-status").textContent = "engine failed to load: " + message;
+  for (const id of ["fid-out", "counter-out", "audit-out", "tool-out"]) {
+    $(id).textContent = "Pyodide unavailable (CDN unreachable, offline, or script tampered — no SRI pin on dynamic import). " +
+      "The engine fails closed: no result is produced. The local EXE/source install runs the same engine without any CDN dependency.";
+    $(id).classList.add("state-error");
+  }
+}
+
+/* Q-V20-6 (Wave 4): preferred path runs Pyodide in a module Web Worker
+   (web/pyodide_worker.js) so synchronous Python never blocks the UI. The
+   worker only touches Pyodide/FS; DOM stays on the main thread. If Workers
+   are unavailable or the worker fails to initialise, the main-thread path
+   below is used unchanged. */
+function initEngineWorker() {
+  return new Promise((resolve, reject) => {
+    let worker;
+    try {
+      worker = new Worker("pyodide_worker.js", { type: "module" });
+    } catch (e) { reject(e); return; }
+    let settled = false;
+    worker.onmessage = (ev) => {
+      const msg = ev.data || {};
+      if (msg.type === "ready") {
+        engineWorker = worker; workerReady = true; engineMode = "worker";
+        if (!settled) { settled = true; resolve(); }
+        setEngineReady("Web Worker");
+      } else if (msg.type === "init_error") {
+        if (!settled) { settled = true; reject(new Error(msg.message || "worker init failed")); }
+      } else if (msg.type === "result") {
+        const p = workerPending.get(msg.id);
+        if (p) { workerPending.delete(msg.id); p.resolve(msg.result); }
+      } else if (msg.type === "error") {
+        const p = workerPending.get(msg.id);
+        if (p) { workerPending.delete(msg.id); p.reject(new Error(msg.message || "worker tool error")); }
+      }
+    };
+    worker.onerror = (ev) => {
+      if (!settled) {
+        settled = true;
+        reject(new Error("worker error: " + (ev && ev.message || "load failed")));
+      }
+    };
+    worker.postMessage({ type: "init", pyodideUrl: PYODIDE_URL, indexURL: PYODIDE_INDEX });
+  });
+}
+
+async function initEngineMainThread() {
+  const { loadPyodide } = await import(PYODIDE_URL);
+  pyodide = await loadPyodide({ indexURL: PYODIDE_INDEX });
+  const names = await (await fetch("py/modules.json")).json();
+  pyodide.FS.mkdir("/pkg");
+  pyodide.FS.mkdir("/pkg/hcsmath");
+  for (const name of names) {
+    const code = await (await fetch("py/hcsmath/" + name)).text();
+    pyodide.FS.writeFile("/pkg/hcsmath/" + name, code);
+  }
+  // Single source of truth for the read-only tools: same file as smoke.mjs.
+  const tools = await (await fetch("readonly_tools.py")).text();
+  pyodide.FS.writeFile("/pkg/readonly_tools.py", tools);
+  // Embed the static snapshot for the snapshot tools (list_theorems,
+  // search_problems). Fail-soft on purpose: if data.json cannot be fetched
+  // the corpus explorer already shows an error and the snapshot tools
+  // report "snapshot unavailable" honestly instead of killing the engine.
+  try {
+    const dataText = await (await fetch("data.json")).text();
+    pyodide.FS.writeFile("/pkg/data.json", dataText);
+  } catch { /* snapshot tools fail closed with an honest error */ }
+  await pyodide.runPythonAsync(
+    "import sys; sys.path.insert(0, '/pkg'); import readonly_tools");
+  engineMode = "main_thread";
+  setEngineReady("main thread");
+}
+
+async function initEngine() {
+  if (typeof Worker === "function") {
+    try {
+      await initEngineWorker();
+      return;
+    } catch (e) {
+      engineWorker = null; workerReady = false;
+      /* worker unavailable/failed: fall back to the main-thread path */
+    }
+  }
+  try {
+    await initEngineMainThread();
+  } catch (e) {
+    setEngineFailed(e.message);
+  }
+}
+
+/* Run one read-only tool through the shared dispatcher (readonly_tools.py):
+   via the worker bridge when active, else main-thread Pyodide. */
 async function runTool(name, args) {
+  if (engineWorker && workerReady) {
+    const id = ++workerSeq;
+    return await new Promise((resolve, reject) => {
+      workerPending.set(id, { resolve, reject });
+      engineWorker.postMessage({ type: "run", id, name, args });
+    });
+  }
+  if (!pyodide) throw new Error("engine not ready");
   pyodide.globals.set("tool_name", name);
   pyodide.globals.set("tool_args", JSON.stringify(args));
   const out = await pyodide.runPythonAsync(
     "readonly_tools.run_readonly_tool(tool_name, tool_args)");
   return out.toJs({ dict_converter: Object.fromEntries });
 }
+globalThis.__hcsmathDemoEngine = {
+  mode: () => engineMode,
+  workerSupported: () => typeof Worker === "function",
+  runTool,
+};
 
 async function runAndShow(outId, name, args) {
   const out = $(outId);
@@ -248,5 +328,203 @@ $("tool-run").addEventListener("click", () => {
   }
   return runAndShow("tool-out", $("tool").value, args);
 });
+
+/* Wave 5 navigation: collapsible section sidebar (keyboard "[", persisted). */
+(function initNavCollapse() {
+  const btn = $("nav-toggle"), nav = $("page-nav");
+  if (!btn || !nav) return;
+  let collapsed = false;
+  try { collapsed = localStorage.getItem("hcs-nav-collapsed") === "1"; } catch (e) { /* storage unavailable */ }
+  function apply() {
+    nav.classList.toggle("collapsed", collapsed);
+    btn.setAttribute("aria-expanded", String(!collapsed));
+    btn.textContent = collapsed ? "☰ Expand sections" : "☰ Collapse sections";
+  }
+  function toggle() {
+    collapsed = !collapsed;
+    try { localStorage.setItem("hcs-nav-collapsed", collapsed ? "1" : "0"); } catch (e) { /* ignore */ }
+    apply();
+  }
+  apply();
+  btn.addEventListener("click", toggle);
+  if (document.addEventListener) {
+    document.addEventListener("keydown", ev => {
+      const tag = (ev.target && ev.target.tagName) || "";
+      if (ev.key === "[" && !ev.ctrlKey && !ev.metaKey && !ev.altKey &&
+          !/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) toggle();
+    });
+  }
+})();
+
+/* Wave 5 navigation: Cmd/Ctrl+K command palette (native dialog, ARIA combobox/
+   listbox, fuzzy subsequence filter, frecency ordering, focus return). Every
+   palette action mirrors a visible button or section link. */
+(function initCommandPalette() {
+  const dlg = $("cmdk"), input = $("cmdk-input"), list = $("cmdk-list");
+  const openBtn = $("cmdk-open"), closeBtn = $("cmdk-close");
+  if (!dlg || !input || !list) return;
+  let lastFocus = null;
+  let active = 0;
+  let rendered = [];
+  function goSection(id) {
+    const el = document.getElementById(id);
+    if (!el) return;
+    if (typeof el.scrollIntoView === "function") el.scrollIntoView({block: "start"});
+    if (typeof el.focus === "function") el.focus();
+    if (typeof location !== "undefined" && location && typeof location.hash === "string") location.hash = "#" + id;
+  }
+  function clickIfPresent(id) {
+    const el = document.getElementById(id);
+    if (el && typeof el.click === "function") el.click();
+  }
+  const COMMANDS = [
+    {id: "go-corpus", label: "Go to Corpus explorer", hint: "declarations per module from data.json", run: () => goSection("corpus-h")},
+    {id: "focus-corpus-filter", label: "Focus corpus filter", hint: "filter files by name", run: () => { goSection("corpus-h"); const el = $("corpus-filter"); if (el && typeof el.focus === "function") el.focus(); }},
+    {id: "go-trust", label: "Go to Trust boundary", hint: "provenance badges, not a kernel verdict", run: () => goSection("trust-h")},
+    {id: "go-tracker", label: "Go to Attempts tracker", hint: "local API attempts endpoint", run: () => goSection("tracker-h")},
+    {id: "run-tracker", label: "Load attempts tracker", hint: "calls local /attempts/tracker", run: () => clickIfPresent("tracker-run")},
+    {id: "go-fid", label: "Go to Statement fidelity", hint: "fidelity check, not a proof", run: () => goSection("fid-h")},
+    {id: "focus-statement", label: "Focus statement input", hint: "edit the fidelity statement", run: () => { goSection("fid-h"); const el = $("stmt"); if (el && typeof el.focus === "function") el.focus(); }},
+    {id: "go-agent", label: "Go to Agent read-only tools", hint: "JSON in / JSON out tool runner", run: () => goSection("agent-h")},
+    {id: "focus-tool-args", label: "Focus tool arguments", hint: "edit JSON arguments", run: () => { goSection("agent-h"); const el = $("tool-args"); if (el && typeof el.focus === "function") el.focus(); }},
+    {id: "run-tool", label: "Run read-only tool", hint: "uses the arguments JSON field", run: () => clickIfPresent("tool-run")},
+    {id: "go-webgpu", label: "Go to WebGPU probe", hint: "optional compute demo, not a proof", run: () => goSection("webgpu-h")},
+    {id: "run-webgpu", label: "Run WebGPU probe", hint: "4x4 matmul with CPU fallback", run: () => clickIfPresent("webgpu-run")},
+    {id: "go-roadmap", label: "Go to Roadmap", hint: "local GUI/API/MCP and plans", run: () => goSection("next-h")},
+    {id: "toggle-nav", label: "Toggle section navigation", hint: "collapse or expand sidebar", run: () => clickIfPresent("nav-toggle")},
+    {id: "toggle-theme", label: "Toggle color theme", hint: "light or dark", run: () => clickIfPresent("theme-toggle")},
+  ];
+  function loadFrecency() {
+    try { return JSON.parse(localStorage.getItem("hcs-cmdk-frecency") || "{}") || {}; } catch (e) { return {}; }
+  }
+  function bumpFrecency(id) {
+    const f = loadFrecency();
+    f[id] = (Number(f[id]) || 0) + 1;
+    try { localStorage.setItem("hcs-cmdk-frecency", JSON.stringify(f)); } catch (e) { /* ignore */ }
+  }
+  function fuzzyMatch(text, query) {
+    const t = text.toLowerCase(), q = query.toLowerCase();
+    if (!q) return {score: 0, positions: []};
+    let ti = 0, score = 0, streak = 0;
+    const positions = [];
+    for (let qi = 0; qi < q.length; qi++) {
+      const ch = q[qi];
+      let found = -1;
+      for (let i = ti; i < t.length; i++) {
+        if (t[i] === ch) { found = i; break; }
+      }
+      if (found === -1) return null;
+      positions.push(found);
+      if (found === ti) { streak += 1; score += 2 + streak; }
+      else { streak = 0; score += 1; }
+      if (found === 0 || t[found - 1] === " ") score += 2;
+      ti = found + 1;
+    }
+    return {score, positions};
+  }
+  function buildOption(cmd, index, positions) {
+    const li = document.createElement("li");
+    li.id = "cmdk-opt-" + index;
+    li.setAttribute("role", "option");
+    li.setAttribute("aria-selected", index === active ? "true" : "false");
+    li.dataset.cmdId = cmd.id;
+    const label = document.createElement("span");
+    const posSet = new Set((positions || []).filter(p => p < cmd.label.length));
+    if (posSet.size) {
+      let buffer = "", last = 0;
+      for (const p of [...posSet].sort((a, b) => a - b)) {
+        if (p > last) buffer += cmd.label.slice(last, p);
+        const mark = document.createElement("mark");
+        mark.textContent = cmd.label[p];
+        label.appendChild(document.createTextNode(buffer));
+        label.appendChild(mark);
+        buffer = "";
+        last = p + 1;
+      }
+      if (last < cmd.label.length) buffer += cmd.label.slice(last);
+      if (buffer) label.appendChild(document.createTextNode(buffer));
+    } else {
+      label.textContent = cmd.label;
+    }
+    const hint = document.createElement("small");
+    hint.textContent = cmd.hint;
+    li.append(label, hint);
+    li.addEventListener("click", () => { runCommand(index); });
+    return li;
+  }
+  function render() {
+    const query = input.value.trim();
+    const frec = loadFrecency();
+    const scored = [];
+    for (const cmd of COMMANDS) {
+      const m = fuzzyMatch(cmd.label + " " + cmd.hint, query);
+      if (!m) continue;
+      scored.push({cmd, score: m.score + (Number(frec[cmd.id]) || 0) * 3, positions: m.positions});
+    }
+    scored.sort((a, b) => b.score - a.score || a.cmd.label.localeCompare(b.cmd.label));
+    rendered = scored.map(s => s.cmd);
+    if (active >= rendered.length) active = rendered.length ? rendered.length - 1 : 0;
+    if (active < 0) active = 0;
+    list.replaceChildren();
+    if (!rendered.length) {
+      const li = document.createElement("li");
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-disabled", "true");
+      li.textContent = "No matching command";
+      list.appendChild(li);
+      input.setAttribute("aria-activedescendant", "");
+      return;
+    }
+    rendered.forEach((cmd, i) => list.appendChild(buildOption(cmd, i, query ? scored[i].positions : [])));
+    input.setAttribute("aria-activedescendant", "cmdk-opt-" + active);
+  }
+  function moveActive(delta) {
+    if (!rendered.length) return;
+    active = (active + delta + rendered.length) % rendered.length;
+    render();
+  }
+  function runCommand(index) {
+    const cmd = rendered[index];
+    if (!cmd) return;
+    bumpFrecency(cmd.id);
+    close();
+    try { cmd.run(); } catch (e) { /* navigation failures are non-fatal */ }
+  }
+  function open() {
+    lastFocus = (typeof document !== "undefined" && document.activeElement) || null;
+    input.value = "";
+    active = 0;
+    if (typeof dlg.showModal === "function") {
+      if (!dlg.open) dlg.showModal();
+    } else {
+      dlg.setAttribute("open", "");
+    }
+    render();
+    if (typeof input.focus === "function") input.focus();
+  }
+  function close() {
+    if (typeof dlg.close === "function" && dlg.open) dlg.close();
+    else dlg.removeAttribute("open");
+    if (lastFocus && typeof lastFocus.focus === "function") lastFocus.focus();
+  }
+  input.addEventListener("input", () => { active = 0; render(); });
+  input.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowDown") { ev.preventDefault(); moveActive(1); }
+    else if (ev.key === "ArrowUp") { ev.preventDefault(); moveActive(-1); }
+    else if (ev.key === "Enter") { ev.preventDefault(); runCommand(active); }
+    else if (ev.key === "Escape") { ev.preventDefault(); close(); }
+  });
+  if (openBtn) openBtn.addEventListener("click", open);
+  if (closeBtn) closeBtn.addEventListener("click", close);
+  dlg.addEventListener("cancel", ev => { ev.preventDefault(); close(); });
+  if (document.addEventListener) {
+    document.addEventListener("keydown", ev => {
+      if ((ev.ctrlKey || ev.metaKey) && !ev.altKey && (ev.key === "k" || ev.key === "K")) {
+        ev.preventDefault();
+        if (dlg.open || (dlg.hasAttribute && dlg.hasAttribute("open"))) close(); else open();
+      }
+    });
+  }
+})();
 
 initEngine();
