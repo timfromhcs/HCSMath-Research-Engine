@@ -3384,3 +3384,19 @@ Current evidence is the checkpoint at the top of this file and the
   uncommitted Wave-3 web/CSP files in the shared working tree (+6 tests,
   -> 860 including them); those files were not touched or committed here.
 - Keine v1.0.0/v2.0.0/Preis-Claims. Next queue: Q-V20-6/7/8/12.
+
+## Addendum 2026-12-26 (Q-V20-8 done: SPEC 8 PyPI release-security checklist) CURRENT
+
+- **Q-V20-8 implemented:** `docs/SPEC8_PYPI_CHECKLIST.md` — 12-point review
+  of `pypi-release.yml` against Scientific Python SPEC 8 (fetched 2026-12-26)
+  with evidence and honest open items: `pypi` environment reviewers (env does
+  not exist yet; API lists only `github-pages`), PyPI trusted publisher
+  (human), branch protection (`main` unprotected, API 404), signed commits,
+  actions allow-list (admin, unverified).
+- **Workflow tightened to SPEC 8:** workflow-level `permissions: {}`;
+  `build` = contents/actions read; `publish` = `id-token: write` only.
+- **Evidence:** local `python -m build` 3.1.0 + `twine check` (twine 7.0.0)
+  PASSED for wheel and sdist; YAML parses; `self_audit` ok on clean export of
+  HEAD+slice. No PyPI publication (human-gated, rule 4).
+- Keine v1.0.0/v2.0.0/Preis-Claims. Next queue: Q-V20-12 (branch cherry-pick
+  inspections), Q-V20-6/7 (web, possibly parallel session), Q-V20-9 blocked.

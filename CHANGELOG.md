@@ -10,6 +10,12 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Q-V20-8: SPEC 8 PyPI release-security review — `docs/SPEC8_PYPI_CHECKLIST.md`
+  (12-point checklist, human-config gaps listed: `pypi` environment reviewers,
+  branch protection, PyPI trusted publisher, actions allow-list);
+  `pypi-release.yml` tightened to SPEC 8 default `permissions: {}` with
+  job-level grants (`build`: contents/actions read; `publish`: id-token only);
+  local `twine check` PASSED for wheel+sdist. No publication (human-gated).
 - Q-V20-5: MCP 2026-07-28 dual-era compatibility — `server/discover`
   (DiscoverResult with supportedVersions/capabilities/serverInfo/cache hints),
   per-request `_meta` protocolVersion/clientCapabilities validation
