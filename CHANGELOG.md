@@ -10,6 +10,8 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.11.0 - 2026-12-26
+
 - Deterministic theorem searcher hardening (v23-9 slice): bounded
   candidate budget per statement (`search_statement` gains
   `candidate_budget`, default `DEFAULT_CANDIDATE_BUDGET = 8`, hard clamp
@@ -25,6 +27,11 @@ green; no release spam per commit.
   canonical checked prefix under shuffled ladder yields, skipped
   candidate can never be accepted, budget validation, attempt-log
   exclusion); test-method count 1026 -> 1038.
+- Erdős #153 finite checks extended: 8 additional zero-axiom declarations in
+  `lean/HCSMath/Erdos153Gap.lean` for Sidon sets {2,3,7,9} and {1,6,7,10}
+  (including Sidon-membership proofs). Corpus now 608 declarations; full
+  conjecture remains OPEN.
+- Release notes extended with the v3.10.0 section, live-verified via `gh`.
 
 ## v3.10.0 - 2026-12-26
 
