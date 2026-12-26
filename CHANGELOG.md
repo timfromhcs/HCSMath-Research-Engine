@@ -10,6 +10,22 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- Deterministic theorem searcher hardening (v23-9 slice): bounded
+  candidate budget per statement (`search_statement` gains
+  `candidate_budget`, default `DEFAULT_CANDIDATE_BUDGET = 8`, hard clamp
+  `MAX_CANDIDATE_BUDGET = 100`). After the canonical ordering and
+  deduplication, at most the first `candidate_budget` candidates are
+  kernel-checked; further candidates are labeled
+  `kernel_checked: "not_attempted"` and are neither checked nor logged
+  as attempts. The budget changes no verification semantics:
+  kernel-only acceptance, fail-closed behavior and the
+  `none_within_bound` label are unchanged; a candidate beyond the
+  budget can never be accepted. 12 new regression tests (bounded
+  kernel-check calls, budget 0, dedup-before-budget interaction,
+  canonical checked prefix under shuffled ladder yields, skipped
+  candidate can never be accepted, budget validation, attempt-log
+  exclusion); test-method count 1026 -> 1038.
+
 ## v3.10.0 - 2026-12-26
 
 - Deterministic theorem searcher: stable candidate ordering
