@@ -143,7 +143,7 @@
 | Q-V20-5 | MCP 2026-07-28 compat refresh: `server/discover` + `_meta` fixture suite against stdio server; document stateless deltas | fixture tests green | pending |
 | Q-V20-6 | Pyodide into Web Worker (`web/`): message bridge, DOM stays main-thread; `check_dom.mjs`+smoke green | browser smoke evidence | pending |
 | Q-V20-7 | WebGPU probe (`navigator.gpu` detect + tiny WGSL matmul, CPU fallback label, no SAB dependency initially) | fallback test + honest UI label | pending |
-| Q-V20-8 | SPEC-8 PyPI prep checklist doc (environment reviewers = human config; build/publish separation review of `pypi-release.yml`) | checklist in `docs/`, twine check | pending (publish human-gated) |
+| Q-V20-8 | SPEC-8 PyPI prep checklist doc (environment reviewers = human config; build/publish separation review of `pypi-release.yml`) | checklist in `docs/`, twine check | **done 2026-12-26 (local branch `codex/v20-8-spec8-checklist`):** `docs/SPEC8_PYPI_CHECKLIST.md`, workflow-level `permissions: {}` + job least privilege, `tests/test_pypi_spec8.py` (6 tests), local `twine check` PASSED for wheel+sdist; publish remains human-gated (PyPI trusted publisher + `pypi` environment reviewers) |
 | Q-V20-9 | actions/cache v4→v6.1.0 bump slice **after** A07 audit (Q-V17-9) closes | workflow diff + green CI | pending (audit-blocked) |
 | Q-V20-10 | Timed finals Q-V17-50/57 when elapsed windows complete, per Q-V19-14 template | signed final reports | elapsed-time-bound |
 | Q-V20-11 | PGP signatures: Q-V17-53 bundle + SHWTY acceptance dispositions (key holders only) | signature blocks in issue #1/repo | key-holder-bound |

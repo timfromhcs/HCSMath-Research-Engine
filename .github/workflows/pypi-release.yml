@@ -14,9 +14,9 @@ on:
         type: boolean
         default: false
 
-permissions:
-  contents: read
-  actions: read
+# SPEC 8 / Q-V20-8: default-deny at workflow level; each job grants
+# only what it needs (build: read; publish: read + OIDC id-token).
+permissions: {}
 
 jobs:
   build:

@@ -1,5 +1,23 @@
 # STATUS.md
 
+## 2026-12-26 — Q-V20-8 SPEC 8 PyPI prep checklist (branch `codex/v20-8-spec8-checklist`)
+
+- `docs/SPEC8_PYPI_CHECKLIST.md`: SPEC 8 item table (build/publish
+  separation, Trusted Publishing/OIDC, PEP 740 attestations,
+  default-deny permissions, full-SHA pins, manual main-only gated
+  dispatch, exact-commit release gate, deterministic build + twine
+  check), explicit human-only remainder (PyPI trusted publisher
+  registration, `pypi` environment required reviewers, signed-commit
+  limitation).
+- `.github/workflows/pypi-release.yml`: workflow-level
+  `permissions: {}` (default-deny; jobs already declared their own
+  minimal grants, so behavior-preserving).
+- `tests/test_pypi_spec8.py` (6 tests) locks the workflow properties
+  and checklist content. Local evidence: `twine==7.0.0` `twine check`
+  PASSED for locally built `hcsmath-3.1.0-py3-none-any.whl` and
+  `.tar.gz`; nothing uploaded (publishing stays human-gated by rule 4).
+- Counts synced to 848; self_audit 0/0, ruff clean.
+
 ## 2026-12-25 — Wave 2 (tokens): shared tokens.css, theme toggles, contrast-verified all surfaces
 
 - New `web/tokens.css`: canonical semantic tokens (light/dark via media
