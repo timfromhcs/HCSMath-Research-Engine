@@ -1,6 +1,18 @@
 # STATUS.md
 
-## 2026-12-26 - Q-V21-4 Lean 4.37.1 CI-only spike workflow (branch `codex/v21-4-lean-4371-spike`)
+## 2026-12-26 - v3.2.0 RELEASED + verified (target b379207; auto-release race lesson)
+
+- GitHub **v3.2.0 published 2026-12-26T01:04:02Z**, tag target
+  `b379207` (CI `51874086527` success), 8 assets (wheel, sdist, EXE,
+  Setup, 2xSHA256SUMS, 2xSBOM); `verify_release.py v3.2.0` exit 0.
+- Race lesson (evidenced): three failed auto-release attempts from two
+  sessions pushing within minutes — missing v3.2.0 slice contract
+  (fixed `ccc0225`), attestation-digest mismatch across racing runs,
+  draft asset-set race. Clean serialized rerun on quiet HEAD published
+  correctly. Rule going forward: no pushes while an auto-release run
+  is in flight.
+
+## 2026-12-26 - Q-V21-4 Lean 4.37.1 spike workflow (branch `codex/v21-4-lean-4371-spike`)
 
 - Added `.github/workflows/lean-4371-spike.yml`: manual
   (`workflow_dispatch`) read-only workflow that retargets the runner
