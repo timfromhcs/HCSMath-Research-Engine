@@ -171,6 +171,30 @@ class TestPipeline(unittest.TestCase):
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["source"], "pipeline")
 
+    def test_loop_once_cli_blocked_stages_exit_nonzero(self):
+        # RSI gap: a run whose stages are only "blocked" (circuit-broken via a
+        # resumed checkpoint, so no "failed" record this run) used to exit 0.
+        import importlib.util
+        import json
+        spec = importlib.util.spec_from_file_location(
+            "loop_once_cli_blocked",
+            Path(__file__).resolve().parent.parent / "scripts" / "loop_once.py",
+        )
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        with tempfile.TemporaryDirectory() as td:
+            ckpt = Path(td) / "ckpt.json"
+            ckpt.write_text(json.dumps({
+                "queue": {"tasks": []},
+                "context": {},
+                "attempt_log": None,
+                "stage_failures": {"PROVE": 3},
+                "blocked_stages": ["PROVE"],
+                "max_stage_failures": 3,
+            }), encoding="utf-8")
+            rc = mod.run_cli([str(ckpt), "--resume", "--attempt-log", ""])
+        self.assertNotEqual(rc, 0)
+
     def test_run_autonomous_batch_processes_multiple_conjectures(self):
         with tempfile.TemporaryDirectory() as td:
             log_path = Path(td) / "batch_attempts.jsonl"

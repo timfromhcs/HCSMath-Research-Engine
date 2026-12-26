@@ -10,6 +10,14 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- RSI research-receipt gaps closed: `LoopRunner._so_rsi_snapshot` now caps the
+  attempt-ledger records fed to `detect_anomalies` at the public
+  `so_rsi.MAX_RECORDS` bound (most recent records, `records_dropped` reported)
+  instead of passing the uncapped ledger, and `scripts/loop_once.py` exits
+  non-zero when stages are only `blocked` (circuit-broken via resumed
+  checkpoint) instead of returning 0. Regression tests added; test-method
+  count 922 -> 924 (README badge/corpus and generated web artifacts synced).
+
 - Auto-release race guard (v3.2.0 incident): `workflow_run` events whose
   CI-tested `head_sha` is older than the run's `github.sha` (main moved
   while the event queued) are skipped cleanly; previously the OIDC provenance
