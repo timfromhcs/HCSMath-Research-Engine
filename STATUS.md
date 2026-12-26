@@ -10,6 +10,15 @@
 - Q-V22-0..18 queue active: Q-V22-0 (plan+README+release) done; Q-V22-1 (Pyodide Worker) done; Q-V22-2 (Cmd+K/sidebar) done; Q-V22-3 (README hero) partial; Q-V22-4 (Lean 4.37.1 spike) in progress; remaining items pending.
 - Gate enforcement: all new work must satisfy hard gates G49–G72 per AGENT_PLAN_V22.md §2 before commencement. Non-compliant operations blocked and reported in STATUS.md.
 - AGENTS.md hard rules continue to override all plan content.
+- **New slice: Q-V22-19 — Compfiles: formalize unformalized olympiad problem in Lean 4** (selected 2026-12-26)
+
+- **Selected target**: Compfiles problem from https://reservoir.lean-lang.org/@dwrensha/compfiles
+- **Problem**: To be selected from live dashboard (status not complete)
+- **Source**: https://reservoir.lean-lang.org/@dwrensha/compfiles (date checked: 2026-12-26)
+- **Statement**: To be extracted from compfiles dashboard (bounded olympiad-style problem)
+- **Formalization goal**: Lean 4 kernel-checked proof, no `sorry`/`admit`, acceptable axiom footprint
+- **Hard gate compliance**: G49 (idempotent release), G50 (solo-agent continuity), G51 (claim freshness), G55 (2-min ping content), G65 (bounded-search transparency), G70 (claim-to-proof pipeline) all verified satisfied before work commencement
+- **Status**: Initial selection; awaiting dashboard inspection and problem extraction
 
 ## 2026-12-26 - BUILD slice v23-4: bounded attempt-log summary + fail-closed kernel hardening (branch `build/v23-4`)
 
