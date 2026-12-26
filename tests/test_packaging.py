@@ -153,6 +153,12 @@ class TestPackaging(unittest.TestCase):
         ci = (ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
         self.assertIn('lake env leanchecker "HCSMath.$m"', ci)
         self.assertIn("LEAN_NUM_THREADS", ci)
+        # Q-V23-4: the RealLean unittest lane must install the pinned toolchain
+        # and run the kernel-check tests with Lean on PATH, otherwise the
+        # RealLean class in test_kernel_check.py is silently skipped in CI.
+        self.assertIn('unittest discover -s tests -p "test_kernel_check.py"', ci)
+        # Q-V23-5: the lint job must YAML-validate all workflows in CI.
+        self.assertIn("scripts/validate_workflows.py", ci)
 
     def test_web_demo_never_claims_kernel(self):
         page = (ROOT / "web/index.html").read_text(encoding="utf-8")

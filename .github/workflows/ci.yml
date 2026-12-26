@@ -67,6 +67,51 @@ jobs:
           PYTHONPATH: src
         run: python -m unittest discover -s tests -v
 
+  reallean-tests:
+    name: RealLean kernel tests (pinned Lean toolchain installed)
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    # Q-V23-4: the RealLean class in tests/test_kernel_check.py is skipped
+    # whenever no `lean` binary is on PATH. Previously no CI job installed
+    # Lean before running unittests, so the lane never executed in CI.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - name: Install dev test dependencies
+        run: python -m pip install -r requirements-dev.txt
+      - name: Install elan (SHA-pinned installer) and pinned toolchain
+        run: |
+          TOOLCHAIN="$(cat lean/lean-toolchain)"
+          echo "Pinned toolchain: $TOOLCHAIN"
+          curl -sSfL https://elan.lean-lang.org/elan-init.sh -o /tmp/elan-init.sh
+          echo "4e745b036b1b79a11c88efd607032cf10bf81ed51eada7a8428078975cb26727  /tmp/elan-init.sh" | sha256sum -c -
+          # F-H219: elan-init downloads elan from GitHub; a transient 443 failure
+          # killed an otherwise green run (50376182499). Retry with backoff, then
+          # fail closed if the toolchain is still missing.
+          for i in 1 2 3; do
+            if sh /tmp/elan-init.sh -y --default-toolchain "$TOOLCHAIN"; then break; fi
+            echo "elan install failed (attempt $i); retrying in $((i * 10))s"
+            sleep $((i * 10))
+          done
+          test -x "$HOME/.elan/bin/lean" || { echo "::error::elan install failed after 3 attempts"; exit 1; }
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Verify toolchain identity
+        run: lean --version
+      # Q-V23-4: `lake env lean` auto-fetches dependency SOURCES on first use in
+      # a fresh checkout, and the lake-project RealLean test allows that fetch
+      # only a 180s timeout. Warm the workspace here, outside the test timeout.
+      - name: Warm Lake workspace (fetch dependency sources)
+        working-directory: lean
+        run: lake env lean --version
+      - name: Run RealLean kernel tests
+        env:
+          PYTHONPATH: src
+        run: python -m unittest discover -s tests -p "test_kernel_check.py" -v
+
   lean-core:
     name: Lean core (no Mathlib, fast gate)
     runs-on: ubuntu-latest
@@ -276,12 +321,17 @@ jobs:
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
-      - name: Install pinned ruff
-        run: python -m pip install ruff==0.16.9
+      # Q-V23-5: PyYAML enables scripts/validate_workflows.py below and also
+      # activates self_audit's real YAML parse of every workflow (without PyYAML
+      # it silently falls back to a regex scan).
+      - name: Install pinned ruff and PyYAML
+        run: python -m pip install ruff==0.16.9 "PyYAML>=6.0"
       - name: ruff check (rules configured in pyproject.toml)
         run: python -m ruff check src scripts tests
       - name: Shared repository checks
         run: python scripts/check_change.py
+      - name: YAML-parse/validate all GitHub workflows (Q-V23-5)
+        run: python scripts/validate_workflows.py
       - name: Lease collision check (Q-V17-41 / G21)
         run: python scripts/check_lease_collision.py
       - name: Solved problems soft-gate report (informational, never fails)
