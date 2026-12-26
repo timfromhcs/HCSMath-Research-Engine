@@ -10,6 +10,22 @@ green; no release spam per commit.
 
 ## Unreleased
 
+## v3.6.0 - 2026-12-26
+
+- Deterministic theorem searcher hardening: bounded `summarize_attempts`
+  JSONL summary (counts by outcome/tactic, `records_dropped`, tolerant
+  corrupt-line handling, honest labels) and fail-closed kernel-check
+  exceptions/timeouts (attempt logged as `error`, candidate unverified).
+  Kernel-only acceptance and `none_within_bound` labels unchanged; 8 new
+  regression tests; test-method count 970 -> 978.
+- Erdős #153 finite checks extended: 8 additional zero-axiom declarations in
+  `lean/HCSMath/Erdos153Gap.lean` for Sidon sets {1,2,6,9} and {1,3,4,9}
+  (including Sidon-membership proofs). Corpus now 568 declarations; full
+  conjecture remains OPEN.
+- Evidence-based release notes for v3.3.0–v3.5.0
+  (`research/RELEASE_NOTES_V23_2026-12-26.md`) with live-verified run ids,
+  releases and asset counts.
+
 ## v3.5.0 - 2026-12-26
 
 - Bounded deterministic local theorem searcher (compute addendum §3
