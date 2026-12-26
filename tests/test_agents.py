@@ -94,6 +94,55 @@ class TestAgents(unittest.TestCase):
             runner.checkpoint(p)
             recovered = LoopRunner.recover(p)
         self.assertEqual(recovered.attempt_log, Path("attempts.jsonl"))
+    def test_checkpoint_recovery_preserves_circuit_breaker(self):
+        def boom(ctx):
+            raise RuntimeError("broken")
+        runner = LoopRunner({"PROVE": boom}, max_stage_failures=2)
+        runner.loop_once(iterations=2)
+        self.assertIn("PROVE", runner.blocked_stages)
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "ckpt.json"
+            runner.checkpoint(p)
+            recovered = LoopRunner.recover(p, handlers={"PROVE": boom})
+        self.assertIn("PROVE", recovered.blocked_stages)
+        self.assertEqual(recovered.max_stage_failures, 2)
+        self.assertEqual(recovered.stage_failures.get("PROVE"), 2)
+        calls = {"n": 0}
+
+        def counted(ctx):
+            calls["n"] += 1
+            raise RuntimeError("broken")
+
+        recovered.handlers["PROVE"] = counted
+        report = recovered.loop_once()
+        self.assertEqual(calls["n"], 0)
+        prove = [r.status for r in report.records if r.stage == "PROVE"]
+        self.assertEqual(prove, ["blocked"])
+
+    def test_checkpoint_recover_then_loop_so_rsi_snapshot(self):
+        with tempfile.TemporaryDirectory() as d:
+            log = Path(d) / "attempts.jsonl"
+            append_attempts(log, [
+                AttemptRecord(statement_hash="0" * 64, tactic="simp", outcome="error",
+                              depth=0, source="ladder", detail="boom 42")
+                for _ in range(3)
+            ])
+            ckpt = Path(d) / "ckpt.json"
+            LoopRunner(attempt_log=log).checkpoint(ckpt)
+            recovered = LoopRunner.recover(ckpt)
+            report = recovered.loop_once()
+        self.assertEqual(len(report.so_rsi), 1)
+        self.assertTrue(report.so_rsi[0]["log_present"])
+        self.assertEqual(report.so_rsi[0]["totals"]["recurrence"], 1)
+
+    def test_recover_corrupt_checkpoint_raises_value_error(self):
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "ckpt.json"
+            p.write_text("{not json", encoding="utf-8")
+            with self.assertRaises(ValueError):
+                LoopRunner.recover(p)
+            with self.assertRaises(ValueError):
+                LoopRunner.recover(Path(d) / "missing.json")
 
 
 if __name__ == "__main__":

@@ -4,6 +4,12 @@
 Usage:
   python3 scripts/loop_once.py [checkpoint.json]
   python3 scripts/loop_once.py --research [--bound 20] [--attempt-log attempts.jsonl]
+  python3 scripts/loop_once.py checkpoint.json --resume
+
+Without ``--resume`` the checkpoint argument is **write-only**: the run
+starts fresh and writes a checkpoint at the end. With ``--resume`` the
+checkpoint is loaded first (queue, context, circuit-breaker state) and
+written back after the iteration.
 """
 from __future__ import annotations
 
@@ -24,7 +30,18 @@ def run_cli(argv: list[str] | None = None) -> int:
     ap.add_argument("--bound", type=int, default=20)
     ap.add_argument("--attempt-log", default="attempts.jsonl",
                     help="SO-RSI attempt ledger (default: attempts.jsonl; empty disables)")
+    ap.add_argument("--resume", action="store_true",
+                    help="load the checkpoint first (requires the checkpoint path)")
     args = ap.parse_args(argv)
+    if args.resume and not args.checkpoint:
+        ap.error("--resume requires a checkpoint path")
+
+    def make_runner(handlers):
+        if args.resume:
+            runner = LoopRunner.recover(args.checkpoint, handlers=handlers)
+            runner.attempt_log = Path(args.attempt_log) if args.attempt_log else None
+            return runner
+        return LoopRunner(handlers=handlers, attempt_log=args.attempt_log)
 
     if args.research:
         from hcsmath.db import Status, TheoremDB
@@ -40,10 +57,10 @@ def run_cli(argv: list[str] | None = None) -> int:
             handlers = build_research_handlers(
                 db, bound=args.bound, attempt_log=args.attempt_log
             )
-            runner = LoopRunner(handlers=handlers, attempt_log=args.attempt_log)
+            runner = make_runner(handlers)
             report = runner.loop_once(iterations=1)
     else:
-        runner = LoopRunner(attempt_log=args.attempt_log)
+        runner = make_runner(None)
         report = runner.loop_once(iterations=1)
 
     for r in report.records:

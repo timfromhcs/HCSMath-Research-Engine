@@ -160,20 +160,41 @@ class LoopRunner:
         return snapshot
 
     def checkpoint(self, path: str | Path) -> None:
+        """Persist queue, context, attempt log, and circuit-breaker state.
+
+        ``stage_failures``, ``blocked_stages`` and ``max_stage_failures`` are
+        restored by :meth:`recover`, so a recovered runner does not retry
+        circuit-broken stages with fresh counters.
+        """
         data = {"saved_at": datetime.now(UTC).isoformat(),
                 "queue": self.queue.to_dict(), "context": self.context,
-                "attempt_log": str(self.attempt_log) if self.attempt_log is not None else None}
+                "attempt_log": str(self.attempt_log) if self.attempt_log is not None else None,
+                "stage_failures": self.stage_failures,
+                "blocked_stages": sorted(self.blocked_stages),
+                "max_stage_failures": self.max_stage_failures}
         Path(path).write_text(json.dumps(data, indent=2, sort_keys=True) + "\n",
                               encoding="utf-8")
 
     @classmethod
     def recover(cls, path: str | Path,
                 handlers: dict[str, Callable[[dict], dict]] | None = None) -> LoopRunner:
-        data = json.loads(Path(path).read_text(encoding="utf-8"))
+        """Restore a checkpoint.
+
+        Raises ``ValueError`` when the checkpoint is missing or corrupt;
+        Tasks left RUNNING by a crash return to PENDING for retry.
+        """
+        try:
+            data = json.loads(Path(path).read_text(encoding="utf-8"))
+        except (OSError, json.JSONDecodeError) as e:
+            raise ValueError(f"cannot recover checkpoint {path}: {e}") from e
         runner = cls(handlers, TaskQueue.from_dict(data.get("queue", {})),
+                     max_stage_failures=data.get("max_stage_failures",
+                                                 DEFAULT_MAX_STAGE_FAILURES),
                      attempt_log=data.get("attempt_log"))
         runner.context = data.get("context", {})
-        # Tasks left RUNNING by a crash return to PENDING for retry.
+        runner.stage_failures = {str(k): int(v) for k, v
+                                 in data.get("stage_failures", {}).items()}
+        runner.blocked_stages = set(data.get("blocked_stages", []))
         for t in runner.queue.all():
             if t.status is TaskStatus.RUNNING:
                 t.status = TaskStatus.PENDING
