@@ -171,7 +171,7 @@ Active plan: **[AGENT_PLAN_V22.md](AGENT_PLAN_V22.md)** — enhanced masterplan
 (`v3.2.0 -> v6.0.0`), Hard Gates G1–G72, queue Q-V22-0..18. 
 [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) remains historical evidence; V17/V19/V20 remain prior execution orders.
 
-Current release: **v3.2.0** (GitHub release with wheel, sdist, EXE, installer,
+Current release: **v3.17.0** (GitHub release with wheel, sdist, EXE, installer,
 checksums and attestations; PyPI upload pending human-gated Trusted Publishing).
 See [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) for the enhanced masterplan and
 hard gates G1–G72.
