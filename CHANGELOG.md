@@ -10,6 +10,14 @@ green; no release spam per commit.
 
 ## Unreleased
 
+- _None yet._
+
+## v3.2.0 - 2026-12-26
+
+- Wave 3 CSP tightening: no `'unsafe-inline'` in the deployed CSP —
+  inline fallback script externalized to `web/fallback.js`, Observatory
+  styles to `web/observatory.css`, regression gates in
+  `tests/test_csp_tightening.py` + `web/check_dom.mjs`.
 - P06 `CollatzAffine` adopted (SHWTY 2, Q-V20-12 candidate):
   `lean/HCSMath/CollatzAffine.lean` (+8 kernel-checked declarations on
   `CollatzPrefix`: halfStep parity/positivity, `iter_pos`,

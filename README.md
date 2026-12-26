@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.36.0-8A4FFF" alt="Lean 4.36.0">
-  <img src="https://img.shields.io/badge/Tests-855%20collected-success" alt="855 test methods">
+  <img src="https://img.shields.io/badge/Tests-861%20collected-success" alt="861 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-543-blueviolet" alt="543 Lean declarations">
 </div>
 
@@ -47,7 +47,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 543 Lean declarations (freeze v37 pins 535; +8 CollatzAffine additions), 855 Python test methods.
+**Corpus:** 543 Lean declarations (freeze v37 pins 535; +8 CollatzAffine additions), 861 Python test methods.
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM,
 Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev,
 Cauchy-Schwarz + Sum of Squares).
@@ -168,16 +168,50 @@ and [AGENTS.md](AGENTS.md).
 
 ## 📜 Roadmap
 
-Active plan: **[AGENT_PLAN_V17.md](AGENT_PLAN_V17.md)** — 10-domain roadmap
-(`v0.7.11 → v6.0.0`), HARD GATES G1–G34, queue Q-V17-0..60.
+Active plan: **[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md)** — research-fed
+consolidated masterplan (`v3.2.0 → v6.0.0`), HARD GATES G1–G46 inherited,
+queue Q-V21-0..9. (V17/V19/V20 remain historical evidence.)
 
-Current published release: **v2.1.1** (GitHub release published; PyPI upload
-pending). See [research/V2_ROADMAP.md](research/V2_ROADMAP.md) for SOTA-aligned
-goals.
+Current release: **v3.2.0** (GitHub release with wheel, sdist, EXE,
+installer, checksums and attestations; PyPI upload pending human-gated
+Trusted Publishing). See [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) for the
+active masterplan and [research/V2_ROADMAP.md](research/V2_ROADMAP.md)
+for the earlier roadmap.
 
 ---
 
-## ❓ FAQ
+## Limits and non-goals
+
+- **Not a proof oracle:** bounded searches, CAS computation, and SO-RSI
+  diagnostics are evidence only (`formally_verified: False`); only
+  Lean-kernel-checked exact propositions count as verified.
+- **No open-problem solution claims:** Collatz, Goldbach, twin primes and
+  all prize-tracked problems remain OPEN unless a kernel-checked proof
+  says otherwise (currently: none of the open ones are solved).
+- **No benchmark-competitiveness claim:** frontier provers (AlphaProof,
+  Seed-Prover class systems) operate at compute budgets this project
+  does not have and does not imitate; our value is an auditable,
+  kernel-gated corpus at zero marginal cost.
+- **No external publication by default:** PyPI/Vercel/arXiv uploads and
+  prize submissions are human-gated; GitHub releases are the only
+  automated channel, and only with green gates.
+- **No manipulation patterns:** interfaces follow GOV.UK/USWDS-grade
+  transparency — no dark patterns, no deceptive consent, status always
+  paired icon+text, never colour-only. Guardrails in
+  [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) §4.
+
+## Design and accessibility
+
+Semantic design tokens (`web/tokens.css`, mirrored in the offline
+cockpit), light/dark via system preference or toggle, WCAG 2.2 AA
+target (measured contrast, visible focus, keyboard-first, reduced
+motion honoured). Dual static hosting: Vercel primary (full security
+headers + CSP without `'unsafe-inline'`), GitHub Pages fallback
+(workflow-guarded until enabled in repo settings).
+
+---
+
+## FAQ
 
 **Q: Does a bounded search prove an unbounded theorem?**
 A: No. A bounded search without counterexample is evidence, not proof.
@@ -196,7 +230,7 @@ A: No prize submissions are made. Prize tracking is informational only
 
 ---
 
-## 📜 License
+## License
 
 [MIT](LICENSE). Citation metadata in [CITATION.cff](CITATION.cff).
 Community expectations in [CODE_OF_CONDUCT.md](CODE_OF_CONDUCT.md).

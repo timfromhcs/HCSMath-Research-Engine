@@ -89,19 +89,7 @@ def build(root: Path) -> str:
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HCSMath Research Engine - Observatory</title>
 <link rel="stylesheet" href="tokens.css">
-<style>
-  body {{ font: 16px/1.5 system-ui, sans-serif; margin: 0 auto; max-width: 52rem;
-         padding: 1.5rem; background: var(--bg); color: var(--fg); }}
-  h1 {{ font-size: 1.6rem; }}
-  h2 {{ font-size: 1.2rem; margin-top: 2rem; border-bottom: 1px solid var(--line); }}
-  table {{ border-collapse: collapse; width: 100%; }}
-  th, td {{ text-align: left; padding: .3rem .5rem; border-bottom: 1px solid var(--line); }}
-  td {{ font-variant-numeric: tabular-nums; }}
-  .hash {{ font-family: ui-monospace, monospace; word-break: break-all; }}
-  .badge {{ display: inline-block; padding: .1rem .5rem; border-radius: .3rem;
-            background: var(--ok); color: var(--card); font-size: .85rem; font-weight: 600; }}
-  .note {{ color: var(--muted-fg); font-size: .9rem; }}
-</style>
+<link rel="stylesheet" href="observatory.css">
 </head>
 <body>
 <header>
