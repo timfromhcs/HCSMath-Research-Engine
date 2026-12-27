@@ -278,3 +278,7 @@ All source checks: 2026-12-27 UTC. Secondary/unmerged claims remain
 - Usa1972P2 statement-only remains the current slice (`be78927`/CI `52182400935` green).
 - Per the loop prompt, reselected the next missing USAMO target: **Usa1972P5** (the other missing 1972 problem). Same fidelity gate: official 1972 USAMO paper/PDF, then statement-only Lean, kernel/axioms, freeze/receipt.
 - No proof claim for either target yet; no release/version bump/no external action.
+
+### P5 statement and fidelity (2026-12-27 research)
+
+AoPS/prase text: convex pentagon `ABCDE`; the five triangles `ABC`, `BCD`, `CDE`, `DEA`, `EAB` each have area 1; prove all such pentagons have the same area, calculate it, and show infinitely many non-congruent pentagons exist. The 1972 USAMO had five problems; the dashboard's `P6` slot is not part of the paper. Substance: area `(5+√5)/2`; infinitely many non-congruent pentagons. Status: statement recorded; Lean statement-only split into (a) area theorem (formalizable) and (b) infinitude/non-congruence (parameterization + congruence quotient). (a) is the next slice; (b) is a separate decision. Official paper/PDF not independently fetched; prase changes wording only.
