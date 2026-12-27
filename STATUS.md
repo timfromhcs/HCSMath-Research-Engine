@@ -3858,3 +3858,11 @@ Current evidence is the checkpoint at the top of this file and the
 - v3.18.0 slice: this addendum, README/CHANGELOG current-state and GitHub-best-practice pass, canonical gate registry, `research/contracts/v3.18.0.md`, STATUS, and version bump 3.17.0 -> 3.18.0. No external publication, no new math claims, no Rust port, no PGP/timed-final completion.
 - Local gates before commit: `self_audit` ok 0/0 (656/1131), `check_change` OK (13 replayed + 57 excluded), full suite 1128 run / 5 skipped / 1 environmental failure from a concurrent local lake `index.lock` (CI RealLean lane authoritative). No test weakened or skipped.
 - Release: commit, clean tree, `release_gate.py --offline --require-contract`, push, exact-SHA CI, auto-release draft/assets/publish, `verify_release.py v3.18.0`, receipt. PyPI/Vercel-live/arXiv/Zenodo/prize/SMS remain separate human gates.
+
+## 2026-12-27 — v3.18.0 released and verified
+
+- v3.18.0 published `2026-12-27T21:48:26Z`; tag target `f484ea3146c08123e8cb90308dc9a7b1bb7f8ee9`; release name "HCSMath Research Engine v3.18.0"; 8 assets (wheel, sdist, HCSMath.exe, HCSMath-Setup.exe, SHA256SUMS.txt, SHA256SUMS-windows.txt, two SBOMs).
+- CI run `52175849157` green on `f484ea3` (Lean build, RealLean, full axiom sweep, WCAG, lint, Python 3.12/3.14/Windows). The first CI `52175216177` red on `2bbbcdb` was fixed by regenerating `web/data.json` at 3.18.0 and updating the stale README pointer test; no test weakened or skipped.
+- Auto Release `52176262670` green; Windows attach `161343035232`; publish job `161343493227`; `verify_release.py v3.18.0` exit 0 (all checksums/attestations ok, skipped `[]`).
+- Receipt commit after tag (no rewrite, no second release). Q-V24-0..2 done in v3.18.0; Q-V24-3..20 remain per the masterplan (Compfiles reselect, Erdős finite sub-lemmas, error ledger, dark-pattern scan, lease/rollback, Rust fixtures, paranoid decision, PGP key-holder, timed finals, freeze v38, dual-deploy, coverage, third-party blocked, SMS blocked, v6.0.0, research rounds, INDEX, endless loop).
+- Endless loop armed with a reminder-only 2-minute ping; pings never wait.
