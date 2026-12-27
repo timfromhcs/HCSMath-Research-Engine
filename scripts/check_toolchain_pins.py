@@ -47,8 +47,10 @@ def main(root: Path) -> int:
         lean = shutil.which("lean")
         if not lean:
             raise RuntimeError("lean is not on PATH")
+        # 30s proved too tight on loaded hosted runners (elan first-run
+        # resolution; CI 52067819981 timed out mid-check, pins were fine).
         proc = subprocess.run([lean, "--version"], capture_output=True, text=True,
-                              timeout=30, cwd=root / "lean")
+                              timeout=120, cwd=root / "lean")
         output = proc.stdout + proc.stderr
         if proc.returncode != 0 or expected not in output:
             raise RuntimeError(f"unexpected Lean version: {output.strip()}")
