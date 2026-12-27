@@ -97,6 +97,15 @@ jobs:
           ref: ${{ env.REPL_PIN }}
           path: third_party/repl
           persist-credentials: false
+      # repl upstream has no v4.37.1 commit (latest 4.37.x pins v4.37.0,
+      # checked 2026-12-26) and a 4.37.0 REPL cannot read 4.37.1 oleans
+      # (smoke errors=3, run 52011593671). Retarget the REPL checkout to
+      # this repo's exact toolchain before restore/build (same pattern
+      # as the CI spike); exact-equality verify below then applies.
+      - name: Retarget REPL checkout to this repo's toolchain
+        run: |
+          cp lean/lean-toolchain third_party/repl/lean-toolchain
+          echo "repl toolchain retargeted to: $(cat third_party/repl/lean-toolchain)"
       - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
@@ -129,15 +138,10 @@ jobs:
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
       - name: Verify REPL toolchain pin matches this repo
         run: |
-          # repl has no v4.37.1 commit (checked 2026-12-26): latest
-          # 4.37.x repl pins v4.37.0. Require same minor series (4.37.x);
-          # the smoke probe below is the empirical compatibility proof.
           REPL_TC="$(cat third_party/repl/lean-toolchain)"
           OUR_TC="$(cat lean/lean-toolchain)"
-          REPL_MINOR="$(echo "$REPL_TC" | sed -E 's/.*:v([0-9]+\.[0-9]+)\..*/\1/')"
-          OUR_MINOR="$(echo "$OUR_TC" | sed -E 's/.*:v([0-9]+\.[0-9]+)\..*/\1/')"
-          echo "repl=$REPL_TC ours=$OUR_TC minor repl=$REPL_MINOR ours=$OUR_MINOR"
-          test "$REPL_MINOR" = "$OUR_MINOR"
+          echo "repl=$REPL_TC ours=$OUR_TC"
+          test "$REPL_TC" = "$OUR_TC"
       - name: Fetch oleans and build REPL (memory-bounded)
         working-directory: third_party/repl
         timeout-minutes: 25
