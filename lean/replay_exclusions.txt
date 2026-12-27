@@ -103,3 +103,4 @@ SchurS2 | core-only module not in the CI leanchecker replay list; no replay meas
 Wave16 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13); ci.yml scope comment says "Basic + Waves" - possible replay-list drift, decision pending
 Wave17 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13); ci.yml scope comment says "Basic + Waves" - possible replay-list drift, decision pending
 Wave18 | core-only module not in the CI leanchecker replay list; no replay measurement on record - excluded pending measurement (Q-V23-13); ci.yml scope comment says "Basic + Waves" - possible replay-list drift, decision pending
+Usa1972P2 | statement-only formalization (no proof/olean replay); Q-V24-3
