@@ -151,7 +151,7 @@ after security tests.
 | Q-V24-4 | Erdős #153 finite sub-lemmas (`isSidonList` equivalence, normalized gap checks) | Lean kernel + `#print axioms`, no sorry; OPEN preserved | in progress |
 | Q-V24-5 | Error ledger G56/G68: append-only JSONL, cap 1000, `check_errors` | Script exit 0, tests, CI | **done** — `19a6c4c`, CI `52177548271` green |
 | Q-V24-6 | Dark-pattern injection scan G60/G79 end-to-end | `dark_pattern_scan` exit 0, CI, tests | **done** — `af6bcbb`, CI `52179005745` green |
-| Q-V24-7 | Branch lease/rollback G54/G80 | `lease_audit` exit 0, lease metadata, revert check | ready |
+| Q-V24-7 | Branch lease/rollback G54/G80 | `lease_audit` exit 0, lease metadata, revert check | **done** — `36fb250`, CI `52180767494` green |
 | Q-V24-8 | Rust characterization fixtures + first pure module parity | G74 parity report; fixtures before port | blocked on fixtures |
 | Q-V24-9 | Lean 4.37.1 paranoid/adoption decision record | Run ids + explicit blocked reason | in progress (adoption green) |
 | Q-V24-10 | PGP Q-V17-53 bundle / key-holder signatures | Key-holder receipt | key-holder-bound |
@@ -259,3 +259,9 @@ All source checks: 2026-12-27 UTC. Secondary/unmerged claims remain
 - Live dashboard: IMO 404 names/404 files/0 missing; USAMO 306 names/219 files/87 missing/0 extras. Shallow clone `4c1009c1d328939f3bb9923ffb62a796356d31da`: 404 `Imo*.lean` + 219 `Usa*.lean`. Full missing list in `research/Q-V24-3_COMPFILES_RESELECT_2026-12-27.md`.
 - `COMPFILES_TARGETS.md` is superseded: its 10 candidates are not missing (IMO 404/404); its 292/112 counts are stale. PR #234 remains `claimed / unverified`; `all.html` 177 is not the coverage metric.
 - Selected target **Usa1972P2** (earliest missing). Next: verbatim statement from the official 1972 USAMO paper, then a statement-only Lean formalization, kernel/axioms, freeze/receipt. No 100% claim; no release/external action.
+
+## 2026-12-27 — Q-V24-7 branch lease/rollback (G54/G80) done
+
+- `scripts/lease_audit.py` (schema, protected branches, expiry, unique branches, optional revert-commit existence/ancestor-of-HEAD checks), `research/branches/leases.jsonl` (header-only; empty OK), 11 tests, one CI step, README verify command; counts 1163.
+- Evidence: commit `36fb250`; CI `52180767494` green including the new G54/G80 step, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows; local full suite 1160 run / 5 skipped / OK; `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK; readme-freshness OK; lease audit 0/0; dark-pattern scan 0/11.
+- No release/version bump and no external action. Next: Q-V24-3 formalization of Usa1972P2 (official statement fidelity → Lean statement-only → kernel/axioms → freeze/receipt).

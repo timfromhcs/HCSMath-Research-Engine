@@ -3883,3 +3883,9 @@ Current evidence is the checkpoint at the top of this file and the
 
 - Dashboard/clone: IMO 404/404/0 missing; USAMO 306/219/87 missing/0 extras; clone `4c1009c1d328939f3bb9923ffb62a796356d31da` (219 Usa + 404 Imo). `COMPFILES_TARGETS.md` marked superseded; its 10 candidates are not missing; PR #234 remains claimed/unverified; `all.html` 177 is not the coverage metric.
 - Target **Usa1972P2** selected. Next: official 1972 statement fidelity, then Lean statement-only formalization + kernel/axioms + freeze/receipt. Q-V24-3 is not done (no kernel-checked formalization yet); no release/external action.
+
+## 2026-12-27 — Q-V24-7 branch lease/rollback (G54/G80) done
+
+- Implemented `scripts/lease_audit.py` (schema, protected branches, expiry, unique branches, optional revert-commit existence/ancestor-of-HEAD checks), `research/branches/leases.jsonl` (header-only; empty OK), 11 tests, one CI step, README verify command; counts 1163.
+- Commit `36fb250`; CI `52180767494` green (new G54/G80 step, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows); local full suite 1160 run / 5 skipped / OK; `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK; readme-freshness OK; lease audit 0/0; dark-pattern scan 0/11.
+- No release/version bump and no external action. Next Q-V24-3 formalization of Usa1972P2 (official statement fidelity → Lean statement-only → kernel/axioms → freeze/receipt).
