@@ -3878,3 +3878,8 @@ Current evidence is the checkpoint at the top of this file and the
 - Implemented `scripts/dark_pattern_scan.py` (11 default UI/tool-description files; false urgency, confirmshaming, pre-checked hidden defaults, absolute deception claims; `research/dark_pattern_allowlist.txt` keyed `file|line|pattern_id`; fail-closed missing file/invalid allowlist; JSON mode), 10 tests, one CI step, README verify command, and regenerated counts (1152).
 - Commit `af6bcbb`; CI `52179005745` green (new G60 step, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows); local full suite 1149 run / 5 skipped / OK; `self_audit` 0/0 (656/1152/3.18.0); `check_change` OK; readme-freshness OK; workflow YAML OK; scanner 0 findings/11 files.
 - No release/version bump and no external action. G79 remains the separate WCAG 2.2 axe-core job; this scanner is the copy/prompt gate. Next Q-V24-3 Compfiles reselect.
+
+## 2026-12-27 — Q-V24-3 Compfiles reselection complete (target selected)
+
+- Dashboard/clone: IMO 404/404/0 missing; USAMO 306/219/87 missing/0 extras; clone `4c1009c1d328939f3bb9923ffb62a796356d31da` (219 Usa + 404 Imo). `COMPFILES_TARGETS.md` marked superseded; its 10 candidates are not missing; PR #234 remains claimed/unverified; `all.html` 177 is not the coverage metric.
+- Target **Usa1972P2** selected. Next: official 1972 statement fidelity, then Lean statement-only formalization + kernel/axioms + freeze/receipt. Q-V24-3 is not done (no kernel-checked formalization yet); no release/external action.

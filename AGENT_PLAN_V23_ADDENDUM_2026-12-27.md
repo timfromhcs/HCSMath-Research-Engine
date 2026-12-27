@@ -147,7 +147,7 @@ after security tests.
 | Q-V24-0 | Adopt V23, consolidate gates G73–G84, write this masterplan | This file + gate register | **done in v3.18.0** |
 | Q-V24-1 | README/CHANGELOG to current state + GitHub best practices | README review + freshness tests | **done in v3.18.0** |
 | Q-V24-2 | v3.18.0 gated release | CI exact SHA, release gate, assets, `verify_release` | **in progress** |
-| Q-V24-3 | Reselect Compfiles target from live dashboard (PR #234 unverified; 177 on dashboard) | Dashboard snapshot + one kernel-checked formalization | ready |
+| Q-V24-3 | Reselect Compfiles target from live dashboard | IMO 404/404; USAMO 219/306 (87 missing); target Usa1972P2 selected; formalization next | **in progress** — reselection done, formalization pending |
 | Q-V24-4 | Erdős #153 finite sub-lemmas (`isSidonList` equivalence, normalized gap checks) | Lean kernel + `#print axioms`, no sorry; OPEN preserved | in progress |
 | Q-V24-5 | Error ledger G56/G68: append-only JSONL, cap 1000, `check_errors` | Script exit 0, tests, CI | **done** — `19a6c4c`, CI `52177548271` green |
 | Q-V24-6 | Dark-pattern injection scan G60/G79 end-to-end | `dark_pattern_scan` exit 0, CI, tests | **done** — `af6bcbb`, CI `52179005745` green |
@@ -253,3 +253,9 @@ All source checks: 2026-12-27 UTC. Secondary/unmerged claims remain
 - Implementation: `scripts/dark_pattern_scan.py` (11 default UI/tool-description files; patterns: false urgency/scarcity, confirmshaming/guilt, pre-checked hidden defaults, absolute deception claims; allowlist `research/dark_pattern_allowlist.txt` keyed `file|line|pattern_id`; missing file/invalid allowlist exit 1; JSON mode), 10 tests, one CI step, README verify command, and regenerated counts (1152).
 - Evidence: commit `af6bcbb`; CI `52179005745` green including the new G60 step, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows; local full suite 1149 run / 5 skipped / OK; `self_audit` 0/0 (656/1152/3.18.0); `check_change` OK; readme-freshness OK; workflow YAML OK; scanner 0 findings/11 files.
 - No release/version bump and no external action. G79 remains the separate WCAG 2.2 axe-core job; this scanner is the copy/prompt gate. Next: Q-V24-3 Compfiles reselect.
+
+## 2026-12-27 — Q-V24-3 Compfiles reselection (target selected)
+
+- Live dashboard: IMO 404 names/404 files/0 missing; USAMO 306 names/219 files/87 missing/0 extras. Shallow clone `4c1009c1d328939f3bb9923ffb62a796356d31da`: 404 `Imo*.lean` + 219 `Usa*.lean`. Full missing list in `research/Q-V24-3_COMPFILES_RESELECT_2026-12-27.md`.
+- `COMPFILES_TARGETS.md` is superseded: its 10 candidates are not missing (IMO 404/404); its 292/112 counts are stale. PR #234 remains `claimed / unverified`; `all.html` 177 is not the coverage metric.
+- Selected target **Usa1972P2** (earliest missing). Next: verbatim statement from the official 1972 USAMO paper, then a statement-only Lean formalization, kernel/axioms, freeze/receipt. No 100% claim; no release/external action.

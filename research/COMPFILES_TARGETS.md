@@ -1,3 +1,9 @@
+> **Superseded 2026-12-27** by
+> `research/Q-V24-3_COMPFILES_RESELECT_2026-12-27.md`. IMO is 404/404
+> present; USAMO is 219/306 with 87 missing. The 10 candidates below are
+> not missing; the 292/112 and 2026-12-15 counts are stale. Do not use
+> this file for target selection.
+
 # Compfiles targets (Runde B, draft by shwty Helper, 2026-12-15)
 
 Status: draft / claimed-unverified. No theorem here is formalized or
