@@ -3872,3 +3872,9 @@ Current evidence is the checkpoint at the top of this file and the
 - Implemented `scripts/error_ledger.py` (schema v1, required keys, timezone-aware timestamps, append-only/atomic writes), `scripts/check_errors.py` (G56), `scripts/ledger_cap.py` (G68 enforce/check), 11 regression tests, CI steps, and an empty `research/ERROR_TRACE.jsonl`. Cap archives oldest entries to a timestamped `.archived.jsonl`, keeps 1000, and logs `records_dropped`; corrupt input fails closed.
 - Commit `19a6c4c`; CI `52177548271` green (new G56/G68 steps, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows); local full suite 1139 run / 5 skipped / OK; `self_audit` ok 0/0 (656/1142/3.18.0); `check_change` OK; readme-freshness OK.
 - No release/version bump and no external action. Next Q-V24-6 dark-pattern scan (G60/G79), then Q-V24-3 Compfiles reselect.
+
+## 2026-12-27 — Q-V24-6 dark-pattern injection scan (G60/G79) done
+
+- Implemented `scripts/dark_pattern_scan.py` (11 default UI/tool-description files; false urgency, confirmshaming, pre-checked hidden defaults, absolute deception claims; `research/dark_pattern_allowlist.txt` keyed `file|line|pattern_id`; fail-closed missing file/invalid allowlist; JSON mode), 10 tests, one CI step, README verify command, and regenerated counts (1152).
+- Commit `af6bcbb`; CI `52179005745` green (new G60 step, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows); local full suite 1149 run / 5 skipped / OK; `self_audit` 0/0 (656/1152/3.18.0); `check_change` OK; readme-freshness OK; workflow YAML OK; scanner 0 findings/11 files.
+- No release/version bump and no external action. G79 remains the separate WCAG 2.2 axe-core job; this scanner is the copy/prompt gate. Next Q-V24-3 Compfiles reselect.
