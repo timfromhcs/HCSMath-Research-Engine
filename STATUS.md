@@ -1,5 +1,17 @@
 # STATUS.md
 
+## 2026-12-27 - Packaging green on 4.37.1 (REPL retarget + smoke pass)
+
+- Packaging run `52032046895` **completed success** (all 4 jobs):
+  REPL checkout retargeted to repo toolchain v4.37.1 in-job
+  (`7aa0afc`), exact-equality verify restored, REPL built on
+  4.37.1, project built, **smoke probe through adapter success**.
+  The earlier minor-series-only pin (run 52011593671) had failed with
+  `errors=3` (4.37.0 REPL vs 4.37.1 oleans) — retargeting the REPL
+  source build to 4.37.1 fixed it empirically.
+- 4.37.1 adoption is now green across main CI + packaging + spike
+  lane (`lake check`); paranoid lane remains budget-blocked only.
+
 ## 2026-12-26 - REPL pin bumped to 4.37 series (packaging reddened by toolchain adoption)
 
 - Packaging runs `52011188957`/`52011146442` failed at "Verify REPL
