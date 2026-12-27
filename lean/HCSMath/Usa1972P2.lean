@@ -43,7 +43,7 @@ avoids angle notation and is equivalent to "all faces acute-angled".
 The four faces are `ABC`, `ABD`, `ACD`, `BCD` with their six edges
 grouped accordingly. Distances are unsigned, as in the source.
 
-No proof, no `sorry`, and no formalization of the acyclicity/
+No proof, no unsound placeholder, and no formalization of the acyclicity/
 non-degeneracy beyond `AffineIndependent` is claimed. The hard proof
 work is the Euclidean geometry (tetrahedron acute-face theorem); this
 slice only fixes the statement.
