@@ -82,3 +82,4 @@ import HCSMath.GoldbachExtended1300
 import HCSMath.GoldbachExtended1400
 import HCSMath.GoldbachExtended1500
 import HCSMath.Usa1972P2
+import HCSMath.Usa1972P5
