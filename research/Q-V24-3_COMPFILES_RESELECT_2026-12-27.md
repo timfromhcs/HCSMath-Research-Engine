@@ -52,6 +52,12 @@ Usa2017P3, Usa2018P5, Usa2019P2, Usa2020P1, Usa2021P1, Usa2021P6,
 Usa2022P2, Usa2023P1, Usa2023P3, Usa2023P6, Usa2024P3, Usa2024P5,
 Usa2025P3, Usa2026P3, Usa2026P5.
 
+## Next reselection
+
+- Current slice: Usa1972P2 statement-only (`be78927`, CI `52182400935` green); proof next.
+- Next reselected target: **Usa1972P5** (the other missing 1972 problem). Same fidelity gate: official 1972 USAMO paper/PDF, then statement-only Lean, kernel/axioms, freeze/receipt.
+- IMO remains 0 missing. No release/version bump or external action.
+
 ## Next
 
 Q-V24-3 formalization of Usa1972P2 (fidelity → Lean statement → kernel →

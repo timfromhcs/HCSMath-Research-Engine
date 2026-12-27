@@ -147,7 +147,7 @@ after security tests.
 | Q-V24-0 | Adopt V23, consolidate gates G73–G84, write this masterplan | This file + gate register | **done in v3.18.0** |
 | Q-V24-1 | README/CHANGELOG to current state + GitHub best practices | README review + freshness tests | **done in v3.18.0** |
 | Q-V24-2 | v3.18.0 gated release | CI exact SHA, release gate, assets, `verify_release` | **in progress** |
-| Q-V24-3 | Reselect Compfiles target; formalize Usa1972P2 | IMO 404/404; USAMO 219/306 (87 missing); Usa1972P2 statement-only in `lean/HCSMath/Usa1972P2.lean`, excluded from leanchecker replay; proof next | **statement-only done** — `be78927`, CI `52182400935` green |
+| Q-V24-3 | Reselect Compfiles target; formalize Usa1972P2 | IMO 404/404; USAMO 219/306 (87 missing); Usa1972P2 statement-only in `lean/HCSMath/Usa1972P2.lean`, excluded from leanchecker replay; next reselected target Usa1972P5; proof next | **statement-only done (P2)** — `be78927`, CI `52182400935` green; P5 reselected |
 | Q-V24-4 | Erdős #153 finite sub-lemmas (`isSidonList` equivalence, normalized gap checks) | Lean kernel + `#print axioms`, no sorry; OPEN preserved | in progress |
 | Q-V24-5 | Error ledger G56/G68: append-only JSONL, cap 1000, `check_errors` | Script exit 0, tests, CI | **done** — `19a6c4c`, CI `52177548271` green |
 | Q-V24-6 | Dark-pattern injection scan G60/G79 end-to-end | `dark_pattern_scan` exit 0, CI, tests | **done** — `af6bcbb`, CI `52179005745` green |
@@ -272,3 +272,9 @@ All source checks: 2026-12-27 UTC. Secondary/unmerged claims remain
 - First CI `52181866704` was red only on the naive sorry/admit grep because the header mentioned `sorry`; removed the token in `be78927`. CI `52182400935` green: Lean build, axiom sweep, leanchecker replay, sorry/admit audit, RealLean, Python 3.12/3.14/Windows, WCAG, ruff.
 - Local: full suite 1160/5 OK; `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK; replay exclusions consistent (Usa1972P2 excluded).
 - Status: statement-only formalization done; proof of the acute-face theorem is next (official 1972 paper fidelity still a caveat). No release/version bump/no external action.
+
+## 2026-12-27 — Q-V24-3 next reselection: Usa1972P5
+
+- Usa1972P2 statement-only remains the current slice (`be78927`/CI `52182400935` green).
+- Per the loop prompt, reselected the next missing USAMO target: **Usa1972P5** (the other missing 1972 problem). Same fidelity gate: official 1972 USAMO paper/PDF, then statement-only Lean, kernel/axioms, freeze/receipt.
+- No proof claim for either target yet; no release/version bump/no external action.

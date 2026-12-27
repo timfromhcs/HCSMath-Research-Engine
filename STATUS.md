@@ -3895,4 +3895,11 @@ Current evidence is the checkpoint at the top of this file and the
 - Added `lean/HCSMath/Usa1972P2.lean` (`AcuteSides` + `Usa1972P2Statement`, statement-only, no proof/placeholder), imported by `lean/HCSMath.lean`, excluded from leanchecker replay in `lean/replay_exclusions.txt`; v38 freeze inventory regenerated (656 declarations; the statement `def` is not a theorem key).
 - First CI `52181866704` red only on the naive sorry/admit grep (header mentioned `sorry`); fixed in `be78927`. CI `52182400935` green: Lean build, axiom sweep, leanchecker replay, sorry/admit audit, RealLean, Python 3.12/3.14/Windows, WCAG, ruff.
 - Local: full suite 1160/5 OK; `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK; replay exclusions consistent (Usa1972P2 excluded).
-- Status: statement-only formalization done; proof next (official 1972 paper fidelity still a caveat). No release/version bump/no external action.
+- Status: statement-only formalization done; proof next (official 1972 paper fidelity still a caveat). No 
+release/version bump/no external action.
+
+## 2026-12-27 — Q-V24-3 next reselection: Usa1972P5
+
+- Usa1972P2 statement-only remains current (`be78927`/CI `52182400935` green).
+- Per the loop prompt, reselected the next missing USAMO target: **Usa1972P5** (the other missing 1972 problem). Same fidelity gate: official 1972 USAMO paper/PDF, then statement-only Lean, kernel/axioms, freeze/receipt.
+- No proof claim for either target yet; no release/version bump/no external action.
