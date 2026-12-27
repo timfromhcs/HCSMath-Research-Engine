@@ -1,0 +1,3 @@
+# G60 allowlist: file|line|pattern_id
+# Add an entry only with a reason in the PR/STATUS; never suppress a category wholesale.
+# Empty allowlist = no suppressions.
