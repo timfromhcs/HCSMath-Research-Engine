@@ -115,7 +115,8 @@ class TestPackaging(unittest.TestCase):
         wf = (ROOT / ".github/workflows/packaging.yml").read_text(
             encoding="utf-8")
         self.assertIn("repl-smoke", wf)
-        self.assertIn("1b9fdf8ab81e52ba8651207c07e405129de2ffbe", wf)
+        self.assertIn("a82fa1a9e4bbfb669e9d2c36dab876dd0aa68b68", wf)
+        self.assertIn("Retarget REPL checkout to this repo's toolchain", wf)
         self.assertIn("scripts/repl_smoke.py", wf)
         smoke = (ROOT / "scripts/repl_smoke.py").read_text(encoding="utf-8")
         self.assertIn("repl_probe", smoke)
@@ -125,7 +126,7 @@ class TestPackaging(unittest.TestCase):
         """Q-V17-9/F1/F2: writes are gated and the REPL pin has one source."""
         wf = (ROOT / ".github/workflows/packaging.yml").read_text(
             encoding="utf-8")
-        pin = "1b9fdf8ab81e52ba8651207c07e405129de2ffbe"
+        pin = "a82fa1a9e4bbfb669e9d2c36dab876dd0aa68b68"
         self.assertEqual(wf.count(pin), 1)
         self.assertIn("REPL_PIN: " + pin, wf)
         self.assertIn("ref: ${{ env.REPL_PIN }}", wf)
