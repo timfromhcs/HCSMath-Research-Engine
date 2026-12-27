@@ -1,5 +1,14 @@
 # STATUS.md
 
+## 2026-12-27 - Timed-run window segmentation measured (gaps disclosed, no continuity claim)
+
+- Telemetry gaps >15 min: 2026-12-25T20:09:48Z→12-26T01:11:49Z (5.03 h)
+  and 12-26T01:17:01Z→20:41:10Z (19.4 h, incl. ledger replacement by a
+  hard reset during adoption rebasing). Segments A/B/C tabulated in
+  `research/Q-V21-9_SO_RSI_INTERIM_2026-12-27.md`. Final Q-V17-50/57
+  reports must reproduce this table; wall-clock span (≥45 h) is not
+  continuous coverage.
+
 ## 2026-12-27 - Packaging green on 4.37.1 (REPL retarget + smoke pass)
 
 - Packaging run `52032046895` **completed success** (all 4 jobs):
