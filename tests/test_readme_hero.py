@@ -38,7 +38,8 @@ class TestReadmeHero(unittest.TestCase):
             self.assertIn(needle, section)
 
     def test_plan_and_release_pointers_current(self) -> None:
-        self.assertIn("AGENT_PLAN_V21.md", self.readme)
+        self.assertIn("AGENT_PLAN_V23_ADDENDUM_2026-12-27.md", self.readme)
+        self.assertIn("AGENT_PLAN_V22.md", self.readme)
         version = (ROOT / "VERSION").read_text(encoding="utf-8").strip()
         self.assertIn(f"Current release: **v{version}**", self.readme)
 
