@@ -149,7 +149,7 @@ after security tests.
 | Q-V24-2 | v3.18.0 gated release | CI exact SHA, release gate, assets, `verify_release` | **in progress** |
 | Q-V24-3 | Reselect Compfiles target from live dashboard (PR #234 unverified; 177 on dashboard) | Dashboard snapshot + one kernel-checked formalization | ready |
 | Q-V24-4 | Erdős #153 finite sub-lemmas (`isSidonList` equivalence, normalized gap checks) | Lean kernel + `#print axioms`, no sorry; OPEN preserved | in progress |
-| Q-V24-5 | Error ledger G56/G68: append-only JSONL, cap 1000, `check_errors` | Script exit 0, tests, CI | ready |
+| Q-V24-5 | Error ledger G56/G68: append-only JSONL, cap 1000, `check_errors` | Script exit 0, tests, CI | **done** — `19a6c4c`, CI `52177548271` green |
 | Q-V24-6 | Dark-pattern injection scan G60/G79 end-to-end | `dark_pattern_scan` exit 0, CI, tests | ready |
 | Q-V24-7 | Branch lease/rollback G54/G80 | `lease_audit` exit 0, lease metadata, revert check | ready |
 | Q-V24-8 | Rust characterization fixtures + first pure module parity | G74 parity report; fixtures before port | blocked on fixtures |
@@ -240,3 +240,10 @@ verified 4.37.1 pin.
 
 All source checks: 2026-12-27 UTC. Secondary/unmerged claims remain
 `claimed / unverified`; no result is promoted without the named local evidence.
+
+## 2026-12-27 — Q-V24-5 error trace/ledger cap (G56/G68) done
+
+- Implementation: `scripts/error_ledger.py` (schema v1, required keys, timezone-aware timestamps, append-only, atomic writes), `scripts/check_errors.py` (G56 validator), `scripts/ledger_cap.py` (G68 enforce/check), `tests/test_error_ledger.py` (11 tests), two CI steps in `.github/workflows/ci.yml`, and an empty `research/ERROR_TRACE.jsonl`.
+- Semantics: `check_errors.py` exits 1 on malformed JSON/schema/missing required key/naive timestamp/unsupported event; `ledger_cap.py` archives the oldest entries to a timestamped `.archived.jsonl`, keeps the last 1000, and appends a `records_dropped` line to `research/ERROR_TRACE.jsonl.log`; corrupt input fails closed (no rewrite).
+- Evidence: commit `19a6c4c`; CI `52177548271` green including the new G56/G68 steps, RealLean, full Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows; local full suite 1139 run / 5 skipped / OK; `self_audit` ok 0/0 (656/1142/3.18.0); `check_change` OK; readme-freshness OK.
+- No release/version bump; no external action. Next: Q-V24-6 dark-pattern injection scan (G60/G79), then Q-V24-3 Compfiles reselect.

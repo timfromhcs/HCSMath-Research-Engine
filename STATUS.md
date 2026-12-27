@@ -3866,3 +3866,9 @@ Current evidence is the checkpoint at the top of this file and the
 - Auto Release `52176262670` green; Windows attach `161343035232`; publish job `161343493227`; `verify_release.py v3.18.0` exit 0 (all checksums/attestations ok, skipped `[]`).
 - Receipt commit after tag (no rewrite, no second release). Q-V24-0..2 done in v3.18.0; Q-V24-3..20 remain per the masterplan (Compfiles reselect, Erdős finite sub-lemmas, error ledger, dark-pattern scan, lease/rollback, Rust fixtures, paranoid decision, PGP key-holder, timed finals, freeze v38, dual-deploy, coverage, third-party blocked, SMS blocked, v6.0.0, research rounds, INDEX, endless loop).
 - Endless loop armed with a reminder-only 2-minute ping; pings never wait.
+
+## 2026-12-27 — Q-V24-5 error trace/ledger cap (G56/G68) done
+
+- Implemented `scripts/error_ledger.py` (schema v1, required keys, timezone-aware timestamps, append-only/atomic writes), `scripts/check_errors.py` (G56), `scripts/ledger_cap.py` (G68 enforce/check), 11 regression tests, CI steps, and an empty `research/ERROR_TRACE.jsonl`. Cap archives oldest entries to a timestamped `.archived.jsonl`, keeps 1000, and logs `records_dropped`; corrupt input fails closed.
+- Commit `19a6c4c`; CI `52177548271` green (new G56/G68 steps, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows); local full suite 1139 run / 5 skipped / OK; `self_audit` ok 0/0 (656/1142/3.18.0); `check_change` OK; readme-freshness OK.
+- No release/version bump and no external action. Next Q-V24-6 dark-pattern scan (G60/G79), then Q-V24-3 Compfiles reselect.
