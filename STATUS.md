@@ -1,5 +1,13 @@
 # STATUS.md
 
+## 2026-12-27 - check_toolchain_pins timeout 30s→120s (CI infra timeout, pins were fine)
+
+- CI `52067819981` (snapshot commit) failed only at
+  `lean --version` subprocess timeout (30s) in
+  `scripts/check_toolchain_pins.py` on a loaded runner — pins
+  themselves verified OK locally and in prior CI. Timeout raised to
+  120s (`0038334`); CI `52068378037` **success**.
+
 ## 2026-12-27 - Timed-run window segmentation measured (gaps disclosed, no continuity claim)
 
 - Telemetry gaps >15 min: 2026-12-25T20:09:48Z→12-26T01:11:49Z (5.03 h)
