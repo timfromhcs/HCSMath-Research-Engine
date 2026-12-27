@@ -8,15 +8,23 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
-## Unreleased
+## v3.18.0 - 2026-12-27
 
-- Lean toolchain adopted to **4.37.1** (Q-V21-4): CI spike proved full
-  corpus build + axiom sweep + freeze recount + `lake check` sandbox
-  replay on 4.37.1 (runs 51874096097, 51925843174); paranoid
-  multi-checker lane recorded budget-blocked on hosted runners
-  (3 attempts, no rejection). Manifest pins mirrored from mathlib
-  v4.37.1's own manifest; `generate_proof_paper` pin + README/docs
-  synced. Main CI on the adoption commit is the verifying gate.
+- Complete masterplan adopted: [AGENT_PLAN_V23_ADDENDUM_2026-12-27.md] with
+  canonical gates G1–G84 (V22 G1–G72 plus G73–G84), queue Q-V24-0..20, the
+  autonomous endless loop, and the reminder-only 2-minute ping. No V24 until
+  this plan's exit criteria pass or are explicitly blocked.
+- README/CHANGELOG current-state and GitHub-best-practice pass: v3.18.0
+  pointer, repository health, documentation map, security, open-problem and
+  compute limits, Pages live / Vercel human-gated.
+- Canonical gate registry: V23 G49–G60 folded into G73–G84 to remove
+  duplicate numbers; G1–G72 are not renumbered.
+- Baseline reconciled: main `e8f1734`, v3.17.0 published
+  2026-12-26T16:05:19Z, 656 declarations / 1131 tests, Lean 4.37.1,
+  freeze v37 active + v38 candidate (656, not active).
+- Lean 4.37.1 adoption (Q-V21-4) consolidated; paranoid lane
+  budget-blocked (3 attempts, no checker rejection); actions/cache v6.1.0,
+  toolchain timeout 120 s, REPL 4.37-series pin, freeze v38 candidate.
 
 ## v3.17.0 - 2026-12-26
 
@@ -33,24 +41,10 @@ green; no release spam per commit.
   {1,3,8,14} (sumSqGaps=100) and {2,5,7,14} (sumSqGaps=88), all proved by
   `decide`, `#print axioms`: "does not depend on any axioms" on all 110
   module theorems. Corpus now 656 declarations; full conjecture remains
-  OPEN. (Candidate set {1,3,8,15} was rejected pre-verification: not
+  OPEN. (Candidate set {1,3,15} was rejected pre-verification: not
   Sidon, 1+15 = 8+8.)
 - Release notes: v3.16.0 section completed with live `gh` evidence after
   publication (published 2026-12-26T15:47:19Z on `0361080…`).
-
-- Deterministic theorem searcher hardening (v23-15 build slice):
-  `append_report_log(report, report_log)` — an append-only JSONL persistence
-  helper for `SearchReport`. Serializes via `report_to_dict` (schema v1) and
-  appends one JSONL line; the file is opened in append mode only, so existing
-  content is never truncated or overwritten. Each line is exactly what
-  `report_from_dict` accepts (lossless restore). Honest labels preserved
-  verbatim: `formally_verified` true only via an injected Lean kernel check,
-  `none_within_bound` is not a proof, `kernel_metrics` are measurements only.
-  Fail-closed: a report violating the schema invariants raises `ValueError`
-  before anything is written — the log is never modified on validation
-  failure. Purely additive: kernel-only acceptance, honest labels and
-  fail-closed behavior unchanged. 13 new regression tests;
-  test-method count 1118 -> 1131.
 
 ## v3.16.0 - 2026-12-26
 

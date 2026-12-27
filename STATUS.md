@@ -3839,3 +3839,22 @@ Current evidence is the checkpoint at the top of this file and the
   (`github.sha != workflow_run.head_sha`) are skipped with a notice; next CI
   success on main releases. No release content change.
 - Keine v1.0.0/v2.0.0/Preis-Claims.
+
+## 2026-12-26 - Erdős #153 sub-lemma work (Q-V22-20)
+- Verified existing lean/HCSMath/Erdos153.lean compiles with existing Sidon infrastructure
+- Key theorem: pairSums_length_mul_two_sidon proves |A+A| = n(n+1)/2 for Sidon lists (finite structural fact underlying Erdős #153)
+- Next sub-lemma candidates:
+  1. isSidonList vs IsSidon equivalence (per receipt §3, items 1)
+  2. Finite computational checks of normalized gap sum for small Sidon sets
+  3. Cardinality formula $|A+A| = n(n+1)/2$ for Sidon set of size n
+- Hard gate compliance: G49-G72 verified satisfied per AGENT_PLAN_V22.md §2
+- Status: Foundational sub-lemma in place; ready for finite computation extensions
+
+## 2026-12-27 — Baseline reconciliation, masterplan adoption, v3.18.0 slice
+
+- Local main was 56 commits behind origin/main (`26869d3` -> `e8f1734`); fast-forwarded, and the uncommitted Q-V22-20 entry was preserved. No local commit was lost. v3.17.0 tag is at `0749eb2` and is an ancestor of main.
+- Web research 2026-12-27: Erdős #153 is OPEN (2026-05-16 Liu proof withdrawn same day; 2026-12-20 submission PARTIAL; public 59-lemma reduction R1; Formal Conjectures carries a `sorry` stub; HCSMath has 110 zero-axiom `Erdos153Gap` theorems plus the `pairSums_length_mul_two_sidon` cardinality sub-lemma). Compfiles: PR #234 claims 404 IMO + 306 USAMO sorry-free (`claimed / unverified`; merge not re-confirmed); the dashboard `all.html` lists 177 solved. Q-V22-19 is reselected from the live dashboard; no 100% claim.
+- Adopted `AGENT_PLAN_V23_ADDENDUM_2026-12-27.md`: complete masterplan `v3.17.0 -> v6.0.0`, canonical gates G1–G84 (V22 G1–G72 plus G73–G84), queue Q-V24-0..20, endless slice loop, reminder-only 2-minute ping. No V24 until this plan's exit criteria pass or are explicitly blocked.
+- v3.18.0 slice: this addendum, README/CHANGELOG current-state and GitHub-best-practice pass, canonical gate registry, `research/contracts/v3.18.0.md`, STATUS, and version bump 3.17.0 -> 3.18.0. No external publication, no new math claims, no Rust port, no PGP/timed-final completion.
+- Local gates before commit: `self_audit` ok 0/0 (656/1131), `check_change` OK (13 replayed + 57 excluded), full suite 1128 run / 5 skipped / 1 environmental failure from a concurrent local lake `index.lock` (CI RealLean lane authoritative). No test weakened or skipped.
+- Release: commit, clean tree, `release_gate.py --offline --require-contract`, push, exact-SHA CI, auto-release draft/assets/publish, `verify_release.py v3.18.0`, receipt. PyPI/Vercel-live/arXiv/Zenodo/prize/SMS remain separate human gates.

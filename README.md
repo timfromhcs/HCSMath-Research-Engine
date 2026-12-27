@@ -39,6 +39,54 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 
 ---
 
+## 📊 Repository health
+
+| Check | Current status |
+|---|---|
+| Latest published release | **v3.17.0** (2026-12-26T16:05:19Z); current version **v3.18.0** prepared by this commit |
+| Version sync | `VERSION` == `pyproject.toml` == release version (enforced) |
+| Corpus / tests | 656 Lean declarations (freeze v37 pins 535; v38 candidate 656 not active) / 1131 test methods |
+| `self_audit` | ok, 0 failures, 0 warnings |
+| Lean toolchain | 4.37.1 adopted and verified by main CI (`52009573138`); paranoid lane budget-blocked, no checker rejection |
+| CI / Pages | Exact-SHA CI and GitHub Pages deploy green on `e8f1734` (`52095285595`, `52095285591`) |
+| Release assets | Wheel, sdist, EXE, installer, checksums, SBOMs, SLSA attestations; `verify_release.py` passed for v3.17.0 |
+| GitHub hardening | Secret scanning + push protection ON; Dependabot alerts/security updates OFF (owner action); CodeQL/rulesets/branch protection not configured (owner action) |
+| External channels | PyPI, Vercel live, arXiv/Zenodo and prize submissions: not published; human-gated |
+
+Verify locally:
+
+```bash
+python scripts/self_audit.py
+python scripts/check_change.py
+python scripts/release_gate.py --offline --require-contract
+```
+
+---
+
+## 🗂️ Documentation
+
+- [AGENTS.md](AGENTS.md) — roles, hard rules, and the verification loop.
+- [Complete masterplan addendum 2026-12-27](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md) — active plan `v3.17.0 -> v6.0.0`, canonical gates G1–G84, queue Q-V24-0..20, autonomous loop.
+- [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) — historical enhanced plan (G1–G72, Q-V22).
+- [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) / [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) — open targets and kernel-checked results.
+- [STATUS.md](STATUS.md) — dated evidence, blockers, queue state.
+- [Reproducibility guide](docs/REPRODUCIBILITY.md) / [SPEC 8 checklist](docs/SPEC8_PYPI_CHECKLIST.md) / [PyPI release](docs/PYPI_RELEASE.md).
+- [Publication README](publication/README.md) — paper/bundle manifest conventions.
+
+---
+
+## 🛡️ Security
+
+- Loopback-only local cockpit/HTTP; never expose as a public service.
+- Secret scanning and push protection are enabled; Dependabot is configured.
+  CodeQL, rulesets and branch protection are **not** enabled yet — the repository
+  owner must enable them (see [SECURITY.md](SECURITY.md)).
+- No credentials, tokens, or private keys are committed; releases use OIDC/
+  attestations where available.
+- Report vulnerabilities privately; see [SECURITY.md](SECURITY.md).
+
+---
+
 ## ✨ Features
 
 | Component | What it does |
@@ -167,14 +215,10 @@ and [AGENTS.md](AGENTS.md).
 
 ## 📜 Roadmap
 
-Active plan: **[AGENT_PLAN_V22.md](AGENT_PLAN_V22.md)** — enhanced masterplan
-(`v3.2.0 -> v6.0.0`), Hard Gates G1–G72, queue Q-V22-0..18. 
-[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md) remains historical evidence; V17/V19/V20 remain prior execution orders.
+Active plan: **[AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)** — complete masterplan `v3.17.0 -> v6.0.0`, canonical gates G1–G84 (V22 G1–G72 plus G73–G84), queue Q-V24-0..20, and the autonomous endless loop.
+[AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) is historical (enhanced draft, G1–G72); V21/V17/V19/V20 remain prior execution orders.
 
-Current release: **v3.17.0** (GitHub release with wheel, sdist, EXE, installer,
-checksums and attestations; PyPI upload pending human-gated Trusted Publishing).
-See [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) for the enhanced masterplan and
-hard gates G1–G72.
+Current release: **v3.18.0** — this commit; Auto Release publishes the wheel, sdist, EXE, installer, checksums and attestations after green exact-SHA CI. The latest published release before this commit is **v3.17.0** (2026-12-26T16:05:19Z). PyPI upload remains human-gated Trusted Publishing.
 
 --- 
 
@@ -185,18 +229,26 @@ hard gates G1–G72.
   Lean-kernel-checked exact propositions count as verified.
 - **No open-problem solution claims:** Collatz, Goldbach, twin primes and
   all prize-tracked problems remain OPEN unless a kernel-checked proof
-  says otherwise (currently: none of the open ones are solved).
+  says otherwise. Erdős #153 is OPEN (a 2026-05-16 proof was withdrawn; a
+  2026-12-20 submission is PARTIAL); HCSMath has finite zero-axiom lemmas,
+  not the limit theorem. Compfiles coverage is re-read from the live
+  dashboard (PR #234 is `claimed / unverified`; the dashboard lists 177
+  solved, not 404+306).
 - **No benchmark-competitiveness claim:** frontier provers (AlphaProof,
   Seed-Prover class systems) operate at compute budgets this project
   does not have and does not imitate; our value is an auditable,
   kernel-gated corpus at zero marginal cost.
 - **No external publication by default:** PyPI/Vercel/arXiv uploads and
   prize submissions are human-gated; GitHub releases are the only
-  automated channel, and only with green gates.
+  automated channel, and only with green gates. SMS remains blocked by
+  default. No dLLM/diffusion training, no cloud upload/training, and no
+  full-model Vulkan run without a bounded memory plan and explicit owner
+  approval (B-007). Lean builds are CPU/RAM-bound; a full source build can
+  exhaust host memory and is not attempted.
 - **No manipulation patterns:** interfaces follow GOV.UK/USWDS-grade
   transparency — no dark patterns, no deceptive consent, status always
   paired icon+text, never colour-only. Guardrails in
-  [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) §4–§5.
+  [AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md) §3 (G60/G79).
 - **2-minute ping** is a reminder-only backup (never a wait); endless work
   proceeds without it. See [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) §7–§8.
 
@@ -205,10 +257,10 @@ hard gates G1–G72.
 Semantic design tokens (`web/tokens.css`, mirrored in the offline
 cockpit), light/dark via system preference or toggle, WCAG 2.2 AA
 target (measured contrast, visible focus, keyboard-first, reduced
-motion honoured). Dual static hosting: Vercel primary (full security
-headers + CSP without `'unsafe-inline'`), GitHub Pages fallback
-(workflow-guarded until enabled in repo settings). G60 ensures no dark
-patterns in any UI copy or prompt.
+motion honoured). GitHub Pages is live and auto-deploys green builds;
+Vercel remains a human-gated primary target (not enabled). CSP has no
+`'unsafe-inline'`. G60/G79 enforce no dark patterns and accessibility
+checks in UI copy/prompts.
 
 --- 
 
