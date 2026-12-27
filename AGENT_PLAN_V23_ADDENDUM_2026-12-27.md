@@ -147,7 +147,7 @@ after security tests.
 | Q-V24-0 | Adopt V23, consolidate gates G73–G84, write this masterplan | This file + gate register | **done in v3.18.0** |
 | Q-V24-1 | README/CHANGELOG to current state + GitHub best practices | README review + freshness tests | **done in v3.18.0** |
 | Q-V24-2 | v3.18.0 gated release | CI exact SHA, release gate, assets, `verify_release` | **in progress** |
-| Q-V24-3 | Reselect Compfiles target from live dashboard | IMO 404/404; USAMO 219/306 (87 missing); target Usa1972P2 selected; formalization next | **in progress** — reselection done, formalization pending |
+| Q-V24-3 | Reselect Compfiles target; formalize Usa1972P2 | IMO 404/404; USAMO 219/306 (87 missing); Usa1972P2 statement-only in `lean/HCSMath/Usa1972P2.lean`, excluded from leanchecker replay; proof next | **statement-only done** — `be78927`, CI `52182400935` green |
 | Q-V24-4 | Erdős #153 finite sub-lemmas (`isSidonList` equivalence, normalized gap checks) | Lean kernel + `#print axioms`, no sorry; OPEN preserved | in progress |
 | Q-V24-5 | Error ledger G56/G68: append-only JSONL, cap 1000, `check_errors` | Script exit 0, tests, CI | **done** — `19a6c4c`, CI `52177548271` green |
 | Q-V24-6 | Dark-pattern injection scan G60/G79 end-to-end | `dark_pattern_scan` exit 0, CI, tests | **done** — `af6bcbb`, CI `52179005745` green |
@@ -265,3 +265,10 @@ All source checks: 2026-12-27 UTC. Secondary/unmerged claims remain
 - `scripts/lease_audit.py` (schema, protected branches, expiry, unique branches, optional revert-commit existence/ancestor-of-HEAD checks), `research/branches/leases.jsonl` (header-only; empty OK), 11 tests, one CI step, README verify command; counts 1163.
 - Evidence: commit `36fb250`; CI `52180767494` green including the new G54/G80 step, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows; local full suite 1160 run / 5 skipped / OK; `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK; readme-freshness OK; lease audit 0/0; dark-pattern scan 0/11.
 - No release/version bump and no external action. Next: Q-V24-3 formalization of Usa1972P2 (official statement fidelity → Lean statement-only → kernel/axioms → freeze/receipt).
+
+## 2026-12-27 — Q-V24-3 Usa1972P2 statement-only formalization
+
+- Added `lean/HCSMath/Usa1972P2.lean` (`AcuteSides` + `Usa1972P2Statement`, statement-only, no proof/placeholder), imported by `lean/HCSMath.lean`, and excluded from the leanchecker replay in `lean/replay_exclusions.txt` with reason. v38 freeze inventory regenerated (656 declarations; the statement `def` is not a theorem key).
+- First CI `52181866704` was red only on the naive sorry/admit grep because the header mentioned `sorry`; removed the token in `be78927`. CI `52182400935` green: Lean build, axiom sweep, leanchecker replay, sorry/admit audit, RealLean, Python 3.12/3.14/Windows, WCAG, ruff.
+- Local: full suite 1160/5 OK; `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK; replay exclusions consistent (Usa1972P2 excluded).
+- Status: statement-only formalization done; proof of the acute-face theorem is next (official 1972 paper fidelity still a caveat). No release/version bump/no external action.

@@ -3889,3 +3889,10 @@ Current evidence is the checkpoint at the top of this file and the
 - Implemented `scripts/lease_audit.py` (schema, protected branches, expiry, unique branches, optional revert-commit existence/ancestor-of-HEAD checks), `research/branches/leases.jsonl` (header-only; empty OK), 11 tests, one CI step, README verify command; counts 1163.
 - Commit `36fb250`; CI `52180767494` green (new G54/G80 step, RealLean, Lean build/axiom sweep, WCAG, ruff, Python 3.12/3.14/Windows); local full suite 1160 run / 5 skipped / OK; `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK; readme-freshness OK; lease audit 0/0; dark-pattern scan 0/11.
 - No release/version bump and no external action. Next Q-V24-3 formalization of Usa1972P2 (official statement fidelity → Lean statement-only → kernel/axioms → freeze/receipt).
+
+## 2026-12-27 — Q-V24-3 Usa1972P2 statement-only formalization
+
+- Added `lean/HCSMath/Usa1972P2.lean` (`AcuteSides` + `Usa1972P2Statement`, statement-only, no proof/placeholder), imported by `lean/HCSMath.lean`, excluded from leanchecker replay in `lean/replay_exclusions.txt`; v38 freeze inventory regenerated (656 declarations; the statement `def` is not a theorem key).
+- First CI `52181866704` red only on the naive sorry/admit grep (header mentioned `sorry`); fixed in `be78927`. CI `52182400935` green: Lean build, axiom sweep, leanchecker replay, sorry/admit audit, RealLean, Python 3.12/3.14/Windows, WCAG, ruff.
+- Local: full suite 1160/5 OK; `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK; replay exclusions consistent (Usa1972P2 excluded).
+- Status: statement-only formalization done; proof next (official 1972 paper fidelity still a caveat). No release/version bump/no external action.
