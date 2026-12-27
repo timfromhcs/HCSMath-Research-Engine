@@ -1,0 +1,3 @@
+# G54/G80 branch leases: schema_version|branch|created_at|expires_at|owner|purpose|revert_commit
+# One JSON object per line; # comments allowed. Missing/empty = OK until the
+# first lease is recorded. Protected branches (main/master/develop) cannot lease.
