@@ -11,6 +11,10 @@
   source build to 4.37.1 fixed it empirically.
 - 4.37.1 adoption is now green across main CI + packaging + spike
   lane (`lake check`); paranoid lane remains budget-blocked only.
+- Follow-up fix (`251ebdd`): two `test_packaging` REPL-pin assertions
+  updated to `a82fa1a9e…` + retarget lock; CI `52034469449` success
+  (the `7aa0afc` CI red was only those stale expectations — Lean jobs
+  were green throughout).
 
 ## 2026-12-26 - REPL pin bumped to 4.37 series (packaging reddened by toolchain adoption)
 
