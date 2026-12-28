@@ -3915,6 +3915,12 @@ AoPS/prase text: convex pentagon `ABCDE`; five adjacent-vertex triangles each ar
 - Local: `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK (13 replayed + 59 excluded); full suite 1156 passed / 7 skipped / 255 subtests OK. (Local Mathlib rebuild independently failed inside Mathlib `Algebra.Order.Group.Pointwise.Interval`, unrelated to this edit; CI Lean build is authoritative.)
 - Status: P5 area-only statement-only done; P2 and P5 proofs remain (official 1972 paper fidelity still a caveat for both). No release/version bump/no external action.
 
+## 2026-12-28 — P2 quantifier correction (Q-V24-3)
+
+- `lean/HCSMath/Usa1972P2.lean` had `∃ (A B C D), AffineIndependent → equalities → acute faces`, which parses as `∃ A B C D, (AffineIndependent → equalities → acute faces)` and is trivially true (a degenerate tuple defeats `AffineIndependent`). Changed to `∀ (A B C D), AffineIndependent → equalities → acute faces`, matching the source's universal "given a tetrahedron" wording.
+- This is a statement correction only: still **statement-only, not proved**, no sorry/admit, replay-excluded. The P2 proof remains blocked on (a) the corrected statement and (b) the Euclidean tetrahedron acute-face proof; the official 1972 paper/PDF fidelity caveat still applies.
+- Gates green before commit: `self_audit` 0/0 (656/1164/3.18.0), `check_change` OK (13 replayed + 59 excluded), full suite 1157 passed / 7 skipped / 255 subtests. No release/version bump/no external action.
+
 ## 2026-12-28 — Q-V24-8 Rust so_rsi characterization fixtures (G74)
 
 - Added `rust/fixtures/so_rsi/{basic,duplicates,single,empty}.{in,expected}` (input one outcome per line; expected sorted `outcome<TAB>count`; empty pair for the empty input) and `rust/crates/hcsmath-core/tests/so_rsi_fixtures.rs` (pairs inputs/expected, asserts BTreeMap equality; no new dependencies). Added `tests/test_rust_fixtures.py` characterizing the same fixtures against the Python `summarize_records` reference.

@@ -8,11 +8,18 @@ import Mathlib
 /-!
 # USAMO 1972 Problem 2 — statement only (fidelity-first slice)
 
-Status: **statement formalization only, NOT formally verified.**
+Status: **statement only (quantifier corrected 2026-12-28), NOT formally verified.**
 This file defines the proposition `HCSMath.Usa1972P2Statement`; it
 contains no proof and no placeholder proof. Nothing here may be cited
 as a verified result. A verified claim requires a proof accepted by the
 Lean kernel in CI plus an axiom audit, per `VERIFIED_RESULTS.md`.
+
+Correction note: the initial definition used `∃ (A B C D), ... → ...`,
+which parses as `∃ A B C D, (AffineIndependent → equalities → acute
+faces)` and is trivially true (a degenerate tuple defeats
+`AffineIndependent`). It now uses `∀`, matching the source's universal
+"given a tetrahedron" wording. The corrected proposition is still
+unproved.
 
 ## Source statement (compilation text)
 
@@ -76,7 +83,7 @@ the source/fidelity caveat, translation choices, and status: this
 proposition is defined, not proved, and is not a formally verified
 result. -/
 def Usa1972P2Statement : Prop :=
-  ∃ (A B C D : EuclideanSpace ℝ (Fin 3)),
+  ∀ (A B C D : EuclideanSpace ℝ (Fin 3)),
     AffineIndependent ℝ ![A, B, C, D] →
     dist A B = dist C D →
     dist A C = dist B D →
