@@ -3953,3 +3953,11 @@ AoPS/prase text: convex pentagon `ABCDE`; five adjacent-vertex triangles each ar
 - P2: statement-only remains; `6fc4592` records the corrected Gram identity and the fresh entry-reduction route; the lemma/proof is blocked after 3 attempts (`f91d1b0`/`c86cab3`/`e2dfede` and `5e0e2ad`/`2a0ad99`/`5540901` red, reverted). No kernel-checked P2 proof.
 - Ledger checkpoints: `f0ba3ce` (P2 corrected-identity block record) and `d2745b8` (+1 `research/stability/q-v17-50/attempts.jsonl`); CI `52206935665` green. origin/main then advanced to `b789b86` "stability snapshot: ledger checkpoint (segment C, 2949 attempts)" (auto checkpoint; CI runs `52220844249`/`52220844312` at 03:59:52Z).
 - Gates after `d2745b8`: `self_audit` 0/0 (656/1164/3.18.0), `check_change` OK (13 replayed + 59 excluded), full suite 1157 passed / 7 skipped / 255 subtests (~80s), README freshness OK. No release/version bump/no external action. Next: Q-V24-10/11 blocked on key-holder/signed-report evidence; P2 fresh entry-reduction slice only with a new attempt budget; Q-V24-12 gated on v3.19.0.
+
+## 2026-12-28 — Q-V24-14 coverage/type-check evaluation (no weakening)
+
+- Measured: full suite 1157 passed / 7 skipped / 255 subtests; `hcsmath` line coverage 4996 statements, 462 missed, 91% (pytest-cov 7.1.0 / coverage 7.16.0, Python 3.14.6, win32).
+- Lowest modules: `__main__.py` 27% (29-70,73), `agent_cli.py` 62%, `subprocess_utils.py` 76%, `repl_adapter.py` 79%, `search.py` 84%, `api.py` 85%, `cas.py` 87%; many core modules 96-100%.
+- Typecheck: Lean build/axiom audit/self_audit green via CI; no separate Python type checker is configured or run, so this record covers test coverage plus Lean typecheck via CI, not a Python static-type pass.
+- Recommendation: no gate change and no coverage threshold added; 91% total is healthy, with CLI/`__main__`/transport paths (the lowest) the natural next test targets if coverage is to be raised. Do not weaken/skip tests to chase a number.
+- Gates: `self_audit` ok true (656/1164/3.18.0), `check_change` ok true (13 replayed + 59 excluded), full suite 1157/7/255 green. Generated `.coverage` removed after the measurement so the secret scan stays clean. No release/version bump/no external action.
