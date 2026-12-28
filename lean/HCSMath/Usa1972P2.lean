@@ -107,7 +107,7 @@ private lemma det_gram_disphenoid (x y z : ℝ) :
        (y + z - x) / 2, y, (x + y - z) / 2;
        (x + z - y) / 2, (x + y - z) / 2, z]).det
     = (x + y - z) * (x + z - y) * (y + z - x) / 2 := by
-  rw [det_fin_three]
+  rw [Matrix.det_fin_three]
   ring
 
 end HCSMath
