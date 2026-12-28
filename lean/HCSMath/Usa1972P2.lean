@@ -110,6 +110,6 @@ private lemma det_gram_disphenoid (x y z : ℝ) :
         - x * (x + y - z) ^ 2 - y * (x + z - y) ^ 2
         - z * (y + z - x) ^ 2) / 4 := by
   rw [Matrix.det_fin_three]
-  ring
+  ring_nf
 
 end HCSMath
