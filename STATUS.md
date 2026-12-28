@@ -3928,11 +3928,6 @@ AoPS/prase text: convex pentagon `ABCDE`; five adjacent-vertex triangles each ar
 - Attempt 3 `e2dfede`: `ring_nf` still left unsolved goals at `Usa1972P2.lean:109` (the determinant identity).
 - Reverted to `6ebc941` (green CI `52200387984`) in a revert commit; the public statement remains statement-only, not proved. P2 proof is `blocked: lemma proof development` after the 3-attempt cap. Next: expand the determinant explicitly or use a different normalization, then re-attempt in a fresh slice; do not claim the lemma/theorem.
 
-### P2 corrected-identity lemma: fresh attempt + ring_nf fix (2026-12-28)
-
-- Coordinator push `5e0e2ad` added the private `det_gram_disphenoid` with the corrected RHS (the old `(x+y-z)(x+z-y)(y+z-x)/2` is false; x=2,y=z=1 gives det=-1 vs RHS 0), but CI `52203687670` was red at `Usa1972P2.lean:111` because `ring` did not close the goal (`ring_nf` suggested).
-- This commit changes `ring` to `ring_nf` for the corrected identity; gates green (self_audit 0/0 656/1164; check_change OK 13+59; full suite 1157/7/255). CI receipt in the ping. The private lemma is a real proof step, not the public theorem; `Usa1972P2Statement` remains statement-only, unproved. P2 proof is partial: determinant lemma only; Gram/volume/triangle and the theorem remain.
-
 ## 2026-12-28 — Q-V24-8 Rust so_rsi characterization fixtures (G74)
 
 - Added `rust/fixtures/so_rsi/{basic,duplicates,single,empty}.{in,expected}` (input one outcome per line; expected sorted `outcome<TAB>count`; empty pair for the empty input) and `rust/crates/hcsmath-core/tests/so_rsi_fixtures.rs` (pairs inputs/expected, asserts BTreeMap equality; no new dependencies). Added `tests/test_rust_fixtures.py` characterizing the same fixtures against the Python `summarize_records` reference.
