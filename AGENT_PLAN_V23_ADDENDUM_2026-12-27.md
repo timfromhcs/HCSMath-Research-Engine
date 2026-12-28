@@ -152,7 +152,7 @@ after security tests.
 | Q-V24-5 | Error ledger G56/G68: append-only JSONL, cap 1000, `check_errors` | Script exit 0, tests, CI | **done** — `19a6c4c`, CI `52177548271` green |
 | Q-V24-6 | Dark-pattern injection scan G60/G79 end-to-end | `dark_pattern_scan` exit 0, CI, tests | **done** — `af6bcbb`, CI `52179005745` green |
 | Q-V24-7 | Branch lease/rollback G54/G80 | `lease_audit` exit 0, lease metadata, revert check | **done** — `36fb250`, CI `52180767494` green |
-| Q-V24-8 | Rust characterization fixtures + first pure module parity | G74 parity report; fixtures before port | blocked on fixtures |
+| Q-V24-8 | Rust characterization fixtures + first pure module parity | G74 parity report; fixtures before port | **done (first module)** — `rust/fixtures/so_rsi/` (basic/duplicates/single/empty), `so_rsi_fixtures.rs` green, Python characterization `test_rust_fixtures.py` green, PARITY.md G74 section; full port not claimed |
 | Q-V24-9 | Lean 4.37.1 paranoid/adoption decision record | Run ids + explicit blocked reason | in progress (adoption green) |
 | Q-V24-10 | PGP Q-V17-53 bundle / key-holder signatures | Key-holder receipt | key-holder-bound |
 | Q-V24-11 | Timed finals Q-V17-50/57 with segmented windows | Signed reports, gap table | elapsed-time-bound |

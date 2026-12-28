@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.37.1-8A4FFF" alt="Lean 4.37.1">
-  <img src="https://img.shields.io/badge/Tests-1163%20collected-success" alt="1163 test methods">
+  <img src="https://img.shields.io/badge/Tests-1164%20collected-success" alt="1164 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-656-blueviolet" alt="656 Lean declarations">
 </div>
 
@@ -45,7 +45,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 |---|---|
 | Latest published release | **v3.17.0** (2026-12-26T16:05:19Z); current version **v3.18.0** prepared by this commit |
 | Version sync | `VERSION` == `pyproject.toml` == release version (enforced) |
-| Corpus / tests | 656 Lean declarations (freeze v37 pins 535; v38 candidate 656 not active) / 1163 test methods |
+| Corpus / tests | 656 Lean declarations (freeze v37 pins 535; v38 candidate 656 not active) / 1164 test methods |
 | `self_audit` | ok, 0 failures, 0 warnings |
 | Lean toolchain | 4.37.1 adopted and verified by main CI (`52009573138`); paranoid lane budget-blocked, no checker rejection |
 | CI / Pages | Exact-SHA CI and GitHub Pages deploy green on `e8f1734` (`52095285595`, `52095285591`) |
@@ -103,7 +103,7 @@ python scripts/release_gate.py --offline --require-contract
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 656 Lean declarations (freeze v37 pins 535; additions since, re-hash deferred to v3.3.0 per PR #13 decision), 1163 Python test methods.
+**Corpus:** 656 Lean declarations (freeze v37 pins 535; additions since, re-hash deferred to v3.3.0 per PR #13 decision), 1164 Python test methods.
 
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM, Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev, Cauchy-Schwarz + Sum of Squares).
 

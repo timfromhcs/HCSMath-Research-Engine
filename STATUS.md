@@ -3914,3 +3914,9 @@ AoPS/prase text: convex pentagon `ABCDE`; five adjacent-vertex triangles each ar
 - First CI `52183707196` was red on `Usa1972P5.lean:77/81`: `failed to compile definition ... noncomputable` for `/2`; fixed in `37af167` by marking `triangleArea`/`pentagonArea` `noncomputable`. CI `52193650670` green on `37af167`; Auto Release `52194143171` success and Pages deploy `52194143184` success, but no release (version unchanged, packaging-only).
 - Local: `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK (13 replayed + 59 excluded); full suite 1156 passed / 7 skipped / 255 subtests OK. (Local Mathlib rebuild independently failed inside Mathlib `Algebra.Order.Group.Pointwise.Interval`, unrelated to this edit; CI Lean build is authoritative.)
 - Status: P5 area-only statement-only done; P2 and P5 proofs remain (official 1972 paper fidelity still a caveat for both). No release/version bump/no external action.
+
+## 2026-12-28 — Q-V24-8 Rust so_rsi characterization fixtures (G74)
+
+- Added `rust/fixtures/so_rsi/{basic,duplicates,single,empty}.{in,expected}` (input one outcome per line; expected sorted `outcome<TAB>count`; empty pair for the empty input) and `rust/crates/hcsmath-core/tests/so_rsi_fixtures.rs` (pairs inputs/expected, asserts BTreeMap equality; no new dependencies). Added `tests/test_rust_fixtures.py` characterizing the same fixtures against the Python `summarize_records` reference.
+- Results: `cargo test --manifest-path rust/Cargo.toml -p hcsmath-core --test so_rsi_fixtures` 1/1 OK; `python -m pytest -q tests/test_rust_fixtures.py` 1/1 OK. `rust/PARITY.md` gained the G74 per-module report (scope: histogram only; full diagnostics not ported; Python remains reference; full port not claimed).
+- No release/version bump/no external action. Next: P2 proof or Q-V24-9.
