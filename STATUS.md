@@ -3921,3 +3921,8 @@ AoPS/prase text: convex pentagon `ABCDE`; five adjacent-vertex triangles each ar
 - Results: `cargo test --manifest-path rust/Cargo.toml -p hcsmath-core --test so_rsi_fixtures` 1/1 OK; `python -m pytest -q tests/test_rust_fixtures.py` 1/1 OK. `rust/PARITY.md` gained the G74 per-module report (scope: histogram only; full diagnostics not ported; Python remains reference; full port not claimed).
 - Final gates: full suite 1157 passed / 7 skipped / 255 subtests; `self_audit` 0/0 (656/1164/3.18.0); `check_change` OK (13 replayed + 59 excluded); ruff W292 fixed (trailing newline in `tests/test_rust_fixtures.py`).
 - Receipt: CI `52197544796` green on `fe1ea48` (all jobs incl. Lint/Lean build/RealLean; remote stability commits `8901248`/`f7cce1c` integrated via rebase). No release/version bump/no external action. Next: P2 proof or Q-V24-9.
+
+## 2026-12-28 — Q-V24-9 Lean 4.37.1 paranoid/adoption decision record
+
+- Added `research/LEAN_4371_PARANOID_ADOPTION_2026-12-28.md`: adoption CI `52009573138` + v3.18.0 CI `52175849157` green, packaging `52032046895` success, fallback check `51925843174` green; paranoid **blocked: runner resource envelope** after 3 attempts (`51876186895` cancel / `51876267731` 25-min step timeout / `51921803248` runner cancel), no checker rejection. Decision: keep 4.37.1 as the main CI pin; paranoid manual/optional until runner capacity allows; no new required attempts.
+- No release/version bump/no external action. Next: Q-V24-10 (PGP key-holder) or Q-V24-11 (timed finals), subject to the exact decision/elapsed evidence.
