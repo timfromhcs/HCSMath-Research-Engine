@@ -147,7 +147,7 @@ after security tests.
 | Q-V24-0 | Adopt V23, consolidate gates G73–G84, write this masterplan | This file + gate register | **done in v3.18.0** |
 | Q-V24-1 | README/CHANGELOG to current state + GitHub best practices | README review + freshness tests | **done in v3.18.0** |
 | Q-V24-2 | v3.18.0 gated release | CI exact SHA, release gate, assets, `verify_release` | **in progress** |
-| Q-V24-3 | Reselect Compfiles target; formalize Usa1972P2 | IMO 404/404; USAMO 219/306 (87 missing); Usa1972P2 statement-only in `lean/HCSMath/Usa1972P2.lean`, excluded from leanchecker replay; next reselected target Usa1972P5; proof next | **statement-only done (P2)** — `be78927`, CI `52182400935` green; P5 reselected |
+| Q-V24-3 | Reselect Compfiles target; formalize Usa1972P2 | IMO 404/404; USAMO 219/306 (87 missing); Usa1972P2 statement-only in `lean/HCSMath/Usa1972P2.lean`, excluded from leanchecker replay; Usa1972P5 area-only statement-only in `lean/HCSMath/Usa1972P5.lean`; proofs next | **P2+P5 area statement-only done** — `be78927`/CI `52182400935`; P5 `37af167`/CI `52193650670` green (after `b38b796` red `52183707196` noncomputable fix); proofs next |
 | Q-V24-4 | Erdős #153 finite sub-lemmas (`isSidonList` equivalence, normalized gap checks) | Lean kernel + `#print axioms`, no sorry; OPEN preserved | in progress |
 | Q-V24-5 | Error ledger G56/G68: append-only JSONL, cap 1000, `check_errors` | Script exit 0, tests, CI | **done** — `19a6c4c`, CI `52177548271` green |
 | Q-V24-6 | Dark-pattern injection scan G60/G79 end-to-end | `dark_pattern_scan` exit 0, CI, tests | **done** — `af6bcbb`, CI `52179005745` green |

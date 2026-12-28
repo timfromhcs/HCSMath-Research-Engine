@@ -3907,3 +3907,10 @@ release/version bump/no external action.
 ### P5 statement and fidelity (2026-12-27 research)
 
 AoPS/prase text: convex pentagon `ABCDE`; five adjacent-vertex triangles each area 1; prove equal area, calculate it, and show infinitely many non-congruent pentagons. 1972 had five problems (dashboard `P6` is not part of the paper). Substance: area `(5+√5)/2`; infinitely many non-congruent pentagons. Status: statement recorded; Lean statement-only split into (a) area theorem (formalizable) and (b) infinitude/non-congruence (parameterization + congruence quotient). (a) next; (b) separate decision. Official paper/PDF not independently fetched; prase changes wording only.
+
+## 2026-12-28 — Q-V24-3 Usa1972P5 area-only statement-only + CI red fix
+
+- Added `lean/HCSMath/Usa1972P5.lean` (`Point2`, `cross2`, `triangleArea`, `pentagonArea`, `Usa1972P5AreaStatement`) with the area-only source statement and explicit fidelity caveat; imported by `lean/HCSMath.lean`, excluded from leanchecker replay (`Usa1972P5`), v38 freeze inventory regenerated (656 declarations). Infinitude/non-congruence deliberately out of scope (separate decision).
+- First CI `52183707196` was red on `Usa1972P5.lean:77/81`: `failed to compile definition ... noncomputable` for `/2`; fixed in `37af167` by marking `triangleArea`/`pentagonArea` `noncomputable`. CI `52193650670` green on `37af167`; Auto Release `52194143171` success and Pages deploy `52194143184` success, but no release (version unchanged, packaging-only).
+- Local: `self_audit` 0/0 (656/1163/3.18.0); `check_change` OK (13 replayed + 59 excluded); full suite 1156 passed / 7 skipped / 255 subtests OK. (Local Mathlib rebuild independently failed inside Mathlib `Algebra.Order.Group.Pointwise.Interval`, unrelated to this edit; CI Lean build is authoritative.)
+- Status: P5 area-only statement-only done; P2 and P5 proofs remain (official 1972 paper fidelity still a caveat for both). No release/version bump/no external action.
