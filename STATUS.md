@@ -3921,6 +3921,13 @@ AoPS/prase text: convex pentagon `ABCDE`; five adjacent-vertex triangles each ar
 - This is a statement correction only: still **statement-only, not proved**, no sorry/admit, replay-excluded. The P2 proof remains blocked on (a) the corrected statement and (b) the Euclidean tetrahedron acute-face proof; the official 1972 paper/PDF fidelity caveat still applies.
 - Gates green before commit: `self_audit` 0/0 (656/1164/3.18.0), `check_change` OK (13 replayed + 59 excluded), full suite 1157 passed / 7 skipped / 255 subtests. No release/version bump/no external action.
 
+### P2 lemma attempts blocked after 3 (2026-12-28)
+
+- Attempt 1 `f91d1b0`: `det_fin_three` unknown identifier (the lemma is `Matrix.det_fin_three`).
+- Attempt 2 `c86cab3`: `ring` failed on the expanded 3x3 determinant; `ring_nf` suggested.
+- Attempt 3 `e2dfede`: `ring_nf` still left unsolved goals at `Usa1972P2.lean:109` (the determinant identity).
+- Reverted to `6ebc941` (green CI `52200387984`) in a revert commit; the public statement remains statement-only, not proved. P2 proof is `blocked: lemma proof development` after the 3-attempt cap. Next: expand the determinant explicitly or use a different normalization, then re-attempt in a fresh slice; do not claim the lemma/theorem.
+
 ## 2026-12-28 — Q-V24-8 Rust so_rsi characterization fixtures (G74)
 
 - Added `rust/fixtures/so_rsi/{basic,duplicates,single,empty}.{in,expected}` (input one outcome per line; expected sorted `outcome<TAB>count`; empty pair for the empty input) and `rust/crates/hcsmath-core/tests/so_rsi_fixtures.rs` (pairs inputs/expected, asserts BTreeMap equality; no new dependencies). Added `tests/test_rust_fixtures.py` characterizing the same fixtures against the Python `summarize_records` reference.

@@ -8,12 +8,11 @@ import Mathlib
 /-!
 # USAMO 1972 Problem 2 — statement only (fidelity-first slice)
 
-Status: **statement only + one private algebraic lemma (2026-12-28), public theorem NOT proved.**
-This file defines the proposition `HCSMath.Usa1972P2Statement`; the
-statement itself contains no proof and no placeholder proof. Nothing
-here may be cited as a verified result. A verified claim requires a
-proof accepted by the Lean kernel in CI plus an axiom audit, per
-`VERIFIED_RESULTS.md`.
+Status: **statement only (quantifier corrected 2026-12-28), NOT formally verified.**
+This file defines the proposition `HCSMath.Usa1972P2Statement`; it
+contains no proof and no placeholder proof. Nothing here may be cited
+as a verified result. A verified claim requires a proof accepted by the
+Lean kernel in CI plus an axiom audit, per `VERIFIED_RESULTS.md`.
 
 Correction note: the initial definition used `∃ (A B C D), ... → ...`,
 which parses as `∃ A B C D, (AffineIndependent → equalities → acute
@@ -21,10 +20,6 @@ faces)` and is trivially true (a degenerate tuple defeats
 `AffineIndependent`). It now uses `∀`, matching the source's universal
 "given a tetrahedron" wording. The corrected proposition is still
 unproved.
-
-The private lemma below is a self-contained algebraic building block
-(Gram determinant of the disphenoid); it is not the theorem and does
-not imply it.
 
 ## Source statement (compilation text)
 
@@ -97,17 +92,5 @@ def Usa1972P2Statement : Prop :=
     AcuteSides (dist A B) (dist B D) (dist D A) →
     AcuteSides (dist A C) (dist C D) (dist D A) →
     AcuteSides (dist B C) (dist C D) (dist D B)
-
-/-- Algebraic building block for the USAMO 1972 P2 proof: the Gram
-determinant of the three edge vectors of a disphenoid, with the
-opposite-edge equalities converted to dot products. The full theorem
-is not yet proved; this lemma is private and does not imply it. -/
-private lemma det_gram_disphenoid (x y z : ℝ) :
-    (!![x, (y + z - x) / 2, (x + z - y) / 2;
-       (y + z - x) / 2, y, (x + y - z) / 2;
-       (x + z - y) / 2, (x + y - z) / 2, z]).det
-    = (x + y - z) * (x + z - y) * (y + z - x) / 2 := by
-  rw [Matrix.det_fin_three]
-  ring_nf
 
 end HCSMath
