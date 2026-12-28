@@ -74,11 +74,11 @@ def cross2 (u v : Point2) : ℝ :=
   u 0 * v 1 - u 1 * v 0
 
 /-- Unsigned area of triangle `A B C`. -/
-def triangleArea (A B C : Point2) : ℝ :=
+noncomputable def triangleArea (A B C : Point2) : ℝ :=
   |cross2 (B - A) (C - A)| / 2
 
 /-- Shoelace area of a cyclically ordered pentagon `P : Fin 5 → Point2`. -/
-def pentagonArea (P : Fin 5 → Point2) : ℝ :=
+noncomputable def pentagonArea (P : Fin 5 → Point2) : ℝ :=
   |∑ i : Fin 5, cross2 (P i) (P (i + 1))| / 2
 
 /-- **USAMO 1972 Problem 5, area theorem, statement only.** See the file
