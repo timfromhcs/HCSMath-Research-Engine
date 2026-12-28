@@ -93,23 +93,4 @@ def Usa1972P2Statement : Prop :=
     AcuteSides (dist A C) (dist C D) (dist D A) →
     AcuteSides (dist B C) (dist C D) (dist D B)
 
-/-- Algebraic building block for the USAMO 1972 P2 proof: the Gram
-determinant of the three edge vectors of a disphenoid, with the
-opposite-edge equalities converted to dot products. The full theorem
-is not yet proved; this lemma is private and does not imply it.
-Fresh attempt after the 3-attempt block (6ddbb67): the earlier RHS
-`(x + y - z) * (x + z - y) * (y + z - x) / 2` is false in general
-(counterexample x=2, y=z=1 gives det = -1, old RHS = 0) — the correct
-closed form is the expansion below, verified numerically at several
-integer points before formalizing. -/
-private lemma det_gram_disphenoid (x y z : ℝ) :
-    (!![x, (y + z - x) / 2, (x + z - y) / 2;
-       (y + z - x) / 2, y, (x + y - z) / 2;
-       (x + z - y) / 2, (x + y - z) / 2, z]).det
-    = ((x + y - z) * (x + z - y) * (y + z - x) + 4 * x * y * z
-        - x * (x + y - z) ^ 2 - y * (x + z - y) ^ 2
-        - z * (y + z - x) ^ 2) / 4 := by
-  rw [Matrix.det_fin_three]
-  ring
-
 end HCSMath
