@@ -3,8 +3,8 @@
 Kernel-checked Lean proofs of mathematical problems. Status per AGENTS.md:
 only `formally_verified` (kernel-checked exact proposition) counts as solved.
 
-Last updated: 2026-12-24
-Corpus: 523 declarations (freeze v35), 661 Python test methods.
+Last updated: 2026-12-30
+Corpus: 656 live Lean declarations (freeze v37 pins 535; v38 candidate not active), 1164 Python test methods.
 
 ## Solved (full kernel-checked proof)
 

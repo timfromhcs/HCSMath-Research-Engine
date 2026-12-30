@@ -69,7 +69,7 @@ python scripts/release_gate.py --offline --require-contract
 ## 🗂️ Documentation
 
 - [AGENTS.md](AGENTS.md) — roles, hard rules, and the verification loop.
-- [Complete masterplan addendum 2026-12-27](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md) — active plan `v3.17.0 -> v6.0.0`, canonical gates G1–G84, queue Q-V24-0..20, autonomous loop.
+- [AGENT_PLAN_V24.md](AGENT_PLAN_V24.md) — active masterplan (Blood integration & 3-agent orchestration, adopted 2026-12-30).
 - [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) — historical enhanced plan (G1–G72, Q-V22).
 - [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) / [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) — open targets and kernel-checked results.
 - [STATUS.md](STATUS.md) — dated evidence, blockers, queue state.
@@ -111,7 +111,7 @@ python scripts/release_gate.py --offline --require-contract
 
 See [verified results](VERIFIED_RESULTS.md) for exact statements,
 [status](STATUS.md) for evidence and blockers,
-[AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) for the active `v3.2.0 -> v6.0.0` masterplan (Hard Gates G1–G72), and
+[AGENT_PLAN_V24.md](AGENT_PLAN_V24.md) for the active masterplan (adopted 2026-12-30), and
 [SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md) for the clean-room SOTA & prize-problem scan. For independent clean-room rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md) (Q-V17-59 preparation; third-party verification remains pending).
 
 ### Platform & Delivery Matrix (honest status, 2026-12-26)
@@ -218,7 +218,7 @@ and [AGENTS.md](AGENTS.md).
 
 ## 📜 Roadmap
 
-Active plan: **[AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)** — complete masterplan `v3.17.0 -> v6.0.0`, canonical gates G1–G84 (V22 G1–G72 plus G73–G84), queue Q-V24-0..20, and the autonomous endless loop.
+Active plan: **[AGENT_PLAN_V24.md](AGENT_PLAN_V24.md)** — Blood integration & 3-agent orchestration masterplan, ACTIVE by user directive 2026-12-30 (orchestrator + forschen/fixen/coden subagents; 2-minute ping reminder-only).
 [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) is historical (enhanced draft, G1–G72); V21/V17/V19/V20 remain prior execution orders.
 
 Current release: **v3.18.0** — this commit; Auto Release publishes the wheel, sdist, EXE, installer, checksums and attestations after green exact-SHA CI. The latest published release before this commit is **v3.17.0** (2026-12-26T16:05:19Z). PyPI upload remains human-gated Trusted Publishing.
