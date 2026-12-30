@@ -15,7 +15,7 @@ Generated for Q-V23-2 on 2026-12-26 UTC. This index is a navigation aid, not a v
 |---|---|
 | `AGENTS.md` | Supreme hard rules and active-plan contract |
 | `AGENT_PLAN_V24.md` | Active masterplan — Blood integration & 3-agent orchestration (ACTIVE by user directive 2026-12-30; prior V21/V23 execution orders now historical) |
-| `AGENT_PLAN_V23.md` | Proposed consolidated masterplan with anti-churn rule |
+| `AGENT_PLAN_V23.md` | Consolidated masterplan — ADOPTED 2026-12-27 via `AGENT_PLAN_V23_ADDENDUM_2026-12-27.md`; execution superseded by V24 (active) |
 | `AGENT_PLAN_V23_COMPUTE_ADDENDUM_2026-12-26.md` | Compute, local theorem searcher, and gated self-training plan |
 | `STATUS.md` | Latest operational status and blockers |
 | `ROADMAP.md` | Current roadmap pointers |
