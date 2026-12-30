@@ -221,7 +221,7 @@ and [AGENTS.md](AGENTS.md).
 Active plan: **[AGENT_PLAN_V24.md](AGENT_PLAN_V24.md)** — Blood integration & 3-agent orchestration masterplan, ACTIVE by user directive 2026-12-30 (orchestrator + forschen/fixen/coden subagents; 2-minute ping reminder-only).
 [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) is historical (enhanced draft, G1–G72); V21/V17/V19/V20 and the V23 addendum ([AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)) remain prior execution orders.
 
-Current release: **v3.18.0** — this commit; Auto Release publishes the wheel, sdist, EXE, installer, checksums and attestations after green exact-SHA CI. The latest published release before this commit is **v3.17.0** (2026-12-26T16:05:19Z). PyPI upload remains human-gated Trusted Publishing.
+Current release: **v3.18.0** — published 2026-12-27T21:48:26Z (GitHub release, tag `v3.18.0`); Auto Release publishes the wheel, sdist, EXE, installer, checksums and attestations after green exact-SHA CI. PyPI upload remains human-gated Trusted Publishing.
 
 --- 
 
