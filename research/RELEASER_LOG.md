@@ -28,3 +28,20 @@ skip). Otherwise the log rides with the next release commit.
   version bump without changes".
 - Next cycle checks: CI green -> Auto Release run success ->
   `gh release view v3.18.1` + `scripts/verify_release.py v3.18.1` locally.
+
+## Cycle 2 — 2026-12-30T16:04Z — SKIP (no release action)
+
+- State: origin/main @ 0ad9668 "fix: sync release freshness metadata for
+  v3.18.1" (includes cycle-1 log commit 130d4e1). Local main in sync.
+- Verified fixes: web/data.json version=3.18.1; README "Current release:
+  v3.18.1 ... publication pending green exact-SHA CI";
+  research/contracts/v3.18.1.md present.
+- CI: run 52785585958 on af64c5c = failure (stale README/web-data, as
+  reported); Auto Release 52786170680 skipped (correct fail-closed).
+  New CI run 52787025126 on exact SHA 0ad9668 in_progress -> gate blocks.
+- Tags/releases: no v3.18.1 tag, no GitHub release yet (latest v3.18.0).
+- Decision: no release action. Await green CI on 0ad9668; Auto Release
+  then creates v3.18.1 automatically (tag-exists guard).
+- Next: verify exact-SHA CI green -> Auto Release success ->
+  `gh release view v3.18.1` + `scripts/verify_release.py v3.18.1` locally.
+- Log commit held local (release in flight; no separate push).
