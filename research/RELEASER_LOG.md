@@ -45,3 +45,22 @@ skip). Otherwise the log rides with the next release commit.
 - Next: verify exact-SHA CI green -> Auto Release success ->
   `gh release view v3.18.1` + `scripts/verify_release.py v3.18.1` locally.
 - Log commit held local (release in flight; no separate push).
+
+## Cycle 3 — 2026-12-30T16:09Z — RELEASE VERIFIED (v3.18.1 published)
+
+- CI 52787025126 on exact SHA 0ad9668: success (Auto Release also
+  re-verified CI green for the checked-out commit in-run).
+- Auto Release 52787807251: success — draft created, wheel/sdist + Windows
+  EXE/installer assets built, attested (SLSA) and attached, asset set
+  asserted, draft flipped to public.
+- `gh release view v3.18.1`: isDraft=false, 8/8 expected assets present
+  (wheel, sdist, 2x SBOM, EXE, installer, 2x SHA256SUMS).
+- Local verification: `scripts/verify_release.py v3.18.1 --repo
+  timfromhcs/HCSMath-Research-Engine --source-digest
+  0ad9668d569bc5fe9d6825b484872b70d434b39a` -> exit 0; checksums ok,
+  attestations ok for all 6 assets, failures=[], skipped=[].
+- Action: release gates all passed, no release in flight -> pushing held
+  log commits (5889b50 + this entry). 130d4e1 already on origin via
+  0ad9668. PyPI upload remains human-gated (workflow_dispatch only).
+- Note: the log push triggers CI on main; the next Auto Release run must
+  skip (tag v3.18.1 now exists) - verify tag-exists guard next cycle.
