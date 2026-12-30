@@ -49,7 +49,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | `self_audit` | ok, 0 failures, 0 warnings |
 | Lean toolchain | 4.37.1 adopted and verified by main CI (`52009573138`); paranoid lane budget-blocked, no checker rejection |
 | CI / Pages | Exact-SHA CI and GitHub Pages deploy green on `e8f1734` (`52095285595`, `52095285591`) |
-| Release assets | Wheel, sdist, EXE, installer, checksums, SBOMs, SLSA attestations; `verify_release.py` passed for v3.17.0 |
+| Release assets | Wheel, sdist, EXE, installer, checksums, SBOMs, SLSA attestations; `verify_release.py` passed for v3.18.0 (exit 0, 2026-12-30: 8 assets, checksums and attestations all ok) |
 | GitHub hardening | Secret scanning + push protection ON; Dependabot alerts/security updates OFF (owner action); CodeQL/rulesets/branch protection not configured (owner action) |
 | External channels | PyPI, Vercel live, arXiv/Zenodo and prize submissions: not published; human-gated |
 
