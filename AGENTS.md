@@ -55,13 +55,13 @@ v1.0.0 gate checklist in PLAN V6 §1).
 As of 2026-12-16, AGENT_PLAN_V7.md and AGENT_PLAN_V8.md supersede
 the execution order of V1–V6; V9 (2026-12-17) extended the horizon to
 v2.0.0 with G1–G14, and V10 (2026-12-18) supersedes the execution order
-of V4–V9. **V10 is the active masterplan** (same roles/taxonomy; HARD
+of V4–V9. **V10 was the active masterplan** (superseded by V11; same roles/taxonomy; HARD
 gates G1–G16 in PLAN V10 §0, plus the self-healing trace/attempt-ledger
 gate G15 and prover-honesty gate G16, a stable definition from v0.7.0 to
 v3.0.0, and the 2-minute reminder-only ping).
 
-**V11 (2026-12-18) supersedes the execution order of V4–V10** and is the
-active masterplan: HARD GATES v4 G1–G22 (adds reproducibility G17,
+**V11 (2026-12-18) supersedes the execution order of V4–V10** and was the
+active masterplan (superseded by V12): HARD GATES v4 G1–G22 (adds reproducibility G17,
 workflow supply chain G18, failure capture G19, capacity honesty G20,
 agent continuity/key hygiene G21, claim freshness G22), the recorded CI
 exit-143 root cause (`research/CI_ROOT_CAUSE_2026-12-18.md`), a measured
@@ -69,8 +69,8 @@ hardware profile, a trust-leveled tooling routing table, agent protocol
 v2 with a new Lead key, and queue Q-V11-0..34. See
 [AGENT_PLAN_V11.md](AGENT_PLAN_V11.md).
 
-**V12 (2026-12-18) supersedes the execution order of V4–V11** and is the
-active masterplan: horizon **v6.0.0**, HARD GATES v5 G1–G26 (adds
+**V12 (2026-12-18) supersedes the execution order of V4–V11** and was the
+active masterplan (superseded by V13): horizon **v6.0.0**, HARD GATES v5 G1–G26 (adds
 prize-trace G23, formalization fidelity G24, bounty/eligibility honesty
 G25, attribution G26), the problem strategy (finite sub-lemmas,
 formalization of known results, finite-in-disguise refutation), five
@@ -107,26 +107,29 @@ roadmap (`v0.7.11 -> v6.0.0`), HARD GATES v6 (G1-G34), 36 open questions,
 cloud/branch inventory, and autonomous execution queue (`Q-V17-0..60`).
 Shared checks and optional hooks are documented in [docs/AGENT_CHECKS.md](docs/AGENT_CHECKS.md).
 
-**V21 (2026-12-26) is the active masterplan**, adopted by TimFromHCS on
-2026-12-26 (government-design/security research synthesis, README
-upgrade, ethics guardrails G47/G48). See [AGENT_PLAN_V21.md](AGENT_PLAN_V21.md).
-
-**V20 (2026-12-25) was the previous active masterplan**, adopted by TimFromHCS on
-2026-12-25 after five primary-source web research rounds (Lean 4.37.1
-stable, AI-prover SOTA positioning, Erdős–Szekeres derivation routes,
-SPEC 8/PEP 740 release security, MCP 2026-07-28 + Pyodide/WebGPU). See
-[AGENT_PLAN_V20.md](AGENT_PLAN_V20.md): gates G1–G46, queue Q-V20-0..12.
-V19 is the previous execution order.
-
-**V19 (2026-12-25) was the previous active masterplan**, adopted by TimFromHCS on
-2026-12-25 with full standing allowance within the hard rules above and
-below (kernel honesty, no credentials/costs, external publishing and prize
-submissions remain gated by rule 4 — "everything allowed" never overrides
-a red gate). See [AGENT_PLAN_V19.md](AGENT_PLAN_V19.md): it supersedes the
-execution order of V4–V17 and the uncommitted V18 draft, consolidates gates
-G1–G40 plus G41–G43 (commit-before-claim, single-source counts, branch-lease
-expiry), and carries queue Q-V19-0..14. Operating mode: autonomous endless
-work; the 2-minute ping is a reminder-only backup, never a wait condition.
+**V19 (2026-12-25) and V20 (2026-12-25) were prior active masterplans**,
+adopted by TimFromHCS on 2026-12-25 — see
+[AGENT_PLAN_V19.md](AGENT_PLAN_V19.md) (gates G1–G40 plus G41–G43, queue
+Q-V19-0..14; superseded the execution order of V4–V17 and the uncommitted
+V18 draft, with standing allowance within the hard rules) and
+[AGENT_PLAN_V20.md](AGENT_PLAN_V20.md) (gates G1–G46, queue Q-V20-0..12,
+after five primary-source web research rounds). Both are historical.
+**V21 (2026-12-26) was the previous active masterplan**, adopted by
+TimFromHCS on 2026-12-26 (government-design/security research synthesis,
+README upgrade, ethics guardrails G47/G48). See
+[AGENT_PLAN_V21.md](AGENT_PLAN_V21.md). **V22** was a proposed enhanced
+draft (G1–G72, Q-V22) and was never adopted.
+**V23 (2026-12-26) was adopted 2026-12-27 via
+[AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)
+and served as the active execution contract until superseded.** See
+[AGENT_PLAN_V23.md](AGENT_PLAN_V23.md).
+**V24 (2026-12-30) is the ACTIVE masterplan**, adopted by explicit user
+directive of TimFromHCS on 2026-12-30 (Blood integration & 3-agent
+orchestration; orchestrator + forschen/fixen/coden subagents; 2-minute
+ping reminder-only). The V24 directive overrides the V23 anti-churn rule
+for exactly that plan. See [AGENT_PLAN_V24.md](AGENT_PLAN_V24.md).
+V22/V21/V20/V19 and all earlier plans (V4–V18) are historical; the hard
+rules above and below remain unchanged and override all plans.
 
 ## Roles
 
