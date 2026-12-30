@@ -112,3 +112,13 @@ skip). Otherwise the log rides with the next release commit.
 - Decision: no release action, no version bump. PyPI remains human-gated.
 - Action: pushing this log commit (no release in flight); heartbeat
   re-armed for the next 30-min tick.
+
+## Cycle 8 — 2026-12-30T16:35Z — STEADY STATE (guard verified for b8d338e)
+
+- CI 52792266633 on b8d338e (cycle-7 log push): success.
+- Auto Release 52792982513 on b8d338e: success; tag-exists guard skipped
+  Windows-assets and publish jobs (created=false).
+- Verified 16:35Z: single v3.18.1 in gh release list (Latest, isDraft=false,
+  no duplicate); tag v3.18.1 -> 0ad9668d569bc5fe9d6825b484872b70d434b39a.
+- Decision: no release action, no version bump. PyPI remains human-gated.
+- Action: pushing this log commit (no release in flight).
