@@ -2,4 +2,4 @@
 hypothesis==6.170.14
 z3-solver==4.16.0.0
 PyYAML==6.0.3
-ruff==0.16.9
+ruff==0.17.8
