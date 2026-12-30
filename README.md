@@ -114,7 +114,7 @@ See [verified results](VERIFIED_RESULTS.md) for exact statements,
 [AGENT_PLAN_V24.md](AGENT_PLAN_V24.md) for the active masterplan (adopted 2026-12-30), and
 [SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md) for the clean-room SOTA & prize-problem scan. For independent clean-room rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md) (Q-V17-59 preparation; third-party verification remains pending).
 
-### Platform & Delivery Matrix (honest status, 2026-12-26)
+### Platform & Delivery Matrix (honest status, 2026-12-30)
 
 | Platform / Channel | Status | Notes |
 |---|---|---|
