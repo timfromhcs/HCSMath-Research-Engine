@@ -76,3 +76,16 @@ skip). Otherwise the log rides with the next release commit.
 - Decision: no release action. VERSION=3.18.1 already tagged; no new
   committed changes warranting a version bump. PyPI remains human-gated.
 - Action: pushing this log commit (no release in flight).
+
+## Cycle 5 — 2026-12-30T16:21Z — STEADY STATE (no release due; guard holds)
+
+- CI 52789655710 on 7828186 (cycle-4 log push): success.
+- Auto Release 52790369753 on 7828186: success; tag-exists guard skipped
+  Windows-assets and publish jobs (created=false). Verified 16:21Z:
+  gh release list shows a single v3.18.1 (Latest, isDraft=false, no
+  duplicate); tag v3.18.1 -> 0ad9668d569bc5fe9d6825b484872b70d434b39a
+  (target unchanged); VERSION still 3.18.1 (already tagged).
+- Decision: no release action, no version bump. Documentation
+  freshness/log commits must not trigger another release - tag-exists
+  guard confirmed working. PyPI remains human-gated.
+- Action: pushing this steady-state log commit (no release in flight).
