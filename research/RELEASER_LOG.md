@@ -64,3 +64,15 @@ skip). Otherwise the log rides with the next release commit.
   0ad9668. PyPI upload remains human-gated (workflow_dispatch only).
 - Note: the log push triggers CI on main; the next Auto Release run must
   skip (tag v3.18.1 now exists) - verify tag-exists guard next cycle.
+
+## Cycle 4 — 2026-12-30T16:15Z — NO RELEASE DUE (tag-exists guard verified)
+
+- CI on 7017b45 (cycle-3 log push): success (run 52789232781).
+- Auto Release 52789232842 on that CI: success; tag-exists guard worked -
+  "Auto release if VERSION is new" completed with created=false,
+  Windows-assets and publish jobs correctly skipped. No duplicate release.
+- Release v3.18.1 remains published (isDraft=false); tag v3.18.1 points to
+  0ad9668d569bc5fe9d6825b484872b70d434b39a (target commit unchanged).
+- Decision: no release action. VERSION=3.18.1 already tagged; no new
+  committed changes warranting a version bump. PyPI remains human-gated.
+- Action: pushing this log commit (no release in flight).
