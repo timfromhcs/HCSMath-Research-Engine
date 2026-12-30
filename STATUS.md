@@ -1407,7 +1407,17 @@ bounds beyond current caps.
 - Corpus: 425 Lean declarations (freeze v10), 636 Python tests.
 - Local gates: self_audit 0/0, ruff clean, 636 tests OK (4 skipped).
 
-## 2026-12-23 — Q-V17-52 Erdős–Szekeres Theorem Formalization: BLOCKED ⚠️
+## 2026-12-23 — Q-V17-52 Erdős–Szekeres Theorem Formalization: BLOCKED ⚠️ — SUPERSEDED
+
+> **Superseded 2026-12-25:** this entry records the pre-PR #9 blocked state
+> of Q-V17-52. The full proof (`erdos_szekeres_list`, `erdos_szekeres_real`)
+> landed the same day via PR #9 and is kernel-checked — see the same-day
+> "SOLVED ✅ (SHWTY 2, merged PR #9)" entry above, the 2026-12-25 close-out
+> entry ("Q-V20-2/3 closed as premised-stale"), and `FAILED_APPROACHES.md`
+> (2026-12-25 entry: "Q-V17-52 approaches (a)/(b) superseded by completed
+> labels-route proof"). Both declarations are pinned in freeze v37
+> (lines 265–266) and listed in `VERIFIED_RESULTS.md` with standard axioms.
+> Kept for history only — do not read the status lines below as current.
 
 **Lean file created and kernel-checked, but full theorem proof pending.**
 
