@@ -118,9 +118,9 @@ See [verified results](VERIFIED_RESULTS.md) for exact statements,
 
 | Platform / Channel | Status | Notes |
 |---|---|---|
-| **CLI / Python API / MCP** | Released (`v3.2.0`) | Stdlib-only base; 24 local tools on working tree |
+| **CLI / Python API / MCP** | Released (`v3.18.0`) | Stdlib-only base; 24 local tools on working tree |
 | **Local Web Cockpit (GUI)** | Working | Offline HTML5/CSS/JS/SVG CAS workbench + presets |
-| **Windows EXE & Installer** | Released (`v3.2.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
+| **Windows EXE & Installer** | Released (`v3.18.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
 | **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 21 browser-safe read-only tools; Vercel deploy human-gated |
 | **WebGPU Acceleration** | Probe implemented locally (Q-V20-7) | Feature-detected `navigator.gpu` demo + CPU fallback; no performance claim |
 | **Android PWA / APK** | Not started | No implementation or release evidence; PWA first, then Capacitor/Flet APK (`gradle` needed) |
