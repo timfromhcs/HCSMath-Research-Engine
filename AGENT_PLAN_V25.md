@@ -149,19 +149,19 @@ Trusted Publishing; no force-push, no tag deletion.
   git repo; persisted 2026-12-30, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`;
   SHA256 re-hash and JSON re-parse verified 2026-12-30) verifies
-  572 unit tests OK and 114/114 corpus passes with 0 failures,
+  598 unit tests OK and 114/114 corpus passes with 0 failures,
   0 skipped/error; preserved reference validation remains 114/114 (all 114
-  cases carry an expected_outcome reference; no fresh post-N12 reference run
+  cases carry an expected_outcome reference; no fresh post-N14 reference run
   is claimed). Per-case comparison vs the preserved R12 report (112/2):
   zero regressions, 2 fixed (`ownership/006-view-to-owned`,
-  `ownership/007-linear-consume`). N6/N7 fixed ownership-checker gaps; N8–N10
-  added and integrated the Phase 6 effects checker; N11 added the evidenced
-  layer→service registry and opt-in needs/provide coverage; N12 added the
-  conservative `STD_ERROR_TYPES` registry and opt-in `invalid_error_type`
-  checking. Unit-test evidence is `tests/_validate/clone_n12_unit_tests.txt`
-  (572 OK, 2026-12-30T19:27:19Z), and both N12 corpus reports are
-  byte-identical to R13. Next slice: bounded catch-exhaustiveness diagnostics
-  with reference-valid evidence.
+  `ownership/007-linear-consume`). N6/N7 fixed ownership-checker gaps; N8–N13
+  added and integrated the Phase 6 effects checker and diagnostics; N14 added
+  opt-in layer validation with `ambiguous_provider` and a synthetic-tested
+  `provider_cycle` algorithm. Unit-test evidence is
+  `tests/_validate/clone_n14_unit_tests.txt` (598 OK, 2026-12-30T19:33:25Z),
+  and both N14 corpus reports are byte-identical to R13. Next slice: reference
+  audit of composite-layer overlaps and nested provides before further
+  layer-validation changes.
   Supersedes the R12 anchor (R12 `clone_114_r12_report.json`, SHA256
   `3063953a36382d8a8940b5d47d4aeac10b8be7a7535eed18675c3814bded26f7`,
   112/2; R11 `clone_114_r11_report.json`, SHA256
