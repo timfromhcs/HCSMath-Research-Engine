@@ -1,5 +1,5 @@
 # Dev/test-only dependencies (runtime stays stdlib-only).
 hypothesis==6.170.14
-z3-solver==4.16.0.0
+z3-solver==5.5.0.0
 PyYAML==6.0.3
 ruff==0.16.9
