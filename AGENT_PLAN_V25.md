@@ -144,19 +144,31 @@ Trusted Publishing; no force-push, no tag deletion.
 - IMO 2010 P4 statement-fidelity audit; solved-count 7 vs 6 registry rows;
   v6.0.0 contract re-base at release prep; scheduled live primary-source
   re-checks (Clay/AMS/erdosproblems/OEIS/Compfiles).
-- Clone current anchor: the stable R10 report
-  `tests/_validate/clone_114_r10_report.json` (blood-clone directory, not a
-  git repo; persisted 2026-12-30 (UTC), SHA256
-  `b5f208c34ab62857bb51e5b76d5583089500101d421bab053345ca7ecb62320b`;
+- Clone current anchor: the stable R13 report
+  `tests/_validate/clone_114_r13_report.json` (blood-clone directory, not a
+  git repo; persisted 2026-12-30, SHA256
+  `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`;
   SHA256 re-hash and JSON re-parse verified 2026-12-30) verifies
-  106/114 corpus passes with 8 failures, 0 skipped/error; reference
-  validation remains 114/114 (all 114 cases carry an expected_outcome
-  reference). Per-case comparison vs the preserved R9 report (104/10):
-  zero regressions, 2 fixed (`types/001-scalar-types` and
-  `types/014-float-saturating-conversion`). Remaining failures are
-  4 `unbound_name`, 3 `unsupported_field`, and 1
-  `non_exhaustive_match`. Supersedes the R9 anchor (R9
-  `clone_114_r9_report.json`, SHA256
+  572 unit tests OK and 114/114 corpus passes with 0 failures,
+  0 skipped/error; preserved reference validation remains 114/114 (all 114
+  cases carry an expected_outcome reference; no fresh post-N12 reference run
+  is claimed). Per-case comparison vs the preserved R12 report (112/2):
+  zero regressions, 2 fixed (`ownership/006-view-to-owned`,
+  `ownership/007-linear-consume`). N6/N7 fixed ownership-checker gaps; N8–N10
+  added and integrated the Phase 6 effects checker; N11 added the evidenced
+  layer→service registry and opt-in needs/provide coverage; N12 added the
+  conservative `STD_ERROR_TYPES` registry and opt-in `invalid_error_type`
+  checking. Unit-test evidence is `tests/_validate/clone_n12_unit_tests.txt`
+  (572 OK, 2026-12-30T19:27:19Z), and both N12 corpus reports are
+  byte-identical to R13. Next slice: bounded catch-exhaustiveness diagnostics
+  with reference-valid evidence.
+  Supersedes the R12 anchor (R12 `clone_114_r12_report.json`, SHA256
+  `3063953a36382d8a8940b5d47d4aeac10b8be7a7535eed18675c3814bded26f7`,
+  112/2; R11 `clone_114_r11_report.json`, SHA256
+  `4d03044b66155631dbf23216a06d9f41c286394f07adbab1dcdd6dbcbb4b03d4`,
+  109/5; R10 `clone_114_r10_report.json`, SHA256
+  `b5f208c34ab62857bb51e5b76d5583089500101d421bab053345ca7ecb62320b`,
+  106/8; R9 `clone_114_r9_report.json`, SHA256
   `234dbdb8e19b9c4e4b43525379a29a5767572d955933472eba645c700407b6a9`,
   104/10; R8 `clone_114_r8_report.json`, SHA256
   `b816d13b9e8ae13c94ae37b8c3a1b71778b091e30c7ee2604e6f9f01fb7e6217`,
