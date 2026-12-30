@@ -8,6 +8,23 @@ is pending. Auto-release: `.github/workflows/auto-release.yml` plus
 only when the version in `VERSION` has no existing tag and CI is
 green; no release spam per commit.
 
+## v3.18.1 - 2026-12-30
+
+- Documentation reconciliation release (V24 active masterplan): plan chain
+  prose reconciled in AGENTS.md/ROADMAP.md/README.md/research/INDEX.md
+  (V24 active, V23 adopted-then-superseded, V22/V21 historical). Hard rules
+  unchanged.
+- Release/platform statements verified against GitHub: latest published
+  release v3.18.0 (2026-12-27T21:48:26Z), `verify_release.py` exit 0 with
+  8 assets, checksums and SLSA attestations ok; platform matrix updated.
+- Corpus counts refreshed: 656 live Lean declarations (freeze v37 pins 535),
+  1164 Python test methods; same-day Erdős–Szekeres contradictions marked
+  SUPERSEDED in STATUS.md/VERIFIED_RESULTS.md.
+- New research notes: FRESHNESS_REVIEW, DISPOSITION_REVIEW (122 files),
+  FIDELITY_NOTES (Erdős #373 statement fidelity, IMO 2010 P4 audit pending,
+  solved-count 7 vs 6), V23_DOC_DEBT_CLOSED/COMPLETE, AUDITOR_BRIEFING for
+  owner sign-off. No mathematical claims or lean/ sources changed.
+
 ## v3.18.0 - 2026-12-27
 
 - Complete masterplan adopted: [AGENT_PLAN_V23_ADDENDUM_2026-12-27.md] with
