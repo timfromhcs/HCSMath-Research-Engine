@@ -269,7 +269,17 @@ merged via PR #9.
   independent core-Lean proof (no Mathlib Archive import).
 - Kernel-checked via WSL Ubuntu, Lean 4.36.0.
 
-## Q-V17-52 Erdős–Szekeres definitions (kernel-checked, 2026-12-23)
+## Q-V17-52 Erdős–Szekeres definitions (kernel-checked, 2026-12-23) — SUPERSEDED
+
+> **Superseded 2026-12-25:** this section records the pre-PR #9 state of
+> `lean/HCSMath/ErdosSzekeres.lean`. The full proof (`erdos_szekeres_list`,
+> `erdos_szekeres_real`) is kernel-checked and verified — see the
+> "P01 Erdős–Szekeres theorem (full proof)" section above; both declarations
+> are pinned in freeze v37. The `erdos_szekeres_list_statement` def and the
+> BLOCKED status below no longer reflect the current file (the def no longer
+> exists; both proofs are `theorem`s). Approaches (a)/(b) were formally
+> superseded in `FAILED_APPROACHES.md` (2026-12-25 entry). Kept for history
+> only — do not read the status lines below as current.
 
 `HCSMath.ErdosSzekeres` in `lean/HCSMath/ErdosSzekeres.lean` kernel-checks
 foundational definitions for the Erdős–Szekeres theorem on monotone
