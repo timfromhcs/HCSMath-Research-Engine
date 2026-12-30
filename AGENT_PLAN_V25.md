@@ -120,14 +120,15 @@ Trusted Publishing; no force-push, no tag deletion.
 
 ## 6. Quotas and failure handling
 
-- Known incidents 2026-12-30: `klontest` weekly Vibe usage quota (reset
-  2027-01-06 14:40 UTC or pay-as-you-go); `kloncode` and `coden` organization
-  API plan limit (third-party tool calls count as API usage — pay-as-you-go
-  required).
+- Known incidents 2026-12-30: `klontest`, `klonspec`, and `verifier` weekly
+  included Vibe usage quota (reset 2027-01-06 15:36 UTC or pay-as-you-go);
+  `kloncode` and `coden` organization API plan limit; `coder` MemoryError.
 - Policy: failed agents are retried once after a reset; repeated identical
   failures are a **blocker for the user** (billing/quota), not retried
-  endlessly. Work is reassigned to healthy agents or implemented by the
-  orchestrator directly (as done for the E7 fixes).
+  endlessly. Work is reassigned to healthy agents or implemented and verified
+  by the orchestrator directly. The active loop uses `readmehelper`,
+  `releaser`, `clonefix2`, and local orchestrator checks while `verifier` is
+  quota-blocked.
 
 ## 7. Rule-8 and evidence
 
@@ -143,19 +144,25 @@ Trusted Publishing; no force-push, no tag deletion.
 - IMO 2010 P4 statement-fidelity audit; solved-count 7 vs 6 registry rows;
   v6.0.0 contract re-base at release prep; scheduled live primary-source
   re-checks (Clay/AMS/erdosproblems/OEIS/Compfiles).
-- Clone current anchor: the stable R8 report
-  `tests/_validate/clone_114_r8_report.json` (blood-clone repo,
-  klontest persistence 2026-12-30T16:38Z, SHA256
-  `b816d13b9e8ae13c94ae37b8c3a1b71778b091e30c7ee2604e6f9f01fb7e6217`;
+- Clone current anchor: the stable R10 report
+  `tests/_validate/clone_114_r10_report.json` (blood-clone directory, not a
+  git repo; persisted 2026-12-30 (UTC), SHA256
+  `b5f208c34ab62857bb51e5b76d5583089500101d421bab053345ca7ecb62320b`;
   SHA256 re-hash and JSON re-parse verified 2026-12-30) verifies
-  103/114 corpus passes with 11 failures, 0 skipped/error; reference
+  106/114 corpus passes with 8 failures, 0 skipped/error; reference
   validation remains 114/114 (all 114 cases carry an expected_outcome
-  reference). Per-case comparison vs the preserved R7 report (93/21):
-  zero regressions, zero new failures, 10 fixed. Remaining failures are
-  all unexpected traps: 4 `unbound_name`, 2 `bounds_check`,
-  2 `unsupported_field` (expected pass), 1 `unbound_field`,
-  1 `non_exhaustive_match`, 1 `unsupported_field` (expected legacy_pass).
-  Supersedes the R7 anchor; do not overwrite the old baseline reports.
+  reference). Per-case comparison vs the preserved R9 report (104/10):
+  zero regressions, 2 fixed (`types/001-scalar-types` and
+  `types/014-float-saturating-conversion`). Remaining failures are
+  4 `unbound_name`, 3 `unsupported_field`, and 1
+  `non_exhaustive_match`. Supersedes the R9 anchor (R9
+  `clone_114_r9_report.json`, SHA256
+  `234dbdb8e19b9c4e4b43525379a29a5767572d955933472eba645c700407b6a9`,
+  104/10; R8 `clone_114_r8_report.json`, SHA256
+  `b816d13b9e8ae13c94ae37b8c3a1b71778b091e30c7ee2604e6f9f01fb7e6217`,
+  103/11; R7 `clone_114_r7_report.json`, SHA256
+  `dd4f4413b5e3d63d91c0729021032707a77e48ba563781e40f68fec16d9b6a6e`,
+  93/21); do not overwrite the old baseline reports.
 
 ## 9. Exit criteria for V25
 

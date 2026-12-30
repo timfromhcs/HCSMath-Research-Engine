@@ -1,5 +1,29 @@
 # VERIFIED_RESULTS.md
 
+## Erdős #153 structural length lemmas (kernel-checked, 2026-12-30)
+
+`HCSMath.Erdos153Struct` (`lean/HCSMath/Erdos153Struct.lean`, imported from
+`HCSMath.lean`) contains three structural lemmas for the list helpers in
+`HCSMath.Erdos153Gap`:
+
+| Declaration | Exact proposition | Axioms |
+|---|---|---|
+| `HCSMath.insertNat_length` | `(insertNat x l).length = l.length + 1` | [propext] |
+| `HCSMath.sortNat_length` | `(sortNat l).length = l.length` | [propext] |
+| `HCSMath.sortedSumset_length` | `(sortedSumset l).length = (pairSums l).length` | [propext] |
+
+- Local kernel check 2026-12-30: `cd lean && lake build HCSMath.Erdos153Struct`
+  completed successfully (exit 0). A `lake env lean --stdin` audit with
+  `#print axioms` reported `[propext]` for each declaration. Grep found no
+  `sorry`, `admit`, or `sorryAx` in the new file or the `HCSMath.lean` import
+  change. This was a targeted build, not a claim of a full local corpus build.
+- Scope / non-claims: these are structural properties of `insertNat`, `sortNat`,
+  and `sortedSumset`; they do not solve Erdős #153. The full conjecture remains
+  **OPEN**. Status: `built_kernel_checked` sub-lemmas, not `refereed`, not
+  `prize_eligible`. Novelty: none claimed.
+- Corpus impact: three new declarations bring the live count to 659; the v37
+  freeze remains unchanged.
+
 ## P06 Collatz parity/affine package (kernel-checked, 2026-12-26)
 
 `HCSMath.CollatzAffine` (`lean/HCSMath/CollatzAffine.lean`, imported from
