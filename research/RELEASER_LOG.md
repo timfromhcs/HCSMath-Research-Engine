@@ -89,3 +89,13 @@ skip). Otherwise the log rides with the next release commit.
   freshness/log commits must not trigger another release - tag-exists
   guard confirmed working. PyPI remains human-gated.
 - Action: pushing this steady-state log commit (no release in flight).
+
+## Cycle 6 — 2026-12-30T16:26Z — STEADY STATE (guard holds again)
+
+- CI 52790720300 on 75f8bc3 (cycle-5 log push): success.
+- Auto Release 52791415767 on 75f8bc3: success; tag-exists guard skipped
+  Windows-assets and publish jobs (created=false).
+- Verified 16:26Z: gh release list shows a single v3.18.1 (Latest,
+  isDraft=false, no duplicate); tag v3.18.1 -> 0ad9668d569bc5fe9d6825b484872b70d434b39a.
+- Decision: no release action, no version bump. PyPI remains human-gated.
+- Action: pushing this log commit (no release in flight).
