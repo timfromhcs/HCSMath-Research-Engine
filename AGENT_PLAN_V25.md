@@ -149,19 +149,26 @@ Trusted Publishing; no force-push, no tag deletion.
   git repo; persisted 2026-12-30, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`;
   SHA256 re-hash and JSON re-parse verified 2026-12-30) verifies
-  598 unit tests OK and 114/114 corpus passes with 0 failures,
+  677 unit tests OK and 114/114 corpus passes with 0 failures,
   0 skipped/error; preserved reference validation remains 114/114 (all 114
-  cases carry an expected_outcome reference; no fresh post-N14 reference run
-  is claimed). Per-case comparison vs the preserved R12 report (112/2):
+  cases carry an expected_outcome reference; no fresh post-N28 full reference
+  run is claimed). Per-case comparison vs the preserved R12 report (112/2):
   zero regressions, 2 fixed (`ownership/006-view-to-owned`,
-  `ownership/007-linear-consume`). N6/N7 fixed ownership-checker gaps; N8–N13
-  added and integrated the Phase 6 effects checker and diagnostics; N14 added
-  opt-in layer validation with `ambiguous_provider` and a synthetic-tested
-  `provider_cycle` algorithm. Unit-test evidence is
-  `tests/_validate/clone_n14_unit_tests.txt` (598 OK, 2026-12-30T19:33:25Z),
-  and both N14 corpus reports are byte-identical to R13. Next slice: reference
-  audit of composite-layer overlaps and nested provides before further
-  layer-validation changes.
+  `ownership/007-linear-consume`). N6/N7 fixed ownership-checker gaps; N8–N26
+  added and integrated the Phase 6 effects checker and reference-aligned
+  diagnostics; N27 added reference-aligned arm-scope linear consumption and
+  RETURNED/yield tracking; N28 added reference-aligned If-then move-form
+  scope consumption and corrected `move` parsing precedence. Unit-test evidence is
+  `tests/_validate/clone_n28_unit_tests.txt` (677 OK), and both independently
+  reproduced N28 corpus reports are byte-identical to R13
+  (`C:/Users/hcsme/AppData/Local/Temp/clone_n28_verify_default.json` and
+  `clone_n28_verify_effects.json`, SHA256
+  `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`).
+  N28 reference evidence is
+  `C:/Users/hcsme/AppData/Local/Temp/blood_n28/EVIDENCE.md`: the move form
+  requires then-branch consumption, while the borrow form does not. Next
+  bounded slice: reference audit of `while ... is .Some(v)` and borrow-form
+  payload tracking.
   Supersedes the R12 anchor (R12 `clone_114_r12_report.json`, SHA256
   `3063953a36382d8a8940b5d47d4aeac10b8be7a7535eed18675c3814bded26f7`,
   112/2; R11 `clone_114_r11_report.json`, SHA256
