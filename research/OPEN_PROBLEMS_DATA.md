@@ -1,6 +1,7 @@
 # Open Problems Data
 
 - Date checked: 2026-12-15
+- Reviewed: 2026-12-30 — Compfiles Reservoir page (last updated 2026-12-26; dashboard, `checkSolution` grader and contributions-welcome text confirmed live) and teorth/erdosproblems GitHub repo (active, 4,680 commits at fetch) re-fetched; no entry below was re-verified individually, so per-item openness remains **unverified** until a per-target re-check (see Selection protocol).
 - Rule: a problem is listed as open only as reported by its source on/before the check date. 2026 claimed solutions are **claimed / unverified**, not solved. Before starting work on any item, re-check the primary source and literature — status changes and prior solutions are common failure modes. "Achievable" means plausible formalization/research scope for a small autonomous system, not a guarantee of novelty; novelty is **unverified** until a literature search per target is recorded.
 
 ## Tier 0 — Prize problems (track, do not target directly)

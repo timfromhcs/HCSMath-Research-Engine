@@ -2,7 +2,10 @@
 
 Summary + index. The sourced data lives in
 [research/OPEN_PROBLEMS_DATA.md](research/OPEN_PROBLEMS_DATA.md)
-(date checked: 2026-12-15) — that file is authoritative; this page
+(date checked: 2026-12-15; reviewed 2026-12-30 — Compfiles Reservoir
+page and the teorth/erdosproblems GitHub repo re-fetched live, both
+still active; all other entries unchanged, per-item openness remains
+`unverified` until a per-target re-check) — that file is authoritative; this page
 must not contradict it. Before starting work on any item, re-check
 the primary source and literature: status changes and prior solutions
 are common failure modes. "Achievable" means plausible scope for a
