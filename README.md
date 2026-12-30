@@ -43,7 +43,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 
 | Check | Current status |
 |---|---|
-| Latest published release | **v3.17.0** (2026-12-26T16:05:19Z); current version **v3.18.0** prepared by this commit |
+| Latest published release | **v3.18.0** (2026-12-27T21:48:26Z, per GitHub release; local tag `v3.18.0`); current version **v3.18.0** (`VERSION` == `pyproject.toml`) |
 | Version sync | `VERSION` == `pyproject.toml` == release version (enforced) |
 | Corpus / tests | 656 Lean declarations (freeze v37 pins 535; v38 candidate 656 not active) / 1164 test methods |
 | `self_audit` | ok, 0 failures, 0 warnings |
