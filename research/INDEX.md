@@ -29,6 +29,39 @@ Generated for Q-V23-2 on 2026-12-26 UTC. This index is a navigation aid, not a v
 | `research/LEAN_4371_SPIKE_EVALUATION_2026-12-26.md` | Lean 4.37.1 spike evaluation |
 | `research/V6_0_0_READINESS_2026-12-25.md` | v6.0.0 release blockers |
 
+## Topic / date index (slice 1 — 2026-12-30)
+
+Navigation aid only, not a verification receipt. Slice 1 focuses on the
+most relevant current files; the full byte-level inventory below is
+unchanged. Bulk historical receipts (HUNT/REAUDIT/Q-V17/RELEASE/WEB rounds,
+2026-12-15..25) are not individually indexed in this slice — disposition
+per the backlog below; do not delete without a recorded disposition.
+
+### Core data registers (freshness-gated, G22)
+- `PRIZE_TRACKER_DATA.md` — prize amounts/status/eligibility rules per sponsor; last checked 2026-12-15, refresh from primary sources before new claims.
+- `OPEN_PROBLEMS_DATA.md` — open-problem register with per-item source + check date; checked 2026-12-15, page-level re-review 2026-12-30 (Compfiles reservoir, teorth/erdosproblems); per-item status unverified until re-checked.
+- `SOLVED_PROBLEMS.md` — registry of kernel-checked solved/partial problems; corpus counts refreshed 2026-12-30 (656 live declarations / 1164 test methods).
+
+### Corpus freeze files (G9 re-hash control)
+- `CORPUS_FREEZE_v37_2026-12-25.txt` — ACTIVE pin: 535 declarations (`freeze_inventory.py --check`: 535 pinned vs 656 live).
+- `CORPUS_FREEZE_v38_2026-12-26.txt`, `CORPUS_FREEZE_v38_2026-12-27.txt` — v38 candidates (656 declarations), NOT active; re-hash deferred to v3.3.0 prep per `FREEZE_V38_DECISION_2026-12-26.md` (Q-V21-5 / PR #13 decision).
+- `CORPUS_FREEZE_2026-12-15.txt`, `CORPUS_FREEZE_v7..v36_*.txt` — historical freezes; read-only.
+
+### Stability / timed-run records
+- `stability/q-v17-50/attempts.jsonl` (+ `attempts-initial.jsonl`) — Q-V17-50 stability attempt ledger (JSONL); interim analysis in `Q-V17-50_interim_log_analysis_2026-12-25.md`.
+- `stability/q-v17-57/telemetry.jsonl` — Q-V17-57 operating telemetry snapshots (JSONL).
+
+### Lean 4.37.1 spike lane
+- `LEAN_4_37_1_EVALUATION_2026-12-23.md`, `LEAN_4371_SPIKE_DECISION_2026-12-25.md`, `LEAN_4371_SPIKE_CI_2026-12-26.md`, `LEAN_4371_SPIKE_EVALUATION_2026-12-26.md`, `LEAN_4371_PARANOID_ADOPTION_2026-12-28.md` — spike evaluation → decision → CI run → evaluation → paranoid-adoption records.
+
+### Documentation reconciliation (V23 debt)
+- `DOC_RECONCILIATION_V23_2026-12-26.md` + `DOC_RECONCILIATION_UPDATE_2026-12-26.md` — proposal receipts listing doc-debt blockers with file:line evidence; auditor sign-off required before edits.
+- `FREEZE_V38_DECISION_2026-12-26.md` — v38 re-hash deferral decision (Q-V21-5).
+
+### Subdirectories
+- `contracts/` — slice/release contracts (v0.6.x–v3.x, `so-rsi-detectors.md`, `Q-V14-*.md`); `contracts/v6.0.0.md` flagged for reconciliation in the disposition backlog.
+- `ledger/loop_demo_2026-12-18.jsonl` — loop-demo ledger; `branches/leases.jsonl` — branch lease registry; `calibration/{identity,changed_operator}.json` — calibration records; `fidelity_bridges/*.json` — Collatz/Erdős #137 bridge records; `benchmarks/v0.7.9-windows.json` — Windows benchmark snapshot; `prize_trace/erdos-406.md` — Erdős #406 prize trace.
+
 ## Disposition backlog
 
 - `CORPUS_FREEZE_v7` through `v36`: historical freeze files. Keep read-only; v37 is active and v38 re-hash is deferred to v3.3.0 preparation.
