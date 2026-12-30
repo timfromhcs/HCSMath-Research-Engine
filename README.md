@@ -43,13 +43,13 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 
 | Check | Current status |
 |---|---|
-| Latest published release | **v3.18.0** (2026-12-27T21:48:26Z, per GitHub release; local tag `v3.18.0`); current version **v3.18.1** (`VERSION` == `pyproject.toml`; publication pending green CI) |
+| Latest published release | **v3.18.1** (2026-12-30T16:08:35Z, per GitHub release; GitHub and local tag `v3.18.1` -> `0ad9668`, verified via `git ls-remote --tags origin` and `git tag -l`); current version **v3.18.1** (`VERSION` == `pyproject.toml` == published release) |
 | Version sync | `VERSION` == `pyproject.toml` == release version (enforced) |
 | Corpus / tests | 656 Lean declarations (freeze v37 pins 535; v38 candidate 656 not active) / 1164 test methods |
 | `self_audit` | ok, 0 failures, 0 warnings |
 | Lean toolchain | 4.37.1 adopted and verified by main CI (`52009573138`); paranoid lane budget-blocked, no checker rejection |
 | CI / Pages | Exact-SHA CI and GitHub Pages deploy green on `e8f1734` (`52095285595`, `52095285591`) |
-| Release assets | Wheel, sdist, EXE, installer, checksums, SBOMs, SLSA attestations; `verify_release.py` passed for v3.18.0 (exit 0, 2026-12-30: 8 assets, checksums and attestations all ok) |
+| Release assets | 8 release asset files for v3.18.1: wheel, sdist, EXE, installer, 2x SBOM (cdx.json), 2x SHA256SUMS. GitHub Attestations (SLSA) are stored separately from release asset files and are not among the 8 assets; `verify_release.py v3.18.1 --repo timfromhcs/HCSMath-Research-Engine --source-digest 0ad9668d569bc5fe9d6825b484872b70d434b39a` passed exit 0 on 2026-12-30 (checksums ok; `gh attestation verify` ok for the 4 binary assets; RELEASER_LOG cycle 3 + local re-run, failures=[], skipped=[]) |
 | GitHub hardening | Secret scanning + push protection ON; Dependabot alerts/security updates OFF (owner action); CodeQL/rulesets/branch protection not configured (owner action) |
 | External channels | PyPI, Vercel live, arXiv/Zenodo and prize submissions: not published; human-gated |
 
@@ -69,7 +69,7 @@ python scripts/release_gate.py --offline --require-contract
 ## 🗂️ Documentation
 
 - [AGENTS.md](AGENTS.md) — roles, hard rules, and the verification loop.
-- [AGENT_PLAN_V24.md](AGENT_PLAN_V24.md) — active masterplan (Blood integration & 3-agent orchestration, adopted 2026-12-30).
+- [AGENT_PLAN_V25.md](AGENT_PLAN_V25.md) — active masterplan (HCS Orchestration Standard: Tree-of-Waves, 16 agents + orchestrator across Branches A–E, 30-min gated release cycle, adopted 2026-12-30; supersedes [AGENT_PLAN_V24.md](AGENT_PLAN_V24.md)).
 - [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) — historical enhanced plan (G1–G72, Q-V22).
 - [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) / [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) — open targets and kernel-checked results.
 - [STATUS.md](STATUS.md) — dated evidence, blockers, queue state.
@@ -111,16 +111,16 @@ python scripts/release_gate.py --offline --require-contract
 
 See [verified results](VERIFIED_RESULTS.md) for exact statements,
 [status](STATUS.md) for evidence and blockers,
-[AGENT_PLAN_V24.md](AGENT_PLAN_V24.md) for the active masterplan (adopted 2026-12-30), and
+[AGENT_PLAN_V25.md](AGENT_PLAN_V25.md) for the active masterplan (adopted 2026-12-30), and
 [SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md](research/SOTA_PRIZE_AND_REFERENCE_SCAN_2026-12-25.md) for the clean-room SOTA & prize-problem scan. For independent clean-room rebuild instructions, see the [reproducibility guide](docs/REPRODUCIBILITY.md) (Q-V17-59 preparation; third-party verification remains pending).
 
 ### Platform & Delivery Matrix (honest status, 2026-12-30)
 
 | Platform / Channel | Status | Notes |
 |---|---|---|
-| **CLI / Python API / MCP** | Released (`v3.18.0`) | Stdlib-only base; 24 local tools on working tree |
+| **CLI / Python API / MCP** | Released (`v3.18.1`) | Stdlib-only base; 24 local tools on working tree |
 | **Local Web Cockpit (GUI)** | Working | Offline HTML5/CSS/JS/SVG CAS workbench + presets |
-| **Windows EXE & Installer** | Released (`v3.18.0`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
+| **Windows EXE & Installer** | Released (`v3.18.1`, unsigned) | PyInstaller `onedir` + Inno Setup 6 (`en`/`de`) via CI |
 | **Web Demo (HTML5 + Pyodide WASM)** | Ready locally (`check_dom.mjs` OK) | 21 browser-safe read-only tools; Vercel deploy human-gated |
 | **WebGPU Acceleration** | Probe implemented locally (Q-V20-7) | Feature-detected `navigator.gpu` demo + CPU fallback; no performance claim |
 | **Android PWA / APK** | Not started | No implementation or release evidence; PWA first, then Capacitor/Flet APK (`gradle` needed) |
@@ -218,10 +218,10 @@ and [AGENTS.md](AGENTS.md).
 
 ## 📜 Roadmap
 
-Active plan: **[AGENT_PLAN_V24.md](AGENT_PLAN_V24.md)** — Blood integration & 3-agent orchestration masterplan, ACTIVE by user directive 2026-12-30 (orchestrator + forschen/fixen/coden subagents; 2-minute ping reminder-only).
+Active plan: **[AGENT_PLAN_V25.md](AGENT_PLAN_V25.md)** — HCS Orchestration Standard: Tree-of-Waves (16 agents + orchestrator, Branches A–E; Branch E = readmeresearch/readmehelper README/MCP/SKILL flow), 30-minute gated release cycle, RSI skill-reaction rules, ACTIVE by user directive 2026-12-30 (supersedes V24; 2-minute ping reminder-only).
 [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) is historical (enhanced draft, G1–G72); V21/V17/V19/V20 and the V23 addendum ([AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)) remain prior execution orders.
 
-Current release: **v3.18.1** — version prepared 2026-12-30; publication is pending green exact-SHA CI and Auto Release. The latest published release remains v3.18.0 (2026-12-27T21:48:26Z, tag `v3.18.0`). Auto Release publishes the wheel, sdist, EXE, installer, checksums and attestations after green exact-SHA CI. PyPI upload remains human-gated Trusted Publishing.
+Current release: **v3.18.1** — published 2026-12-30T16:08:35Z (tag `v3.18.1`, target commit `0ad9668`; 8 assets: wheel, sdist, EXE, installer, checksums, SBOMs — verified via `gh release view` 2026-12-30; source-digest verification exit 0 per releaser log). Latest published release = current version = **v3.18.1** (`VERSION` == `pyproject.toml`). PyPI upload remains human-gated Trusted Publishing.
 
 --- 
 

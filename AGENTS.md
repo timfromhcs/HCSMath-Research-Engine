@@ -123,13 +123,17 @@ draft (G1–G72, Q-V22) and was never adopted.
 [AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)
 and served as the active execution contract until superseded.** See
 [AGENT_PLAN_V23.md](AGENT_PLAN_V23.md).
-**V24 (2026-12-30) is the ACTIVE masterplan**, adopted by explicit user
-directive of TimFromHCS on 2026-12-30 (Blood integration & 3-agent
-orchestration; orchestrator + forschen/fixen/coden subagents; 2-minute
-ping reminder-only). The V24 directive overrides the V23 anti-churn rule
-for exactly that plan. See [AGENT_PLAN_V24.md](AGENT_PLAN_V24.md).
-V22/V21/V20/V19 and all earlier plans (V4–V18) are historical; the hard
-rules above and below remain unchanged and override all plans.
+**V25 (2026-12-30) is the ACTIVE masterplan**, adopted by explicit user
+directive of TimFromHCS on 2026-12-30 (HCS Orchestration Standard:
+Tree-of-Waves with 16 agents + orchestrator across Branches A–E
+(Branch E: readmeresearch/readmehelper, README/MCP/SKILL flow),
+30-minute gated release cycle, RSI skill-reaction rules; 2-minute ping
+reminder-only). It supersedes V24 the same day; the V24/V25 directives
+override the V23 anti-churn rule for exactly those plans. See
+[AGENT_PLAN_V25.md](AGENT_PLAN_V25.md) (supersedes
+[AGENT_PLAN_V24.md](AGENT_PLAN_V24.md)).
+V24/V22/V21/V20/V19 and all earlier plans (V4–V18) are historical; the
+hard rules above and below remain unchanged and override all plans.
 
 ## Roles
 
