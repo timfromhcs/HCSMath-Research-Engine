@@ -1,7 +1,7 @@
 # AGENT_PLAN_V23 — Consolidated evidence, engineering and clean-room evolution masterplan (2026-12-26)
 
 - **Date:** 2026-12-26 (UTC).
-- **Status:** **Proposed consolidated masterplan**, created after a new tool-assisted research and full read of the plan/code/test/status areas. V21 remains the active masterplan until TimFromHCS explicitly adopts V23. Upon adoption, V23 supersedes the execution order of V21 and the proposed V22 draft. V22 remains a historical proposed draft and is not retroactively activated.
+- **Status:** **ADOPTED 2026-12-27 via `AGENT_PLAN_V23_ADDENDUM_2026-12-27.md`** (user directive of TimFromHCS); execution since **superseded by V24** (ACTIVE, user directive 2026-12-30). Created after a new tool-assisted research and full read of the plan/code/test/status areas. Upon adoption, V23 superseded the execution order of V21 and the proposed V22 draft. V22 remains a historical proposed draft and is not retroactively activated.
 - **Hard boundary:** `AGENTS.md` hard rules override this plan.
 - **Anti-churn rule:** no `AGENT_PLAN_V24.md` may be created until V23 exit criteria are passed or explicitly `blocked`. V23 changes are made as dated addenda. Only TimFromHCS may override this rule.
 - **Operating mode:** autonomous workflow-level RSI within approved boundaries. The 2-minute ping is a reminder-only backup, never a wait condition, gate, or release trigger.

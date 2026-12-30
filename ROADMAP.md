@@ -1,13 +1,15 @@
 # ROADMAP.md
 
-The active masterplan is [V21](AGENT_PLAN_V21.md) (adopted by TimFromHCS
-2026-12-26; Gates `G1–G48`, queue `Q-V21-0..9`). [V23](AGENT_PLAN_V23.md)
-is a **proposed** consolidated evidence, engineering, and clean-room evolution
-masterplan and becomes active only upon adoption by TimFromHCS. [V22](AGENT_PLAN_V22.md)
-is a historical proposed draft and was never active. [V20](AGENT_PLAN_V20.md)
-is the previous active masterplan (Gates `G1–G46` inherited unchanged).
-Operating mode: autonomous endless work, 2-minute ping = reminder-only
-backup, never a wait. Local `VERSION` is `3.2.0`; declaration, test, and tool
+The active masterplan is [V24](AGENT_PLAN_V24.md) (ACTIVE by explicit user
+directive of TimFromHCS 2026-12-30; Blood integration & 3-agent
+orchestration). [V23](AGENT_PLAN_V23.md) was **adopted 2026-12-27 via
+[AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)**
+and its execution was superseded by V24. [V22](AGENT_PLAN_V22.md)
+is a historical proposed draft and was never active. [V21](AGENT_PLAN_V21.md)
+(Gates `G1–G48`) and [V20](AGENT_PLAN_V20.md) (Gates `G1–G46`) are prior
+active masterplans, now historical. Operating mode: orchestrator +
+forschen/fixen/coden subagents; 2-minute ping = reminder-only backup,
+never a wait. Local `VERSION` is `3.18.0`; declaration, test, and tool
 counts are generated from `self_audit` rather than maintained as drifting prose.
 The `v6.0.0` release line remains blocked on `Q-V17-50/53/55/57/8/9` (see
 [V6_0_0_READINESS_2026-12-25.md](research/V6_0_0_READINESS_2026-12-25.md)).
