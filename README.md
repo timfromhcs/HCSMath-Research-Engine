@@ -43,7 +43,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 
 | Check | Current status |
 |---|---|
-| Latest published release | **v3.18.0** (2026-12-27T21:48:26Z, per GitHub release; local tag `v3.18.0`); current version **v3.18.0** (`VERSION` == `pyproject.toml`) |
+| Latest published release | **v3.18.0** (2026-12-27T21:48:26Z, per GitHub release; local tag `v3.18.0`); current version **v3.18.1** (`VERSION` == `pyproject.toml`; publication pending green CI) |
 | Version sync | `VERSION` == `pyproject.toml` == release version (enforced) |
 | Corpus / tests | 656 Lean declarations (freeze v37 pins 535; v38 candidate 656 not active) / 1164 test methods |
 | `self_audit` | ok, 0 failures, 0 warnings |
@@ -221,7 +221,7 @@ and [AGENTS.md](AGENTS.md).
 Active plan: **[AGENT_PLAN_V24.md](AGENT_PLAN_V24.md)** — Blood integration & 3-agent orchestration masterplan, ACTIVE by user directive 2026-12-30 (orchestrator + forschen/fixen/coden subagents; 2-minute ping reminder-only).
 [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) is historical (enhanced draft, G1–G72); V21/V17/V19/V20 and the V23 addendum ([AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)) remain prior execution orders.
 
-Current release: **v3.18.0** — published 2026-12-27T21:48:26Z (GitHub release, tag `v3.18.0`); Auto Release publishes the wheel, sdist, EXE, installer, checksums and attestations after green exact-SHA CI. PyPI upload remains human-gated Trusted Publishing.
+Current release: **v3.18.1** — version prepared 2026-12-30; publication is pending green exact-SHA CI and Auto Release. The latest published release remains v3.18.0 (2026-12-27T21:48:26Z, tag `v3.18.0`). Auto Release publishes the wheel, sdist, EXE, installer, checksums and attestations after green exact-SHA CI. PyPI upload remains human-gated Trusted Publishing.
 
 --- 
 
