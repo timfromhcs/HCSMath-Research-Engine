@@ -189,13 +189,21 @@ allowed.
   `tests/_validate/clone_114_r13_report.json`, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`,
   **114/114/0/0** in default and `--effects` modes.
-- Current clone unit tests: **692 OK (N30)**, independently confirmed by
-  `verifier`; both N30 corpus reports are byte-identical to R13.
-- Next clone slice: reference audit of guard-form linear scope and remaining
-  match/let-else forms. Fresh post-N30 full reference-compiler runs are not
-  claimed unless actually performed.
-- HCSMath documentation checkpoints so far: `7ee84a4` (N28) and `738e874`
-  (N29), both pushed with green CI; N30 is integrated into this V26 checkpoint.
+- Current clone unit tests: **708 OK (N31)**, verifier-confirmed; both N31
+  corpus reports are byte-identical to R13. N30 (692 OK) is preserved as
+  historical.
+- Next clone slice: reference audit of diagnostic timing/deferred
+  `linear_not_consumed` and nested generic linear types. N31 reference
+  evidence: `C:/Users/hcsme/AppData/Local/Temp/blood_n31/EVIDENCE.md`
+  (match scrutinee moves, let-else consumption, guard-form scope; open
+  limitations: diagnostic timing corner, named-local/move guard forms
+  unprobed, nested generic linear types conservative, `ownership_class`
+  classification unchanged). Fresh post-N31 full reference-compiler runs
+  are not claimed unless actually performed; N31 used isolated reference
+  probes.
+- HCSMath documentation checkpoints so far: `7ee84a4` (N28), `738e874` (N29),
+  `3428585` (V26), `90b2cef` (releaser log), `21baae9` (live re-checks), and
+  `399a1b5` (E32). N31 is integrated into this V26 checkpoint.
 
 ## 10. Open items for owner/auditor sign-off
 
