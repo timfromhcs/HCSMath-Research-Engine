@@ -189,37 +189,36 @@ allowed.
   `tests/_validate/clone_114_r13_report.json`, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`,
   **114/114/0/0** in default and `--effects` modes.
-- Current clone unit tests: **739 OK (N37)**, verifier-approved bounded enum
-  construction resolution scope (728 + exactly 11 regressions in
-  `src/test_typechecker.py`); N37 changed only `src/typechecker.py` (parser.py,
-  ast_nodes.py and test_parser.py identical to pre-N37 backup
-  `C:/Users/hcsme/AppData/Local/Temp/blood_n37_backup/`), adding
-  `_annotation_type`, `_enum_receiver_name`, dotted Enum.Variant tuple/named/
-  unit construction and `_infer_variant` expected-type disambiguation/env-chain
-  search. Clone full pipeline now ACCEPTS types/003, c_dotted/c_annotated/
-  c_nested/c_qualified, and N36 e_named_shorthand/e_tuple/e_wildcard_rest
-  (e_named_all/e_rename remain accepted); unknown variants remain conservative
-  rejected (no `unknown_field` parity). N37 corpus reports are byte-identical
-  to R13 with zero case diffs. N36 (728 OK), N35 (721 OK), N33 (717 OK) and
-  audit-only N34 are preserved as historical, along with N32 (715 OK), N31
-  (708 OK) and N30 (692 OK).
-- N37 soundness caveats (verifier-confirmed): no payload/field type checking
-  on variant constructions (`.Pt("x",4)` and `Shape.Pt("x",4)` accepted);
-  namespace roots treated as qualifiers (`foo.Shape.Pt`, `nonexistent.Shape.Pt`
-  accepted — false acceptance); ambiguous same-named variants across enums
-  resolve first found without ambiguity error; corpus runner pass path still
-  skips the TypeChecker; E35 loop-body false negatives remain. Full reference
-  equivalence is not claimed.
-- Next clone slice: N38 variant-construction payload/field type checking,
-  then namespace-root/ambiguity soundness, then the E35 loop-body dataflow
-  work. Fresh post-N37 full reference-compiler runs are not claimed unless
-  actually performed.
+- Current clone unit tests: **749 OK (N38)**, verifier-approved bounded enum
+  payload/field type checking (739 + exactly 10 regressions in
+  `src/test_typechecker.py`); N38 added `_check_variant_payload` wired into
+  all 4 construction paths (real pre-N38 backup
+  `C:/Users/hcsme/AppData/Local/Temp/blood_n38_backup/`; N37 resolution, N35/N36
+  pattern binding, and Some/Ok/Err behavior preserved). All 10 N38 reference
+  artifacts consistent: p_nested_valid/p_annotated_valid accepted; payload
+  type/arity mismatches rejected `type_mismatch`; p_field_missing rejected
+  `missing_struct_field`; p_field_unknown rejected `unknown_field`. Clone now
+  rejects invalid payload/field cases with reference-aligned diagnostic codes;
+  all N37/N36 accepted probes and types/003 still pass; unknown variants remain
+  conservative without `unknown_field` parity. N38 corpus reports are
+  byte-identical to R13 with zero case diffs. N37 (739 OK), N36 (728 OK),
+  N35 (721 OK), N33 (717 OK) and audit-only N34 are preserved as historical,
+  along with N32 (715 OK), N31 (708 OK) and N30 (692 OK).
+- N38 remaining limitations (verifier-confirmed): kind-mismatched unit
+  variants with args rejected conservatively (exact reference diagnostic not
+  probed); Some/Ok/Err builtin payload checking remains inference-only through
+  general annotation compatibility; E41 namespace roots/ambiguity still
+  false-accept; E35 loop-body false negatives remain; corpus runner pass path
+  still skips the TypeChecker. Full reference equivalence is not claimed.
+- Next clone slice: N39 namespace-root/ambiguity soundness (E41), then the E35
+  loop-body dataflow work. Fresh post-N38 full reference-compiler runs are not
+  claimed unless actually performed.
 - HCSMath documentation checkpoints so far: `7ee84a4` (N28), `738e874` (N29),
   `3428585` (V26), `90b2cef` (releaser log), `21baae9` (live re-checks),
   `399a1b5` (E32), `cfa52e4` (N31 anchor sync), `5703bbb` (N32 anchor sync),
   `438e598` (N33 anchor sync), `811a12d` (N34 audit anchor sync),
-  `698100d` (N35 anchor sync), and `2a1893a` (N36 anchor sync). N37 is
-  integrated into this V26 checkpoint.
+  `698100d` (N35 anchor sync), `2a1893a` (N36 anchor sync), and
+  `6b76265` (N37 anchor sync). N38 is integrated into this V26 checkpoint.
 
 ## 10. Open items for owner/auditor sign-off
 
