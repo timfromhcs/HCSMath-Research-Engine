@@ -122,3 +122,29 @@ skip). Otherwise the log rides with the next release commit.
   no duplicate); tag v3.18.1 -> 0ad9668d569bc5fe9d6825b484872b70d434b39a.
 - Decision: no release action, no version bump. PyPI remains human-gated.
 - Action: pushing this log commit (no release in flight).
+
+## V26 Evaluation — 2026-12-31T10:00Z — SKIP (documentation/tooling checkpoint)
+
+- Commit under evaluation: 3428585a0e5349f98fab09665be1235466231d81
+  "feat: add V26 masterplan and wave router" (on origin/main).
+- File evidence (git show --stat, 10 files): AGENT_PLAN_V26.md (new
+  masterplan), scripts/wave_router.py + tests/test_wave_router.py (new
+  tooling), AGENTS.md/README.md/AGENT_PLAN_V25.md/research docs sync,
+  web/data.json + web/observatory.html test-count freshness (1164->1178).
+  No VERSION, pyproject.toml, CHANGELOG.md, src/, or lean/ changes.
+- web/data.json diff verified: only test_methods 1164->1178 (matches
+  claimed self_audit 1178 tests); version field untouched (3.18.1).
+- AGENTS.md rule 4: mandatory release conditions (green CI on exact
+  release commit + release_gate.py exit 0 + self_audit 0/0 + slice
+  contract) apply to release slices; this commit is not a release slice.
+- AGENT_PLAN_V26.md §7: documentation-only checkpoints = commit/push
+  after local audits and diff checks; NO VERSION bump, tag, or release.
+  §9 confirms the N28/N29 checkpoint pattern (pushed, unreleased).
+- VERSION=3.18.1 already tagged (v3.18.1 -> 0ad9668d...); no version
+  bump without changes; Auto Release tag-exists guard skips regardless.
+- CI at evaluation time: CI 52944093072 + Packaging 52944093232
+  in_progress (created 09:59:55Z); doc checkpoints are not CI-gated
+  under §7; Auto Release will skip on completion.
+- Decision: SKIP — documentation/tooling checkpoint remains unreleased.
+  No VERSION bump, tag, release, force-push, tag deletion, or PyPI/
+  Vercel/arXiv/Zenodo/prize action.
