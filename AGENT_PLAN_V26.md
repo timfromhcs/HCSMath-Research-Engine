@@ -189,32 +189,37 @@ allowed.
   `tests/_validate/clone_114_r13_report.json`, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`,
   **114/114/0/0** in default and `--effects` modes.
-- Current clone unit tests: **728 OK (N36)**, verifier-approved bounded enum
-  pattern-binding scope (721 + exactly 7 regressions in
-  `src/test_typechecker.py`); N36 added `_bind_named_field_specs` and
-  `_find_enum_variant` plus enum named and tuple variant binding. Bounded
-  result: e_named_all and e_rename pass fully in clone; e_named_shorthand,
-  e_tuple and e_wildcard_rest still fail at construction (dotted
-  `Enum.Variant(...)` parsed as MethodCallExpr; annotated struct-vs-enum
-  resolution remains); e_unknown remains conservative `unbound_name` vs
-  reference `unknown_field`; types/003 `Shape.Pt(3,4)` still rejected via the
-  direct TypeChecker pipeline. N36 corpus reports are byte-identical to R13
-  with zero case diffs; real pre-N36 backup diff in
-  `C:/Users/hcsme/AppData/Local/Temp/blood_n36_backup/`. N35 (721 OK), N33
-  (717 OK) and audit-only N34 are preserved as historical, along with N32
-  (715 OK), N31 (708 OK) and N30 (692 OK).
-- N36 caveats: the corpus runner pass path still skips the TypeChecker, so
-  green corpus results do not exercise typechecker behavior on pass cases;
-  full reference equivalence is not claimed.
-- Next clone slice: N37 enum construction (dotted `Enum.Variant(...)` and
-  annotated struct-vs-enum resolution) before the E35 loop-body dataflow work.
-  Fresh post-N36 full reference-compiler runs are not claimed unless actually
-  performed.
+- Current clone unit tests: **739 OK (N37)**, verifier-approved bounded enum
+  construction resolution scope (728 + exactly 11 regressions in
+  `src/test_typechecker.py`); N37 changed only `src/typechecker.py` (parser.py,
+  ast_nodes.py and test_parser.py identical to pre-N37 backup
+  `C:/Users/hcsme/AppData/Local/Temp/blood_n37_backup/`), adding
+  `_annotation_type`, `_enum_receiver_name`, dotted Enum.Variant tuple/named/
+  unit construction and `_infer_variant` expected-type disambiguation/env-chain
+  search. Clone full pipeline now ACCEPTS types/003, c_dotted/c_annotated/
+  c_nested/c_qualified, and N36 e_named_shorthand/e_tuple/e_wildcard_rest
+  (e_named_all/e_rename remain accepted); unknown variants remain conservative
+  rejected (no `unknown_field` parity). N37 corpus reports are byte-identical
+  to R13 with zero case diffs. N36 (728 OK), N35 (721 OK), N33 (717 OK) and
+  audit-only N34 are preserved as historical, along with N32 (715 OK), N31
+  (708 OK) and N30 (692 OK).
+- N37 soundness caveats (verifier-confirmed): no payload/field type checking
+  on variant constructions (`.Pt("x",4)` and `Shape.Pt("x",4)` accepted);
+  namespace roots treated as qualifiers (`foo.Shape.Pt`, `nonexistent.Shape.Pt`
+  accepted — false acceptance); ambiguous same-named variants across enums
+  resolve first found without ambiguity error; corpus runner pass path still
+  skips the TypeChecker; E35 loop-body false negatives remain. Full reference
+  equivalence is not claimed.
+- Next clone slice: N38 variant-construction payload/field type checking,
+  then namespace-root/ambiguity soundness, then the E35 loop-body dataflow
+  work. Fresh post-N37 full reference-compiler runs are not claimed unless
+  actually performed.
 - HCSMath documentation checkpoints so far: `7ee84a4` (N28), `738e874` (N29),
   `3428585` (V26), `90b2cef` (releaser log), `21baae9` (live re-checks),
   `399a1b5` (E32), `cfa52e4` (N31 anchor sync), `5703bbb` (N32 anchor sync),
-  `438e598` (N33 anchor sync), `811a12d` (N34 audit anchor sync), and
-  `698100d` (N35 anchor sync). N36 is integrated into this V26 checkpoint.
+  `438e598` (N33 anchor sync), `811a12d` (N34 audit anchor sync),
+  `698100d` (N35 anchor sync), and `2a1893a` (N36 anchor sync). N37 is
+  integrated into this V26 checkpoint.
 
 ## 10. Open items for owner/auditor sign-off
 
