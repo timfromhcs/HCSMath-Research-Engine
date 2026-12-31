@@ -189,21 +189,22 @@ allowed.
   `tests/_validate/clone_114_r13_report.json`, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`,
   **114/114/0/0** in default and `--effects` modes.
-- Current clone unit tests: **708 OK (N31)**, verifier-confirmed; both N31
-  corpus reports are byte-identical to R13. N30 (692 OK) is preserved as
-  historical.
-- Next clone slice: reference audit of diagnostic timing/deferred
-  `linear_not_consumed` and nested generic linear types. N31 reference
-  evidence: `C:/Users/hcsme/AppData/Local/Temp/blood_n31/EVIDENCE.md`
-  (match scrutinee moves, let-else consumption, guard-form scope; open
-  limitations: diagnostic timing corner, named-local/move guard forms
-  unprobed, nested generic linear types conservative, `ownership_class`
-  classification unchanged). Fresh post-N31 full reference-compiler runs
-  are not claimed unless actually performed; N31 used isolated reference
-  probes.
+- Current clone unit tests: **715 OK (N32)**, verifier-confirmed; both N32
+  corpus reports are byte-identical to R13. N31 (708 OK) and N30 (692 OK)
+  are preserved as historical.
+- Next clone slice: reference audit of path-sensitive guard consumption and
+  nested pattern parsing. N32 reference evidence:
+  `C:/Users/hcsme/AppData/Local/Temp/blood_n32/EVIDENCE.md`
+  (diagnostic timing, nested generic linear types, guard forms; open
+  limitations: path-sensitive consumption in if guards, nested patterns
+  `.Some(.Some(t))` parser gap, arm-exit timing corner, nested-Option arm
+  payload classes unprobed, if-position move-form named local unprobed).
+  Fresh post-N32 full reference-compiler runs are not claimed unless
+  actually performed; N32 used isolated reference probes.
 - HCSMath documentation checkpoints so far: `7ee84a4` (N28), `738e874` (N29),
   `3428585` (V26), `90b2cef` (releaser log), `21baae9` (live re-checks), and
-  `399a1b5` (E32). N31 is integrated into this V26 checkpoint.
+  `399a1b5` (E32), and `cfa52e4` (N31 anchor sync). N32 is integrated into
+  this V26 checkpoint.
 
 ## 10. Open items for owner/auditor sign-off
 
