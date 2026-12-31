@@ -255,8 +255,10 @@ Current release: **v3.18.1** — published 2026-12-30T16:08:35Z (tag `v3.18.1`, 
   says otherwise. Erdős #153 is OPEN (a 2026-05-16 proof was withdrawn; a
   2026-12-20 submission is PARTIAL); HCSMath has finite zero-axiom lemmas,
   not the limit theorem. Compfiles coverage is re-read from the live
-  dashboard (PR #234 is `claimed / unverified`; the dashboard lists 177
-  solved, not 404+306).
+  dashboard: live re-check 2026-12-31 reports IMO 404 total / 404
+  formalized / 404 solved and USAMO 306 total / 219 formalized / 217
+  solved; PR #234 remains `claimed / unverified`. The earlier 177-solved
+  figure is superseded; never quote `404+306` as solved.
 - **No benchmark-competitiveness claim:** frontier provers (AlphaProof,
   Seed-Prover class systems) operate at compute budgets this project
   does not have and does not imitate; our value is an auditable,
