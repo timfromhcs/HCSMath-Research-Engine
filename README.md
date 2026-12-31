@@ -7,7 +7,7 @@
   <img src="https://img.shields.io/badge/license-MIT-success" alt="MIT license">
   <img src="https://img.shields.io/badge/Python-3.11%2B-blue" alt="Python 3.11+">
   <img src="https://img.shields.io/badge/Lean-4.37.1-8A4FFF" alt="Lean 4.37.1">
-  <img src="https://img.shields.io/badge/Tests-1164%20collected-success" alt="1164 test methods">
+  <img src="https://img.shields.io/badge/Tests-1178%20collected-success" alt="1178 test methods">
   <img src="https://img.shields.io/badge/Lean%20declarations-659-blueviolet" alt="659 Lean declarations">
 </div>
 
@@ -15,6 +15,15 @@
   <source srcset="docs/assets/cockpit-dark.jpg" media="(prefers-color-scheme: dark)" type="image/jpeg">
   <img src="docs/assets/cockpit-light.jpg" alt="Screenshot of the offline HCSMath local cockpit: header with section navigation and Commands button, dashboard health and status cards, theorem search, and the tool explorer (light theme; a dark theme variant is served via prefers-color-scheme)" width="1200">
 </picture>
+
+---
+
+## Status & Claims (2026-12-31)
+
+- **Published version:** **v3.18.1** (2026-12-30T16:08:35Z) — latest published release = current version.
+- **Open problems:** Collatz, Goldbach, twin primes, and all prize-tracked problems remain **OPEN** unless a Lean-kernel-checked proof says otherwise. Erdős #153 is **OPEN** (a 2026-05-16 proof was withdrawn; a 2026-12-20 submission is **PARTIAL**).
+- **No benchmark-competitiveness claims:** frontier provers operate at compute budgets this project does not have and does not imitate; our value is an auditable, kernel-gated corpus at zero marginal cost.
+- **Compfiles:** the coverage dashboard must be re-read live before any external count is quoted.
 
 ---
 
@@ -46,7 +55,7 @@ Z3 is optional. Without Z3, install `-e .` and omit `--z3`.
 | Latest published release | **v3.18.1** (2026-12-30T16:08:35Z, per GitHub release; GitHub and local tag `v3.18.1` -> `0ad9668`, verified via `git ls-remote --tags origin` and `git tag -l`); current version **v3.18.1** (`VERSION` == `pyproject.toml` == published release) |
 | Version sync | `VERSION` == `pyproject.toml` == release version (enforced) |
 | Working tree | Includes unreleased `HCSMath.Erdos153Struct` lemmas (3 declarations); the next release requires a new `VERSION` and green CI on the exact commit |
-| Corpus / tests | 659 Lean declarations (freeze v37 pins 535; v38 candidate 656 not active) / 1164 test methods |
+| Corpus / tests | 659 Lean declarations (freeze v37 pins 535; v38 candidate 656 not active) / 1178 test methods |
 | `self_audit` | ok, 0 failures, 0 warnings |
 | Lean toolchain | 4.37.1 adopted and verified by main CI (`52009573138`); paranoid lane budget-blocked, no checker rejection |
 | CI / Pages | Exact-SHA CI and GitHub Pages deploy green on `e8f1734` (`52095285595`, `52095285591`) |
@@ -70,7 +79,10 @@ python scripts/release_gate.py --offline --require-contract
 ## 🗂️ Documentation
 
 - [AGENTS.md](AGENTS.md) — roles, hard rules, and the verification loop.
-- [AGENT_PLAN_V25.md](AGENT_PLAN_V25.md) — active masterplan (HCS Orchestration Standard: Tree-of-Waves, 16 agents + orchestrator across Branches A–E, 30-min gated release cycle, adopted 2026-12-30; supersedes [AGENT_PLAN_V24.md](AGENT_PLAN_V24.md)).
+- [AGENT_PLAN_V26.md](AGENT_PLAN_V26.md) — active masterplan since 2026-12-31 (open-problem claim policy, continuous SOTA/MoE research, bounded builder, independent verifier, README agent, gated releaser; supersedes [AGENT_PLAN_V25.md](AGENT_PLAN_V25.md)).
+- [AGENT_PLAN_V25.md](AGENT_PLAN_V25.md) — previous masterplan (Tree-of-Waves, 16 agents + orchestrator, adopted 2026-12-30; superseded by V26).
+- [SOTA & MoE agent-methods research (2026-12-31)](research/SOTA_MOE_AGENT_METHODS_2026-12-31.md) — consolidated, sourced research report.
+- [README & release best-practices research (2026-12-30)](research/README_RELEASE_BEST_PRACTICES_2026-12-30.md) — README/MCP/SKILL/release guidance report.
 - [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) — historical enhanced plan (G1–G72, Q-V22).
 - [OPEN_PROBLEMS.md](OPEN_PROBLEMS.md) / [VERIFIED_RESULTS.md](VERIFIED_RESULTS.md) — open targets and kernel-checked results.
 - [STATUS.md](STATUS.md) — dated evidence, blockers, queue state.
@@ -104,7 +116,7 @@ python scripts/release_gate.py --offline --require-contract
 | **HTTP API + GUI** | Local cockpit with read-only explorer |
 | **Release Verification** | Download, checksum, attestation audit |
 
-**Corpus:** 659 Lean declarations (freeze v37 pins 535; additions since, re-hash deferred to v3.3.0 per PR #13 decision), 1164 Python test methods.
+**Corpus:** 659 Lean declarations (freeze v37 pins 535; additions since, re-hash deferred to v3.3.0 per PR #13 decision), 1178 Python test methods.
 
 **0 claimed solved** prize problems. **Solved problems:** 7 (AM-GM, Category C, Erdős-Szekeres, Schur S(2)=5, Bernoulli, Chebyshev, Cauchy-Schwarz + Sum of Squares).
 
@@ -211,6 +223,13 @@ python scripts/benchmark_engine.py --runs 100 --startup-runs 5
 python scripts/release_preflight.py --next patch
 ```
 
+Verify the deterministic wave router locally (V26 §4):
+
+```bash
+python scripts/wave_router.py "research the SOTA MoE landscape"   # prints: research
+python -m pytest tests/test_wave_router.py -v                     # 14 passed
+```
+
 For new proofs: record source + translation choices, run kernel + axiom
 audit, request independent review. See [CONTRIBUTING.md](CONTRIBUTING.md)
 and [AGENTS.md](AGENTS.md).
@@ -219,7 +238,7 @@ and [AGENTS.md](AGENTS.md).
 
 ## 📜 Roadmap
 
-Active plan: **[AGENT_PLAN_V25.md](AGENT_PLAN_V25.md)** — HCS Orchestration Standard: Tree-of-Waves (16 agents + orchestrator, Branches A–E; Branch E = readmeresearch/readmehelper README/MCP/SKILL flow), 30-minute gated release cycle, RSI skill-reaction rules, ACTIVE by user directive 2026-12-30 (supersedes V24; 2-minute ping reminder-only).
+Active plan: **[AGENT_PLAN_V26.md](AGENT_PLAN_V26.md)** — HCS Orchestration Standard V26 (open-problem claim policy, continuous SOTA/MoE research, bounded builder, independent verifier, README agent, gated releaser), ACTIVE by user directive 2026-12-31 (supersedes V25; 2-minute coordinator ping reminder-only).
 [AGENT_PLAN_V22.md](AGENT_PLAN_V22.md) is historical (enhanced draft, G1–G72); V21/V17/V19/V20 and the V23 addendum ([AGENT_PLAN_V23_ADDENDUM_2026-12-27.md](AGENT_PLAN_V23_ADDENDUM_2026-12-27.md)) remain prior execution orders.
 
 Current release: **v3.18.1** — published 2026-12-30T16:08:35Z (tag `v3.18.1`, target commit `0ad9668`; 8 assets: wheel, sdist, EXE, installer, checksums, SBOMs — verified via `gh release view` 2026-12-30; source-digest verification exit 0 per releaser log). Latest published release = current version = **v3.18.1** (`VERSION` == `pyproject.toml`). PyPI upload remains human-gated Trusted Publishing.

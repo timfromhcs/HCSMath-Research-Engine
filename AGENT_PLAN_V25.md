@@ -149,9 +149,9 @@ Trusted Publishing; no force-push, no tag deletion.
   git repo; persisted 2026-12-30, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`;
   SHA256 re-hash and JSON re-parse verified 2026-12-30) verifies
-  682 unit tests OK and 114/114 corpus passes with 0 failures,
+  692 unit tests OK and 114/114 corpus passes with 0 failures,
   0 skipped/error; preserved reference validation remains 114/114 (all 114
-  cases carry an expected_outcome reference; no fresh post-N29 full reference
+  cases carry an expected_outcome reference; no fresh post-N30 full reference
   run is claimed). Per-case comparison vs the preserved R12 report (112/2):
   zero regressions, 2 fixed (`ownership/006-view-to-owned`,
   `ownership/007-linear-consume`). N6/N7 fixed ownership-checker gaps; N8–N26
@@ -160,18 +160,19 @@ Trusted Publishing; no force-push, no tag deletion.
   RETURNED/yield tracking; N28 added reference-aligned If-then move-form
   scope consumption and corrected `move` parsing precedence; N29 added
   reference-aligned while-is back-edge `use_after_move` handling and
-  borrow-form `READ_BORROWED`/`view_escapes` tracking. Unit-test evidence is
-  `tests/_validate/clone_n29_unit_tests.txt` (682 OK), and both independently
-  reproduced N29 corpus reports are byte-identical to R13
-  (`C:/Users/hcsme/AppData/Local/Temp/clone_n29_verify_default.json` and
-  `clone_n29_verify_effects.json`, SHA256
+  borrow-form `READ_BORROWED`/`view_escapes` tracking; N30 added fresh-temporary
+  if-is/while-is payload binding with reference-aligned consumption rules.
+  Unit-test evidence is `tests/_validate/clone_n30_unit_tests.txt` (692 OK),
+  and both independently reproduced N30 corpus reports are byte-identical to
+  R13 (`C:/Users/hcsme/AppData/Local/Temp/clone_n30_verify_default.json` and
+  `clone_n30_verify_effects.json`, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`).
-  N29 reference evidence is
-  `C:/Users/hcsme/AppData/Local/Temp/blood_n29/EVIDENCE.md`: moving a named
-  local in a while-is condition is rejected on the back-edge, and a borrow-form
-  payload is a borrowed view. Next bounded slice: reference audit of
-  fresh-temporary while-is body consumption and remaining match/let-else/guard
-  forms.
+  N30 reference evidence is
+  `C:/Users/hcsme/AppData/Local/Temp/blood_n30/EVIDENCE.md`: fresh-temporary
+  if-is yields count, while-is body values are discarded so yield does not
+  count, and guard-scope linear bindings remain a documented limitation.
+  Next bounded slice: reference audit of guard-form linear scope and remaining
+  match/let-else forms.
   Supersedes the R12 anchor (R12 `clone_114_r12_report.json`, SHA256
   `3063953a36382d8a8940b5d47d4aeac10b8be7a7535eed18675c3814bded26f7`,
   112/2; R11 `clone_114_r11_report.json`, SHA256
