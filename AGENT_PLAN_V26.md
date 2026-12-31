@@ -189,23 +189,25 @@ allowed.
   `tests/_validate/clone_114_r13_report.json`, SHA256
   `7c9695d3f00f8e03d52a273a654f8beaeb9ab901dd91077fbd120d4c3d9f35b1`,
   **114/114/0/0** in default and `--effects` modes.
-- Current clone unit tests: **717 OK (N33)**, verifier-confirmed; both N33
-  corpus reports are byte-identical to R13. N32 (715 OK), N31 (708 OK) and N30
-  (692 OK) are preserved as historical.
-- Next clone slice: reference audit of while-body moves of outer linear locals
-  and loop re-execution. N33 reference evidence:
-  `C:/Users/hcsme/AppData/Local/Temp/blood_n33/EVIDENCE.md`
-  (path-sensitive guard consumption, nested patterns, if-guard move form; open
-  limitations: path-sensitive consumption needs per-path dataflow, nested
-  patterns need cross-cutting AST/parser support, while-body moves of outer
-  linear locals are a newly discovered false negative, arm-exit timing and
-  nested-Option arm payload classes remain).
-  Fresh post-N33 full reference-compiler runs are not claimed unless
-  actually performed; N33 used isolated reference probes.
+- Current clone unit tests: **717 OK** — N33 is the last implementation
+  checkpoint (verifier-confirmed); N34 is audit-only and verifier-approved with
+  no source changes. N33/N34 corpus reports are byte-identical to R13. N32
+  (715 OK), N31 (708 OK) and N30 (692 OK) are preserved as historical.
+- N34 audit-only caveat: ownership-component comparison only; the full clone
+  pipeline rejects all 7 N34 probes earlier with `unbound_name: value`
+  (typechecker match-arm struct-pattern binding gap, `Token { value } =>
+  value`), so no end-to-end acceptance of w1/w2/w5/w6/w7 is claimed. N34
+  reference evidence: `C:/Users/hcsme/AppData/Local/Temp/blood_n34/EVIDENCE.md`
+  (7 probes w1–w7).
+- Next clone slice: fix the typechecker match-arm struct-pattern binding gap
+  first, then loop-body dataflow for while-body moves of outer linear locals
+  and loop re-execution. Fresh post-N34 full reference-compiler runs are not
+  claimed unless actually performed; N33/N34 used isolated reference probes.
 - HCSMath documentation checkpoints so far: `7ee84a4` (N28), `738e874` (N29),
   `3428585` (V26), `90b2cef` (releaser log), `21baae9` (live re-checks),
-  `399a1b5` (E32), `cfa52e4` (N31 anchor sync), and `5703bbb` (N32 anchor
-  sync). N33 is integrated into this V26 checkpoint.
+  `399a1b5` (E32), `cfa52e4` (N31 anchor sync), `5703bbb` (N32 anchor sync),
+  and `438e598` (N33 anchor sync). N34 audit-only is integrated into this V26
+  checkpoint.
 
 ## 10. Open items for owner/auditor sign-off
 
