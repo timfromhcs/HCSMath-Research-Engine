@@ -1,5 +1,35 @@
 # Web Recheck 2026-12-16 — Erdős #406/#137/#373/#1004 and 2026 prize claims
 
+## 2026-12-31 live primary-source re-check (current freshness addendum)
+
+- **Date checked:** 2026-12-31 (UTC). Earlier 2026-12-16 content below is
+  retained as history.
+- **Clay:** https://www.claymath.org/millennium-problems/rules/ still requires
+  qualifying publication, two years, and general community acceptance, and CMI
+  does not accept direct submissions. The Navier–Stokes announcement
+  https://www.claymath.org/news/navier-stokes-announcement/ says the problem
+  has "apparently been settled" but evaluation is deliberately unhurried; no
+  award is inferred. HCSMath status remains `claimed / unverified` / OPEN.
+- **Erdős pages:** https://www.erdosproblems.com/406,
+  https://www.erdosproblems.com/137, https://www.erdosproblems.com/373, and
+  https://www.erdosproblems.com/1004 were re-read. The #137/#373 pages
+  explicitly say inclusion of formalisation claims is not an endorsement;
+  #1004 says no proof expositions yet and was last edited 12 April 2026.
+  These pages do not provide a kernel-checked HCSMath solution; all remain
+  OPEN for this repository.
+- **Beal:** https://math.mit.edu/~drew/beal/ documents machine verification of
+  Lean proof artifacts. It is not an AMS prize award or referee decision. No
+  AMS award was found in the accessed sources; status remains
+  `claimed / unverified` for prize purposes.
+- **Compfiles live dashboard:** https://dwrensha.github.io/compfiles/ and its
+  IMO/USAMO pages were re-read on 2026-12-31. Current values are IMO
+  **404 total / 404 formalized / 404 solved** and USAMO **306 total / 219
+  formalized / 217 solved**. PR #234
+  https://github.com/dwrensha/compfiles/pull/234 claims complete
+  formalization/solutions but remains `claimed / unverified` until independent
+  kernel and community verification. The earlier 177-solved figure is
+  superseded by these live values; never quote `404+306` as solved.
+
 - **Date checked:** 2026-12-16 (UTC/local machine date 2026-12-16).
 - **Method:** direct `webfetch` of erdosproblems.com pages and search results;
   pages were read as published. A page being "last edited" on a date is not

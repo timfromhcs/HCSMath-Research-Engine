@@ -1,6 +1,6 @@
 # Prize Tracker Data
 
-- Date checked: 2026-12-15
+- Date checked: 2026-12-31 (live primary-source re-check; earlier entries retained as history)
 - Rule: amounts/status only as found in sources below. Recent (2026) claimed solutions are labelled **claimed / unverified** — a claim, preprint, or Lean artifact is not a prize award and not community acceptance. No reward is promised to HCSMath; eligibility is decided by each sponsor.
 
 ## Clay Millennium Prize Problems (7 × US$1,000,000)
@@ -92,3 +92,26 @@ No new sponsor award. Full source table: [WEB_RECHECK_2026-12-16.md](WEB_RECHECK
   proof claims = 0. Our files prove only the stated finite/structural
   lemmas.
 - SorryDB retry 2026-12-16: static `data/leaderboard.json` HTTP 200 (13 approaches; Aleph Prover pass@1 57.2; combined 63.2); Cloud Run API reachable with 60 s timeout (`/leaderboard?limit=5`: simp_agent 2, rfl_agent 1); 20 s client timeout insufficient; task endpoint `/sorries/` verified (total 3139; schema id/remote/branch/commit/lean_version/path/lines/goal/url/blame/inclusion_date/solved/retired_at; sample unsolved TauCetiRoadmap), `/sorries/{id}` routed; live task not ingested → task ingestion `unverified`; leaderboard/API accessible.
+
+## 2026-12-31 live primary-source re-check
+
+- Clay rules and the Navier–Stokes announcement were re-read:
+  https://www.claymath.org/millennium-problems/rules/ and
+  https://www.claymath.org/news/navier-stokes-announcement/. The announcement
+  says "apparently been settled" but evaluation is deliberately unhurried;
+  no sponsor award or general acceptance is inferred. Status for HCSMath:
+  `claimed / unverified`, OPEN.
+- Erdős #406/#137/#373/#1004 pages were re-read at erdosproblems.com. The
+  #137/#373 formalisation-claim notes expressly are not endorsements; #1004
+  lists no proof expositions. No kernel-checked HCSMath solution is claimed;
+  all remain OPEN.
+- The MIT Beal verification page https://math.mit.edu/~drew/beal/ documents
+  machine checks only. No AMS award was found in the accessed sources; the
+  Beal claim remains `claimed / unverified` for prize purposes.
+- Compfiles live dashboard re-check (2026-12-31):
+  https://dwrensha.github.io/compfiles/ reports IMO **404/404/404** and USAMO
+  **306 total / 219 formalized / 217 solved**. PR #234
+  https://github.com/dwrensha/compfiles/pull/234 remains `claimed / unverified`.
+  The earlier 177-solved figure is superseded; `404+306` is never a solved
+  count. Full details: [WEB_RECHECK_2026-12-16.md](WEB_RECHECK_2026-12-16.md)
+  (2026-12-31 addendum at the top).

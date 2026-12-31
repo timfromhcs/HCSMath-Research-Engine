@@ -23,7 +23,7 @@
 - **Published version:** **v3.18.1** (2026-12-30T16:08:35Z) — latest published release = current version.
 - **Open problems:** Collatz, Goldbach, twin primes, and all prize-tracked problems remain **OPEN** unless a Lean-kernel-checked proof says otherwise. Erdős #153 is **OPEN** (a 2026-05-16 proof was withdrawn; a 2026-12-20 submission is **PARTIAL**).
 - **No benchmark-competitiveness claims:** frontier provers operate at compute budgets this project does not have and does not imitate; our value is an auditable, kernel-gated corpus at zero marginal cost.
-- **Compfiles:** the coverage dashboard must be re-read live before any external count is quoted.
+- **Compfiles:** live dashboard re-check 2026-12-31: IMO 404/404/404; USAMO 306 total, 219 formalized, 217 solved. PR #234 remains `claimed / unverified`; never quote `404+306` as solved.
 
 ---
 

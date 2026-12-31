@@ -21,9 +21,11 @@ and external statement:
    submission is **PARTIAL**, not a accepted proof. HCSMath contains finite
    zero-axiom lemmas for this area, **not** the limit theorem.
 3. **Compfiles coverage must be re-read from the live dashboard before any
-   external claim.** Owner-provided status for 2026-12-30: PR #234 is
-   `claimed / unverified`; the dashboard lists **177 solved**, not
-   `404+306`. Do not copy stale counts into README, releases, or digests.
+   external claim.** Live re-check 2026-12-31: the dashboard reports IMO
+   **404 total / 404 formalized / 404 solved** and USAMO **306 total / 219
+   formalized / 217 solved**. PR #234 remains `claimed / unverified` pending
+   independent kernel and community verification. The earlier 177-solved
+   figure is superseded; never quote `404+306` as solved.
 4. Every mathematical or prize statement used by an agent carries verbatim
    text, primary URL, ISO date, and claim-taxonomy label:
    `verified-kernel` · `reference-claimed` · `partial` · `withdrawn` · `open` ·
@@ -199,9 +201,9 @@ allowed.
 
 - IMO 2010 P4 statement-fidelity audit; solved-count 7 vs 6 registry rows;
   v6.0.0 contract re-base at release prep.
-- Scheduled live primary-source re-checks (Clay/AMS/erdosproblems/OEIS/
-  Compfiles), including PR #234 `claimed / unverified` and dashboard count
-  reconciliation.
+- Live primary-source re-checks (Clay/AMS/erdosproblems/OEIS/Compfiles) were
+  performed 2026-12-31; PR #234 remains `claimed / unverified`, and future
+  external counts require another live dashboard read.
 - Erdős #153 remains OPEN; withdrawn/partial submissions must not be reported
   as solutions.
 
