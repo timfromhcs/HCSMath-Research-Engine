@@ -4,6 +4,20 @@ Method: direct HTTP GET of the primary page (no search-engine summaries) unless
 marked "secondary". Every row records what was actually served on 2026-12-18.
 Nothing here upgrades a status; machine-checked ≠ refereed ≠ prize-eligible.
 
+- **Reviewed 2027-01-02 (freshness gate G22):** live re-fetch of the
+  primary pages below confirms the 2026-12-18 facts are unchanged, with
+  one addition: CMI published a further update on 2026-12-23
+  (`https://www.claymath.org/news/millennium-prize-problems-update-2/`)
+  calling the 2026-12-19 Birch–Swinnerton-Dyer release “an event of
+  comparable importance” to the Riemann announcement, while stressing
+  the “arduous” path to rigorous human understanding and that the prize
+  rules’ principles “remain valid” — **no award, no acceptance** (label:
+  `open/claimed-unverified`). The Erdős prize index still serves the
+  identical totals (US$ 59,733; 1,107 at $0) and Erdős #153 remains
+  partial/open (asymptotically-maximum case only; the general case is
+  open). All other rows stand as recorded on 2026-12-18; per-row
+  openness remains as labelled there (`unverified` where noted).
+
 ## 1. Prize landscape
 
 | Item | What the primary source says (2026-12-18) | Consequence for HCSMath |
